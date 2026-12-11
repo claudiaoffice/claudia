@@ -1,13 +1,13 @@
 """An object body points at its definition with one field, ``ref``, whose table the kind names (D1201's lesson: a new
-kind of object must not need a new field). Bodies written with one field per kind still read."""
+kind of object must not need a new field). Bodies written with one field per kind are refused (D1753)."""
 
 import pytest
 
-from claudia_core import AddObject, ObjectBody, paragraph_for
+from claudia_core import ObjectBody, RetiredSchema, paragraph_for
 from claudia_core.commands import core_commands
 from claudia_core.testing import body_before_ref
 
-POINTERS = ("shape", "image", "diagram", "container", "table")
+POINTERS = ("shape", "image", "chart", "container", "table")
 
 
 def body(kind: str, ref: str | None = "x1") -> ObjectBody:
@@ -36,36 +36,22 @@ def legacy(kind: str, **more) -> dict:
     return {**body_before_ref(body(kind).to_data()), **more}
 
 
-#: The kinds old bodies had under the names they still have. A container's was ``rendered`` then, a kind that is not
-#: read any more (E1.18, D1430): there is no old body of the kind ``container``.
-OLD_KINDS = ("shape", "image", "diagram", "table")
+@pytest.mark.parametrize("kind", ("shape", "image", "table"))
+def test_a_body_written_with_a_field_for_each_kind_is_refused(kind):
+    """Old files are not read before the first stable release (D1753): an old form is refused, never guessed at."""
+    with pytest.raises(ValueError, match="exactly these fields"):
+        ObjectBody.from_data(legacy(kind))
 
 
-@pytest.mark.parametrize("kind", OLD_KINDS)
-def test_a_body_written_with_a_field_for_each_kind_reads_with_its_pointer_as_ref(kind):
-    assert ObjectBody.from_data(legacy(kind)) == body(kind)
-
-
-def test_a_body_of_the_last_generation_before_tables_reads_too():
-    old = legacy("diagram")
-    del old["table"]
-    assert ObjectBody.from_data(old) == body("diagram")
-
-
-def test_a_legacy_body_with_a_pointer_of_another_kind_is_refused():
-    with pytest.raises(ValueError, match="a shape object has no image"):
-        ObjectBody.from_data(legacy("shape", image="x2"))
-
-
-def test_a_body_with_a_field_nobody_knows_is_refused_whichever_form_it_has():
+def test_a_body_with_a_field_nobody_knows_is_refused():
     with pytest.raises(ValueError, match="exactly these fields"):
         ObjectBody.from_data({**body("table").to_data(), "colour": "red"})
-    with pytest.raises(ValueError, match="exactly these fields"):
-        ObjectBody.from_data({**legacy("table"), "colour": "red"})
 
 
-def test_an_add_object_of_schema_5_is_brought_up_to_date():
-    assert AddObject.schema == 6
-    stored = {"body": legacy("table"), "anchor": {"holder": "s1"}, "at": None}
-    command = core_commands.decode({"k": "core.AddObject", "s": 5, "d": stored})
-    assert command.body == body("table")
+@pytest.mark.parametrize(("kind", "schema"), [("core.AddObject", 6), ("core.AddObject", 1), ("core.MoveObject", 1)])
+def test_a_step_written_when_places_counted_from_the_back_is_refused(kind, schema):
+    """A place in the stack counted from the back before D1740; read now it would put the object elsewhere, so a log
+    written then is refused (D1753) instead of misread."""
+    stored = {"body": body("table").to_data(), "anchor": {"holder": "s1"}, "at": 0, "id": "o1"}
+    with pytest.raises(RetiredSchema, match="counts the places of objects in a stack from the back"):
+        core_commands.decode({"k": kind, "s": schema, "d": stored})

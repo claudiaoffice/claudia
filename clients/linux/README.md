@@ -18,7 +18,9 @@ clients/
       contract.py      parse and build contract messages              (no GTK)
       manifest.py      the menus: one list of actions per app          (no GTK)
       bridge.py        the conversation with the page                  (no GTK)
-      desktop_server.py  the one local server of the three apps (D445) (no GTK)
+      private_server.py  her private server, for her three apps (D445, E8.5) (no GTK)
+      private_port.py    its port, from her account number (E8.5)  (no GTK)
+      owner_key.py       the key that proves it is hers (E8.5)     (no GTK)
       server.py        start, wait for and stop one server process     (no GTK)
       files.py         the page's files: dialogs, pieces, print (D501)  (no GTK)
       launch.py        which server, which frontend, or what is missing (no GTK)
@@ -27,6 +29,12 @@ clients/
       connection.py    can this window connect to that server?         (no GTK, blocks: worker thread)
       connector.py     connect, ask about a certificate, switch        (no GTK)
       trust.py, x509.py  trusted certificates, reading a certificate   (no GTK)
+      signing_store.py  the signing key in the desktop's secret storage (E2.14) (no GTK; libsecret)
+      signing_requests.py  the signing page's files and requests (E2.14)  (no GTK)
+      signing_page.py   the signing page in a hidden web view (E2.14)   (GTK + WebKit)
+      signing_desk.py   the page's signing requests, the flows (E2.14)  (no GTK)
+      passphrases.py, passphrase_dialog.py  the shell's passphrase window (E2.14, D2209)  (GTK for the dialog)
+      signing_window.py a window's signing desk from the real parts (E2.14)  (GTK)
       settings.py      shell.json: language, servers, trusted certs    (no GTK)
       paths.py, urls.py, identity.py                                   (no GTK)
       window.py        the window: header bar, menus, pages            (GTK)
@@ -98,7 +106,7 @@ explanation, and nothing is trusted unasked.
 | --- | --- |
 | `CLAUDIA_SERVER_PYTHON` | The Python 3.14 that runs the server. Default: `.venv/bin/python` of the checkout. |
 | `CLAUDIA_WEB_DIR` | The built web frontend. Default: the one shipped in the package, else `web/.output/public`. If set, it is the only candidate: a wrong path is reported, not replaced. |
-| `CLAUDIA_SERVER_PORT` | The port of the local server. Default: 8765, the port of `./start.sh` (D504); a Claudia server already there is used. |
+| `CLAUDIA_SERVER_PORT` | The port of her private server. Default: a port of her account, 20000–29999 (D1621); a Claudia server there is used only when it proves to be hers (D1620). |
 | `CLAUDIA_DEBUG` | `--debug` sets it: more logging, the web inspector, the page's console on stdout. |
 | `CLAUDIA_CLIENT_PYTHON` | For `scripts/check_debt.py`: the interpreter that runs this client's tests. |
 

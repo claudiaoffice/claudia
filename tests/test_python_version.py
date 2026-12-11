@@ -1,11 +1,11 @@
 """The server runs on one Python version, named in ``.python-version``, and everything that picks one agrees (PROC-13).
 
 ``requires-python = ">=3.14"`` alone lets ``uv`` take the newest interpreter it can find. Once Python 3.15 was on a
-machine, ``uv sync`` made the environment with it -- and OpenVINO GenAI, the language model of ``--ai``, publishes
-wheels for 3.14 only (``uv.lock`` has no 3.15 wheel and no sdist), so the AI could not be installed until 3.14 was
-forced by hand. ``.python-version`` is what ``uv`` reads to choose; this keeps it, CI, the image and the Debian package
-on the same version, so moving to 3.15 is one deliberate change in every place at once, not something a laptop does
-by itself.
+machine, ``uv sync`` made the environment with it -- and OpenVINO GenAI, the language model of ``./start.sh --ai``,
+publishes wheels for 3.14 only (``uv.lock`` has no 3.15 wheel and no sdist), so the ai could not be installed until
+3.14 was forced by hand. ``.python-version`` is what ``uv`` reads to choose; this keeps it, CI, the image and the
+Debian package on the same version, so moving to 3.15 is one deliberate change in every place at once, not something a
+laptop does by itself.
 """
 
 import re

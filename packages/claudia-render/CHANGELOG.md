@@ -5,10 +5,31 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Fixed
+- `RenderFailed` keeps its diagnostics and `ToolUnavailable` its tool when pickled: a render made in a document's
+  worker (claudia-server, D1968) raised them back without them, and `ToolUnavailable` not at all.
+
+## [0.4.0] - 2026-12-07
+
+### Added
+- `RenderService(..., keep_results=False)` keeps no picture on disk, and `RenderService.keeps_results` says which it
+  does. A server whose documents are sealed renders that way, since a picture shows what its document says (SEC-42).
+
+### Changed
+- The LaTeX container's typesetter keeps no pictures of its own: the service keeps them, when it may. Before, a
+  formula was kept twice, and the second copy did not follow the service's choice.
+
+## [0.3.0] - 2026-11-24
+
 ### Changed
 - `ToolRegistry` takes its settings as a mapping or as a function that returns one. A function is asked again on
   every use, and the tools found under a table that has changed are looked for again, so a setting changed while a
   server runs takes effect at once (CODE-55).
+
+### Added
+- `Plugin.cache_token()`: what a picture depends on besides its text, settings and tools; part of the key under which
+  `RenderService` keeps it. `LatexPlugin` gives the font catalogue's digest, so a formula is drawn again after a font
+  is replaced (CODE-54).
 
 ## [0.2.0] - 2026-11-17
 

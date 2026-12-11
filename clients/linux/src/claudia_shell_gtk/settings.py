@@ -83,7 +83,7 @@ def _update(path: Path | None, what: str, change: Callable[[dict[str, Any]], Non
 
 
 def load_shell_locale(path: Path | None = None) -> str | None:
-    """The locale last chosen from Config ▸ App Language, or ``None`` if nothing was ever chosen — in every such
+    """The locale last chosen from Preferences ▸ App Language, or ``None`` if nothing was ever chosen — in every such
     case the caller falls back to ``i18n.detect_system_locale``."""
     locale = _read(path).get("locale")
     return locale if isinstance(locale, str) and locale else None
@@ -92,6 +92,20 @@ def load_shell_locale(path: Path | None = None) -> str | None:
 def save_shell_locale(locale: str, path: Path | None = None) -> None:
     """Remember ``locale`` for next launch."""
     _update(path, "the chosen app language", lambda data: data.update(locale=locale))
+
+
+# ------------------------------------------------------------------------------------------------------ signing
+
+
+def load_signing_on(path: Path | None = None) -> bool:
+    """Whether the person turned signing on on this device (E2.14); off until she does, and off for anything else."""
+    signing = _read(path).get("signing")
+    return isinstance(signing, dict) and signing.get("on") is True
+
+
+def save_signing_on(on: bool, path: Path | None = None) -> None:
+    """Remember whether signing is on. The key itself is not here: it is in the secret storage (signing_store)."""
+    _update(path, "whether signing is on", lambda data: data.update(signing={"on": on}))
 
 
 # ------------------------------------------------------------------------------------------------------ servers

@@ -5,7 +5,8 @@ import json
 import pytest
 
 from claudia_computes import AddSheet, SetCells, WorkbookModel
-from claudia_core import Document, Import, MemoryStore, RedactionError, Revision
+from claudia_computes.testing import chart_definition
+from claudia_core import DefineAsset, Document, Import, MemoryStore, RedactionError, Revision
 
 SECRET = "IBAN DE89 3704 0044 0532 0130 00"
 
@@ -61,23 +62,21 @@ def corner(row: int, col: int) -> dict:
 
 
 def test_a_chart_keeps_what_it_reads_but_not_its_titles():
-    blank = WorkbookModel.blank_diagram(
-        {
-            "format": 1,
-            "id": "c1",
-            "kind": "bar",
-            "range": {"first": corner(0, 0), "last": corner(2, 1)},
-            "series_in": "columns",
-            "header_row": True,
-            "title": "Salaries 2026",
-            "x_title": "who",
-            "y_title": "how much",
-            "legend": True,
-            "gridlines": True,
-        }
+    said = chart_definition(
+        range={"first": corner(0, 0), "last": corner(2, 1)}, title="Salaries 2026", x_title="who", y_title="how much"
     )
-    assert (blank["title"], blank["x_title"], blank["y_title"]) == ("", "", "")
-    assert blank["range"]["last"]["row"] == 2
+    blank = WorkbookModel.blank_chart({**said, "format": 3, "id": "c1"})
+    (subplot,) = blank["subplots"]
+    assert blank["title"] == "" and subplot["axis_titles"] == {"x": "", "y": ""}
+    assert subplot["source"]["range"]["last"]["row"] == 2
+
+
+def test_a_redacted_chart_has_no_axis_titles_rather_than_automatic_ones():
+    """An automatic axis title would bring the header, which may be what is being blanked, back."""
+    said = chart_definition(range={"first": corner(0, 0), "last": corner(2, 1)})  # (automatic, as nothing is said)
+    command = DefineAsset("chart", {**said, "format": 3, "id": "c1"})
+    blank = command.redacted_in(WorkbookModel)
+    assert blank.data["subplots"][0]["axis_titles"] == {"x": "", "y": ""}
 
 
 def test_a_plan_names_the_places_that_change_now():

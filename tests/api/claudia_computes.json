@@ -1,28 +1,10 @@
 {
- "version": "0.11.0",
- "AddChart": {
-  "class": [
-   "Command"
-  ],
-  "init": "(id: 'str', name: 'str', spec_id: 'str', index: 'int | None' = None, legacy_names: 'bool' = False) -> None",
-  "methods": {
-   "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
-   "from_data": "(data, registry) -> 'AddChart'",
-   "redacted": "(self) -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
-   "stub": "(self) -> 'dict'",
-   "to_data": "(self) -> 'dict'"
-  },
-  "properties": [
-   "label",
-   "summary"
-  ]
- },
+ "version": "0.13.0",
  "AddObject": {
   "class": [
    "Command"
   ],
-  "init": "(body: 'ObjectBody', anchor: 'dict', at: 'int | None' = None, legacy_names: 'bool' = False) -> None",
+  "init": "(body: 'ObjectBody', anchor: 'dict', at: 'int | None' = None, members: 'tuple[dict, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'AddObject'",
@@ -46,6 +28,23 @@
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'AddSheet'",
+   "redacted": "(self) -> 'Command'",
+   "stub": "(self) -> 'dict'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
+ "AddSlide": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str', name: 'str', index: 'int | None' = None, description: 'str' = '') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'AddSlide'",
    "redacted": "(self) -> 'Command'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
@@ -79,7 +78,7 @@
   "class": [
    "Command"
   ],
-  "init": "(sheet: 'SheetId', row: 'int', col: 'int', value: 'Value') -> None",
+  "init": "(sheet: 'SheetId', row: 'int', col: 'int', value: 'Value | Matrix') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'ApplyCalculated'",
@@ -98,7 +97,7 @@
   "value": "('box', 'words')"
  },
  "CHART_KINDS": {
-  "value": "('bar',)"
+  "value": "('bar', 'heatmap', 'line', 'area', 'scatter', 'pie', 'histogram', 'box')"
  },
  "CellAnchor": {
   "class": [
@@ -162,6 +161,7 @@
    "replace": "(self, slot: 'str', layer: 'str', area: 'Area', pieces: 'Iterable[Piece]') -> 'None'",
    "restructure": "(self, edit: 'StructuralEdit') -> 'list[tuple[str, str, Piece]]'",
    "style_at": "(self, row: 'int', col: 'int', slot: 'str') -> 'tuple[str, str]'",
+   "styles_in": "(self, area: 'Area', slot: 'str') -> 'tuple[frozenset[str], Callable[[int, int], str]]'",
    "to_data": "(self) -> 'list[list]'",
    "uses": "(self) -> 'Counter[str]'"
   },
@@ -177,45 +177,51 @@
   },
   "properties": []
  },
- "Chart": {
+ "ChartDefinition": {
   "class": [
-   "object"
+   "Protocol"
   ],
-  "init": "(id: 'str', name: 'str', spec_id: 'str') -> None",
+  "init": "(*args, **kwargs)",
   "methods": {
-   "from_data": "(data: 'dict') -> 'Chart'",
    "to_data": "(self) -> 'dict'"
   },
-  "properties": []
+  "properties": [
+   "id"
+  ]
  },
  "ChartError": {
   "class": [
-   "ValueError"
+   "Refusal"
   ],
-  "init": "(...)",
+  "init": "(template: 'str', **params: 'object')",
   "methods": {},
   "properties": []
+ },
+ "ChartSource": {
+  "class": [
+   "object"
+  ],
+  "init": "(range: 'RangeRef | None' = None, named: 'str' = '', series_in: 'str' = 'columns', header_row: 'bool' = True) -> None",
+  "methods": {
+   "from_data": "(data: 'object') -> 'ChartSource'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "gone"
+  ]
  },
  "ChartSpec": {
   "class": [
    "object"
   ],
-  "init": "(id: 'str', kind: 'str', range: 'RangeRef | None' = None, source: 'str' = '', source_scope: 'SheetId | None' = None, series_in: 'str' = 'columns', header_row: 'bool' = True, title: 'str' = '', x_title: 'str' = '', y_title: 'str' = '', legend: 'bool' = True, gridlines: 'bool' = True) -> None",
+  "init": "(id: 'str', subplots: 'tuple[Subplot, ...]', title: 'str' = '', legend: 'bool' = True) -> None",
   "methods": {
    "from_data": "(data: 'object') -> 'ChartSpec'",
    "to_data": "(self) -> 'dict'"
   },
-  "properties": []
- },
- "ChartsChanged": {
-  "class": [
-   "object"
-  ],
-  "init": "() -> None",
-  "methods": {
-   "to_data": "(self) -> 'dict'"
-  },
-  "properties": []
+  "properties": [
+   "subplot"
+  ]
  },
  "Content": {
   "value": "<Union>"
@@ -281,18 +287,6 @@
    "summary"
   ]
  },
- "DiagramDefinition": {
-  "class": [
-   "Protocol"
-  ],
-  "init": "(*args, **kwargs)",
-  "methods": {
-   "to_data": "(self) -> 'dict'"
-  },
-  "properties": [
-   "id"
-  ]
- },
  "FunctionHelp": {
   "class": [
    "object"
@@ -341,7 +335,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', anchor: 'dict', at: 'int | None' = None) -> None",
+  "init": "(id: 'str', anchor: 'dict', at: 'int | None' = None, refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'MoveObject'",
@@ -359,10 +353,12 @@
   "class": [
    "object"
   ],
-  "init": "(name: 'str', scope: 'SheetId | None', range: 'RangeRef | None' = None, header: 'bool' = False, grows: 'bool' = False, purpose: 'str' = 'data', column_purposes: 'tuple[tuple[int, str], ...]' = (), anchor: 'Anchor | None' = None, id: 'str' = '') -> None",
+  "init": "(name: 'str', scope: 'SheetId | None', range: 'RangeRef | None' = None, header: 'bool' = False, grows: 'bool' = False, purpose: 'str' = 'data', column_purposes: 'tuple[tuple[int, str], ...]' = (), anchor: 'Anchor | None' = None, id: 'str' = '', columns: 'tuple[str, ...]' = (), next_column: 'int' = 1) -> None",
   "methods": {
    "from_data": "(data: 'dict') -> 'NamedRange'",
+   "moved": "(self, area: 'RangeRef', edit: 'StructuralEdit') -> 'NamedRange'",
    "purpose_of": "(self, offset: 'int') -> 'str'",
+   "taking_over": "(self, old: 'NamedRange') -> 'NamedRange'",
    "to_data": "(self) -> 'dict'",
    "with_range": "(self, area: 'RangeRef') -> 'NamedRange'"
   },
@@ -425,7 +421,7 @@
   "properties": []
  },
  "OBJECT_KINDS": {
-  "value": "('text', 'shape', 'image', 'diagram', 'container', 'table')"
+  "value": "('text', 'shape', 'image', 'chart', 'container', 'table', 'group')"
  },
  "ObjectBody": {
   "class": [
@@ -434,12 +430,11 @@
   "init": "(id: 'str', kind: 'str', w: 'int', h: 'int', style: 'str', paragraph: 'Paragraph | None' = None, ref: 'str | None' = None, imported: 'ImageImport | None' = None, rotation: 'int' = 0, snap: 'bool' = True, description: 'str' = '', decorative: 'bool' = False, name: 'str' = '') -> None",
   "methods": {
    "from_data": "(data: 'dict') -> 'ObjectBody'",
-   "to_data": "(self) -> 'dict'",
-   "to_data_for": "(self, viewer: 'str') -> 'dict'"
+   "to_data": "(self) -> 'dict'"
   },
   "properties": [
+   "chart",
    "container",
-   "diagram",
    "image",
    "shape",
    "table"
@@ -462,10 +457,9 @@
   "class": [
    "object"
   ],
-  "init": "(holder: 'str', changed: 'tuple[VisualObject, ...]', removed: 'tuple[str, ...]', order: 'tuple[str, ...]') -> None",
+  "init": "(holder: 'str', changed: 'tuple[VisualObject, ...]', removed: 'tuple[str, ...]', order: 'tuple[str, ...]', layer: 'str') -> None",
   "methods": {
-   "to_data": "(self) -> 'dict'",
-   "to_data_for": "(self, viewer: 'str') -> 'dict'"
+   "to_data": "(self) -> 'dict'"
   },
   "properties": []
  },
@@ -496,16 +490,18 @@
   "class": [
    "object"
   ],
-  "init": "(id: 'str', style: 'str', text: 'str' = '', runs: 'tuple[Run, ...]' = <factory>, item: 'ListItem | None' = None, generated: 'Generated | None' = None, fields: 'tuple[Field, ...]' = ()) -> None",
+  "init": "(id: 'str', style: 'str', text: 'str' = '', runs: 'tuple[Run, ...]' = <factory>, item: 'ListItem | None' = None, generated: 'Generated | None' = None, fields: 'tuple[Field, ...]' = (), language: 'str | None' = None) -> None",
   "methods": {
    "check": "(self) -> 'None'",
    "cut": "(self, start: 'int', end: 'int') -> 'tuple[Paragraph, str, list[Run], tuple[Field, ...]]'",
    "from_data": "(data: 'dict') -> 'Paragraph'",
+   "language_at": "(self, offset: 'int') -> 'str | None'",
    "to_data": "(self) -> 'dict'",
    "typed": "(self, offset: 'int', text: 'str', runs: 'Iterable[Run]', fields: 'tuple[Field, ...]' = ()) -> 'Paragraph'",
    "with_fields": "(self, fields: 'tuple[Field, ...]') -> 'Paragraph'",
    "with_generated": "(self, generated: 'Generated | None') -> 'Paragraph'",
    "with_item": "(self, item: 'ListItem | None') -> 'Paragraph'",
+   "with_language": "(self, language: 'str | None') -> 'Paragraph'",
    "with_style": "(self, style: 'str') -> 'Paragraph'",
    "with_text": "(self, text: 'str', runs: 'Iterable[Run]') -> 'Paragraph'",
    "written_by": "(self, author: 'str | None', via: 'str | None' = None) -> 'Paragraph'"
@@ -536,9 +532,9 @@
  },
  "PivotError": {
   "class": [
-   "ValueError"
+   "Refusal"
   ],
-  "init": "(...)",
+  "init": "(template: 'str', **params: 'object')",
   "methods": {},
   "properties": []
  },
@@ -625,9 +621,9 @@
  },
  "PrintSetupError": {
   "class": [
-   "ValueError"
+   "Refusal"
   ],
-  "init": "(...)",
+  "init": "(template: 'str', **params: 'object')",
   "methods": {},
   "properties": []
  },
@@ -667,22 +663,6 @@
   "init": "(...)",
   "methods": {},
   "properties": []
- },
- "RemoveChart": {
-  "class": [
-   "Command"
-  ],
-  "init": "(id: 'str') -> None",
-  "methods": {
-   "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
-   "from_data": "(data, registry) -> 'RemoveChart'",
-   "redacted": "(self) -> 'Command'",
-   "to_data": "(self) -> 'dict'"
-  },
-  "properties": [
-   "label",
-   "summary"
-  ]
  },
  "RemoveName": {
   "class": [
@@ -728,6 +708,23 @@
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'RemoveSheet'",
+   "redacted": "(self) -> 'Command'",
+   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
+ "RemoveSlide": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'RemoveSlide'",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'"
   },
@@ -788,7 +785,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', anchor: 'dict', w: 'int', h: 'int') -> None",
+  "init": "(id: 'str', anchor: 'dict', w: 'int', h: 'int', refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ResizeObject'",
@@ -800,6 +797,23 @@
   "properties": [
    "label",
    "summary"
+  ]
+ },
+ "RestoreCharts": {
+  "class": [
+   "Command"
+  ],
+  "init": "(entries: 'tuple[ChartReads, ...]') -> None",
+  "methods": {
+   "after": "(back: 'StructuralEdit', charts: 'Iterable[ChartSpec]', model: 'WorkbookModel') -> 'RestoreCharts'",
+   "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'RestoreCharts'",
+   "redacted": "(self) -> 'Command'",
+   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label"
   ]
  },
  "RestoreNames": {
@@ -822,7 +836,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', rotation: 'int', anchor: 'dict | None' = None) -> None",
+  "init": "(id: 'str', rotation: 'int', anchor: 'dict | None' = None, refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RotateObject'",
@@ -840,8 +854,10 @@
   "class": [
    "object"
   ],
-  "init": "(length: 'int', author: 'str | None', via: 'str | None' = None) -> None",
-  "methods": {},
+  "init": "(length: 'int', author: 'str | None', via: 'str | None' = None, language: 'str | None' = None) -> None",
+  "methods": {
+   "same_kind": "(self, other: 'Run') -> 'bool'"
+  },
   "properties": []
  },
  "SetCellStyle": {
@@ -1047,6 +1063,7 @@
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'Structure'",
+   "moved_asset": "(self, kind: 'str', data: 'dict') -> 'dict | None'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model) -> 'tuple[CellRegion, ...]'",
    "shifted_by": "(self, other: 'Command') -> 'Command | None'",
@@ -1057,11 +1074,43 @@
    "summary"
   ]
  },
+ "Subplot": {
+  "class": [
+   "object"
+  ],
+  "init": "(source: 'ChartSource', kind: 'str' = 'bar', options: 'Mapping[str, OptionValue]' = <factory>, axis_titles: 'Mapping[str, str | None]' = <factory>, channels: 'Mapping[str, tuple[Pointer | None, ...]]' = <factory>) -> None",
+  "methods": {
+   "from_data": "(data: 'object') -> 'Subplot'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
  "Swing": {
   "class": [
    "object"
   ],
   "init": "(input: 'int', low: 'float', high: 'float', low_choice: 'int', high_choice: 'int') -> None",
+  "methods": {
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
+ "Tab": {
+  "class": [
+   "object"
+  ],
+  "init": "(kind: \"Literal['sheet', 'slide']\", id: 'str') -> None",
+  "methods": {
+   "from_data": "(data: 'dict') -> 'Tab'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
+ "TabsChanged": {
+  "class": [
+   "object"
+  ],
+  "init": "() -> None",
   "methods": {
    "to_data": "(self) -> 'dict'"
   },
@@ -1095,7 +1144,6 @@
   "methods": {
    "from_data": "(data: 'dict', read_anchor: 'ReadAnchor[A]') -> 'VisualObject[A]'",
    "to_data": "(self) -> 'dict'",
-   "to_data_for": "(self, viewer: 'str') -> 'dict'",
    "with_body": "(self, **changes: 'Any') -> 'Self'"
   },
   "properties": [
@@ -1110,20 +1158,23 @@
   ],
   "init": "(functions: 'FunctionRegistry | None' = None, styles: 'StyleBook | None' = None, palette: 'Palette | None' = None)",
   "methods": {
-   "add_chart": "(self, chart: 'Chart', index: 'int | None') -> 'None'",
    "add_sheet": "(self, sheet: 'Sheet', index: 'int | None') -> 'None'",
-   "anchor_from_data": "(self, data: 'dict') -> 'CellAnchor'",
+   "add_slide": "(self, slide: 'Slide', index: 'int | None') -> 'None'",
+   "anchor_from_data": "(self, data: 'dict') -> 'CellAnchor | SlideAnchor'",
    "blank": "(self, parts: 'frozenset[str] | None') -> 'None'",
-   "blank_diagram": "(definition: 'dict') -> 'dict'",
-   "chart": "(self, chart_id: 'str') -> 'Chart'",
-   "chart_cells": "(self, diagram_id: 'str') -> 'tuple[RangeRef, bool] | None'",
-   "chart_figure": "(self, diagram_id: 'str') -> 'dict'",
+   "blank_chart": "(definition: 'dict') -> 'dict'",
+   "calculate_loaded": "(self) -> 'None'",
+   "chart_columns": "(self, source: 'ChartSource', symbols: 'Symbols' = Symbols(decimal='.', group=',', months=('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'), months_short=('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'), days=('Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'), days_short=('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'), short_date='m/d/yyyy')) -> 'Columns | Problem'",
+   "chart_drawing": "(self, chart_id: 'str', reader: 'Reader' = Reader(symbols=Symbols(decimal='.', group=',', months=('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'), months_short=('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'), days=('Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'), days_short=('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'), short_date='m/d/yyyy'), translate=<class 'str'>)) -> 'Drawing'",
+   "chart_figure": "(self, chart_id: 'str', reader: 'Reader' = Reader(symbols=Symbols(decimal='.', group=',', months=('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'), months_short=('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'), days=('Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'), days_short=('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'), short_date='m/d/yyyy'), translate=<class 'str'>)) -> 'dict'",
+   "chart_from_data": "(self, data: 'dict') -> 'ChartSpec'",
    "charts_reading": "(self, sheet_id: 'SheetId') -> 'list[str]'",
-   "check_anchor": "(self, anchor: 'CellAnchor', body: 'ObjectBody') -> 'None'",
+   "check_anchor": "(self, anchor: 'CellAnchor | SlideAnchor', body: 'ObjectBody') -> 'None'",
    "check_name": "(self, named: 'NamedRange', *, shared: 'bool' = True) -> 'None'",
+   "check_new_tab": "(self, tab_id: 'str', index: 'int | None') -> 'None'",
    "check_writable": "(self, sheet: 'Sheet', positions) -> 'None'",
    "columns_of": "(self, named: 'NamedRange', sample: 'int' = 2000) -> 'list[tuple[str, str]]'",
-   "diagram_from_data": "(self, data: 'dict') -> 'ChartSpec'",
+   "draft_drawing": "(self, definition: 'dict', reader: 'Reader' = Reader(symbols=Symbols(decimal='.', group=',', months=('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'), months_short=('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'), days=('Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'), days_short=('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'), short_date='m/d/yyyy'), translate=<class 'str'>)) -> 'Drawing'",
    "drop_sheet": "(self, sheet_id: 'SheetId') -> 'tuple[dict[SheetId, Cells], NameRestores]'",
    "empty": "() -> 'Self'",
    "get": "(self, sheet_id: 'SheetId', row: 'int', col: 'int') -> 'Content'",
@@ -1132,38 +1183,46 @@
    "header_texts": "(self, region: 'Rect') -> 'list[str]'",
    "holders": "(self) -> 'list[str]'",
    "load_state": "(self, state: 'dict') -> 'None'",
+   "may_change_holder": "(self, obj: 'VisualObject[CellAnchor | SlideAnchor]', new: 'CellAnchor | SlideAnchor') -> 'bool'",
    "name_with_id": "(self, thing_id: 'str') -> 'NamedRange | None'",
    "named_things": "(self)",
    "outcome_table": "(self, sheet_id: 'SheetId', row: 'int', col: 'int', *, combine: 'str' = 'all') -> 'OutcomeTable | None'",
+   "pivots_on": "(self, sheet_id: 'SheetId') -> 'list[PivotEntry]'",
    "put_names": "(self, entries: 'Sequence[tuple[NameKey, NamedRange | None]]') -> 'NameRestores'",
    "put_pivot": "(self, name: 'str', entry: 'PivotEntry | None') -> 'PivotEntry | None'",
    "query": "(self, text: 'str', home: 'SheetId', parameters: 'Sequence[object]' = ()) -> 'Table'",
    "region_from_data": "(self, data: 'dict') -> 'Region'",
    "region_of": "(self, named: 'NamedRange') -> 'Rect | None'",
-   "remove_chart": "(self, chart_id: 'str') -> 'None'",
+   "rehang_object": "(self, obj: 'VisualObject[CellAnchor | SlideAnchor]', at: 'int | None' = None) -> 'int'",
+   "remove_slide": "(self, slide_id: 'str') -> 'tuple[Slide, int]'",
    "rename_command": "(self, thing_id: 'str', name: 'str')",
    "rename_name": "(self, scope: 'SheetId | None', old: 'str', new: 'str', *, shared: 'bool' = True) -> 'dict[SheetId, Cells]'",
    "rename_sheet": "(self, sheet_id: 'SheetId', name: 'str') -> 'tuple[str, dict[SheetId, Cells]]'",
    "rename_thing": "(self, ctx, thing_id: 'str', name: 'str')",
    "requirements": "(self) -> 'Requirements'",
    "restore": "(state: 'dict') -> 'Self'",
-   "restructure": "(self, edit: 'StructuralEdit') -> 'tuple[Cells, dict[SheetId, Cells], tuple[tuple[int, float], ...], list[tuple[str, str, Piece]], NameRestores]'",
+   "restructure": "(self, edit: 'StructuralEdit') -> 'Restructured'",
    "restyle_users": "(self, old: 'str', new: 'str') -> 'list[Command]'",
+   "room_for_new_object": "(self, anchor: 'CellAnchor | SlideAnchor | None') -> 'int | None'",
    "serialize": "(self) -> 'dict'",
    "set_thing_description": "(self, thing_id: 'str', description: 'str') -> 'str'",
    "set_thing_name": "(self, thing_id: 'str', name: 'str') -> 'str'",
    "settle": "(self, ctx) -> 'None'",
-   "setup_commands": "(language: 'str | None') -> 'tuple[Command, ...]'",
+   "setup_commands": "(language: 'str | None', *, translate: 'Callable[[str], str] | None' = None) -> 'tuple[Command, ...]'",
    "sheet": "(self, sheet_id: 'SheetId') -> 'Sheet'",
    "sheet_id_of": "(self, name: 'str') -> 'SheetId | None'",
    "sheet_name_of": "(self, sheet_id: 'SheetId') -> 'str | None'",
    "sheet_print_of": "(self, target: 'str') -> 'SheetPrintSetup'",
+   "slide_ids": "(self) -> 'list[str]'",
+   "slots_taking": "(style: 'StyleDef') -> 'tuple[str, ...]'",
    "store": "(self, sheet: 'Sheet', row: 'int', col: 'int', content: 'Content') -> 'Content'",
    "style_in_use": "(self, style_id: 'str') -> 'bool'",
+   "style_named_at": "(self, sheet_id: 'str', row: 'int', col: 'int') -> 'StyleDef | None'",
+   "tab_index": "(self, tab_id: 'str') -> 'int'",
    "thing_description": "(self, thing_id: 'str') -> 'str'",
    "thing_name": "(self, thing_id: 'str') -> 'str'",
    "trace": "(self, sheet_id: 'SheetId', row: 'int', col: 'int', *, reach: 'str' = 'group', window: 'Window | None' = None) -> 'Trace'",
-   "users_of": "(self, kind: 'AssetKind', asset_id: 'str') -> 'list[str]'",
+   "turned_anchor": "(self, obj: 'VisualObject[CellAnchor | SlideAnchor]', rotation: 'int') -> 'CellAnchor | SlideAnchor'",
    "value": "(self, sheet_id: 'SheetId', row: 'int', col: 'int') -> 'Value'"
   },
   "properties": []

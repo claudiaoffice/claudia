@@ -4,7 +4,7 @@
 
 What the unit tests prove is that the files follow the rules this code knows. This asks a program that is not this
 code. For every enabled odt, odp and ods entry of the test-document library it makes the edit the entry's
-``spec.py`` makes, and for a model with every style and a suggestion, a deck with a text box and the three shapes and
+``spec.py`` makes, and for a model with every style and a proposal, a deck with a text box and the three shapes and
 a workbook with formulas it makes a new file; then it has ``soffice --headless`` convert the source, the edited file
 and the new file -- an odt to plain text, an odp to a PowerPoint file, whose shapes and words are then listed, an ods
 to an Excel file whose cells are then read -- and checks that
@@ -137,8 +137,8 @@ def texts_of(fmt: str, model) -> list[str]:
         return [paragraph.text for paragraph in model.paragraphs if paragraph.text.strip()]
     return [
         o.body.paragraph.text
-        for slide in model.slides
-        for o in model.objects_on(slide)
+        for slide in model.order
+        for o in model.painting_order(slide)  # as the file lists them, back to front
         if o.body.paragraph is not None and o.body.paragraph.text.strip()
     ]
 
@@ -168,10 +168,10 @@ def library_cases() -> list[tuple[str, str, bytes, bytes, object]]:
 
 
 def new_file() -> tuple[bytes, list[str]]:
-    """A file made from a model: every style, white space, a suggestion."""
+    """A file made from a model: every style, white space, a proposal."""
     from claudia_composes_io import odt_to_text, text_to_odt
 
-    from claudia_composes import Paragraph, Suggestion, TextModel, TextRange
+    from claudia_composes import Paragraph, Proposal, TextModel, TextRange
 
     model = TextModel(
         [
@@ -182,7 +182,7 @@ def new_file() -> tuple[bytes, list[str]]:
             Paragraph("b5", "quote", "Words of someone else"),
         ]
     )
-    model.suggestions["s1"] = Suggestion("s1", "Claudia AI", TextRange("b4", 14, 22), "rejected", "approved", "tone")
+    model.proposals["s1"] = Proposal("s1", "Claudia AI", TextRange("b4", 14, 22), "rejected", "approved", "tone")
     data = text_to_odt(model)
     return data, [paragraph.text for paragraph in odt_to_text(data).paragraphs]
 
@@ -193,7 +193,7 @@ def new_deck() -> tuple[bytes, list[str]]:
 
     from claudia_core import ObjectBody, VisualObject, paragraph_for
     from claudia_creates import ShapeLibrary, SlideAnchor, SlideModel
-    from claudia_server.creates import PARAGRAPH_STYLE_OF_KIND, STYLE_OF_KIND
+    from claudia_server.apps.creates.methods import PARAGRAPH_STYLE_OF_KIND, STYLE_OF_KIND
 
     def put(model, object_id, slide, kind, x, y, w, h, text="", shape=None):
         # The styles the server gives a new object (D304, D310): its container's and its words' are two slots, so a
@@ -283,11 +283,22 @@ def new_pivot_workbook() -> tuple[bytes, object]:
     return data, ods_to_workbook(data)
 
 
+def version(program: str) -> str:
+    """What ``program --version`` says it is, so a distribution update of LibreOffice shows in the log (PROC-22)."""
+    try:
+        done = subprocess.run([program, "--version"], capture_output=True, text=True, timeout=60, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        done = None
+    said = done.stdout.strip().splitlines()[0] if done and done.returncode == 0 and done.stdout.strip() else ""
+    return said or "LibreOffice (it did not say its version)"
+
+
 def main() -> int:
     program = soffice()
     if program is None:
         print("skipped: soffice (LibreOffice) is not installed; nothing was checked")
         return 0
+    print(f"checking with {version(program)}")
     library = library_cases()
     cases = [(name, fmt, edited, shown) for name, fmt, _, edited, shown in library]
     cases += [(f"{name} (source)", fmt, source, [] if fmt != "ods" else None) for name, fmt, source, _, _ in library]

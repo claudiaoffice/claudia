@@ -13,8 +13,11 @@ belong to it.
 WebSocket handshake: the client connects, then sends ``hello`` as its first frame (credentials travel in a frame, not in
 the URL, so they do not end up in logs):
 
-    {"id": 1, "method": "hello", "params": {"user": "ann", "password": "...", "create": false, "locale": "de"}}
+    {"id": 1, "method": "hello",
+     "params": {"user": "ann", "password": "...", "create": false, "locale": "de", "protocol": 3}}
 
+``protocol`` is required: the version of the protocol the client speaks. A hello without it, or with one the server does
+not support, is refused with the close code 4426 before the password is looked at (D2162, D2163).
 ``locale`` is optional and always the client's own setting (E5.7, D31): there is no account profile to keep it on
 (a document's users are scoped to that document, D35), so the client sends whatever it is showing itself with —
 usually the OS or browser locale, or whatever the person picked in their own client. Anything that is not a short
@@ -30,7 +33,9 @@ document that does not exist are the same answer. Failures to get that far close
 request, 4401 unauthorized, 4404 no such document, 4408 no hello in time, 4403 foreign origin or host, 4429 too many
 failed tries (the error carries ``retry_after``, the seconds to wait; nothing is locked), 4423 the
 document is sealed (nobody who holds all its keys has opened it since the server started: a viewer tries again later),
-1013 too many connections, too many people waiting to be let in, a full server or a client that is too slow.
+1013 too many connections, too many people waiting to be let in, a full server or a client that is too slow, 4512 the
+document's process died (a window open on it gets the same: the apps connect again, D1886), 4513 the document is held
+closed after its process died too often, until an administrator opens it again.
 
 A person who has lost their password sends ``"recovery_key": "<key>"`` with their ``user`` and a *new* ``password`` (and
 no ``create``): if the key is the document's, they get that password, keep their role (somebody new becomes an owner)
@@ -57,12 +62,11 @@ behind the password hashing without end and anybody can fill the disk with docum
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import hmac
 import json
 import logging
 import math
-from collections.abc import Callable, Iterable
+from collections.abc import Awaitable, Callable, Coroutine, Iterable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -72,29 +76,45 @@ from fastapi import FastAPI, HTTPException, Request, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import Response
 from starlette.staticfiles import StaticFiles
 from starlette.websockets import WebSocketDisconnect
 
-from claudia_core import Import, LanguageError, Setup, normalize_language
 from claudia_document_file import clean_details, is_uid
 from claudia_fonts import DEFAULT_SUBSTITUTIONS
 
 from ._version import __version__
 from .admin_api import AdminContext, admin_router
-from .auth import Account, AuthRefused, Credentials, RecoverableDirectory, UserDirectory
+from .admin_fonts import ServerFonts
+from .app_host import AppHost, Entered, Guards, Hello, greeting
+from .auth import Account, AuthRefused, Credentials, UserDirectory
 from .client_address import ClientAddress
+from .font_getting import FontGetter
 from .fonts import FontService, font_router
-from .formats import CLAUDIA, CLAUDIA_EXPORT, import_state
+from .formats import CLAUDIA
 from .hosts import AllowedHosts, HostGuard
-from .hub import Hub, HubError, same_document_message
+from .http_refusal import install as install_refusals
+from .hub import SERVER_FONTS_CHANGED, Hub, HubError, same_document_message
 from .hyphenation import HyphenationService, hyphenation_router
-from .i18n import localized, msg
+from .i18n import Message, localized, message_of, msg
 from .idle import IdleMiddleware, IdleWatch
+from .languages import LanguageService, languages_router
 from .login_throttle import LoginThrottle
-from .protocol import DEFAULT_LOCALE, RequestError, normalize_locale, parse_request
+from .owner_proof import owner_router
+from .protocol import (
+    DEFAULT_LOCALE,
+    HELD_CLOSE,
+    RESTARTED_CLOSE,
+    SUPPORTED_PROTOCOLS,
+    RequestError,
+    normalize_locale,
+    parse_request,
+)
 from .security_headers import SecurityHeaders, WebScriptHashes
-from .suite import Module, Suite
-from .thing_names import naming_steps
+from .suite import Suite
+from .template_library import TemplateLibrary
+from .template_routes import template_router
 from .throttle import Throttle
 from .uploads import Upload, UploadDesk, UploadRefused, file_name, read_body
 
@@ -104,7 +124,17 @@ OUTGOING_QUEUE = 1000  # frames waiting for a slow client before it is dropped
 DEFAULT_MAX_WAITING = 256  # connections that have not been let in yet, all together ...
 DEFAULT_MAX_WAITING_PER_ADDRESS = 64  # ... and from one address (a whole school may sit behind one)
 MIN_ACCESS_SECRET = 16
-_CLOSE = {"not_found": 4404, "bad_request": 4400, "unavailable": 1013, "internal": 1011, "sealed": 4423}
+CLOSE_TRY_LATER = 1013
+"""Too many connections or waiting people, a full server or a client too slow for its frames: final for the apps."""
+_CLOSE = {
+    "not_found": 4404,
+    "bad_request": 4400,
+    "unavailable": CLOSE_TRY_LATER,
+    "internal": 1011,
+    "sealed": 4423,
+    "restarted": RESTARTED_CLOSE,
+    "held": HELD_CLOSE,
+}
 
 
 _REVALIDATE = "no-cache"
@@ -167,10 +197,13 @@ a document here.</p>
 <h2>Use it from the desktop app</h2>
 <p>Connect to this address (HOST:PORT is what your browser's address bar shows) and give the document, your name and
 your password.</p>
-<p><a href="/api/health">/api/health</a> &middot; <a href="/api/swagger">API description</a></p>
+<p><a href="/api/health">/api/health</a><!--more-links--></p>
 </body></html>
 """
 
+
+API_DOCS = "/api/swagger"
+"""Where the interactive API description is served, with ``api_docs`` only (SEC-14)."""
 
 LOOPBACK_CLIENTS = frozenset({"127.0.0.1", "::1"})
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "[::1]"})
@@ -240,7 +273,8 @@ class Gateway:
     Nobody costs the server anything before they are let in beyond a place in the queue: at most ``max_waiting``
     connections (``max_waiting_per_address`` from one address) wait to be let in, and the others are turned away with
     1013 (SEC-02). With an ``access_secret`` only those who know it can make documents. It has at least
-    ``MIN_ACCESS_SECRET`` characters, because it is the only thing between the network and the disk."""
+    ``MIN_ACCESS_SECRET`` characters, because it is the only thing between the network and the disk. Without
+    ``list_documents`` the names of the documents are kept from those who are not of them (SEC-40)."""
 
     def __init__(
         self,
@@ -253,32 +287,20 @@ class Gateway:
         max_waiting_per_address: int = DEFAULT_MAX_WAITING_PER_ADDRESS,
         proxy_hops: int = 0,
         login_throttle: LoginThrottle | None = None,
+        list_documents: bool = True,
     ):
         if access_secret is not None and len(access_secret) < MIN_ACCESS_SECRET:
-            raise ValueError(f"the access secret needs at least {MIN_ACCESS_SECRET} characters")
+            raise ValueError(msg("the access secret needs at least {count} characters", count=MIN_ACCESS_SECRET))
         self.suite = suite
         self.allowed = allowed
         self.uploads = UploadDesk()  # files brought to become documents (D440)
         self._secret = None if access_secret is None else access_secret.encode()
-        self._creating = asyncio.Lock()  # one new document at a time: the first person to ask becomes its owner
-        self._hashing = asyncio.Semaphore(max_hashing)
+        # what the logins of every app share: the cap on hashing (SEC-03), one new document at a time, the uploads
+        self._guards = Guards(asyncio.Semaphore(max_hashing), asyncio.Lock(), self.uploads.take)
         self._waiting = _Waiting(max_waiting, max_waiting_per_address)
         self.client_address = ClientAddress(proxy_hops)  # who a connection is, behind a proxy too (D1275)
         self.login_throttle = login_throttle or LoginThrottle()  # failed logins wait longer each time (D1266)
-
-    async def prepare(self, connection, raw: str | bytes) -> None:
-        """Do the slow hashing a request frame needs before ``connection.handle`` runs it (SEC-21).
-
-        In a thread, behind the same cap as the logins (SEC-03): the event loop, and so every other window, goes on.
-        Whatever goes wrong here is left to ``handle``, which hashes for itself and says what is wrong."""
-        work = connection.hashing_for(raw)
-        if work is None:
-            return
-        try:
-            async with self._hashing:
-                await asyncio.to_thread(work)
-        except Exception:
-            log.debug("could not hash ahead", exc_info=True)
+        self.list_documents = list_documents
 
     def accepts_secret(self, candidate: object) -> bool:
         """Did the person give the server's access secret? Always ``True`` for a server that has none."""
@@ -293,14 +315,10 @@ class Gateway:
         anyone may then make documents or read the list. Takes effect for the next request; nobody already let in
         is affected. ``ValueError`` for a secret shorter than ``MIN_ACCESS_SECRET``."""
         if access_secret is not None and len(access_secret) < MIN_ACCESS_SECRET:
-            raise ValueError(f"the access secret needs at least {MIN_ACCESS_SECRET} characters")
+            raise ValueError(msg("the access secret needs at least {count} characters", count=MIN_ACCESS_SECRET))
         self._secret = None if access_secret is None else access_secret.encode()
 
-    async def _verify(self, module: Module, doc_id: str, credentials: Credentials) -> Account | None:
-        async with self._hashing:
-            return await asyncio.to_thread(module.directory.verify, doc_id, credentials)
-
-    def module_for(self, doc_id: str, app: str | None, asked_app: object = None) -> Module:
+    def module_for(self, doc_id: str, app: str | None, asked_app: object = None) -> AppHost:
         """The module a connection to ``doc_id`` is for (D431). With ``app`` (from the address) that app's, and
         ``HubError('not_found')`` if the server does not host it. Without it (the old address): the first module that
         has the document, else the one ``asked_app`` (``hello.app``) names, else the first."""
@@ -322,50 +340,8 @@ class Gateway:
         app of the document (default: as for the old address, see :meth:`module_for`).
 
         ``HubError('unavailable')`` if the server already holds as many documents as it may."""
-        return (await self._admit(self.module_for(doc_id, app), doc_id, credentials, create, access))[0]
-
-    async def _admit(
-        self, module: Module, doc_id: str, credentials: Credentials, create: bool, access: object
-    ) -> tuple[Account | None, bool]:
-        """As :meth:`admit`, and whether the document was just made."""
-        hub, directory = module.hub, module.directory
-        if hub.exists(doc_id):
-            return await self._verify(module, doc_id, credentials), False
-        if not (create and hub.allow_create and self.accepts_secret(access)):
-            await self._verify(module, doc_id, credentials)  # the same work as for a document that exists (SEC-04) ...
-            return None, False  # ... and the same answer
-        async with self._creating:
-            if hub.exists(doc_id):  # somebody was faster
-                return await self._verify(module, doc_id, credentials), False
-            if not (isinstance(credentials.user, str) and isinstance(credentials.password, str)):
-                return None, False
-            await hub.ensure_room()  # before any hashing or disk: a refused document costs nothing
-            # The same work as for a document that exists (SEC-04). It usually finds nobody, but not always: the user
-            # directory is kept apart from the documents, so a creation that died between the two can leave this
-            # person's account behind without a document. They then get that account back, not a second owner.
-            if (reserved := await self._verify(module, doc_id, credentials)) is not None:
-                return reserved, False
-            async with self._hashing:
-                account = await asyncio.to_thread(
-                    directory.add_user, doc_id, credentials.user, credentials.password, "owner"
-                )
-            try:
-                await hub.open(doc_id, create=True)
-            except BaseException:
-                directory.remove_user(doc_id, credentials.user)
-                raise
-            return account, True
-
-    async def _recover(self, module: Module, doc_id: str, params: dict) -> Account | None:
-        """The account of a person who came in with a recovery key and chose a new password (they are logged in)."""
-        key, user, password = params.get("recovery_key"), params.get("user"), params.get("password")
-        if not (isinstance(key, str) and isinstance(user, str) and isinstance(password, str)):
-            raise HubError("bad_request", msg("a recovery key, a name and a new password are needed"))
-        directory = module.directory
-        if not isinstance(directory, RecoverableDirectory):
-            raise HubError("unavailable", msg("this server does not keep recovery keys"))
-        async with self._hashing:
-            return await asyncio.to_thread(directory.recover, doc_id, key, user, password)
+        module = self.module_for(doc_id, app)
+        return (await module.admit(doc_id, credentials, create, self.accepts_secret(access), self._guards))[0]
 
     async def serve(self, websocket: WebSocket, doc_id: str, app: str | None = None) -> None:
         """One connection from the handshake to its end; ``app`` is the app the address names (``None``: the old
@@ -376,7 +352,7 @@ class Gateway:
         address = self.client_address.of(websocket)
         if not self._waiting.enter(address):  # taken before the accept, so a client that was let on has its place
             await websocket.accept()  # (a refusal before the accept carries no close code)
-            await websocket.close(code=1013)
+            await websocket.close(code=CLOSE_TRY_LATER)
             return
         try:
             await websocket.accept()
@@ -384,17 +360,8 @@ class Gateway:
         finally:
             self._waiting.leave(address)
         if admitted is not None:
-            request_id, account, document, created, locale, imported = admitted
-            await _Live(
-                websocket,
-                document,
-                account,
-                request_id,
-                created=created,
-                locale=locale,
-                imported=imported,
-                prepare=self.prepare,
-            ).run()
+            request_id, entered, locale = admitted
+            await _Live(websocket, entered, request_id, locale=locale).run()
 
     # -- a document made from a file (D438, D440) ------------------------------------------------------------------
     def _upload_for(self, params: dict) -> Upload | None:
@@ -421,49 +388,7 @@ class Gateway:
         try:
             return clean_details(description, tags)
         except ValueError as error:
-            raise HubError("bad_request", str(error)) from error
-
-    async def _read_upload(
-        self, module: Module, doc_id: str, upload: Upload, locale: str
-    ) -> tuple[Upload, dict, list[dict]]:
-        """The state the import makes, read in the worker pool before anything is created (D436): a file that cannot
-        be read costs nobody a half-made document. Its things are named in ``locale``, the language of the importer."""
-        if module.app != upload.app:
-            raise HubError(
-                "bad_request", msg("{name} cannot become a document of {app}", name=upload.name, app=module.app)
-            )
-        if module.hub.exists(doc_id):
-            raise HubError("bad_request", msg("{id} is here already: give the new document another name", id=doc_id))
-        try:
-            state, losses = await module.hub.workers.submit(
-                import_state, upload.fmt, upload.data, locale, state_schema=module.hub.state_schema
-            )
-        except Exception as exc:  # noqa: BLE001 - whatever a reader raises, the file is not one it can read
-            log.info("cannot import %s: %s", upload.name, exc)
-            raise HubError("bad_request", msg("{name} cannot be read", name=upload.name)) from exc
-        return upload, state, losses
-
-    async def _import(
-        self,
-        module: Module,
-        doc_id: str,
-        hosted,
-        author: str,
-        imported: tuple[Upload, dict, list[dict]],
-        params: dict,
-        details: tuple[str, tuple[str, ...]] = ("", ()),
-    ) -> dict:
-        """Make the new document what the file holds: one ``core.Import`` entry, the file itself kept in the document
-        unless the person said not to (D439), and the description and tags the person chose in its plain manifest.
-        Answers what the welcome says about it."""
-        upload, state, losses = imported
-        self.uploads.take(upload.token)
-        keep = params.get("keep_original") is not False and upload.fmt != CLAUDIA_EXPORT  # an export is no original
-        digest = hashlib.sha256(upload.data).hexdigest()
-        kept = keep and await asyncio.to_thread(module.hub.keep_original, doc_id, upload.data)
-        hosted.document.execute(Import(upload.name, upload.fmt, state, sha256=digest, kept=kept), author=author)
-        described = details != ("", ()) and await asyncio.to_thread(module.hub.describe, doc_id, *details)
-        return {"name": upload.name, "format": upload.fmt, "kept": kept, "losses": losses, "described": described}
+            raise HubError("bad_request", message_of(error)) from error
 
     async def _read_hello(self, websocket: WebSocket) -> tuple[Any, dict] | None:
         """The first frame as ``(request id, params)``; the socket is closed with the reason if it is not a hello."""
@@ -475,7 +400,7 @@ class Gateway:
         except WebSocketDisconnect:
             return None
         try:
-            request_id, name, params = parse_request(raw, self.suite.first.hub.limits)
+            request_id, name, params = parse_request(raw, self.suite.limits)
         except RequestError as exc:
             await _refuse(websocket, None, exc.code, exc.message, 4400)
             return None
@@ -487,12 +412,16 @@ class Gateway:
         return request_id, params
 
     async def _hello(self, websocket: WebSocket, doc_id: str, app: str | None, address: str):
-        """The first frame: ``(request id, account, document)`` if the person may come in, else the socket is closed."""
+        """The first frame: ``(request id, entered, locale)`` if the person may come in, else the socket is closed.
+        Everything about the document itself, the login included, happens behind the seam (``AppHost.enter``)."""
         hello = await self._read_hello(websocket)
         if hello is None:
             return None
         request_id, params = hello
         locale = normalize_locale(params.get("locale"))
+        if (refused := _protocol_refusal(params.get("protocol"))) is not None:
+            await _refuse(websocket, request_id, *refused, locale)  # not a failed login: the throttle is not told
+            return None
         if (wait := self.login_throttle.check(address, doc_id, params.get("user"))) > 0:
             await _refuse_for_now(websocket, request_id, wait, locale)  # before any hashing: it costs nothing (D1266)
             return None
@@ -501,33 +430,22 @@ class Gateway:
             upload = self._upload_for(params)
             details = self._details_for(params) if upload is not None else ("", ())
             module = self.module_for(doc_id, app, params.get("app") or (upload.app if upload else None))
-            imported = None if upload is None else await self._read_upload(module, doc_id, upload, locale)
-            if params.get("recovery_key") is not None:
-                account, created = await self._recover(module, doc_id, params), False
-            else:
-                credentials = Credentials(params.get("user"), params.get("password"))
-                account, created = await self._admit(
-                    module, doc_id, credentials, params.get("create") is True, params.get("access")
-                )
-            if account is None:
+            may_create = self.accepts_secret(params.get("access"))
+            hidden = not self.list_documents
+            asked = Hello(doc_id, params, locale, may_create, upload, details, names_hidden=hidden)
+            entered = await module.enter(asked, self._guards, lambda: self.login_throttle.succeeded(address))
+            if entered is None:
                 self.login_throttle.failed(address, doc_id, params.get("user"))
                 await _refuse(websocket, request_id, "unauthorized", msg("missing or wrong credentials"), 4401, locale)
                 return None
-            self.login_throttle.succeeded(address)
-            document = await module.hub.open(doc_id)
-            if created and imported is not None:
-                answer = await self._import(module, doc_id, document, account.user, imported, params, details)
-                return request_id, account, document, created, locale, answer
-            if created:
-                _set_up(document.document, account.user, locale)
-            return request_id, account, document, created, locale, None
+            return request_id, entered, locale
         except HubError as exc:
             await _refuse(websocket, request_id, exc.code, exc.message, _CLOSE.get(exc.code, 4400), locale)
         except AuthRefused as exc:
             self.login_throttle.failed(address, doc_id, params.get("user"))
             await _refuse(websocket, request_id, "unauthorized", exc.args[0], 4401, locale)
         except ValueError as exc:  # the name or password of a new document is not acceptable
-            await _refuse(websocket, request_id, "bad_request", str(exc), 4400)
+            await _refuse(websocket, request_id, "bad_request", message_of(exc), 4400, locale)
         return None
 
 
@@ -548,7 +466,7 @@ class _Presence:
             return
         if self._open >= self._most:
             await websocket.accept()
-            await websocket.close(code=1013)
+            await websocket.close(code=CLOSE_TRY_LATER)
             return
         self._open += 1
         try:
@@ -561,18 +479,34 @@ class _Presence:
             self._open -= 1
 
 
-def _set_up(document, author: str, locale: str) -> None:
-    """What a new document starts with (``DocumentModel.setup_commands``: a workbook's first sheet, a text's language,
-    D915), as one ``Setup`` entry by its maker that is nobody's undo step (UX-33). Before, her client did this as her
-    own first steps, and her first Ctrl+Z took them back. A thing the empty document already holds (a presentation's
-    first slide) is named in the same entry, in her language: every thing has a name (D550)."""
-    try:
-        language: str | None = normalize_language(locale)
-    except LanguageError:
-        language = None
-    commands = [*type(document.model).setup_commands(language), *naming_steps(document.model, locale)]
-    if commands:
-        document.execute(Setup(tuple(commands)), author=author)
+def _protocol_refusal(version: object) -> tuple[str, Message, int] | None:
+    """Why a hello's ``protocol`` keeps the client out (D2162), as ``(error code, message, close code)``; ``None`` lets
+    it in. There is no backward compatibility yet: a hello that names no version is refused like an old one
+    (D2163)."""
+    if version is None:
+        supported = ", ".join(map(str, SUPPORTED_PROTOCOLS))
+        return (
+            "unsupported_protocol",
+            msg(
+                "This server speaks version {supported} of the protocol, and the hello names none.",
+                supported=supported,
+            ),
+            4426,
+        )
+    if type(version) is not int:
+        return "bad_request", msg("protocol must be a whole number"), 4400
+    if version not in SUPPORTED_PROTOCOLS:
+        supported = ", ".join(map(str, SUPPORTED_PROTOCOLS))
+        return (
+            "unsupported_protocol",
+            msg(
+                "This server speaks version {supported} of the protocol, not {version}.",
+                supported=supported,
+                version=version,
+            ),
+            4426,
+        )
+    return None
 
 
 async def _refuse(
@@ -603,82 +537,83 @@ async def _refuse_for_now(websocket: WebSocket, request_id, wait: float, locale:
     await _refuse(websocket, request_id, "too_many_tries", message, 4429, locale, retry_after=seconds)
 
 
-async def _nothing_to_prepare(connection, raw) -> None:
-    """What a connection does before a request when nothing is to be hashed ahead (no gateway behind it)."""
-
-
 class _Live:
-    """A connection that has been let in: events go out through a bounded queue, requests come in through ``handle``."""
+    """A connection that has been let in (``entered``): events go out through a bounded queue, requests go to the
+    session that entering gave (``app_host.Session``)."""
 
-    def __init__(
-        self,
-        websocket: WebSocket,
-        document,
-        account: Account,
-        request_id,
-        *,
-        created: bool = False,
-        locale: str = DEFAULT_LOCALE,
-        imported: dict | None = None,
-        prepare=None,
-    ):
-        self.prepare = prepare or _nothing_to_prepare
-        self.created = created
-        self.imported = imported
+    def __init__(self, websocket: WebSocket, entered: Entered | None, request_id, *, locale: str = DEFAULT_LOCALE):
+        self.entered = entered
         self.websocket = websocket
-        self.document = document
-        self.account = account
         self.request_id = request_id
         self.locale = locale
         self.queue: asyncio.Queue[str] = asyncio.Queue(maxsize=OUTGOING_QUEUE)
         self.background: set[asyncio.Task] = set()
+        self.pump: asyncio.Task | None = None  # sends the queued frames, while the socket takes them
 
     def send(self, text: str) -> None:
         """Queue a frame; a client that does not keep up is dropped (and the delivery fails, so the hub knows)."""
         try:
             self.queue.put_nowait(text)
         except asyncio.QueueFull:
-            task = asyncio.get_running_loop().create_task(self.websocket.close(code=1013))
-            self.background.add(task)
-            task.add_done_callback(self.background.discard)
+            self._in_background(self.websocket.close(code=CLOSE_TRY_LATER))  # too slow: not waited for
             raise
+
+    def _hang_up(self, code: int) -> None:
+        """Close the socket with ``code`` once the frames queued for it are sent (the hub's way to end a window)."""
+        self._in_background(self._close_after_queue(code))
+
+    def _in_background(self, work: Coroutine[Any, Any, None]) -> None:
+        task = asyncio.get_running_loop().create_task(work)
+        self.background.add(task)
+        task.add_done_callback(self.background.discard)
+
+    async def _close_after_queue(self, code: int) -> None:
+        """Wait until the queued frames are sent, or the socket stopped taking them, then close."""
+        sent = asyncio.ensure_future(self.queue.join())
+        await asyncio.wait({sent} if self.pump is None else {sent, self.pump}, return_when=asyncio.FIRST_COMPLETED)
+        sent.cancel()
+        await self.websocket.close(code=code)
 
     async def _pump(self) -> None:
         try:
             while True:
-                await self.websocket.send_text(await self.queue.get())
+                text = await self.queue.get()
+                try:
+                    await self.websocket.send_text(text)
+                finally:
+                    self.queue.task_done()
         except Exception:
             return  # the socket is gone; the receive loop notices too
 
     async def run(self) -> None:
         """Welcome the person, then serve requests until the socket ends."""
+        assert self.entered is not None
         try:
-            connection = self.document.connect(self.account, self.send, locale=self.locale)
+            session = self.entered.connect(self.send, self._hang_up)
         except HubError as exc:
             await _refuse(
-                self.websocket, self.request_id, exc.code, exc.message, _CLOSE.get(exc.code, 1013), self.locale
+                self.websocket,
+                self.request_id,
+                exc.code,
+                exc.message,
+                _CLOSE.get(exc.code, CLOSE_TRY_LATER),
+                self.locale,
             )
             return
-        result = {**connection.welcome(), "created": self.created}
-        if self.imported is not None:
-            result["imported"] = self.imported
-        welcome = {"id": self.request_id, "ok": True, "result": result}
-        self.send(json.dumps(welcome, separators=(",", ":")))
-        pump = asyncio.create_task(self._pump())
+        session.greet(self.request_id, greeting(self.entered))
+        self.pump = asyncio.create_task(self._pump())
         try:
-            while not connection.broken:
+            while not session.broken:
                 message = await self.websocket.receive()
                 if message["type"] == "websocket.disconnect":
                     break
                 text = message.get("text")
-                frame = text if text is not None else message.get("bytes", b"")
-                await self.prepare(connection, frame)
-                connection.handle(frame)
+                await session.handle(text if text is not None else message.get("bytes", b""))
         except (WebSocketDisconnect, RuntimeError):
             pass
         finally:
-            pump.cancel()
-            connection.close()
+            self.pump.cancel()
+            session.close()
             for task in self.background:
                 task.cancel()
 
@@ -687,6 +622,40 @@ def _bearer_token(authorization: str | None) -> str | None:
     """The token of an ``Authorization: Bearer <token>`` header, or ``None`` for any other header."""
     scheme, _, token = (authorization or "").partition(" ")
     return token.strip() if scheme.lower() == "bearer" else None
+
+
+def _serve_languages(app: FastAPI, suite: Suite, languages: LanguageService) -> None:
+    """``GET /api/languages`` (E17.9), and every app given the language service: what the glasses of its texts read
+    with (E17.6), in this process or in a text's own."""
+    app.include_router(languages_router(languages))
+    suite.use_languages(languages)
+
+
+def _add_middleware(  # noqa: PLR0913 - what create_app was given for them
+    app: FastAPI,
+    suite: Suite,
+    allowed: set[str],
+    hosts: AllowedHosts,
+    web_dir: str | Path | None,
+    idle: IdleWatch | None,
+) -> None:
+    """What every request passes through on its way in: CORS for ``allowed`` origins, the refusals in the page's
+    language, the security headers, the idle watch, the settings sent to document processes, and the host guard."""
+    if allowed:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=sorted(allowed),
+            allow_methods=["GET"],
+            allow_headers=["Content-Type", "Authorization"],
+        )
+    install_refusals(app)  # CODE-92: a refusal is said in the language of the page that asked
+    # SEC-13: CSP, nosniff, referrer and permissions on every answer; the start page's inline scripts by hash.
+    app.add_middleware(SecurityHeaders, script_hashes=WebScriptHashes(web_dir))
+    if idle is not None:
+        app.add_middleware(IdleMiddleware, watch=idle)
+    if not suite.in_this_process:
+        app.add_middleware(BaseHTTPMiddleware, dispatch=_settings_shared(suite))
+    app.add_middleware(HostGuard, hosts=hosts)  # added last, so it is the first to see a request (even a preflight)
 
 
 def create_app(
@@ -704,8 +673,12 @@ def create_app(
     list_documents: bool = True,
     admin: AdminContext | None = None,
     fonts: FontService | None = None,
+    templates: TemplateLibrary | None = None,
     hyphenation: HyphenationService | None = None,
+    languages: LanguageService | None = None,
     idle: IdleWatch | None = None,
+    api_docs: bool = False,
+    owner_key: bytes | None = None,
 ) -> FastAPI:
     """The server for the apps of ``hub``: a ``Suite`` (one server, several apps, D430), or one ``Hub`` with the users
     of each of its documents in ``directory`` (a server of one app, as every server was before).
@@ -719,7 +692,8 @@ def create_app(
     The server answers only to ``localhost``, to IP addresses and to the host names in ``allowed_hosts`` (SEC-01, see
     ``claudia_server.hosts``); ``ValueError`` if one of them is not a host name. ``list_documents`` serves
     ``GET /api/docs`` (see ``Hub.listing``); switch it off on a shared server where the existence of a document should
-    not be visible.
+    not be visible. ``api_docs`` serves the interactive API description at ``API_DOCS``; it is off by default because
+    FastAPI's page loads its script from a CDN (SEC-14).
 
     With an ``access_secret`` (at least ``MIN_ACCESS_SECRET`` characters, ``ValueError`` otherwise) only those who know
     it can make documents or read the list. ``max_waiting`` and ``max_waiting_per_address`` bound the connections that
@@ -735,7 +709,10 @@ def create_app(
 
     With ``admin`` (``admin_api.AdminContext``), the server also serves ``/api/admin/*``: the settings pages, signed
     in to separately from any document (``admin.py``). Without it — the default, and every use before this existed
-    — none of those routes exist at all, which keeps every other caller of this function unaffected."""
+    — none of those routes exist at all, which keeps every other caller of this function unaffected.
+
+    With ``owner_key``, the server is a person's private server and proves it to her apps at ``/api/owner``
+    (``owner_proof.py``, E8.5, D1620); without it, that route does not exist."""
     suite = _as_suite(hub, directory)
     allowed = {o.rstrip("/") for o in allowed_origins}
     hosts = AllowedHosts(allowed_hosts)
@@ -747,6 +724,7 @@ def create_app(
         max_waiting_per_address=max_waiting_per_address,
         proxy_hops=proxy_hops,
         login_throttle=login_throttle,
+        list_documents=list_documents,
     )
 
     presence = _Presence(gateway, max_waiting)
@@ -763,29 +741,31 @@ def create_app(
                 await idle.stop()
             await suite.stop()
 
-    app = FastAPI(title="Claudia server", docs_url="/api/swagger", openapi_url="/api/openapi.json", lifespan=lifespan)
-    if allowed:
-        app.add_middleware(
-            CORSMiddleware,
-            allow_origins=sorted(allowed),
-            allow_methods=["GET"],
-            allow_headers=["Content-Type", "Authorization"],
-        )
-    # SEC-13: CSP, nosniff, referrer and permissions on every answer; the start page's inline scripts by hash.
-    app.add_middleware(SecurityHeaders, script_hashes=WebScriptHashes(web_dir))
-    if idle is not None:
-        app.add_middleware(IdleMiddleware, watch=idle)
-    app.add_middleware(HostGuard, hosts=hosts)  # added last, so it is the first to see a request (even a preflight)
+    # SEC-14: FastAPI's page loads its script from a CDN, so it is served only when the administrator asks for it.
+    app = FastAPI(
+        title="Claudia server",
+        docs_url=API_DOCS if api_docs else None,
+        openapi_url="/api/openapi.json",
+        lifespan=lifespan,
+    )
+    _add_middleware(app, suite, allowed, hosts, web_dir, idle)
     app.state.suite = suite
     app.state.gateway = gateway
-    app.state.hub = suite.first.hub  # the first app's hub, for the callers that know one app
+    # for callers in this process that know one app (tests, tools); a server of document processes has none
+    app.state.hub = suite.hub_in_this_process if suite.in_this_process else None
 
     @app.get("/api/health")
     async def health(request: Request):
         return health_answer(suite, request)
 
+    if owner_key is not None:
+        app.include_router(owner_router(owner_key, LOOPBACK_CLIENTS))
     _fixed_routes(app, suite, gateway, presence, list_documents)
     if admin is not None:
+        if admin.fonts is not None:
+            getter = FontGetter(admin.fonts, lambda: admin.settings.fonts)  # one per server (D1802)
+            admin.fonts.watch(lambda: _tell_fonts_changed(suite))
+            suite.use_server_fonts(ServerFonts(admin.sessions, admin.fonts, lambda: admin.settings.name), getter)
         app.include_router(
             admin_router(
                 suite,
@@ -797,27 +777,55 @@ def create_app(
         )
     if fonts is not None:
         app.include_router(font_router(fonts, DEFAULT_SUBSTITUTIONS, _people_of(gateway, admin)))
+    if templates is not None:
+        app.include_router(
+            template_router(
+                templates,
+                suite,
+                gateway.uploads,
+                lambda request: _may_list(gateway, request),
+                gateway.client_address.of,
+            )
+        )
     if hyphenation is not None:
         app.include_router(hyphenation_router(hyphenation))
+    if languages is not None:
+        _serve_languages(app, suite, languages)
     # The addresses with the app (D431) come after every fixed /api/<word>/... route, so that none of those is read as
     # the name of an app.
     _app_routes(app, suite, gateway, list_documents)
-    _web_routes(app, web_dir)
+    api_docs_link = f' &middot; <a href="{API_DOCS}">API description</a>' if api_docs else ""
+    _web_routes(app, web_dir, more_links=api_docs_link)
     return app
 
 
-def _as_suite(hub: Hub | Suite, directory: UserDirectory | None) -> Suite:
-    """``hub`` as a suite (a single hub is a suite of one), every hub knowing where its documents' people are kept."""
-    if isinstance(hub, Suite):
-        suite = hub
-    elif directory is None:
-        raise TypeError("a single Hub needs the UserDirectory of its documents")
-    else:
-        suite = Suite.single(hub, directory)
+def _settings_shared(suite: Suite) -> Callable[[Request, Callable], Awaitable[Response]]:
+    """After a change on the settings pages, and before its answer, every document process gets what it holds of the
+    server's own again (``document_plan.Shared``: the server's name, the tools, the getting of fonts; D1893), so that
+    an open document never goes on with what the administrator just changed. Reading changes nothing."""
+
+    async def share_settings(request: Request, call_next: Callable) -> Response:
+        response = await call_next(request)
+        if request.method not in ("GET", "HEAD", "OPTIONS") and request.url.path.startswith("/api/admin/"):
+            suite.share_settings()
+        return response
+
+    return share_settings
+
+
+def _tell_fonts_changed(suite: Suite) -> None:
+    """Every window of every open document, in every app: the server's fonts changed (``FontService.changed``)."""
     for module in suite:
-        if module.hub.directory is None:
-            module.hub.directory = module.directory  # owners add people to their documents through it
-    return suite
+        module.tell_open_documents(SERVER_FONTS_CHANGED, {})
+
+
+def _as_suite(hub: Hub | Suite, directory: UserDirectory | None) -> Suite:
+    """``hub`` as a suite (a single hub is a suite of one)."""
+    if isinstance(hub, Suite):
+        return hub
+    if directory is None:
+        raise TypeError("a single Hub needs the UserDirectory of its documents")
+    return Suite.single(hub, directory)
 
 
 def _may_list(gateway: Gateway, request: Request) -> None:
@@ -833,7 +841,7 @@ def _fixed_routes(app: FastAPI, suite: Suite, gateway: Gateway, presence: _Prese
     @app.get("/api/protocol")
     async def protocol():
         """The protocol of the first app (the address before D431; ``/api/<app>/protocol`` names the app)."""
-        return suite.first.hub.methods.describe(suite.first.hub.limits)
+        return suite.first.describe_methods(suite.limits)
 
     if list_documents:
         app.state.lookup_throttle = throttle = Throttle()
@@ -905,14 +913,16 @@ def _upload_routes(app: FastAPI, suite: Suite, gateway: Gateway) -> None:
         try:
             gateway.uploads.room_for(address)
             data = await read_body(request, gateway.uploads.max_bytes)
-            held = gateway.uploads.put(address, file_name(request.headers.get("x-claudia-name")), data)
+            name = file_name(request.headers.get("x-claudia-name"))
+            probed = await asyncio.to_thread(gateway.uploads.probe, name, data)  # beside the loop (PERF-27)
+            held = gateway.uploads.hold(address, probed)
         except UploadRefused as exc:
             raise HTTPException(exc.status, exc.message) from exc
         answer = held.describe()
         module = suite.module(held.app)
         answer["hosted"] = module is not None
         if held.fmt == CLAUDIA:
-            answer["exists"] = module is not None and module.hub.exists(held.doc_id)
+            answer["exists"] = module is not None and module.exists(held.doc_id)
             twin = await suite.find(held.uid)
             answer["same_document"] = None if twin is None else twin[1].id  # a name, for the person; never the uid
         return answer
@@ -930,7 +940,7 @@ def _upload_routes(app: FastAPI, suite: Suite, gateway: Gateway) -> None:
         if twin is not None:  # the same document is here, under whatever name and in whatever app (D533)
             raise HTTPException(409, str(same_document_message(twin[1].id)))
         try:
-            await module.hub.place(held.doc_id, held.data)
+            await module.place(held.doc_id, held.data)
         except HubError as exc:
             status = {"bad_request": 409, "unavailable": 503}.get(exc.code, 422)
             raise HTTPException(status, str(exc.message)) from exc
@@ -941,7 +951,7 @@ def _upload_routes(app: FastAPI, suite: Suite, gateway: Gateway) -> None:
 def _app_routes(app: FastAPI, suite: Suite, gateway: Gateway, list_documents: bool) -> None:
     """The routes with the app in the address (D431): its protocol, its list and its documents' live address."""
 
-    def module_of(app_name: str) -> Module:
+    def module_of(app_name: str) -> AppHost:
         module = suite.module(app_name)
         if module is None:
             raise HTTPException(404, f"this server does not host {app_name}")
@@ -949,7 +959,7 @@ def _app_routes(app: FastAPI, suite: Suite, gateway: Gateway, list_documents: bo
 
     @app.get("/api/{app_name}/protocol")
     async def app_protocol(app_name: str):
-        return module_of(app_name).hub.methods.describe(suite.first.hub.limits)
+        return module_of(app_name).describe_methods(suite.limits)
 
     if list_documents:
 
@@ -957,16 +967,17 @@ def _app_routes(app: FastAPI, suite: Suite, gateway: Gateway, list_documents: bo
         async def app_documents(app_name: str, request: Request):
             _may_list(gateway, request)
             module = module_of(app_name)
-            return {"app": module.app, "documents": module.hub.listing()}
+            return {"app": module.app, "documents": module.listing()}
 
     @app.websocket("/api/{app_name}/docs/{doc_id}/ws")
     async def app_live(websocket: WebSocket, app_name: str, doc_id: str):
         await gateway.serve(websocket, doc_id, app_name)
 
 
-def _web_routes(app: FastAPI, web_dir: str | Path | None) -> None:
+def _web_routes(app: FastAPI, web_dir: str | Path | None, *, more_links: str) -> None:
     """The web app, served from the same address: the page and the WebSocket then share an origin, so no allowed
-    origin is needed. Mounted last so /api/... wins. Without one, / says what this server is."""
+    origin is needed. Mounted last so /api/... wins. Without one, / says what this server is, with ``more_links``
+    (HTML) after its link to the health check."""
     if web_dir is not None:
         directory_path = Path(web_dir)
         if not (directory_path / "index.html").is_file():
@@ -975,7 +986,8 @@ def _web_routes(app: FastAPI, web_dir: str | Path | None) -> None:
             )
         app.mount("/", SinglePageApp(directory=directory_path, html=True), name="web")
     else:
+        landing_page = _LANDING.replace("<!--more-links-->", more_links)
 
         @app.get("/", include_in_schema=False, response_class=HTMLResponse)
         async def landing():
-            return HTMLResponse(_LANDING, headers={"Cache-Control": "no-store"})
+            return HTMLResponse(landing_page, headers={"Cache-Control": "no-store"})

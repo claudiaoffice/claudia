@@ -18,6 +18,7 @@ from io import BytesIO
 from typing import Any
 from xml.sax.saxutils import escape
 
+from claudia_office_io import LossLog
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.opc.part import Part
 from docx.oxml import parse_xml
@@ -27,32 +28,45 @@ from lxml import etree
 from claudia_composes import DEFAULT_WRAP_GAP, TextModel
 from claudia_core import (
     MIN_OBJECT_SIZE,
+    FrameChange,
     ImageAsset,
     ObjectBody,
     Rasterise,
     VisualObject,
     asset_of,
     blank_png,
+    frame_changed,
     keeps_proportions,
     picture_body,
 )
-from claudia_odf_io import LossLog
+from claudia_opc_io import (
+    ANGLE,
+    DECORATIVE_URI,
+    EMU_PER_PIXEL,
+    SVG_URI,
+    cropped,
+    is_decorative,
+    look_in,
+    set_turn,
+    shown_part,
+    transform_in,
+    turn_of,
+)
 
 from ._pictures import all_pictures
 from ._wrap import (
+    docx_effect_extent,
+    docx_effect_extent_element,
     docx_frame_open,
     docx_offset_of,
     docx_position,
+    docx_set_effect_extent,
     docx_set_position,
     docx_set_wrap,
     docx_wrap_element,
     docx_wrap_of,
 )
 
-#: English Metric Units in a pixel (the model's units are pixels at 96 to the inch).
-EMU = 9525
-#: A turn in the file is in sixtieths of a degree.
-_ANGLE = 60000
 _NS = {
     "w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
     "wp": "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing",
@@ -63,10 +77,6 @@ _NS = {
     "adec": "http://schemas.microsoft.com/office/drawing/2017/decorative",
 }
 _PICTURE_URI = "http://schemas.openxmlformats.org/drawingml/2006/picture"
-#: How a picture is drawn in Word 2016 and later: the SVG itself, next to an ordinary picture as its fallback.
-_SVG_BLIP_URI = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"
-#: The mark that says a picture is decorative (Word 2019 and later).
-_DECORATIVE_URI = "{C183D7F6-B498-43B3-948B-1728B52AA6E4}"
 
 
 def _xpath(expression: str) -> Callable[[Any], list[Any]]:
@@ -78,13 +88,11 @@ _DRAWINGS = _xpath(".//w:drawing")
 _GRAPHIC = _xpath("(./wp:inline | ./wp:anchor)/a:graphic/a:graphicData[@uri='" + _PICTURE_URI + "']/pic:pic")
 _FRAME = _xpath("./wp:inline | ./wp:anchor")
 _BLIP = _xpath("./pic:blipFill/a:blip")
-_SVG = _xpath("./a:extLst/a:ext/asvg:svgBlip/@r:embed")
 _CROP = _xpath("./pic:blipFill/a:srcRect")
 _TRANSFORM = _xpath("./pic:spPr/a:xfrm")
+_SHAPE_PROPERTIES = _xpath("./pic:spPr")
 _DOC_PR = _xpath("./wp:docPr")
-_DECORATIVE = _xpath("./a:extLst/a:ext/adec:decorative/@val")
 _ALL_DOC_PR = _xpath("//wp:docPr/@id")
-_SMALL_FRAME_ENTRIES = ("l", "t", "r", "b")
 
 
 @dataclass(frozen=True)
@@ -122,9 +130,9 @@ class FilePicture:
 
 
 def pixels(emu: str | None) -> int:
-    """A length in EMU as pixels (``0`` when the file gives none)."""
+    """A length in EMU_PER_PIXEL as pixels (``0`` when the file gives none)."""
     try:
-        return round(int(emu or 0) / EMU)
+        return round(int(emu or 0) / EMU_PER_PIXEL)
     except ValueError:
         return 0
 
@@ -142,23 +150,10 @@ def _graphic_of(drawing: Any) -> Any:  # noqa: ANN401
 
 def _blob_of(part: Any, blip: Any) -> bytes | None:  # noqa: ANN401
     """What the picture draws: its SVG when it has one next to the ordinary picture, else the picture itself."""
-    related = _first(_SVG(blip)) or blip.get(qn("r:embed"))
     try:
-        return part.related_parts[related].blob
+        return part.related_parts[shown_part(blip)].blob
     except KeyError:
         return None
-
-
-def _turn_of(transform: Any) -> int | None:  # noqa: ANN401
-    """The whole degrees (clockwise, 0 to 359) a ``a:xfrm`` turns by; ``None`` when it flips the picture."""
-    if transform is None:
-        return 0
-    if transform.get("flipH") in ("1", "true") or transform.get("flipV") in ("1", "true"):
-        return None
-    try:
-        return round(int(transform.get("rot", "0")) / _ANGLE) % 360
-    except ValueError:
-        return 0
 
 
 def held_picture(part: Any, drawing: Any) -> tuple[ImageAsset, tuple[int, int], int, str, bool, str] | None:  # noqa: ANN401
@@ -173,16 +168,16 @@ def held_picture(part: Any, drawing: Any) -> tuple[ImageAsset, tuple[int, int], 
     crop = _first(_CROP(picture))
     if blip is None or extent is None:
         return None
-    if crop is not None and any(int(crop.get(side, "0") or 0) for side in _SMALL_FRAME_ENTRIES):
+    if cropped(crop):
         return None
-    rotation = _turn_of(_first(_TRANSFORM(picture)))
+    rotation = turn_of(_first(_TRANSFORM(picture)))
     asset = asset_of(_blob_of(part, blip))
     size = (pixels(extent.get("cx")), pixels(extent.get("cy")))
     if rotation is None or asset is None or min(size) < MIN_OBJECT_SIZE or not keeps_proportions(asset, *size):
         return None
     properties = _first(_DOC_PR(frame))
     description = properties.get("descr", "") if properties is not None else ""
-    decorative = properties is not None and "1" in _DECORATIVE(properties)
+    decorative = is_decorative(properties)
     name = properties.get("name", "") if properties is not None else ""
     return asset, size, rotation, description, decorative, name
 
@@ -261,32 +256,33 @@ class PictureWriter:
     def run(self, obj: VisualObject, asset: ImageAsset) -> Any:  # noqa: ANN401
         """The ``w:r`` that carries the drawing of ``obj`` showing ``asset``."""
         body = obj.body
-        width, height = body.w * EMU, body.h * EMU
+        width, height = body.w * EMU_PER_PIXEL, body.h * EMU_PER_PIXEL
         picture_id, svg_id = self._relations(asset, body)
         number, self.next_id = self.next_id, self.next_id + 1
         name = _escape(body.imported.source_name if body.imported is not None and body.imported.source_name else "")
         title = name or f"Picture {number}"
         alt = "" if body.decorative else _escape(body.description)
         extensions = (
-            f'<a:extLst><a:ext uri="{_SVG_BLIP_URI}"><asvg:svgBlip xmlns:asvg="{_NS["asvg"]}" r:embed="{svg_id}"/>'
+            f'<a:extLst><a:ext uri="{SVG_URI}"><asvg:svgBlip xmlns:asvg="{_NS["asvg"]}" r:embed="{svg_id}"/>'
             "</a:ext></a:extLst>"
             if svg_id
             else ""
         )
         decorative = (
-            f'<a:extLst><a:ext uri="{_DECORATIVE_URI}"><adec:decorative xmlns:adec="{_NS["adec"]}" val="1"/></a:ext>'
+            f'<a:extLst><a:ext uri="{DECORATIVE_URI}"><adec:decorative xmlns:adec="{_NS["adec"]}" val="1"/></a:ext>'
             "</a:extLst>"
             if body.decorative
             else ""
         )
-        turn = f' rot="{body.rotation * _ANGLE}"' if body.rotation else ""
+        turn = f' rot="{body.rotation * ANGLE}"' if body.rotation else ""
         xml = (
             f'<w:r xmlns:w="{_NS["w"]}" xmlns:wp="{_NS["wp"]}" xmlns:a="{_NS["a"]}" xmlns:pic="{_NS["pic"]}" '
             f'xmlns:r="{_NS["r"]}"><w:drawing>'
             f"{docx_frame_open(obj.anchor, number)}"
             '<wp:simplePos x="0" y="0"/>'
             f"{docx_position(obj.anchor)}"
-            f'<wp:extent cx="{width}" cy="{height}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'
+            f'<wp:extent cx="{width}" cy="{height}"/>'
+            f"{docx_effect_extent_element(docx_effect_extent(width, height, body.rotation))}"
             f"{docx_wrap_element(obj.anchor)}"
             f'<wp:docPr id="{number}" name="{title}" descr="{alt}">{decorative}</wp:docPr>'
             '<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>'
@@ -372,8 +368,8 @@ def interleave(paragraph: Any, marks: list[tuple[int, Any]]) -> None:  # noqa: A
 
 # ------------------------------------------------------------------------------------------------------ changing
 def restyle(picture: FilePicture, before: ObjectBody, after: ObjectBody) -> None:
-    """Give the drawing of ``picture`` the description, the decorative mark, the size and the turn of ``after`` (what
-    changed from ``before``; what did not stays as the file has it)."""
+    """Give the drawing of ``picture`` the description and the decorative mark of ``after`` (what changed from
+    ``before``; what did not stays as the file has it). Its frame: :func:`reframe`."""
     frame = _FRAME(picture.drawing)[0]
     properties = _first(_DOC_PR(frame))
     shown = _graphic_of(picture.drawing)
@@ -384,35 +380,42 @@ def restyle(picture: FilePicture, before: ObjectBody, after: ObjectBody) -> None
                 each.set("descr", "" if after.decorative else after.description)
         if properties is not None:
             _mark_decorative(properties, after.decorative)
-    if (before.w, before.h) != (after.w, after.h):
-        cx, cy = str(after.w * EMU), str(after.h * EMU)
-        frame.find(qn("wp:extent")).set("cx", cx)
-        frame.find(qn("wp:extent")).set("cy", cy)
-        transform = _first(_TRANSFORM(shown))
+
+
+def reframe(frame: Any, properties: Any, change: FrameChange, after: VisualObject) -> None:  # noqa: ANN401
+    """Give a drawing of a kept file (its ``wp:anchor`` or ``wp:inline`` ``frame``, the ``spPr`` ``properties`` of its
+    shape or picture) what the person changed of it (D1720): its place (from its character and line, D1067), its size,
+    its turn. A drawing without an ``a:xfrm`` gets one to be turned (D1725), and a turned one the box Word wraps the
+    words round, with half its line (D1226)."""
+    anchor, body = after.anchor, after.body
+    if change.moved:
+        docx_set_position(frame, anchor)
+    cx, cy = body.w * EMU_PER_PIXEL, body.h * EMU_PER_PIXEL
+    if change.resized:
+        frame.find(qn("wp:extent")).set("cx", str(cx))
+        frame.find(qn("wp:extent")).set("cy", str(cy))
+        transform = properties.find(qn("a:xfrm"))
         if transform is not None and (extent := transform.find(qn("a:ext"))) is not None:
-            extent.set("cx", cx)
-            extent.set("cy", cy)
-    if before.rotation != after.rotation:
-        transform = _first(_TRANSFORM(shown))
-        if transform is not None:
-            if after.rotation:
-                transform.set("rot", str(after.rotation * _ANGLE))
-            elif "rot" in transform.attrib:
-                del transform.attrib["rot"]
+            extent.set("cx", str(cx))
+            extent.set("cy", str(cy))
+    if change.turned:
+        set_turn(transform_in(properties, cx, cy), body.rotation)
+    if change.turned or (change.resized and body.rotation):
+        docx_set_effect_extent(frame, docx_effect_extent(cx, cy, body.rotation, look_in(properties, styled=False)[2]))
 
 
 def _mark_decorative(properties: Any, decorative: bool) -> None:  # noqa: ANN401
     """Say in the ``wp:docPr`` that its picture is decorative, or take the mark off."""
     for each in properties.findall(qn("a:extLst")):
         for ext in each.findall(qn("a:ext")):
-            if ext.get("uri") == _DECORATIVE_URI:
+            if ext.get("uri") == DECORATIVE_URI:
                 each.remove(ext)
         if not len(each):
             properties.remove(each)
     if decorative:
         properties.append(
             parse_xml(
-                f'<a:extLst xmlns:a="{_NS["a"]}"><a:ext uri="{_DECORATIVE_URI}">'
+                f'<a:extLst xmlns:a="{_NS["a"]}"><a:ext uri="{DECORATIVE_URI}">'
                 f'<adec:decorative xmlns:adec="{_NS["adec"]}" val="1"/></a:ext></a:extLst>'
             )
         )
@@ -485,10 +488,10 @@ class PictureEdits:
             self.changed = True
             return
         restyle(picture, before.body, obj.body)
+        frame = _FRAME(picture.drawing)[0]
         if (obj.anchor.wrap, obj.anchor.gap) != (before.anchor.wrap, before.anchor.gap):
-            docx_set_wrap(_FRAME(picture.drawing)[0], obj.anchor)
-        if (obj.anchor.dx, obj.anchor.dy) != (before.anchor.dx, before.anchor.dy):
-            docx_set_position(_FRAME(picture.drawing)[0], obj.anchor)
+            docx_set_wrap(frame, obj.anchor)
+        reframe(frame, _first(_SHAPE_PROPERTIES(_graphic_of(picture.drawing))), frame_changed(before, obj), obj)
         if obj.anchor.paragraph in self.rewritten or obj.anchor != before.anchor:
             picture.run.getparent().remove(picture.run)
             self._route(obj, picture.run)

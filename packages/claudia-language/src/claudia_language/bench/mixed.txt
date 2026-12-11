@@ -1,0 +1,22 @@
+# Mixed German and English sentences, each word with its right language, to compare detectors (D1848). Written for
+# the test bench: Claudia's own data, GPL-3.0-or-later. Format as in e17-2-examples.txt; a first field "-" states none.
+# A loanword a language's dictionary has, used as that language uses it, is in that language ("das Meeting" is German,
+# "the word Kindergarten" English); one it lacks keeps its own ("deployed", "remote").
+de	Das/de Meeting/de ist/de morgen/de um/de 10 Uhr/de
+de	Wir/de haben/de das/de Feature/de gestern/de deployed./en
+de	Sie/de sagte/de nur/de „thank/en you/en very/en much“/en und/de ging/de
+de	Der/de Bericht/de heißt/de „The/en State/en of/en the/en Union“./en
+de	Ich/de finde/de das/de nice,/en aber/de teuer./de
+de	Kannst/de du/de mir/de die/de Datei/de schicken?/de
+de	Das/de ist/de ein/de typischer/de Tippfeler/de im/de Text./de
+de	Er/de wohnt/de jetzt/de in/de der/de Hauptstrase./de
+en	The/en word/en Kindergarten/en came/en from/en German./en
+en	He/en said/en „Guten/de Morgen“/de and/en sat/en down./en
+en	My/en grandmother/en always/en said/en „Ordnung/de muss/de sein“./de
+en	This/en sentense/en has/en a/en spelling/en mistake./en
+en	We/en recieved/en your/en letter/en yesterday./en
+en	The/en meeting/en is/en at/en ten/en o'clock./en
+-	Ich/de habe/de keine/de Zeit/de heute/de
+-	I/en have/en no/en time/en today/en
+de	Bitte/de lies/de das/de Kapitel/de über/de Machine/en Learning./en
+de	Unser/de Team/de arbeitet/de remote./en

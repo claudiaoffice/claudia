@@ -10,7 +10,7 @@ import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WebSocket, WebSocketServer } from 'ws'
 // @ts-expect-error the build tool is plain JavaScript
 import { buildApp } from '../tools/build-shell.mjs'
@@ -94,6 +94,12 @@ class FakeNeutralino {
     this.socket?.close()
     return new Promise((resolve) => this.server.close(() => resolve()))
   }
+}
+
+/** Waits until the log at ``path`` passes ``check`` (PROC-66: a test slept 600 ms and read the log once, and a busy
+ * machine had not written it by then). Gives up after ten seconds with what ``check`` said last. */
+function untilTheLog(path: string, check: (log: string) => void): Promise<void> {
+  return vi.waitFor(() => check(existsSync(path) ? readFileSync(path, 'utf8') : ''), { timeout: 10_000, interval: 50 })
 }
 
 function claudia(app: string): Promise<{ server: Server; port: number }> {
@@ -226,7 +232,62 @@ describe.each(PLATFORMS)('the core process built for %s', (platform) => {
     expect(await exit).toBe(0)
   })
 
-  describe('without being told anything (what a window that was not started by the launcher, or a Neutralino that passes on no environment, gives it)', () => {
+  it('ends when the process that started it is killed, though the link to Neutralino is still up (CODE-97, D753)', async () => {
+    // Neutralino's place is a process of its own, which starts the core and is then ended outright, as Task Manager does.
+    // The fake Neutralino of this test stays up, so the link does not break: only the parent is gone.
+    const auth = JSON.stringify({ nlPort: neutralino.port, nlToken: 'ext-token', nlConnectToken: 'connect-token', nlExtensionId: 'de.claudiaoffice.core' })
+    const parent = spawn(
+      process.execPath,
+      [
+        '-e',
+        `const core = require('node:child_process').spawn(process.execPath, [process.argv[1]], { stdio: ['pipe', 'ignore', 'ignore'] })
+         core.stdin.write(process.argv[2]); console.log(core.pid); setInterval(() => {}, 1000)`,
+        CORE,
+        auth,
+      ],
+      { env: coreEnvironment(home, { CLAUDIA_SHELL_APP: 'creates' }), stdio: ['ignore', 'pipe', 'inherit'] },
+    )
+    const corePid = await new Promise<number>((resolve) => parent.stdout!.once('data', (chunk) => resolve(Number(String(chunk).trim()))))
+    try {
+      await neutralino.connected()
+      parent.kill('SIGKILL')
+      const until = Date.now() + 10_000
+      while (isThere(corePid) && Date.now() < until) await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(isThere(corePid), 'the core is still running 10 seconds after its parent was killed').toBe(false)
+    } finally {
+      if (isThere(corePid)) process.kill(corePid, 'SIGKILL')
+      parent.kill('SIGKILL')
+    }
+  }, 30_000)
+
+  it('ends when the window process that the page names is killed, though the link to Neutralino is still up (CODE-97, D753)', async () => {
+    // On Windows the core's parent is a shell that outlives Neutralino, and the link stayed up when Neutralino was killed
+    // (CI, 2026-11-25): the page tells the core which process the window is (NL_PID), and the core watches that.
+    const window = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' })
+    start({})
+    try {
+      await neutralino.connected()
+      neutralino.dispatch('claudia.core', { kind: 'start', windowPid: window.pid })
+      await neutralino.until(() => neutralino.broadcasts.length > 0)
+      window.kill('SIGKILL')
+      expect(await Promise.race([exit, new Promise((resolve) => setTimeout(() => resolve('still running'), 10_000))])).toBe(0)
+    } finally {
+      window.kill('SIGKILL')
+      if (child?.pid && isThere(child.pid)) child.kill('SIGKILL')
+    }
+  }, 30_000)
+
+  /** Whether a process is there: `kill(pid, 0)` sends nothing. */
+function isThere(pid: number): boolean {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch {
+    return false
+  }
+}
+
+describe('without being told anything (what a window that was not started by the launcher, or a Neutralino that passes on no environment, gives it)', () => {
     const suiteDir = () => suiteFolder(platform, home)
 
     function startBare(core: string): void {
@@ -241,11 +302,12 @@ describe.each(PLATFORMS)('the core process built for %s', (platform) => {
       neutralino.dispatch('claudia.core', { kind: 'start' })
       await neutralino.until(() => neutralino.broadcasts.length > 0)
       expect(neutralino.broadcasts[0]!.data.kind).toBe('status') // "Starting Claudia Creates…" -- it is there and answers
-      const log = readFileSync(join(suiteDir(), 'creates', 'state', 'shell.log'), 'utf8')
-      expect(log).toContain('app creates')
-      expect(log).toContain('connected to Neutralino')
-      expect(log).toContain('<- page: start')
-      expect(log).toContain('-> page: status')
+      await untilTheLog(join(suiteDir(), 'creates', 'state', 'shell.log'), (log) => {
+        expect(log).toContain('app creates')
+        expect(log).toContain('connected to Neutralino')
+        expect(log).toContain('<- page: start')
+        expect(log).toContain('-> page: status')
+      })
     })
 
     it('takes app and server from its command line, and logs how stdin looks', async () => {
@@ -258,11 +320,12 @@ describe.each(PLATFORMS)('the core process built for %s', (platform) => {
       neutralino.dispatch('claudia.core', { kind: 'start' })
       await neutralino.until(() => neutralino.broadcasts.some((b) => b.data.kind === 'show'))
       expect(neutralino.broadcasts.at(-1)!.data).toEqual({ kind: 'show', origin })
-      const log = readFileSync(join(suiteDir(), 'creates', 'state', 'shell.log'), 'utf8')
-      expect(log).toContain(`server ${origin}`)
-      const first = readFileSync(join(suiteDir(), 'shell.log'), 'utf8') // what the core wrote before it knew its app
-      expect(first).toMatch(/stdin is a (pipe|socket)/)
-      expect(first).toContain('--app=creates')
+      await untilTheLog(join(suiteDir(), 'creates', 'state', 'shell.log'), (log) => expect(log).toContain(`server ${origin}`))
+      await untilTheLog(join(suiteDir(), 'shell.log'), (first) => {
+        // what the core wrote before it knew its app
+        expect(first).toMatch(/stdin is a (pipe|socket)/)
+        expect(first).toContain('--app=creates')
+      })
     })
 
     it('connects when Neutralino sends the port as a string and adds fields of its own', async () => {
@@ -275,19 +338,18 @@ describe.each(PLATFORMS)('the core process built for %s', (platform) => {
     it('says what it got on stdin, as keys and types, when that is not what it expected', async () => {
       child = spawn(process.execPath, [CORE, '--app=creates'], { env: coreEnvironment(home), stdio: ['pipe', 'ignore', 'ignore'] })
       child.stdin!.end(JSON.stringify({ port: 4711, nlToken: 'SECRET-TOKEN' }))
-      await new Promise((resolve) => setTimeout(resolve, 600))
-      const log = readFileSync(join(suiteDir(), 'creates', 'state', 'shell.log'), 'utf8')
-      expect(log).toContain('port: number')
-      expect(log).toContain('nlToken: string')
-      expect(log).not.toContain('SECRET-TOKEN')
-      expect(log).toContain('stdin ended before the tokens arrived')
+      await untilTheLog(join(suiteDir(), 'creates', 'state', 'shell.log'), (log) => {
+        expect(log).toContain('port: number')
+        expect(log).toContain('nlToken: string')
+        expect(log).not.toContain('SECRET-TOKEN')
+        expect(log).toContain('stdin ended before the tokens arrived')
+      })
     })
 
     it('logs when stdin ends without the tokens (the way the failed wrapper script showed it)', async () => {
       child = spawn(process.execPath, [CORE, '--app=creates'], { env: coreEnvironment(home), stdio: ['pipe', 'ignore', 'ignore'] })
       child.stdin!.end()
-      await new Promise((resolve) => setTimeout(resolve, 600))
-      expect(readFileSync(join(suiteDir(), 'creates', 'state', 'shell.log'), 'utf8')).toContain('stdin ended before the tokens arrived')
+      await untilTheLog(join(suiteDir(), 'creates', 'state', 'shell.log'), (log) => expect(log).toContain('stdin ended before the tokens arrived'))
     })
 
     it('says in the log why it cannot run, instead of dying without a word', async () => {

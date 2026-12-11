@@ -153,10 +153,13 @@ describe('buildShellEnvironment', () => {
 })
 
 describe('buildShellCommand', () => {
-  it('points the binary at the app folder and nothing else: the page is the one in that folder (D251)', () => {
+  it('points the binary at the app folder, and has it read the page from there and nowhere else (D251, D752)', () => {
+    // Without --res-mode Neutralino looks for resources in its own binary and in a resources.neu first, and logs an
+    // error for each when it finds none (CODE-96).
     expect(buildShellCommand('/opt/neutralino-mac_arm64', '/repo/clients/neutralino/apps/creates')).toEqual([
       '/opt/neutralino-mac_arm64',
       '--path=/repo/clients/neutralino/apps/creates',
+      '--res-mode=directory',
     ])
   })
 })
@@ -177,6 +180,7 @@ function harness(overrides: Partial<RunDeps> = {}) {
   const err: string[] = []
   const commands: { appDir: string; command: string }[] = []
   const inspectors: { appDir: string; enabled: boolean }[] = []
+  const logicalPixels: { appDir: string; enabled: boolean }[] = []
   const deps: RunDeps = {
     spawn: ((command: string, args: string[], options: never) => {
       spawned.push({ command, args, options })
@@ -193,11 +197,12 @@ function harness(overrides: Partial<RunDeps> = {}) {
     windowBinary: (_appDir, _downloaded, identity) => ({ binary: '/bundle/Contents/MacOS/claudia-creates', processName: macProcessName(identity) }),
     setCommand: (appDir, command) => void commands.push({ appDir, command }),
     setInspector: (appDir, enabled) => void inspectors.push({ appDir, enabled }),
+    setLogicalPixels: (appDir, enabled) => void logicalPixels.push({ appDir, enabled }),
     out: (line) => out.push(line),
     err: (line) => err.push(line),
     ...overrides,
   }
-  return { deps, spawned, child, out, err, commands, inspectors }
+  return { deps, spawned, child, out, err, commands, inspectors, logicalPixels }
 }
 
 describe('run', () => {
@@ -207,7 +212,7 @@ describe('run', () => {
     expect(code).toBe(0)
     expect(spawned).toHaveLength(1)
     expect(spawned[0]!.command).toBe('/bundle/Contents/MacOS/claudia-creates')
-    expect(spawned[0]!.args).toEqual(['--path=/repo/clients/neutralino/apps/creates'])
+    expect(spawned[0]!.args).toEqual(['--path=/repo/clients/neutralino/apps/creates', '--res-mode=directory'])
     expect(spawned[0]!.options.argv0).toBe('claudia creates')
     expect(spawned[0]!.options.env.CLAUDIA_SHELL_APP).toBe('creates')
     expect(spawned[0]!.options.env.NODE_OPTIONS).toBe('--use-system-ca')
@@ -307,6 +312,12 @@ describe('run', () => {
     await run({ app: 'creates', server: null, debug: true }, deps)
     expect(out.join('\n')).toContain('shell.log')
     expect(out.join('\n')).toContain('server.log')
+  })
+
+  it('leaves the window sizes of the macOS client as the config says (a Retina window is sized in points already)', async () => {
+    const { deps, logicalPixels } = harness()
+    await run({ app: 'creates', server: null, debug: false }, deps)
+    expect(logicalPixels).toEqual([])
   })
 
   it('does not switch the web inspector on unless --debug asks for it, and puts it off again after', async () => {
@@ -423,7 +434,7 @@ describe('run on Windows (D660)', () => {
     const { deps, spawned } = windows()
     expect(await run(creates, deps)).toBe(0)
     expect(spawned[0]!.command).toBe('C:\\neutralino-win_x64.exe')
-    expect(spawned[0]!.args).toEqual([`--path=${join(APPS, 'creates')}`])
+    expect(spawned[0]!.args).toEqual([`--path=${join(APPS, 'creates')}`, '--res-mode=directory'])
     expect(spawned[0]!.options.argv0).toBeUndefined()
     expect(spawned[0]!.options.env.CLAUDIA_SHELL_APP).toBe('creates')
   })
@@ -470,6 +481,27 @@ describe('run on Windows (D660)', () => {
     expect(commands[0]!.command).toBe('C:\\PROGRA~1\\nodejs\\node.exe --use-system-ca ${NL_PATH}/ext/core.mjs --app=creates')
   })
 
+  it('asks Neutralino for sizes in logical pixels while the window runs, so the window is as big as the page needs on a scaled display (UX-81)', async () => {
+    const { deps, logicalPixels } = windows()
+    await run(creates, deps)
+    expect(logicalPixels).toEqual([
+      { appDir: join(APPS, 'creates'), enabled: true },
+      { appDir: join(APPS, 'creates'), enabled: false },
+    ])
+  })
+
+  it('puts the sizes back to the config also when the window cannot be started', async () => {
+    const { deps, logicalPixels } = windows({
+      spawn: (() => {
+        const c = new FakeChild()
+        queueMicrotask(() => c.emit('error', new Error('EACCES')))
+        return c
+      }) as never,
+    })
+    await run(creates, deps)
+    expect(logicalPixels.at(-1)).toEqual({ appDir: join(APPS, 'creates'), enabled: false })
+  })
+
   it('puts the inspector off again also when the window cannot be started', async () => {
     const { deps, inspectors } = windows({
       spawn: (() => {
@@ -486,6 +518,14 @@ describe('run on Windows (D660)', () => {
 // The entry guard made the launcher a silent no-op on Windows (third real run, 2026-11-09): the program runs only
 // when `import.meta.url` equals the URL of `process.argv[1]`, and a hand-made `file://` + path is not that URL for a
 // Windows path. The comparison itself, in isolation (`main()` has real side effects).
+describe('run: where the app folder is looked for (CODE-93, D746)', () => {
+  it('beside the folder the launcher runs from, not in a repository: an installation has none', async () => {
+    const { deps, spawned } = harness({ appDir: undefined, launcherFolder: join('install', 'client', 'dist') })
+    expect(await run({ app: 'creates', server: null, debug: false }, deps)).toBe(0)
+    expect(spawned[0]!.args).toEqual([`--path=${join('install', 'client', 'apps', 'creates')}`, '--res-mode=directory'])
+  })
+})
+
 describe('run of a packaged client (D741)', () => {
   const INSTALLED = 'C:\\Program Files\\Claudia\\client\\apps\\creates'
   const packaged = { web: 'C:\\Program Files\\Claudia\\web', server: 'C:\\Program Files\\Claudia\\server\\claudia-server.exe' }
@@ -516,7 +556,7 @@ describe('run of a packaged client (D741)', () => {
     // the binary stays in the installation; the page, the config and the core are those of the copy -- by the short
     // name of the copy, since Neutralino cannot take a space in the folder of the core
     expect(spawned[0]!.command).toBe(`${INSTALLED}\\bin\\neutralino-win_x64.exe`)
-    expect(spawned[0]!.args).toEqual(['--path=C:\\Users\\MAXMUS~1\\AppData\\Local\\Claudia\\run\\creates'])
+    expect(spawned[0]!.args).toEqual(['--path=C:\\Users\\MAXMUS~1\\AppData\\Local\\Claudia\\run\\creates', '--res-mode=directory'])
     expect(commands.every((c) => c.appDir === 'C:\\Users\\MAXMUS~1\\AppData\\Local\\Claudia\\run\\creates')).toBe(true)
     expect(commands.some((c) => c.appDir === INSTALLED)).toBe(false)
   })
@@ -577,7 +617,7 @@ describe('run of a checkout in a folder with a space on Windows', () => {
       shortName: () => 'C:\\MYPROJ~1\\claudia\\clients\\neutralino\\apps\\creates',
     })
     expect(await run({ app: 'creates', server: null, debug: false }, deps)).toBe(0)
-    expect(spawned[0]!.args).toEqual(['--path=C:\\MYPROJ~1\\claudia\\clients\\neutralino\\apps\\creates'])
+    expect(spawned[0]!.args).toEqual(['--path=C:\\MYPROJ~1\\claudia\\clients\\neutralino\\apps\\creates', '--res-mode=directory'])
   })
 })
 

@@ -24,17 +24,17 @@ from claudia_core import (
     new_registry,
 )
 from claudia_creates import SlideModel
-from claudia_server.apps import MODEL_METHODS
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.computes.methods import computes_methods
+from claudia_server.apps.creates.methods import creates_methods
+from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
-from claudia_server.computes import computes_methods
-from claudia_server.creates import creates_methods
 from claudia_server.protocol import Context, Limits, RequestError, core_methods
 from claudia_server.style_targets import add_target_methods
 from claudia_server.styles import own_css
 
 ANN = Account("ann", "owner")
-AI = Account.assistant()
+AI = Account.for_ai()
 
 
 def call(doc, name, params=None, methods=creates_methods, account=ANN):
@@ -141,9 +141,9 @@ def test_an_unknown_style_is_refused(deck):
         call(deck, "apply_style", {"targets": [{"object": box}], "style": "sparkly"})
 
 
-def test_the_assistant_as_deployed_does_not_restyle_a_text(paper):
-    """Not one of the methods a server lets the assistant write through in a text (SEC-10, D640)."""
-    deployed = Account.assistant(MODEL_METHODS["composes"])
+def test_the_ai_as_deployed_does_not_restyle_a_text(paper):
+    """Not one of the methods a server lets the ai write through in a text (SEC-10, D640)."""
+    deployed = Account.for_ai(MODEL_METHODS["composes"])
     with pytest.raises(RequestError) as caught:
         call(
             paper,

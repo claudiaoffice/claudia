@@ -2,7 +2,7 @@
 // collection added here can be renamed and removed. FONTS is a folder of font files to add (one of them forbidding
 // embedding), as `uv run python scripts/make_admin_fonts_sample.py DIR` makes them.
 // Run: URL=http://127.0.0.1:8766/ FONTS=/tmp/house-fonts SETUP_CODE=<the server's setup code> npm run e2e:admin-fonts
-const { chromium } = require('playwright')
+const { launch } = require('./browser.cjs')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -15,7 +15,7 @@ const log = (...a) => console.log(...a)
 
 async function main() {
   fs.mkdirSync(SHOTS, { recursive: true })
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM }) // CHROMIUM: a browser of your own, if Playwright's is not installed
+  const browser = await launch()
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } })
   const errors = []
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message))
@@ -74,7 +74,8 @@ async function main() {
   await page.screenshot({ path: `${SHOTS}/admin-fonts-3-add-b.png` })
   await page.click('.modal button:has-text("Add 3 fonts")')
   await page.waitForSelector('.cards h3:text-is("City house fonts")')
-  assert.match(await page.locator('[role=status]').innerText(), /Fonts added/)
+  // the fonts page's own status: the shell's "This server has no name yet" notice is a status too (D1060)
+  assert.match(await page.locator('.fonts-page [role=status]').innerText(), /Fonts added/)
   assert.ok(await page.locator('tbody th:text-is("Hausschrift Sans")').count())
   await page.waitForTimeout(800)
   await page.screenshot({ path: `${SHOTS}/admin-fonts-4-added.png`, fullPage: true })
@@ -89,9 +90,12 @@ async function main() {
   await page.waitForSelector('.cards h3:text-is("City fonts")')
   await page.locator('.card:has(h3:text-is("City fonts")) button.more').click()
   await page.click('role=menuitem[name="Remove collection…"]')
-  assert.match(await page.locator('.modal .warning').innerText(), /Hausschrift Sans/)
+  // the removal dialog (D1805): says what goes, counts the documents open now, Cancel has the focus
+  assert.match(await page.locator('[data-testid=removal-words]').innerText(), /Hausschrift Sans/)
+  assert.match(await page.locator('[data-testid=removal-deleted]').innerText(), /copies for browsers/)
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-testid')), 'removal-cancel')
   await page.screenshot({ path: `${SHOTS}/admin-fonts-5-remove.png` })
-  await page.click('.modal button:text-is("Remove collection")')
+  await page.click('[data-testid=removal-confirm]')
   await page.waitForSelector('text=Collection removed.')
   assert.equal(await page.locator('.cards h3:text-is("City fonts")').count(), 0)
   log('rename and remove ok')

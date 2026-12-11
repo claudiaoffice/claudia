@@ -16,21 +16,33 @@ const validate = new AjvClass({ strict: false }).compile(schema)
 const SHELL = { name: 'neutralino', platform: 'macos', version: '0.1.0' } as const
 const SERVER = { origin: 'https://a.example', label: 'A', custom: false }
 
+// What the page may know of a signing key (E2.14, D2209).
+const SIGNING_KEY = {
+  fingerprint: '9F3AE2B0112233445566778899AABBCCB271008A',
+  short: '9F3A E2B0 … B271 008A',
+  created: '2026-11-07T09:00:00.000Z',
+  user_ids: ['Tobi <tobi@example.org>'],
+  public_key: 'xjMEZ0==',
+}
+
 const VALID: Array<[string, unknown]> = [
   ['hello', { type: 'hello', contract: 1, app: 'creates', frontend: '0.1.0' }],
   ['hello without an app', { type: 'hello', contract: 1 }],
   ['hello with an extra field', { type: 'hello', contract: 1, app: 'creates', future: true }],
   ['welcome', { type: 'welcome', contract: 1, shell: SHELL, capabilities: ['native-menu', 'actions', 'connect', 'servers'] }],
   ['welcome with a locale', { type: 'welcome', contract: 1, shell: SHELL, capabilities: [], locale: 'de-DE' }],
+  ['welcome asking for an administrator (D1624)', { type: 'welcome', contract: 1, shell: SHELL, capabilities: [], ask_administrator: true }],
   ['action', { type: 'action', action: 'file.save' }],
   ['action with a target', { type: 'action', action: 'view.panel', target: 'on' }],
   ['action_state', { type: 'action_state', states: { 'file.save': { enabled: false }, 'view.panel': { checked: true, label: 'Panel' } } }],
+  ['action_state with an entry left out and an empty menu (D1645)', { type: 'action_state', states: { 'insert.image': { enabled: false, visible: false } }, empty: { insert: 'x' } }],
   ['error', { type: 'error', code: 'bad_message', message: 'no' }],
   ['error with the versions', { type: 'error', code: 'unsupported_contract', message: 'no', supported: [1] }],
   ['connect', { type: 'connect', address: 'demo.example.org:8420' }],
   ['connect_failed', { type: 'connect_failed', code: 'wrong_app', message: 'That server runs another app.' }],
   ['servers', { type: 'servers', servers: [SERVER, { ...SERVER, origin: 'http://127.0.0.1:5000', local: true, custom: true }] }],
   ['no servers', { type: 'servers', servers: [] }],
+  ['servers with the shared service (D1622)', { type: 'servers', servers: [{ ...SERVER, origin: 'http://127.0.0.1:8765', shared: true }] }],
   ['pick_file (D501)', { type: 'pick_file', request: 'f1-abc', accept: ['docx', 'odt'], title: 'Open a File' }],
   ['pick_file for any file', { type: 'pick_file', request: 'f1', accept: [] }],
   ['save_file', { type: 'save_file', request: 'f2', name: 'Budget 2027.xlsx', size: 1234, mime: 'application/vnd.ms-excel' }],
@@ -41,7 +53,21 @@ const VALID: Array<[string, unknown]> = [
   ['file_result saved', { type: 'file_result', request: 'f2', outcome: 'saved', path: '/Users/ann/Documents/Budget 2027.xlsx' }],
   ['file_result failed', { type: 'file_result', request: 'f2', outcome: 'failed', message: 'The disk is full.' }],
   ['offer_file (D505)', { type: 'offer_file', request: 'd1', name: 'Budget.xlsx', size: 1234 }],
+  ['signing_status (E2.14)', { type: 'signing_status', request: 's1' }],
+  ['signing_import (D2209)', { type: 'signing_import', request: 's2' }],
+  ['signing_create', { type: 'signing_create', request: 's3', name: 'Tobi Berger', email: 'tobi@example.org' }],
+  ['signing_turn', { type: 'signing_turn', request: 's4', on: false }],
+  ['signing_state off', { type: 'signing_state', request: 's1', outcome: 'done', on: false }],
+  ['signing_state with a key', { type: 'signing_state', request: 's2', outcome: 'done', on: true, key: SIGNING_KEY }],
+  ['signing_state cancelled', { type: 'signing_state', request: 's2', outcome: 'cancelled', on: false }],
+  [
+    'signing_state refused',
+    { type: 'signing_state', request: 's2', outcome: 'refused', problem: 'wrong_passphrase', message: 'The passphrase does not open this key.', on: false },
+  ],
+  ['signing_state failed', { type: 'signing_state', request: 's2', outcome: 'failed', message: 'No keyring.', on: false }],
 ]
+
+const UNDO_ON = { 'edit.undo': { enabled: true } }
 
 const INVALID: Array<[string, unknown]> = [
   ['hello without a version', { type: 'hello' }],
@@ -55,12 +81,20 @@ const INVALID: Array<[string, unknown]> = [
   ['welcome with a capability that is not a word', { type: 'welcome', contract: 1, shell: SHELL, capabilities: ['Native Menu'] }],
   ['welcome with an app that is not a word', { type: 'welcome', contract: 1, shell: SHELL, capabilities: [], app: 'Creates It' }],
   ['welcome with a bad locale', { type: 'welcome', contract: 1, shell: SHELL, capabilities: [], locale: 'de_DE' }],
+  ['servers with shared as text', { type: 'servers', servers: [{ ...SERVER, shared: 'yes' }] }],
+  ['welcome with a setup code and asking for an administrator', { type: 'welcome', contract: 1, shell: SHELL, capabilities: [], setup_code: 'K7QM-4TXR-92HB', ask_administrator: true }],
+  ['welcome asking for an administrator with text', { type: 'welcome', contract: 1, shell: SHELL, capabilities: [], ask_administrator: 'yes' }],
   ['action without a name', { type: 'action' }],
   ['action that is not namespaced', { type: 'action', action: 'save' }],
   ['action in capitals', { type: 'action', action: 'File.Save' }],
   ['action with a long target', { type: 'action', action: 'view.panel', target: 'x'.repeat(257) }],
   ['action_state without states', { type: 'action_state' }],
   ['action_state with no action', { type: 'action_state', states: {} }],
+  ['action_state with only empty: an action is always named, so version 1 stays', { type: 'action_state', states: {}, empty: {} }],
+  ['action_state with visible that is text', { type: 'action_state', states: { 'file.save': { visible: 'no' } } }],
+  ['action_state with a menu that is not a word', { type: 'action_state', states: UNDO_ON, empty: { 'Insert!': 'x' } }],
+  ['action_state with a why that is not text', { type: 'action_state', states: UNDO_ON, empty: { insert: 3 } }],
+  ['action_state with a long why', { type: 'action_state', states: UNDO_ON, empty: { insert: 'x'.repeat(257) } }],
   ['action_state with a bad name', { type: 'action_state', states: { save: { enabled: true } } }],
   ['action_state with a flag that is text', { type: 'action_state', states: { 'file.save': { enabled: 'yes' } } }],
   ['error with an unknown code', { type: 'error', code: 'oops', message: 'x' }],
@@ -85,6 +119,18 @@ const INVALID: Array<[string, unknown]> = [
   ['file_chunk with a negative index', { type: 'file_chunk', request: 'f2', index: -1, data: '' }],
   ['file_done without a count', { type: 'file_done', request: 'f2' }],
   ['file_result with an unknown outcome', { type: 'file_result', request: 'f2', outcome: 'lost' }],
+  ['signing_status without a request', { type: 'signing_status' }],
+  ['signing_create without an email', { type: 'signing_create', request: 's3', name: 'Tobi' }],
+  ['signing_create without a name', { type: 'signing_create', request: 's3', name: '', email: 'tobi@example.org' }],
+  ['signing_create with no address', { type: 'signing_create', request: 's3', name: 'Tobi', email: 'not an address' }],
+  ['signing_turn with text for on', { type: 'signing_turn', request: 's4', on: 'yes' }],
+  ['signing_state without on', { type: 'signing_state', request: 's1', outcome: 'done' }],
+  ['signing_state with an unknown outcome', { type: 'signing_state', request: 's1', outcome: 'lost', on: false }],
+  ['signing_state with a broken key', { type: 'signing_state', request: 's1', outcome: 'done', on: true, key: { fingerprint: 'ab' } }],
+  [
+    'signing_state with a public key too large for a message',
+    { type: 'signing_state', request: 's1', outcome: 'done', on: true, key: { ...SIGNING_KEY, public_key: 'A'.repeat(49153) } },
+  ],
   ['offer_file without a size', { type: 'offer_file', request: 'd1', name: 'a.txt' }],
   ['offer_file with an empty name', { type: 'offer_file', request: 'd1', name: '', size: 1 }],
   ['a type nobody knows', { type: 'dance' }],
@@ -162,6 +208,9 @@ describe('what the shell builds passes the schema', () => {
       contract.fileResult('f2', 'failed', { message: 'x'.repeat(2000) }),
       contract.fileChunk('f1', 0, 'aGk='),
       contract.fileDone('f1', 1),
+      contract.signingState('s1', 'done', { on: false }),
+      contract.signingState('s1', 'refused', { on: false, problem: 'no_private_key', message: 'x'.repeat(2000) }),
+      contract.signingState('s1', 'done', { on: true, key: SIGNING_KEY }),
     ]
     for (const message of built) expect(validate(message), JSON.stringify(message)).toBe(true)
   })

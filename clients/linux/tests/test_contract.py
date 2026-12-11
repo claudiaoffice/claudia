@@ -29,6 +29,7 @@ def text(**message: object) -> str:
 
 HELLO = {"type": "hello", "contract": 1, "app": "composes", "frontend": "0.1.0"}
 ACTION = {"type": "action", "action": "file.save"}
+UNDO_ON = {"edit.undo": {"enabled": True}}
 STATE = {"type": "action_state", "states": {"edit.undo": {"enabled": False}, "view.page": {"checked": True}}}
 WELCOME = {
     "type": "welcome",
@@ -38,6 +39,15 @@ WELCOME = {
 }
 
 # Messages the page may send and the shell must accept ...
+# What the page may know of a signing key (E2.14, D2209).
+SIGNING_KEY = {
+    "fingerprint": "9F3AE2B0112233445566778899AABBCCB271008A",
+    "short": "9F3A E2B0 … B271 008A",
+    "created": "2026-11-07T09:00:00.000Z",
+    "user_ids": ["Tobi <tobi@example.org>"],
+    "public_key": "xjMEZ0==",
+}
+
 VALID = [
     HELLO,
     {"type": "hello", "contract": 1, "app": "computes"},
@@ -49,6 +59,8 @@ VALID = [
     {**ACTION, "target": "page"},
     STATE,
     {"type": "action_state", "states": {"edit.undo": {"label": "Undo typing"}}},
+    # (slice 6 of the menu work, D1645) an entry left out, and a menu with nothing left and why
+    {"type": "action_state", "states": {"insert.image": {"visible": False}}, "empty": {"insert": "x"}},
     {"type": "error", "code": "unsupported_contract", "message": "no", "supported": [1]},
     {**WELCOME, "locale": "de"},  # (E5.7) shell -> page too, but the schema does not care which side sends what
     {**WELCOME, "locale": "de-DE"},
@@ -64,8 +76,10 @@ VALID = [
         "servers": [
             {"origin": "http://127.0.0.1:41233", "label": "This computer", "custom": True, "local": True},
             {"origin": "https://demo.example.org:8420", "label": "demo", "custom": False},
+            {"origin": "http://127.0.0.1:8765", "label": "Shared", "custom": False, "shared": True},  # E8.5, D1622
         ],
     },
+    {**WELCOME, "ask_administrator": True},  # (D1624) a page of the shared service that she may not set up
     # (D501, D502) files through the shell's own dialogs, in pieces
     {"type": "pick_file", "request": "f1-abc", "accept": ["docx", "odt"], "title": "Open a File"},
     {"type": "pick_file", "request": "f1", "accept": []},
@@ -74,10 +88,35 @@ VALID = [
     {"type": "file_chunk", "request": "f2", "index": 0, "data": "aGVsbG8="},
     {"type": "file_done", "request": "f2", "chunks": 1},
     {"type": "file_result", "request": "f1", "outcome": "picked", "name": "a.docx", "size": 5},
+    {
+        "type": "file_result",
+        "request": "f1",
+        "outcome": "picked",
+        "name": "a.docx",
+        "size": 5,
+        "path": "/home/ann/a.docx",
+    },
     {"type": "file_result", "request": "f2", "outcome": "saved", "path": "/home/ann/Documents/Budget 2027.xlsx"},
     {"type": "file_result", "request": "f3", "outcome": "opened", "path": "/tmp/claudia-print/pages.pdf"},
     {"type": "file_result", "request": "f2", "outcome": "failed", "message": "The disk is full."},
     {"type": "offer_file", "request": "d1", "name": "Budget.xlsx", "size": 1234},  # (D505)
+    # the signing key on this device (E2.14, D2209): the page asks, the shell answers with what the dialog shows
+    {"type": "signing_status", "request": "s1"},
+    {"type": "signing_import", "request": "s2"},
+    {"type": "signing_create", "request": "s3", "name": "Tobi Berger", "email": "tobi@example.org"},
+    {"type": "signing_turn", "request": "s4", "on": False},
+    {"type": "signing_state", "request": "s1", "outcome": "done", "on": False},
+    {"type": "signing_state", "request": "s2", "outcome": "done", "on": True, "key": SIGNING_KEY},
+    {"type": "signing_state", "request": "s2", "outcome": "cancelled", "on": False},
+    {
+        "type": "signing_state",
+        "request": "s2",
+        "outcome": "refused",
+        "problem": "wrong_passphrase",
+        "message": "The passphrase does not open this key.",
+        "on": False,
+    },
+    {"type": "signing_state", "request": "s2", "outcome": "failed", "message": "No keyring.", "on": False},
 ]
 # ... and messages nobody may accept.
 INVALID = [
@@ -89,6 +128,11 @@ INVALID = [
     {"type": "action", "action": "Save"},  # ids are namespaced and lower case
     {"type": "action", "action": "file.save", "target": 3},
     {"type": "action_state", "states": {}},  # says nothing
+    {"type": "action_state", "states": {}, "empty": {}},  # an action is always named: version 1 stays as it was
+    {"type": "action_state", "states": {"edit.undo": {"visible": "no"}}},
+    {"type": "action_state", "states": UNDO_ON, "empty": {"Insert!": "x"}},  # a menu is named by its word in lower case
+    {"type": "action_state", "states": UNDO_ON, "empty": {"insert": 3}},
+    {"type": "action_state", "states": UNDO_ON, "empty": {"insert": "x" * 257}},
     {"type": "action_state", "states": {"edit.undo": {"enabled": "no"}}},
     {"type": "action_state", "states": {"Undo": {"enabled": True}}},
     {"type": "action_state"},
@@ -112,6 +156,9 @@ INVALID = [
     {"type": "servers", "servers": [{"origin": "https://a.example.org", "label": "x" * 200, "custom": False}]},
     {"type": "servers", "servers": [{"origin": "https://a.example.org", "label": "x", "custom": "yes"}]},
     {"type": "servers", "servers": [{"origin": "https://a.example.org", "label": "x", "custom": False, "local": 1}]},
+    {"type": "servers", "servers": [{"origin": "https://a.example.org", "label": "x", "custom": False, "shared": 1}]},
+    {**WELCOME, "ask_administrator": "yes"},
+    {**WELCOME, "setup_code": "K7QM-4TXR-92HB", "ask_administrator": True},  # (D1624) one or the other
     {"type": "servers", "servers": [{"origin": "https://a.example.org", "label": "x", "custom": False}] * 65},
     {"type": "pick_file", "accept": []},  # (D501) no request
     {"type": "pick_file", "request": "f1", "accept": [".docx"]},
@@ -127,6 +174,21 @@ INVALID = [
     {"type": "file_result", "request": "f2", "outcome": "lost"},
     {"type": "offer_file", "request": "d1", "name": "a.txt"},
     {"type": "offer_file", "request": "d1", "name": "", "size": 1},
+    {"type": "signing_status"},  # no request
+    {"type": "signing_create", "request": "s3", "name": "Tobi"},  # no email
+    {"type": "signing_create", "request": "s3", "name": "", "email": "tobi@example.org"},
+    {"type": "signing_create", "request": "s3", "name": "Tobi", "email": "not an address"},
+    {"type": "signing_turn", "request": "s4", "on": "yes"},
+    {"type": "signing_state", "request": "s1", "outcome": "done"},  # no on
+    {"type": "signing_state", "request": "s1", "outcome": "lost", "on": False},
+    {"type": "signing_state", "request": "s1", "outcome": "done", "on": True, "key": {"fingerprint": "ab"}},
+    {
+        "type": "signing_state",
+        "request": "s1",
+        "outcome": "done",
+        "on": True,
+        "key": {**SIGNING_KEY, "public_key": "A" * 49153},
+    },
 ]
 
 
@@ -165,6 +227,10 @@ def test_what_the_shell_builds_is_valid_by_the_schema(schema: dict) -> None:
     for code in contract.CONNECT_FAILED_CODES:
         jsonschema.validate(contract.connect_failed(code, "why"), schema)
     jsonschema.validate(contract.servers([]), schema)
+    jsonschema.validate(contract.signing_state("s1", "done", on=False), schema)
+    refused = contract.signing_state("s1", "refused", on=False, problem="no_private_key", message="x")
+    jsonschema.validate(refused, schema)
+    jsonschema.validate(contract.signing_state("s1", "done", on=True, key=SIGNING_KEY), schema)
     jsonschema.validate(
         contract.servers([{"origin": "https://a.example.org", "label": "A", "custom": False}]),
         schema,

@@ -113,11 +113,21 @@ const SHAPE_WIDTH = 360
 /** How far an arrow key moves a selected object, in every app that has pixels to move it by; with Shift, the fine step. */
 export const NUDGE = 10
 export const NUDGE_FINE = 1
+const ARROWS: Readonly<Record<string, [number, number]>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+
+/** How far an arrow key moves a selected object, `[x, y]`, with Shift by the fine step; `null` for any other key, and
+ * for an arrow with Ctrl, Cmd or Alt, which belongs to the menus: Ctrl+Shift+↑ is Bring to Front (D2141). */
+export function nudgeOf(event: { key: string; shiftKey: boolean; ctrlKey: boolean; metaKey: boolean; altKey: boolean }): [number, number] | null {
+  const arrow = ARROWS[event.key]
+  if (!arrow || event.ctrlKey || event.metaKey || event.altKey) return null
+  const step = event.shiftKey ? NUDGE_FINE : NUDGE
+  return [arrow[0] * step, arrow[1] * step]
+}
 const STEP = 32 // how far each new object is shifted from the one before
 const STEPS = 8
 
 /** The kinds a frame is made for here: a chart and a table get their place otherwise. */
-export type FramedKind = Exclude<ObjectKind, 'diagram' | 'table'>
+export type FramedKind = Exclude<ObjectKind, 'chart' | 'table'>
 
 /** Where a new object goes: the `index`-th one added gets a little further from the first so none hides another.
  * An image is sized the same way a shape is (it always has an aspect, since every decoded picture has a width and
@@ -140,6 +150,9 @@ export function insertFrame(kind: FramedKind, aspect: number | null, index: numb
     h,
   }
 }
+
+/** The style that draws a frame turned `degrees` clockwise about its centre; an upright frame gets none. */
+export const turnCss = (degrees: number): { transform?: string } => (degrees ? { transform: `rotate(${degrees}deg)` } : {})
 
 /** Where a popover `width` pixels wide goes beside a selected object's on-screen `rect`: to its right, top-aligned,
  *  or to its left when the right would leave the window — so that the object it styles stays in view. */

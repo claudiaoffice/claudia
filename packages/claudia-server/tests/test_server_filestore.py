@@ -153,3 +153,51 @@ def test_the_hub_opens_a_stored_document(tmp_path):
     provider = FileProvider(tmp_path, ListModel)
     fill(provider.create("plan"))
     assert isinstance(reopen(tmp_path).open("plan"), Document)
+
+
+def test_a_presentation_written_before_the_stack_was_front_first_is_refused_and_left_as_it_was(tmp_path):
+    """D1753: a document whose log counts places in the stack from the back is refused with a reason a person can read,
+    and its file is not touched. Old files are not read before the first stable release."""
+    from claudia_core import AddObject, ObjectBody, SlideAnchor, paragraph_for
+    from claudia_creates import SlideModel
+
+    provider = FileProvider(tmp_path, SlideModel)
+    deck = provider.create("talk")
+    body = ObjectBody("t1", "text", 200, 80, "plain-box", paragraph_for("t1", "body-text", "hi"))
+    deck.execute(AddObject(body, SlideAnchor("s1", 10, 10).to_data()), author="ann")
+    journal = tmp_path / "docs" / "talk" / "journal.jsonl"
+    old = journal.read_text().replace('"k":"core.AddObject","s":7', '"k":"core.AddObject","s":6')
+    assert old != journal.read_text(), "the step is in the journal as the test expects"
+    journal.write_text(old)
+    with pytest.raises(ValueError, match="earlier version of claudia"):
+        FileProvider(tmp_path, SlideModel).open("talk")
+    assert journal.read_text() == old
+
+
+def test_a_document_used_after_it_was_let_go_writes_nothing_behind_the_providers_back(tmp_path):
+    """CODE-140: the plain store opened its closed journal again on the next write. Like the sealed store, it now
+    refuses: the change does not happen, and the journal stays as the release left it."""
+    provider = FileProvider(tmp_path, ListModel)
+    doc = provider.create("plan")
+    fill(doc)
+    provider.release("plan")
+    journal = next(tmp_path.rglob("journal.jsonl"))
+    before = journal.read_bytes()
+    with pytest.raises(ValueError, match="let go of"):
+        doc.execute(Insert(0, 8), author="ann")
+    assert journal.read_bytes() == before
+    assert reopen(tmp_path).open("plan").model.items == doc.model.items
+
+
+def test_a_document_let_go_of_is_not_redacted_behind_the_providers_back_either(tmp_path):
+    """CODE-140, from the review: a redaction writes the journal anew, and was not refused after the release."""
+    provider = FileProvider(tmp_path, ListModel)
+    doc = provider.create("plan")
+    fill(doc)
+    store = doc.store
+    provider.release("plan")
+    journal = next(tmp_path.rglob("journal.jsonl"))
+    before = journal.read_bytes()
+    with pytest.raises(ValueError, match="let go of"):
+        store.rewrite(doc.log, doc.chat)
+    assert journal.read_bytes() == before

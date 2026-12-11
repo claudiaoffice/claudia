@@ -52,6 +52,9 @@ The front matter repeats the status and the scope so a check can read them witho
   D204 came to mean two things at once.
 * **A decision is replaced, never deleted.** The new one lists the old one under `supersedes`; the old one gets
   `status: superseded`, `superseded-by: [Dnew]`, and is renamed (`git mv`) so its file name says so too.
+* **A decision replaced in part stays `current`**, with `supersedes` and `superseded-by` unchanged (those name whole
+  replacements only, and the gate checks them both ways). Its notes say "Superseded in part, <date>, by Dnew: …" with
+  what is gone and what stands, and the new decision's notes say "Supersedes Dold in part" (D90, D306, D1306).
 * **Changing a status renames the file.** Links between decisions are by number (`D177`), never by file name, so a
   rename breaks nothing. Obsidian `[[…]]` links to a decision file are therefore not used.
 * **Cite by number.** A backlog story lists its decisions in the `decisions` field (`"D177, D178"`); code and notes

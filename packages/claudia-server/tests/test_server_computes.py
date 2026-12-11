@@ -7,11 +7,13 @@ import pytest
 
 from claudia_computes import AddSheet, CellRegion, NumberFormat, WorkbookModel
 from claudia_computes.model import MAX_ROWS
+from claudia_computes.testing import chart_definition
 from claudia_core import Document, MemoryStore
+from claudia_search.testing import STOPPED_IN_TIME
+from claudia_server.apps.computes.methods import computes_methods
 from claudia_server.auth import Account
-from claudia_server.computes import computes_methods
 from claudia_server.i18n import translate
-from claudia_server.protocol import Context, Limits, RequestError, core_methods
+from claudia_server.protocol import Context, Later, Limits, RequestError, answered, core_methods
 
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
@@ -25,7 +27,7 @@ def book():
 
 def call(doc, name, params=None, account=ANN, locale="en"):
     ctx = Context(doc, account, Limits(), users=lambda: ["ann", "ben"], lock_seconds=30.0, locale=locale)
-    return computes_methods.dispatch(ctx, name, params)
+    return answered(computes_methods.dispatch(ctx, name, params))
 
 
 def typed(doc, sheet, cells):
@@ -66,6 +68,32 @@ def test_a_new_workbook_has_no_sheets_and_one_can_be_added(book):
     assert added["sheet"] == "s1" and added["revision"] == "main:1"
     assert call(book, "add_sheet", {"name": "Plan"})["sheet"] == "s2"
     assert [s["name"] for s in call(book, "sheets")] == ["Budget", "Plan"]
+
+
+def test_a_new_sheet_never_gets_the_id_of_a_removed_one(book):
+    """CODE-56: Ann adds a sheet and takes it back; Ben adds one. His must not get her sheet's id, or her redo would
+    bring back a second sheet of that id, and the history would name his sheet where it meant hers."""
+    call(book, "add_sheet", {"name": "Plan"})
+    hers = call(book, "add_sheet", {"name": "Forecast"})["sheet"]
+    call(book, "undo")
+    his = call(book, "add_sheet", {"name": "Budget"}, account=BEN)["sheet"]
+    assert his != hers
+    call(book, "redo")
+    assert [s["id"] for s in call(book, "sheets")] == ["s1", hers, his]  # hers back in its place
+
+
+def test_a_sheet_added_after_a_removal_does_not_take_the_removed_ones_id(book):
+    """CODE-56 as the tracker states it: three sheets, the last removed, one added, the removal undone. (There is no
+    `remove_sheet` method on the wire yet, UX-68, so the removal goes through the document.)"""
+    from claudia_computes import RemoveSheet
+
+    for name in ("One", "Two", "Three"):
+        call(book, "add_sheet", {"name": name})
+    book.execute(RemoveSheet("s3"), author="ann")
+    added = call(book, "add_sheet", {"name": "Four"}, account=BEN)["sheet"]
+    book.undo("ann")
+    assert added != "s3"
+    assert sorted(s["id"] for s in call(book, "sheets")) == sorted(["s1", "s2", "s3", added])
 
 
 def test_sheet_names_must_be_new_and_nonempty(book):
@@ -252,6 +280,21 @@ def test_export_office_returns_an_ods_that_round_trips_with_its_values_and_says_
     assert info.creator == "ann" and info.modifier == "ann"
     assert info.created and info.modified
     assert answer["losses"] == []
+
+
+def test_a_viewers_xlsx_and_ods_say_nothing_the_history_holds(book):
+    """SEC-26 (D2008): a viewer cannot read the history, so her export says neither who made or changed the workbook
+    nor when."""
+    from claudia_odf_io import read_info
+    from claudia_opc_io import read_parts
+
+    call(book, "add_sheet", {"name": "Costs"})
+    typed(book, "s1", [(0, 0, "2")])
+    xlsx = read_parts(base64.b64decode(call(book, "export_office", {"format": "xlsx"}, VERA)["data"]))
+    assert b">ann<" not in xlsx["docProps/core.xml"] and b"<dcterms:created" not in xlsx["docProps/core.xml"]
+    ods = read_parts(base64.b64decode(call(book, "export_office", {"format": "ods"}, VERA)["data"]))
+    info = read_info(ods["meta.xml"])
+    assert (info.creator, info.created, info.modifier, info.modified) == (None, None, None, None)
 
 
 def test_export_office_to_xlsx_lists_what_excel_cannot_hold(book):
@@ -500,17 +543,12 @@ def test_resizing_rows_or_columns_never_resizes_an_object(book):
     assert (obj["w"], obj["h"]) == (400, 200)
 
 
-def test_the_source_path_is_sent_only_to_the_person_who_imported_the_image(book):
+def test_a_saved_source_path_is_the_same_for_everyone(book):
     call(book, "add_sheet", {"name": "S"})
-    box = add_image(book, source_path="/Users/ann/Documents/chart.gif")  # imported by ANN
-    (seen_by_importer,) = objects(book, account=ANN)
-    assert seen_by_importer["imported"]["source_path"] == "/Users/ann/Documents/chart.gif"
-
-    (seen_by_colleague,) = objects(book, account=BEN)
-    assert seen_by_colleague["imported"]["source_path"] is None
-    assert seen_by_colleague["imported"]["source"] == "disk"  # not hidden: only the path is
-    assert seen_by_colleague["imported"]["imported_by"] == "ann"  # not hidden either
-    assert seen_by_colleague["id"] == box
+    add_image(book, source_path="/Users/ann/Documents/chart.gif")  # imported by ANN
+    for account in (ANN, BEN, VERA):
+        (seen,) = objects(book, account=account)
+        assert seen["imported"]["source_path"] == "/Users/ann/Documents/chart.gif", account.user
 
 
 def test_viewers_may_look_at_images_but_not_add_one(book):
@@ -610,7 +648,7 @@ def test_function_help_refuses_an_unknown_name(book):
     assert caught.value.code == "command_error"
 
 
-# -- charts (E6.6): a diagram definition, shown as a floating object, a tab, or both at once ---------------------
+# -- charts (E6.6): a chart definition, shown as a floating object, a tab, or both at once ---------------------
 def cell_range(sheet="s1", first=(0, 0), last=(2, 2)):
     def ref(row, col):
         return {"row": row, "col": col, "sheet": sheet, "row_abs": False, "col_abs": False}
@@ -618,9 +656,19 @@ def cell_range(sheet="s1", first=(0, 0), last=(2, 2)):
     return {"first": ref(*first), "last": ref(*last)}
 
 
-def define_diagram(doc, **changes):
-    given = {"kind": "bar", "range": cell_range(), "series_in": "columns", **changes}
-    return call(doc, "define_diagram", {"definition": given})["diagram"]
+PLACE = {"sheet": "s1", "row": 1, "col": 1, "w": 300, "h": 200}
+
+
+def define_chart(doc, **changes):
+    given = chart_definition(**{"range": cell_range(), "series_in": "columns", **changes})
+    return call(doc, "define_chart", {"definition": given})["chart"]
+
+
+def chart_on_sheet(doc, row=1, col=1, w=300, h=200, **changes):
+    """A chart floating on the sheet s1 with a definition of its own; its `{object, chart}`."""
+    given = chart_definition(**{"range": cell_range(), "series_in": "columns", **changes})
+    place = {"sheet": "s1", "row": row, "col": col, "w": w, "h": h}
+    return call(doc, "insert_chart", {"definition": given, "show_as": "sheet", "place": place})
 
 
 def fill_table(doc, sheet="s1"):
@@ -636,43 +684,40 @@ def fill_table(doc, sheet="s1"):
     )  # fmt: skip
 
 
-def test_a_diagram_definition_is_taken_in_and_listed(book):
+def test_a_chart_definition_is_taken_in_and_listed(book):
     call(book, "add_sheet", {"name": "S"})
-    diagram_id = define_diagram(book, title="Sales")
-    (listed,) = call(book, "diagrams")
-    assert listed["id"] == diagram_id and listed["title"] == "Sales" and listed["kind"] == "bar"
+    chart_id = define_chart(book, title="Sales")
+    (listed,) = call(book, "charts")
+    assert listed["id"] == chart_id and listed["title"] == "Sales" and listed["subplots"][0]["kind"] == "bar"
 
 
-def test_define_diagram_assigns_the_id_the_client_may_not(book):
+def test_define_chart_assigns_the_id_the_client_may_not(book):
     call(book, "add_sheet", {"name": "S"})
     with pytest.raises(RequestError, match="assigned by the server") as caught:
-        call(book, "define_diagram", {"definition": {"id": "g1", "kind": "bar", "range": cell_range()}})
+        call(book, "define_chart", {"definition": {"id": "g1", **chart_definition(range=cell_range())}})
     assert caught.value.code == "bad_request"
 
 
-def test_a_malformed_diagram_definition_is_a_command_error(book):
+def test_a_malformed_chart_definition_is_a_command_error(book):
     call(book, "add_sheet", {"name": "S"})
     with pytest.raises(RequestError) as caught:
-        call(book, "define_diagram", {"definition": {"kind": "pie", "range": cell_range()}})
+        call(book, "define_chart", {"definition": chart_definition("sunburst", range=cell_range())})
     assert caught.value.code == "command_error"
 
 
-def test_a_diagram_needs_a_sheet_and_range_this_document_has(book):
+def test_a_chart_needs_a_sheet_and_range_this_document_has(book):
     with pytest.raises(RequestError, match="does not know the sheet"):
-        define_diagram(book)
+        define_chart(book)
     call(book, "add_sheet", {"name": "S"})
     with pytest.raises(RequestError, match="inside the sheet"):
-        define_diagram(book, range=cell_range(first=(0, 0), last=(MAX_ROWS, 1)))
+        define_chart(book, range=cell_range(first=(0, 0), last=(MAX_ROWS, 1)))
 
 
-def test_a_diagram_is_placed_as_a_floating_object_and_behaves_like_any_other_object(book):
+def test_a_chart_floats_on_a_sheet_and_behaves_like_any_other_object(book):
     call(book, "add_sheet", {"name": "S"})
-    diagram_id = define_diagram(book)
-    added = call(
-        book, "add_diagram_object", {"sheet": "s1", "row": 1, "col": 1, "w": 300, "h": 200, "diagram": diagram_id}
-    )
+    added = chart_on_sheet(book)
     (obj,) = objects(book)
-    assert obj["id"] == added["object"] and obj["kind"] == "diagram" and obj["ref"] == diagram_id
+    assert obj["id"] == added["object"] and obj["kind"] == "chart" and obj["ref"] == added["chart"]
     assert (obj["anchor"]["row"], obj["anchor"]["col"], obj["w"], obj["h"]) == (1, 1, 300, 200)
     call(book, "resize_object", {"id": obj["id"], "row": 1, "col": 1, "w": 500, "h": 150})  # no fixed aspect
     (obj,) = objects(book)
@@ -681,75 +726,87 @@ def test_a_diagram_is_placed_as_a_floating_object_and_behaves_like_any_other_obj
     assert objects(book) == []
 
 
-def test_add_diagram_object_refuses_an_unknown_diagram_or_sheet(book):
+def test_a_definition_a_chart_shows_is_not_forgotten(book):
     call(book, "add_sheet", {"name": "S"})
-    with pytest.raises(RequestError, match="does not know the diagram"):
-        call(book, "add_diagram_object", {"sheet": "s1", "row": 0, "col": 0, "w": 100, "h": 100, "diagram": "nope"})
-    diagram_id = define_diagram(book)
-    with pytest.raises(RequestError, match="unknown sheet"):
-        call(
-            book,
-            "add_diagram_object",
-            {"sheet": "nope", "row": 0, "col": 0, "w": 100, "h": 100, "diagram": diagram_id},
-        )
-
-
-def test_a_chart_tab_and_a_floating_object_may_share_the_same_definition(book):
-    call(book, "add_sheet", {"name": "S"})
-    diagram_id = define_diagram(book)
-    call(book, "add_diagram_object", {"sheet": "s1", "row": 0, "col": 0, "w": 300, "h": 200, "diagram": diagram_id})
-    chart_id = call(book, "add_chart", {"name": "Sales chart", "spec_id": diagram_id})["chart"]
-    (tab,) = call(book, "charts")
-    assert tab["id"] == chart_id and tab["name"] == "Sales chart" and tab["spec_id"] == diagram_id
+    added = chart_on_sheet(book)
     with pytest.raises(RequestError, match="in use") as caught:
-        call(book, "forget_diagram", {"id": diagram_id})  # refused: the object and the tab both still show it
+        call(book, "forget_chart", {"id": added["chart"]})
     assert caught.value.code == "command_error"
 
 
-def test_add_chart_rejects_a_blank_or_unknown_definition(book):
+def test_update_chart_redefines_it_in_place_for_every_viewer(book):
     call(book, "add_sheet", {"name": "S"})
-    with pytest.raises(RequestError, match="does not know the diagram"):
-        call(book, "add_chart", {"name": "X", "spec_id": "nope"})
-    diagram_id = define_diagram(book)
-    with pytest.raises(RequestError, match="1 to"):
-        call(book, "add_chart", {"name": "   ", "spec_id": diagram_id})
-
-
-def test_removing_a_chart_tab_leaves_its_definition_for_whatever_else_shows_it(book):
-    call(book, "add_sheet", {"name": "S"})
-    diagram_id = define_diagram(book)
-    chart_id = call(book, "add_chart", {"name": "Sales", "spec_id": diagram_id})["chart"]
-    call(book, "remove_chart", {"id": chart_id})
-    assert call(book, "charts") == []
-    assert [d["id"] for d in call(book, "diagrams")] == [diagram_id]
-    call(book, "forget_diagram", {"id": diagram_id})  # nothing shows it any more
-    assert call(book, "diagrams") == []
-
-
-def test_update_diagram_redefines_it_in_place_for_every_viewer(book):
-    call(book, "add_sheet", {"name": "S"})
-    diagram_id = define_diagram(book, title="First")
-    call(book, "add_chart", {"name": "Sales", "spec_id": diagram_id})
+    chart_id = chart_on_sheet(book, title="First")["chart"]
     call(
         book,
-        "update_diagram",
-        {"id": diagram_id, "definition": {"kind": "bar", "range": cell_range(), "title": "Second"}},
+        "update_chart",
+        {"id": chart_id, "definition": chart_definition(range=cell_range(), title="Second")},
     )
-    (listed,) = call(book, "diagrams")
+    (listed,) = call(book, "charts")
     assert listed["title"] == "Second"
 
 
-def test_update_diagram_refuses_an_unknown_id(book):
+def test_update_chart_refuses_an_unknown_id(book):
     call(book, "add_sheet", {"name": "S"})
-    with pytest.raises(RequestError, match="does not know the diagram"):
-        call(book, "update_diagram", {"id": "nope", "definition": {"kind": "bar", "range": cell_range()}})
+    with pytest.raises(RequestError, match="does not know the chart"):
+        call(book, "update_chart", {"id": "nope", "definition": chart_definition(range=cell_range())})
+
+
+def test_chart_kinds_describes_the_catalogue_in_the_language_of_the_connection(book):
+    kinds = {kind["id"]: kind for kind in call(book, "chart_kinds")}
+    bar, line, area, scatter = (kinds[name] for name in ("bar", "line", "area", "scatter"))
+    assert (bar["id"], bar["purpose"], bar["name"]) == ("bar", "Compare categories", "Bar")
+    assert [c["id"] for c in bar["channels"]] == ["category", "value", "split"]
+    assert bar["options"] == [{"id": "gridlines", "name": "Gridlines", "default": True, "type": "yes", "choices": []}]
+    assert bar["sample"]["data"]
+    assert [(k["id"], k["purpose"]) for k in (line, area, scatter)] == [
+        ("line", "Show change over time"),
+        ("area", "Show change over time"),
+        ("scatter", "Show how two measures relate"),
+    ]
+    assert line["options"][2] == {
+        "id": "end_names",
+        "name": "Names at the ends of lines",
+        "default": None,
+        "type": "yes",
+        "choices": [],
+    }
+    assert [(c["id"], c["same_as"]) for c in scatter["channels"]] == [("x", ""), ("y", "value"), ("split", "")]
+
+
+def test_a_preview_is_the_figure_of_the_inserted_chart_and_changes_nothing(book):
+    call(book, "add_sheet", {"name": "S"})
+    fill_table(book)
+    draft = chart_definition(range=cell_range(), title="Sales")
+    before = call(book, "preview_figure", {"draft": draft})
+    assert call(book, "charts") == []
+    chart = call(book, "insert_chart", {"definition": draft, "show_as": "sheet", "place": PLACE})["chart"]
+    assert before["figure"] == call(book, "chart_figure", {"chart": chart})["figure"]
+
+
+def test_a_preview_says_why_a_draft_is_refused_and_is_not_for_viewers(book):
+    call(book, "add_sheet", {"name": "S"})
+    with pytest.raises(RequestError, match="inside the sheet") as caught:
+        far = cell_range(first=(0, 0), last=(MAX_ROWS, 1))
+        call(book, "preview_figure", {"draft": chart_definition(range=far)})
+    assert caught.value.code == "command_error"
+    for malformed in ({}, {"subplots": [None]}, {"subplots": [{"source": {"range": {}}, "kind": "bar"}]}):
+        with pytest.raises(RequestError) as caught:
+            call(book, "preview_figure", {"draft": malformed})
+        assert caught.value.code == "command_error"
+    with pytest.raises(RequestError) as caught:
+        call(book, "preview_figure", {"draft": {"id": "g1"}})
+    assert caught.value.code == "bad_request"
+    with pytest.raises(RequestError) as caught:
+        call(book, "preview_figure", {"draft": chart_definition(range=cell_range())}, account=VERA)
+    assert caught.value.code == "forbidden"
 
 
 def test_chart_figure_reads_the_headers_and_the_data_with_series_in_columns(book):
     call(book, "add_sheet", {"name": "S"})
     fill_table(book)
-    diagram_id = define_diagram(book, title="Sales", x_title="Month", y_title="Units")
-    figure = call(book, "chart_figure", {"diagram": diagram_id})["figure"]
+    chart_id = define_chart(book, title="Sales", x_title="Month", y_title="Units")
+    figure = call(book, "chart_figure", {"chart": chart_id})["figure"]
     assert [trace["name"] for trace in figure["data"]] == ["East", "West"]
     assert figure["data"][0]["x"] == ["Jan", "Feb"]
     assert figure["data"][0]["y"] == [10.0, 15.0]
@@ -762,8 +819,8 @@ def test_chart_figure_reads_the_headers_and_the_data_with_series_in_columns(book
 def test_chart_figure_reads_series_in_rows_as_the_transpose(book):
     call(book, "add_sheet", {"name": "S"})
     fill_table(book)
-    diagram_id = define_diagram(book, series_in="rows")
-    figure = call(book, "chart_figure", {"diagram": diagram_id})["figure"]
+    chart_id = define_chart(book, series_in="rows")
+    figure = call(book, "chart_figure", {"chart": chart_id})["figure"]
     assert [trace["name"] for trace in figure["data"]] == ["Jan", "Feb"]
     assert figure["data"][0]["x"] == ["East", "West"]
     assert figure["data"][0]["y"] == [10.0, 20.0]
@@ -772,19 +829,19 @@ def test_chart_figure_reads_series_in_rows_as_the_transpose(book):
 def test_chart_figure_updates_live_as_cells_change(book):
     call(book, "add_sheet", {"name": "S"})
     fill_table(book)
-    diagram_id = define_diagram(book)
-    before = call(book, "chart_figure", {"diagram": diagram_id})["figure"]
+    chart_id = define_chart(book)
+    before = call(book, "chart_figure", {"chart": chart_id})["figure"]
     assert before["data"][0]["y"] == [10.0, 15.0]  # East column: Jan, Feb
     typed(book, "s1", [(1, 1, "99")])  # Jan's East value
-    after = call(book, "chart_figure", {"diagram": diagram_id})["figure"]
+    after = call(book, "chart_figure", {"chart": chart_id})["figure"]
     assert after["data"][0]["y"] == [99.0, 15.0]
 
 
 def test_chart_figure_on_a_single_cell_range_makes_up_a_category_and_a_series_name(book):
     call(book, "add_sheet", {"name": "S"})
     typed(book, "s1", [(0, 0, "5")])  # one row and one column: no room for either header
-    diagram_id = define_diagram(book, range=cell_range(first=(0, 0), last=(0, 0)))
-    figure = call(book, "chart_figure", {"diagram": diagram_id})["figure"]
+    chart_id = define_chart(book, range=cell_range(first=(0, 0), last=(0, 0)))
+    figure = call(book, "chart_figure", {"chart": chart_id})["figure"]
     assert [trace["name"] for trace in figure["data"]] == ["Series 1"]
     assert figure["data"][0]["x"] == ["1"]
     assert figure["data"][0]["y"] == [5.0]
@@ -796,8 +853,8 @@ def test_chart_figure_on_a_single_row_reads_its_first_column_as_category_labels(
     # and only col 1 becomes a series ("Series 1" has no header row to draw a name from).
     call(book, "add_sheet", {"name": "S"})
     typed(book, "s1", [(0, 0, "5"), (0, 1, "6")])
-    diagram_id = define_diagram(book, range=cell_range(first=(0, 0), last=(0, 1)))
-    figure = call(book, "chart_figure", {"diagram": diagram_id})["figure"]
+    chart_id = define_chart(book, range=cell_range(first=(0, 0), last=(0, 1)))
+    figure = call(book, "chart_figure", {"chart": chart_id})["figure"]
     assert [trace["name"] for trace in figure["data"]] == ["Series 1"]
     assert figure["data"][0]["x"] == ["5"]
     assert figure["data"][0]["y"] == [6.0]
@@ -815,8 +872,8 @@ def test_chart_figure_with_header_row_false_reads_every_row_as_data(book):
         "s1",
         [(0, 0, "Jan"), (0, 1, "10"), (1, 0, "Feb"), (1, 1, "15"), (2, 0, "Mar"), (2, 1, "20")],
     )
-    diagram_id = define_diagram(book, range=cell_range(first=(0, 0), last=(2, 1)), header_row=False)
-    figure = call(book, "chart_figure", {"diagram": diagram_id})["figure"]
+    chart_id = define_chart(book, range=cell_range(first=(0, 0), last=(2, 1)), header_row=False)
+    figure = call(book, "chart_figure", {"chart": chart_id})["figure"]
     assert [trace["name"] for trace in figure["data"]] == ["Series 1"]
     assert figure["data"][0]["x"] == ["Jan", "Feb", "Mar"]
     assert figure["data"][0]["y"] == [10.0, 15.0, 20.0]
@@ -827,47 +884,44 @@ def test_chart_figure_header_row_has_no_room_to_turn_off_on_a_single_row_range(b
     room for a header on that axis regardless of the setting, same as before this field existed."""
     call(book, "add_sheet", {"name": "S"})
     typed(book, "s1", [(0, 0, "5"), (0, 1, "6")])
-    diagram_id = define_diagram(book, range=cell_range(first=(0, 0), last=(0, 1)), header_row=False)
-    figure = call(book, "chart_figure", {"diagram": diagram_id})["figure"]
+    chart_id = define_chart(book, range=cell_range(first=(0, 0), last=(0, 1)), header_row=False)
+    figure = call(book, "chart_figure", {"chart": chart_id})["figure"]
     assert figure["data"][0]["x"] == ["5"]
     assert figure["data"][0]["y"] == [6.0]
 
 
-def test_chart_figure_refuses_an_unknown_diagram(book):
-    with pytest.raises(RequestError, match="does not know the diagram"):
-        call(book, "chart_figure", {"diagram": "nope"})
+def test_chart_figure_refuses_an_unknown_chart(book):
+    with pytest.raises(RequestError, match="does not know the chart"):
+        call(book, "chart_figure", {"chart": "nope"})
 
 
 def test_a_single_series_chart_shows_no_legend_but_two_series_do(book):
     call(book, "add_sheet", {"name": "S"})
     fill_table(book)
-    single = define_diagram(book, range=cell_range(first=(0, 0), last=(2, 1)))  # Jan/Feb header + East only
-    figure = call(book, "chart_figure", {"diagram": single})["figure"]
+    single = define_chart(book, range=cell_range(first=(0, 0), last=(2, 1)))  # Jan/Feb header + East only
+    figure = call(book, "chart_figure", {"chart": single})["figure"]
     assert len(figure["data"]) == 1 and figure["data"][0]["y"] == [10.0, 15.0]
     assert figure["layout"]["showlegend"] is False
 
-    both = define_diagram(book)  # default range: East and West
-    figure = call(book, "chart_figure", {"diagram": both})["figure"]
+    both = define_chart(book)  # default range: East and West
+    figure = call(book, "chart_figure", {"chart": both})["figure"]
     assert len(figure["data"]) == 2
     assert figure["layout"]["showlegend"] is True
 
 
-def test_viewers_may_read_diagrams_and_figures_but_not_change_them(book):
+def test_viewers_may_read_charts_and_figures_but_not_change_them(book):
     call(book, "add_sheet", {"name": "S"})
-    diagram_id = define_diagram(book)
-    assert call(book, "diagrams", account=VERA)
-    assert call(book, "chart_figure", {"diagram": diagram_id}, account=VERA)
+    chart_id = define_chart(book)
+    assert call(book, "charts", account=VERA)
+    assert call(book, "chart_figure", {"chart": chart_id}, account=VERA)
     with pytest.raises(RequestError) as caught:
-        call(book, "define_diagram", {"definition": {"kind": "bar", "range": cell_range()}}, account=VERA)
+        call(book, "define_chart", {"definition": chart_definition(range=cell_range())}, account=VERA)
     assert caught.value.code == "forbidden"
 
 
-def test_moving_and_removing_a_diagram_object_undo_round_trips_like_any_object(book):
+def test_moving_and_removing_a_chart_undo_round_trips_like_any_object(book):
     call(book, "add_sheet", {"name": "S"})
-    diagram_id = define_diagram(book)
-    added = call(
-        book, "add_diagram_object", {"sheet": "s1", "row": 0, "col": 0, "w": 300, "h": 200, "diagram": diagram_id}
-    )
+    added = chart_on_sheet(book, row=0, col=0)
     call(book, "move_object", {"id": added["object"], "row": 4, "col": 4})
     book.undo("ann")
     (obj,) = objects(book)
@@ -1000,7 +1054,7 @@ def test_a_pattern_that_could_run_forever_stops_at_the_deadline_and_says_so(book
     typed(book, "s1", [(9, 0, "a" * 200)])
     started = time.monotonic()
     found = search(book, {"mode": "pattern", "find": "(?:a|aa)+!|€"})
-    assert time.monotonic() - started < 1.0
+    assert time.monotonic() - started < STOPPED_IN_TIME
     assert found["timed_out"] and "error" not in found
     assert [(m["at"]["row"], m["at"]["col"]) for m in found["matches"]] == [(0, 1), (1, 1)]
 
@@ -1169,7 +1223,7 @@ def test_replace_that_changes_nothing_makes_no_history(book):
 
 def test_replace_refuses_more_cells_than_one_step_may_change(book, monkeypatch):
     budget_sheet(book)
-    monkeypatch.setattr("claudia_server.computes_search.MAX_REPLACED_CELLS", 1)
+    monkeypatch.setattr("claudia_server.apps.computes.search.MAX_REPLACED_CELLS", 1)
     with pytest.raises(RequestError) as caught:
         call(book, "search_replace", {"query": text("€", replace=[{"text": ""}])})
     assert caught.value.code == "bad_request" and "narrow" in caught.value.message
@@ -1182,8 +1236,8 @@ def test_replace_takes_the_base_revision_like_every_write(book):
     assert done["replaced"] == 2
 
 
-def test_the_assistant_may_replace_too():
-    from claudia_server.apps import MODEL_METHODS
+def test_the_ai_may_replace_too():
+    from claudia_server.apps.registry import MODEL_METHODS
 
     assert "search_replace" in MODEL_METHODS["computes"]
 
@@ -1274,6 +1328,37 @@ def test_outcome_tables_can_pair_inputs_and_say_when_they_cannot(pricing):
 
 def test_a_cell_without_outcomes_has_no_table(pricing):
     assert call(pricing, "outcome_table", {"sheet": "s1", "row": 4, "col": 1})["table"] is None
+
+
+class _InlineSnapshots:
+    """A document's executor that runs each snapshot here, after a trip through pickle as to a worker."""
+
+    def __init__(self):
+        self.kinds = []
+
+    async def snapshot(self, kind, fn, /, *args):
+        import pickle  # noqa: PLC0415
+
+        self.kinds.append(kind)
+        return fn(*pickle.loads(pickle.dumps(args)))
+
+
+def test_with_a_worker_the_outcome_table_is_computed_there_and_answered_later(pricing):
+    """#616, D1967 Q5: the same table as on the document, computed from the cell's component alone."""
+    on_the_document = call(pricing, "outcome_table", {"sheet": "s1", "row": 8, "col": 1})
+    executor = _InlineSnapshots()
+    ctx = Context(pricing, ANN, Limits(), users=lambda: ["ann", "ben"], lock_seconds=30.0, executor=executor)
+    late = computes_methods.dispatch(ctx, "outcome_table", {"sheet": "s1", "row": 8, "col": 1})
+    assert isinstance(late, Later)
+    assert answered(late) == on_the_document
+    assert executor.kinds == ["outcomes"]
+    nothing = computes_methods.dispatch(ctx, "outcome_table", {"sheet": "s1", "row": 4, "col": 1})
+    assert answered(nothing)["table"] is None
+    typed(pricing, "s1", [(3, 1, "{9.5, 11}")])
+    paired = computes_methods.dispatch(ctx, "outcome_table", {"sheet": "s1", "row": 8, "col": 1, "combine": "pair"})
+    with pytest.raises(RequestError) as why:  # refused in the worker, said in the person's language here
+        answered(paired)
+    assert why.value.code == "command_error"
 
 
 def test_following_a_computation_lights_the_connected_cells_of_a_window(pricing):
@@ -1413,7 +1498,7 @@ def test_a_print_setup_that_cannot_be_used_is_refused(printed, sheet, setup):
     assert call(printed, "print_setup")["sheets"]["s1"]["orientation"] == "portrait"
 
 
-def test_viewers_and_the_assistant_do_not_change_how_a_workbook_prints_or_its_language(printed):
+def test_viewers_and_the_ai_do_not_change_how_a_workbook_prints_or_its_language(printed):
     setup = call(printed, "print_setup")
     for attempt in (
         lambda who: call(printed, "set_sheet_print", {"sheet": "s1", "setup": setup["sheets"]["s1"]}, who),
@@ -1424,7 +1509,7 @@ def test_viewers_and_the_assistant_do_not_change_how_a_workbook_prints_or_its_la
             attempt(VERA)
         assert caught.value.code == "forbidden"
         with pytest.raises(RequestError) as caught:
-            attempt(Account("assistant", "editor", system=True))
+            attempt(Account("ai", "editor", is_ai=True))
         assert caught.value.code == "forbidden"
 
 
@@ -1446,10 +1531,7 @@ def test_an_object_on_a_sheet_turns_about_its_centre_and_keeps_its_anchor_cell(b
 
 def test_a_chart_does_not_turn(book):
     call(book, "add_sheet", {"name": "S"})
-    diagram_id = define_diagram(book)
-    added = call(
-        book, "add_diagram_object", {"sheet": "s1", "row": 1, "col": 1, "w": 300, "h": 200, "diagram": diagram_id}
-    )
+    added = chart_on_sheet(book)
     with pytest.raises(RequestError, match="chart does not turn") as caught:
         call(book, "rotate_object", {"id": added["object"], "rotation": 90})
     assert caught.value.code == "command_error"

@@ -34,8 +34,9 @@ from .names import NS
 _TEXT = NS["text"]
 _WHITE = " \t\r\n"
 #: What cannot be written in an XML 1.0 document at all; it becomes U+FFFD, so a stray control character in a text
-#: cannot make a file that no program opens.
-_NOT_XML = re.compile("[^\x09\x0a\x0d\x20-퟿-�\U00010000-\U0010ffff]")
+#: cannot make a file that no program opens. U+FFFD itself is left out of the last BMP range: it becomes itself, and
+#: CodeQL reads the astral range as U+FFFD and called the overlap a mistake (SEC-43).
+_NOT_XML = re.compile("[^\x09\x0a\x0d\x20-\ud7ff\ue000-\ufffc\U00010000-\U0010ffff]")
 _TOKEN = re.compile(r"\w+|\s+|[^\w\s]")
 #: The most token pairs the diff of one paragraph compares; beyond it the paragraph is diffed as one block between
 #: its common start and end, which changes more of its markup but cannot take long.
@@ -172,6 +173,17 @@ def read_text(paragraph: etree._Element) -> str:
             case "break":
                 out.append("\n")
     return "".join(out)
+
+
+def text_holders(paragraph: etree._Element) -> list[etree._Element]:
+    """For each character of the text of ``paragraph`` (see :func:`read_text`), the element it stands in: the paragraph,
+    or the span, link or meta element nearest to it, whose style says how it looks and what language it is in."""
+    out: list[etree._Element] = []
+    for piece, collapsed in _collapsed(paragraph):
+        holder = piece.owner if piece.kind == "text" and piece.attr == "text" else piece.owner.getparent()
+        size = len(collapsed) if piece.kind == "text" else piece.size()
+        out += [holder if holder is not None else paragraph] * size
+    return out
 
 
 def frames_of(paragraph: etree._Element) -> list[etree._Element]:

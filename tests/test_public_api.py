@@ -31,6 +31,7 @@ CHANGELOGS = {
     "claudia_composes": ROOT / "packages" / "claudia-composes" / "CHANGELOG.md",
     "claudia_ai": ROOT / "packages" / "claudia-ai" / "CHANGELOG.md",
     "claudia_opc_io": ROOT / "packages" / "claudia-opc-io" / "CHANGELOG.md",
+    "claudia_office_io": ROOT / "packages" / "claudia-office-io" / "CHANGELOG.md",
     "claudia_odf_io": ROOT / "packages" / "claudia-odf-io" / "CHANGELOG.md",
     "claudia_composes_io": ROOT / "packages" / "claudia-composes-io" / "CHANGELOG.md",
     "claudia_computes_io": ROOT / "packages" / "claudia-computes-io" / "CHANGELOG.md",
@@ -38,6 +39,7 @@ CHANGELOGS = {
     "claudia_test_documents": ROOT / "packages" / "claudia-test-documents" / "CHANGELOG.md",
     "claudia_search": ROOT / "packages" / "claudia-search" / "CHANGELOG.md",
     "claudia_file_writer": ROOT / "packages" / "claudia-file-writer" / "CHANGELOG.md",
+    "claudia_language": ROOT / "packages" / "claudia-language" / "CHANGELOG.md",
 }
 
 

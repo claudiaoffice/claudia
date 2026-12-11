@@ -1,10 +1,10 @@
 // Styles on slides, in a real browser (owner's report, 2026-11-12: "I re-styled a text box, named the style, and could
 // not apply it to another one"). Start a presentation server first:
-//   uv run python scripts/start.py creates --no-browser      (URL defaults to http://127.0.0.1:8765/)
-const { chromium } = require('playwright')
+//   uv run python scripts/start.py creates --no-browser      (URL defaults to http://127.0.0.1:8765/?app=creates)
+const { launch } = require('./browser.cjs')
 const assert = require('node:assert/strict')
 
-const URL = process.env.URL ?? 'http://127.0.0.1:8765/'
+const URL = process.env.URL ?? 'http://127.0.0.1:8765/?app=creates'
 const SHOTS = process.env.SHOTS ?? '/tmp/shots'
 const DOC = `deck-styles-${Date.now() % 100000}`
 const log = (...a) => console.log(...a)
@@ -53,7 +53,7 @@ async function write(page, id, words) {
 }
 
 ;(async () => {
-  const browser = await chromium.launch()
+  const browser = await launch()
   const page = await browser.newPage({ viewport: { width: 1360, height: 860 } })
   const errors = []
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message))
@@ -82,7 +82,8 @@ async function write(page, id, words) {
     // ---- the first one gets bolder words, only for itself, and the new style a name
     await select(page, first)
     await page.click('.menus .title:text-is("Format")')
-    await page.click('.menus .drop [role=menuitem]:has-text("Edit This Style")')
+    await page.hover('.menus .drop [role=menuitem]:has-text("Style")')
+    await page.click('.menus .drop.sub [role=menuitem]:has-text("Edit…")')
     await page.waitForSelector('[data-testid=style-menu]')
     await page.locator('[data-testid=style-spec] input[value=new]').check()
     await page.click('[data-testid=bold]')
@@ -119,13 +120,15 @@ async function write(page, id, words) {
     // ---- with a text box selected there is no label picker; with nothing selected the picker is off
     await select(page, first)
     assert.equal(await page.locator('[data-testid=label-picker]').count(), 0)
-    await page.click('[data-testid=slide]', { position: { x: 900, y: 40 } })
+    const slide = await page.locator('[data-testid=slide]').boundingBox() // an empty spot near its top right, however large it is drawn
+    await page.click('[data-testid=slide]', { position: { x: slide.width * 0.9, y: 40 } })
     await waitFor(page, () => document.querySelector('[data-testid=style-picker]').disabled, null, 'the picker off without a selection')
 
     // ---- All styles… counts objects, whatever is selected (it said "1 shape" beside Body text)
     await select(page, rect)
     await page.click('.menus .title:text-is("Format")')
-    await page.click('.menus .drop [role=menuitem]:has-text("All Styles")')
+    await page.hover('.menus .drop [role=menuitem]:has-text("Style")')
+    await page.click('.menus .drop.sub [role=menuitem]:has-text("All Styles")')
     const rows = await page.$$eval('.modal li', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()))
     assert.ok(rows.some((r) => r.startsWith('Callout') && r.includes('3 objects')), rows.join(' | '))
     assert.ok(!rows.some((r) => /\d shapes?\b/.test(r)), 'no count names one kind for all: ' + rows.join(' | '))

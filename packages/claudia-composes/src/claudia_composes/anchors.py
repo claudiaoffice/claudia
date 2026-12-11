@@ -18,7 +18,7 @@ Things this anchor settles as decisions rather than leaving to chance:
 * **It does follow the text.** Unlike a sheet anchor, which is frozen on purpose (a picture must not leap across
   a sheet because somebody inserted a row), a character offset is meaningless once the text under it shifts: it
   would point at a different word. So an anchor moves through other people's edits exactly as a cursor, a zone
-  and a suggestion already do in this app — by ``TextCommand.follow`` (``claudia_composes.spans``). This is
+  and a proposal already do in this app — by ``TextCommand.follow`` (``claudia_composes.spans``). This is
   the clearest example of why an anchor is the per-app part of an object: the same picture wants frozen
   coordinates on a sheet and following ones in a paragraph.
 """
@@ -27,6 +27,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from typing import ClassVar, TypeIs
+
+from claudia_core import Refusal
 
 from .spans import Span
 
@@ -130,4 +132,6 @@ class ParagraphAnchor:
         if self.wrap not in WRAPS:
             raise ValueError(f"the wrap of an object is one of {', '.join(WRAPS)}, not {self.wrap!r}")
         if not _is_whole(self.gap) or not 0 <= self.gap <= MAX_WRAP_GAP:
-            raise ValueError(f"the gap between an object and the text is a whole number from 0 to {MAX_WRAP_GAP} units")
+            raise Refusal(
+                "the gap between an object and the text is a whole number from 0 to {limit} units", limit=MAX_WRAP_GAP
+            )

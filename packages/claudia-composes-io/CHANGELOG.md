@@ -6,6 +6,51 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `apply_edits_to_docx` and `apply_edits_to_odt` take `annotations`: a kept file's name bookmarks follow the names a
+  person gave since the import. The paragraph whose name changed loses the bookmark that gave its old name and is
+  bookmarked with the new one; every other paragraph keeps its bookmarks (E1.13, D1311). Before, an export that patched
+  a kept file wrote no bookmark for a name given after the import.
+
+### Fixed
+- A paragraph's own look in a docx or an odt (centred, indented, spaced, right to left: a `w:pPr` property other than
+  its style, list, mark and section, or an automatic paragraph style with paragraph properties) is reported on import
+  as a `paragraph-formatting` loss, one per paragraph, instead of being dropped silently (CODE-175).
+
+### Changed
+- The package loads each of its names when it is first used: `TextOptions`, `export_info` and `Annotations` load
+  without python-docx and the OpenDocument writer, so a server describes a text's export without loading them (E3.15,
+  #747). `TextOptions` lives in `claudia_composes_io._options`; it is still imported from the package.
+
+### Added
+- `DOCX` and `ODT`, the text's formats as `claudia_office_io.OfficeFormat`s (`DocxFormat`, `OdtFormat`), and
+  `TextOptions`, what an export of a text is asked for besides the text (E3.17, D1820).
+
+### Changed
+- Kept files keep what they had (bug eater batch 9): the edited words of a kept docx keep their runs' look, language
+  and "do not check" marks, word by word (CODE-145, D2023); a changed style of a kept docx or odt keeps its language
+  (CODE-147); a paragraph mark's run properties are no `formatting` loss of a docx (CODE-105); a new docx states only
+  the text's language and no finished spell check (CODE-146).
+- **Breaking** for what an import reads as (CODE-138, D2024): a paragraph style a docx or an odt has of its own (a
+  custom one, or one of the program's like "Footer") comes in as a style of the document with its font, instead of
+  being Body text with a `style` loss. A new docx writes it under its own name unless that name is one of the
+  template's headings or lists.
+- **Breaking** for what an import reads as (CODE-164, D2025): an odt heading in a paragraph style of the file's own
+  keeps it, based on the text's heading of its outline level, instead of becoming that heading with its style dropped.
+  A file style that body text and a heading share comes in once; a paragraph that needs it based otherwise keeps its
+  kind, with a `style` loss.
+- A kept odt names each of its own styles as the file does, also when that name does not come back from the name it
+  shows (`P_Custom`): a new paragraph in it no longer gets a second style, and a change to it is written into it
+  (CODE-165).
+- A turned frame of a kept odt turns about the centre it has in the file (D1724); a kept docx drawing without a
+  transform gets one to be turned, and a turned drawing's `wp:effectExtent` is the box Word wraps round (D1725).
+- **Breaking** — open proposals, not suggestions (E1.18, D1439): the export option `track_suggestions` is
+  `track_proposals`; what a file is written with does not change.
+- The look and the OpenDocument elements of a text box or a shape come from `claudia_odf_io.boxes`, DrawingML's fills
+  and outlines from `claudia_opc_io.drawingml` (D1479); what is written and read does not change.
+- The docx and odt readers take what a drawing says of itself from `claudia_opc_io.drawingml` and the picture frame
+  from `claudia_odf_io.held_frame` (D1478); nothing a file reads as changes.
+
+### Added
 - Names and descriptions in docx and odt (E1.13, D1311, D1318): **`Annotations`** (`names`, `comments`, `author`,
   `when`) is the new `annotations=` argument of `text_to_docx` and `text_to_odt`. A paragraph with a name in
   `names` gets a bookmark around its words (a docx cannot hold a space in a bookmark, so a space is written as `_`);
@@ -58,6 +103,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   has a style for (an `outline-level` of 7 and more) is body text and reported as before. Word's names of the built-in
   styles are kept in one table (`WORD_NAMES`), not two.
 ### Fixed
+- A docx or odt import grows with the length of the file, no faster (PERF-21): naming its paragraphs is no longer
+  quadratic, and a docx looks each paragraph style up once. 16,000 short paragraphs import in about 2 s, not 26 s.
+- `DOCX.read` and `ODT.read` read the file once for the model and its losses (PERF-18, D2021).
 - Everything in a file that anybody may have written is read through `claudia_opc_io.parse_xml` (no entity is expanded, none fetched) and unpacked only after `claudia_opc_io.check_package` has judged its size (SEC-15); the odt reader's styles and content parts, which were read with lxml's defaults, now use it.
 - `docx_to_text` and `odt_to_text` read the fonts of the file (E3.13, bug 1): Body text, Title, the headings and Quote
   take the font their style names in the file -- a docx's own font or theme font (`minorHAnsi`), along `basedOn` and

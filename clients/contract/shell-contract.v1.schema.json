@@ -19,7 +19,12 @@
     { "$ref": "#/$defs/file_chunk" },
     { "$ref": "#/$defs/file_done" },
     { "$ref": "#/$defs/file_result" },
-    { "$ref": "#/$defs/offer_file" }
+    { "$ref": "#/$defs/offer_file" },
+    { "$ref": "#/$defs/signing_status" },
+    { "$ref": "#/$defs/signing_import" },
+    { "$ref": "#/$defs/signing_create" },
+    { "$ref": "#/$defs/signing_turn" },
+    { "$ref": "#/$defs/signing_state" }
   ],
   "$defs": {
     "actionId": {
@@ -52,6 +57,7 @@
       "description": "Shell to page, the answer to 'hello': the version both will speak, who the shell is and what it offers.",
       "type": "object",
       "required": ["type", "contract", "shell", "capabilities"],
+      "not": { "required": ["setup_code", "ask_administrator"] },
       "properties": {
         "type": { "const": "welcome" },
         "contract": { "type": "integer", "minimum": 1 },
@@ -84,6 +90,10 @@
           "description": "The setup code of the shell's own server while it has no administrator (D1373, SEC-12): the page shows the server settings without asking for it. Optional; only sent to a page of the shell's own server, never to a server the window was connected to.",
           "type": "string",
           "pattern": "^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$"
+        },
+        "ask_administrator": {
+          "description": "True for a page of the computer's shared service (E8.5, D1624) while it has no administrator and the person of this shell may not read its setup code: the page tells her that only an administrator of this computer can name the server's first administrator. Optional; never sent together with 'setup_code'.",
+          "const": true
         }
       }
     },
@@ -98,7 +108,7 @@
       }
     },
     "action_state": {
-      "description": "Page to shell: which actions are enabled, ticked or relabelled right now (Undo is only enabled when there is something to undo). Only the actions named change.",
+      "description": "Page to shell: which actions are enabled, ticked, relabelled or left out right now (Undo is only enabled when there is something to undo), and which menus of the bar have nothing left. Only the actions named change. 'visible' and 'empty' came with the menus that show what fits (D1645): optional, so a shell that does not know them greys what is left out, which is safe.",
       "type": "object",
       "required": ["type", "states"],
       "properties": {
@@ -112,9 +122,16 @@
             "properties": {
               "enabled": { "type": "boolean" },
               "checked": { "type": "boolean" },
-              "label": { "type": "string", "maxLength": 128 }
+              "label": { "type": "string", "maxLength": 128 },
+              "visible": { "description": "False: the entry is left out of the menus, not greyed (D1600). Its key still reaches the page, which says why.", "type": "boolean" }
             }
           }
+        },
+        "empty": {
+          "description": "Every menu of the bar that has nothing left now, by its word in the definition in lower case ('insert'), with the greyed line that says why, in the person's language (D1603). It replaces what the shell knew: a menu not named has entries.",
+          "type": "object",
+          "propertyNames": { "type": "string", "pattern": "^[a-z]+$", "maxLength": 32 },
+          "additionalProperties": { "type": "string", "maxLength": 256 }
         }
       }
     },
@@ -141,7 +158,8 @@
         "origin": { "description": "scheme://host[:port], nothing else.", "type": "string", "minLength": 1, "maxLength": 255 },
         "label": { "type": "string", "maxLength": 128 },
         "custom": { "description": "True once a person has named it: a refreshed default name no longer replaces it.", "type": "boolean" },
-        "local": { "description": "True for this computer's own server, which the shell adds itself and never remembers.", "type": "boolean" }
+        "local": { "description": "True for her own server on this computer ('Private on this computer', D1623), which the shell adds itself and never remembers.", "type": "boolean" },
+        "shared": { "description": "True for the computer's shared service ('Shared on this computer', E8.5, D1622), which the shell adds while it is installed; it remembers only a name a person gave it.", "type": "boolean" }
       }
     },
     "connect": {
@@ -248,8 +266,71 @@
         "size": { "type": "integer", "minimum": 0, "maximum": 104857600 }
       }
     },
+    "signingRequest": {
+      "description": "The page's name for one signing request; the answer 'signing_state' carries it (E2.14).",
+      "$ref": "#/$defs/token"
+    },
+    "signing_status": {
+      "description": "Page to shell (E2.14, D2208): what is signing on this device now? The shell answers 'signing_state'. Only sent when the shell offers 'signing'.",
+      "type": "object",
+      "required": ["type", "request"],
+      "properties": { "type": { "const": "signing_status" }, "request": { "$ref": "#/$defs/signingRequest" } }
+    },
+    "signing_import": {
+      "description": "Page to shell (E2.14, D2209): the person wants to sign with a key she has. The shell shows its own Open dialog and asks for the key's passphrase in a window of its own, keeps the key and turns signing on; the page sees neither the file nor the passphrase, so this message has no other field. Answered by 'signing_state'. Only sent when the shell offers 'signing'.",
+      "type": "object",
+      "required": ["type", "request"],
+      "properties": { "type": { "const": "signing_import" }, "request": { "$ref": "#/$defs/signingRequest" } }
+    },
+    "signing_create": {
+      "description": "Page to shell (E2.14, D2209): make a new key for 'name' and 'email' (they end up in the public key). The shell asks for the passphrase in a window of its own, keeps the key and turns signing on. Answered by 'signing_state'. Only sent when the shell offers 'signing'.",
+      "type": "object",
+      "required": ["type", "request", "name", "email"],
+      "properties": {
+        "type": { "const": "signing_create" },
+        "request": { "$ref": "#/$defs/signingRequest" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254, "pattern": "^[^@\\s]+@[^@\\s]+$" }
+      }
+    },
+    "signing_turn": {
+      "description": "Page to shell (E2.14): turn signing on or off on this device. Off keeps the key; on with no key kept answers 'refused' with problem 'no_key'. Answered by 'signing_state'. Only sent when the shell offers 'signing'.",
+      "type": "object",
+      "required": ["type", "request", "on"],
+      "properties": {
+        "type": { "const": "signing_turn" },
+        "request": { "$ref": "#/$defs/signingRequest" },
+        "on": { "type": "boolean" }
+      }
+    },
+    "signingKey": {
+      "description": "What the page may know of the device's signing key (D2209): how the dialog shows it, and the public key it gives documents (D2207), base64 of the binary packets, at most 36 KiB.",
+      "type": "object",
+      "required": ["fingerprint", "short", "created", "user_ids", "public_key"],
+      "properties": {
+        "fingerprint": { "type": "string", "pattern": "^([0-9A-F]{40}|[0-9A-F]{64})$" },
+        "short": { "type": "string", "maxLength": 32 },
+        "created": { "description": "ISO 8601.", "type": "string", "maxLength": 40 },
+        "user_ids": { "type": "array", "maxItems": 16, "items": { "type": "string", "maxLength": 256 } },
+        "public_key": { "type": "string", "maxLength": 49152, "pattern": "^[A-Za-z0-9+/]*={0,2}$" }
+      }
+    },
+    "signing_state": {
+      "description": "Shell to page (E2.14): the answer to a 'signing_*' request. 'outcome' is 'done', 'cancelled' (the person closed the shell's dialog), 'refused' (with 'problem', a word such as 'wrong_passphrase' or 'no_private_key', and a 'message' fit to show) or 'failed' (with a 'message'). Whatever the outcome, 'on' and, while a key is kept, 'key' say how things stand now.",
+      "type": "object",
+      "required": ["type", "request", "outcome", "on"],
+      "properties": {
+        "type": { "const": "signing_state" },
+        "request": { "$ref": "#/$defs/signingRequest" },
+        "outcome": { "enum": ["done", "cancelled", "refused", "failed"] },
+        "problem": { "description": "Why, as a word such as 'wrong_passphrase'.", "type": "string", "pattern": "^[a-z][a-z_]*$", "maxLength": 32 },
+        "message": { "type": "string", "maxLength": 512 },
+        "on": { "type": "boolean" },
+        "key": { "$ref": "#/$defs/signingKey" }
+      }
+    },
     "file_result": {
-      "description": "Shell to page (D501, D502): what became of a transfer. 'picked' comes before the pieces of the chosen file and names it ('name', 'size'); 'saved' and 'opened' give the 'path' it went to; 'cancelled' means the person closed the dialog; 'failed' has a 'message' fit to show to the person.",
+      "description": "Shell to page (D501, D502): what became of a transfer. 'picked' comes before the pieces of the chosen file and names it ('name', 'size', and its full 'path', SEC-27); 'saved' and 'opened' give the 'path' it went to; 'cancelled' means the person closed the dialog; 'failed' has a 'message' fit to show to the person.",
       "type": "object",
       "required": ["type", "request", "outcome"],
       "properties": {

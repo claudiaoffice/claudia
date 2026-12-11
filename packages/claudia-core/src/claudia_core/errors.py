@@ -26,6 +26,23 @@ class KernelError(Exception):
     code: ClassVar[str] = "kernel_error"
 
 
+class Templated(Exception):
+    """An error a person reads: it reads as the English sentence, and keeps the ``template`` it was made from and the
+    ``params`` that fill it in, so that whoever tells the person (the server) can say it in her language (CODE-78,
+    D1510). A parameter that is an error itself is said in that language too. The base of :class:`Refusal` and
+    :class:`UndoConflict` (UX-121).
+
+    ``template`` is one plain string literal with ``{name}`` for each parameter, never built at runtime: it is the key
+    of its translations, and the extractor of the catalog finds it in the call (``scripts/extract_i18n.py``), or in
+    :func:`~claudia_core.N_` where it is kept apart from the call. A template without parameters is used as it stands,
+    so braces in it need no doubling."""
+
+    def __init__(self, template: str, **params: object):
+        super().__init__(template.format(**params) if params else template)
+        self.template = template
+        self.params = params
+
+
 class UnknownCommand(KernelError):
     """A log holds a command kind no installed code understands (usually a missing extension)."""
 
@@ -50,6 +67,21 @@ class SchemaTooNew(KernelError):
             f"schema {found}, this version understands up to {known}. Please update Claudia."
         )
         self.kind, self.found, self.known = kind, found, known
+
+
+class RetiredSchema(KernelError, ValueError):
+    """A command was written in a form this version no longer reads, on purpose: before the first stable release a
+    change may retire older forms instead of bringing them up to date (coding standards §4). A ``ValueError``, so a
+    document whose log holds one is refused with this reason, and its file is left as it is."""
+
+    code: ClassVar[str] = "retired_schema"
+
+    def __init__(self, kind: str, schema: int, reason: str):
+        super().__init__(
+            f"The document was written by an earlier version of claudia, whose files are not read any more: {reason} "
+            f"(command {kind!r} of schema {schema})."
+        )
+        self.kind, self.schema, self.reason = kind, schema, reason
 
 
 class MissingUpcaster(KernelError):
@@ -79,7 +111,7 @@ class RegionHeld(KernelError):
         self.holders = holders
 
 
-class ProposalOutdated(KernelError):
+class WhatIfProposalOutdated(KernelError):
     """A proposal cannot be carried out: somebody has worked on the places it touches (or moved them) since it was made.
 
     ``conflicts`` are those places, as regions of the proposal's own commands; empty when the line the proposal was
@@ -115,8 +147,9 @@ class UndoRefused(RegionHeld):
     code: ClassVar[str] = "undo_refused"
 
 
-class UndoConflict(KernelError):
-    """Undo or redo is not possible without damaging somebody else's later work, or no longer applies at all."""
+class UndoConflict(Templated, KernelError):
+    """Undo or redo is not possible without damaging somebody else's later work, or no longer applies at all. A
+    :class:`~claudia_core.errors.Templated` error, so that the server says it in the reader's language (UX-121)."""
 
     code: ClassVar[str] = "undo_conflict"
 
@@ -136,3 +169,17 @@ class ReplayError(KernelError):
         super().__init__(f"Replay failed at revision {revision}: {cause}")
         self.revision = revision
         self.__cause__ = cause
+
+
+class Refusal(Templated, ValueError):
+    """A document will not do what a person asked: a name another thing has, a table that cannot be sorted (CODE-78,
+    D1510). A :class:`~claudia_core.errors.Templated` error, and a ``ValueError``, so that every ``except ValueError``
+    catches it as before.
+
+    A check that only a wrong client can fail (a malformed request) stays a plain ``ValueError``: no person meets it."""
+
+
+def N_(template: str) -> str:  # noqa: N802 (the name gettext gives this marker)
+    """Mark the template of a :class:`Refusal` that is kept apart from its call (in a table of sentences by kind), so
+    that the extractor of the catalog finds it; returns it as it is."""
+    return template

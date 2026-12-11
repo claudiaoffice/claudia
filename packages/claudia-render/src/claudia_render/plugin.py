@@ -41,6 +41,9 @@ class RenderFailed(Exception):
         super().__init__(message)
         self.diagnostics = diagnostics or (Diagnostic("error", message),)
 
+    def __reduce__(self) -> tuple:
+        return (type(self), (str(self), self.diagnostics))  # it comes back from a worker whole (D1968)
+
 
 class Plugin(ABC):
     """A container type. ``manifest`` says what it is and needs; :meth:`render` makes the picture."""
@@ -51,3 +54,8 @@ class Plugin(ABC):
     async def render(self, request: RenderRequest, tools: Mapping[str, ResolvedTool], limits: Limits) -> RenderResult:
         """Turn ``request`` into a picture using ``tools`` (the ones the manifest requires, found and tried) within
         ``limits``; raise `RenderFailed` if no picture can be made."""
+
+    def cache_token(self) -> str:
+        """What else the picture depends on besides the text, the settings and the tools, such as the fonts it is drawn
+        with; part of the key under which the service keeps a picture (CODE-54). Empty when there is nothing else."""
+        return ""

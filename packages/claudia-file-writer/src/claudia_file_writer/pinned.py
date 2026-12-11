@@ -2,15 +2,17 @@
 
 The fonts every server has (``claudia_fonts.starter``) and the hyphenation patterns (``claudia_server.hyphenation``)
 are pinned this way: each lock names a file, where it comes from and its hash, and nothing else is accepted. A fetch
-runs only when an operator asks for it (or the Docker image is built); a running server never fetches.
+runs only when an operator asks for it (or the Docker image is built). A running server downloads only an open font a
+document asks for, from the hosts its font source names (:func:`download` with ``hosts``, D1803).
 """
 
 from __future__ import annotations
 
 import hashlib
 import re
+import urllib.parse
 import urllib.request
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Self
@@ -57,15 +59,39 @@ class PinnedFile:
         return path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == self.sha256
 
 
-def download(url: str, *, max_bytes: int, timeout: float = 60) -> bytes:
-    """The bytes at ``url`` (https only); :class:`FetchError` if there are more than ``max_bytes``."""
+def download(url: str, *, max_bytes: int, timeout: float = 60, hosts: Collection[str] | None = None) -> bytes:
+    """The bytes at ``url`` (https only); :class:`FetchError` if there are more than ``max_bytes``. With ``hosts``, only
+    those hosts are reached, a redirect included (a font source names its hosts, D1803)."""
     if not url.startswith("https://"):
         raise FetchError(f"{url} is not fetched over https")
-    with urllib.request.urlopen(url, timeout=timeout) as answer:  # noqa: S310 - https only, checked above
+    if hosts is None:
+        opened = urllib.request.urlopen(url, timeout=timeout)  # noqa: S310 - https only, checked above
+    else:
+        _OnlyHosts.check(url, hosts)
+        opened = urllib.request.build_opener(_OnlyHosts(hosts)).open(url, timeout=timeout)
+    with opened as answer:
         data = answer.read(max_bytes + 1)
     if len(data) > max_bytes:
         raise FetchError(f"{url} is larger than {max_bytes} bytes")
     return data
+
+
+class _OnlyHosts(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect only to https on one of ``hosts``."""
+
+    def __init__(self, hosts: Collection[str]) -> None:
+        self.hosts = hosts
+
+    @staticmethod
+    def check(url: str, hosts: Collection[str]) -> None:
+        parts = urllib.parse.urlsplit(url)
+        if parts.scheme != "https" or parts.hostname not in hosts:
+            raise FetchError(f"{parts.hostname} is not one of the hosts {sorted(hosts)} ({url})")
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001, ANN201, PLR0913 - urllib's own
+        """The request a redirect makes, if it stays on the hosts; :class:`FetchError` otherwise."""
+        self.check(newurl, self.hosts)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def fetch_pinned(

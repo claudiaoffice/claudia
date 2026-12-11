@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import pytest
 from claudia_creates_io import odp_export_losses, odp_unwritten_changes, pptx_export_losses, pptx_unwritten_changes
+from claudia_office_io import Loss
 
 from claudia_core import ObjectBody, StyleDef, VisualObject, paragraph_for
 from claudia_creates import ShapeDefinition, SlideAnchor, SlideModel
-from claudia_odf_io import Loss
 
 CIRCLE = ShapeDefinition(id="circle", name="Circle", path="M50 0 A50 50 0 1 1 50 100 A50 50 0 1 1 50 0 Z", aspect=1)
 BOTH = pytest.mark.parametrize("unwritten", [odp_unwritten_changes, pptx_unwritten_changes])

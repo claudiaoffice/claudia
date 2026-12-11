@@ -9,16 +9,20 @@
   * It listens on this computer only (127.0.0.1). To serve other people on a network, change the host option here and put a
     certificate in front of it: this file is the one place, and it is kept by an update of Claudia only where unchanged.
   * It keeps its own documents and state in %ProgramData%\Claudia, not in the folder of whoever is signed in, because it
-    runs without anyone signed in. A desktop app on the same computer uses it (a Claudia server is on port 8765, and the
-    apps use the one they find there), so its documents are those of the service, not those of the app's own server.
+    runs without anyone signed in. It is a place of its own, "Shared on this computer" (E8.5, D1622): the installer
+    writes %ProgramData%\Claudia\service.json with its address and its state folder, and every person's apps list it
+    beside her own server. Its port is in that file too (claudia.iss, ServiceFile; test_windows_packaging.py holds them together).
   * No exit-when-idle option: a service stays until it is stopped.
+  * Each open document in a process of its own, as on every server with a folder (D1965): one that crashes takes no other
+    with it. On Windows each is spawned, with one started ahead (D1890).
+  * The language packages are those the installer brought (D1855), in its languages folder.
 -->
 <service>
   <id>ClaudiaServer</id>
   <name>Claudia server</name>
   <description>Hosts the documents of Claudia Composes, Computes and Creates for this computer.</description>
   <executable>%BASE%\..\server\claudia-server.exe</executable>
-  <arguments>--host 127.0.0.1 --port 8765 --no-tls --dir "%ProgramData%\Claudia\documents" --state-dir "%ProgramData%\Claudia\state" --web "%BASE%\..\web"</arguments>
+  <arguments>--host 127.0.0.1 --port 8765 --no-tls --dir "%ProgramData%\Claudia\documents" --state-dir "%ProgramData%\Claudia\state" --web "%BASE%\..\web" --languages "%BASE%\..\languages"</arguments>
   <startmode>Automatic</startmode>
   <onfailure action="restart" delay="10 sec"/>
   <onfailure action="restart" delay="30 sec"/>

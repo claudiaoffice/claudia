@@ -34,7 +34,7 @@ def entries_of(data: bytes) -> dict[str, bytes]:
 def test_the_first_entry_names_the_format_so_tools_can_recognise_it():
     with zipfile.ZipFile(io.BytesIO(made())) as z:
         assert z.namelist()[0] == "format"
-        assert z.read("format") == b"claudia-export 2"
+        assert z.read("format") == b"claudia-export 3"
         assert z.infolist()[0].compress_type == zipfile.ZIP_STORED
 
 
@@ -64,7 +64,7 @@ def test_export_json_names_every_part_with_a_hash():
     info = json.loads(entries_of(made(history=HISTORY))["export.json"])
     assert set(info["parts"]) == {"content.json", "history.jsonl"}
     assert all(len(part["sha256"]) == 64 for part in info["parts"].values())
-    assert info["format"] == "claudia-export 2" and info["app"] == "computes"
+    assert info["format"] == "claudia-export 3" and info["app"] == "computes"
 
 
 def test_it_holds_no_key_no_slot_no_people_and_no_password_hash():
@@ -109,7 +109,7 @@ def test_an_entry_with_another_name_or_a_path_is_refused():
 
 def test_a_format_of_a_newer_version_is_refused_with_a_sentence():
     entries = entries_of(made())
-    entries["format"] = b"claudia-export 3"
+    entries["format"] = b"claudia-export 4"
     with pytest.raises(ExportRefused, match="newer"):
         read_export(rebuilt(entries, order=["format", "export.json", "content.json"]))
 
@@ -165,10 +165,11 @@ def test_a_part_that_is_not_json_cannot_be_written():
         made(chat=[b"not json"])
 
 
-def test_a_part_that_claims_a_wrong_size_is_refused(monkeypatch):
-    monkeypatch.setattr("claudia_document_file.export_file._MAX_INFO_BYTES", 5)
+def test_an_export_json_beyond_its_limit_is_refused():
+    entries = entries_of(made())
+    entries["export.json"] = b'{"pad": "' + b"x" * (64 * 1024) + b'"}'  # the info of an export is a few hundred bytes
     with pytest.raises(ExportRefused, match="too large"):
-        read_export(made())
+        read_export(rebuilt(entries))
 
 
 def test_an_export_without_export_json_is_refused():
@@ -211,3 +212,53 @@ def test_content_that_is_json_but_not_a_state_is_refused():
     entries["export.json"] = json.dumps(info).encode()
     with pytest.raises(ExportRefused, match="not a state"):
         read_export(rebuilt(entries, order=ORDER))
+
+
+# -- the fonts the document keeps (E3.13 slice j, D1050) ---------------------------------------------------------------
+FONT_A, FONT_B = b"\x00\x01\x00\x00 font A", b"\x00\x01\x00\x00 font B"
+
+
+def sha(data: bytes) -> str:
+    import hashlib
+
+    return hashlib.sha256(data).hexdigest()
+
+
+def test_the_fonts_are_parts_of_their_own_named_by_their_hash_and_come_back():
+    data = made(fonts=[FONT_A, FONT_B])
+    entries = entries_of(data)
+    assert entries[f"fonts/{sha(FONT_A)}"] == FONT_A and entries[f"fonts/{sha(FONT_B)}"] == FONT_B
+    assert {f"fonts/{sha(FONT_A)}", f"fonts/{sha(FONT_B)}"} <= set(json.loads(entries["export.json"])["parts"])
+    assert read_export(data).fonts == {sha(FONT_A): FONT_A, sha(FONT_B): FONT_B}
+
+
+def test_an_export_without_fonts_reads_as_none_kept():
+    assert read_export(made()).fonts == {}
+
+
+def test_an_export_of_the_version_before_fonts_still_reads():
+    entries = entries_of(made())
+    info = json.loads(entries["export.json"])
+    info["format"] = "claudia-export 2"
+    entries["format"], entries["export.json"] = b"claudia-export 2", json.dumps(info).encode()
+    read = read_export(rebuilt(entries, order=ORDER))
+    assert read.state == STATE and read.fonts == {}
+
+
+def test_a_font_that_is_not_the_file_its_name_says_is_refused():
+    entries = entries_of(made(fonts=[FONT_A]))
+    info = json.loads(entries["export.json"])
+    wrong = f"fonts/{sha(FONT_B)}"
+    info["parts"][wrong] = info["parts"].pop(f"fonts/{sha(FONT_A)}")
+    entries[wrong] = entries.pop(f"fonts/{sha(FONT_A)}")
+    entries["export.json"] = json.dumps(info).encode()
+    with pytest.raises(ExportRefused, match="font"):
+        read_export(rebuilt(entries, order=[*ORDER, wrong]))
+
+
+def test_more_fonts_than_an_export_holds_are_refused(monkeypatch):
+    import claudia_document_file.export_file as module
+
+    monkeypatch.setattr(module, "MAX_FONTS", 1)
+    with pytest.raises(ExportRefused, match="fonts"):
+        read_export(made(fonts=[FONT_A, FONT_B]))

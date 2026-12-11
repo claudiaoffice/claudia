@@ -5,23 +5,10 @@ Steps work on what a person sees and does: keys, the words of the paragraphs and
 
 from __future__ import annotations
 
-import time
-
+from conftest import eventually
 from pytest_bdd import given, parsers, scenarios, then, when
 
 scenarios("../../../claudiaoffice-log/specs/composes/caret.feature")
-
-
-def eventually(check, seconds: float = 5.0) -> None:
-    end = time.monotonic() + seconds
-    while True:
-        try:
-            check()
-            return
-        except AssertionError:
-            if time.monotonic() > end:
-                raise
-            time.sleep(0.1)
 
 
 def _equal(got, want) -> None:
@@ -136,3 +123,36 @@ def _reads(world, text):
 @then(parsers.parse('"{text}" is selected'))
 def _selected(world, text):
     eventually(lambda: _equal(world.ann.page.evaluate("getSelection().toString()"), text))
+
+
+# --------------------------------------------------------------------------------------- the start of the text (UX-91)
+KEYS = {"Ctrl+Home": "Control+Home", "End": "End", "the right arrow": "ArrowRight", "the down arrow": "ArrowDown"}
+
+
+def paragraph_words(world) -> list[str]:
+    return world.ann.page.locator("[data-testid=text] [data-paragraph]").all_inner_texts()
+
+
+@when(parsers.re(r'I press (?P<keys>Ctrl\+Home.*) and type "x"$'))
+def _home_and_type(world, keys):
+    for key in keys.split(", then "):
+        world.ann.page.keyboard.press(KEYS[key])
+    world.ann.page.keyboard.type("x")
+
+
+@when('I press Ctrl+Shift+Home and type "x"')
+def _select_home_and_type(world):
+    world.ann.page.keyboard.press("Control+Shift+Home")
+    world.ann.page.keyboard.type("x")
+
+
+@then(parsers.parse('the paragraphs read "{first}" and "{second}"'))
+def _paragraphs_read(world, first, second):
+    eventually(lambda: _equal(paragraph_words(world), [first, second]))
+
+
+@when('I press Ctrl+Home at once and type "x"')
+def _home_at_once(world):
+    world.ann.page.wait_for_selector("[data-testid=text] [data-overlay]")  # not sent yet
+    world.ann.page.keyboard.press("Control+Home")
+    world.ann.page.keyboard.type("x")

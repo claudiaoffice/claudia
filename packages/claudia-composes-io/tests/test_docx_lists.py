@@ -14,13 +14,13 @@ from claudia_composes_io import (
     docx_to_text,
     text_to_docx,
 )
+from claudia_office_io import Loss
 from docx import Document
 from docx.oxml.ns import qn
 from test_odt_lists import shape, text_of
 
 from claudia_composes import Paragraph, TextModel
 from claudia_core import ListDef, ListItem
-from claudia_odf_io import Loss
 from claudia_opc_io import read_parts, write_parts
 
 
@@ -125,11 +125,7 @@ def test_a_style_that_carries_a_list_makes_its_paragraphs_items():
 
 def test_a_list_the_model_draws_otherwise_is_reported_with_how_many():
     # Word's bullets are a symbol in another font; its numbered list is drawn as the model draws numbers
-    assert docx_import_losses(foreign_file()) == (
-        Loss("style", "List Bullet", 2),
-        Loss("style", "List Number", 1),
-        Loss("list-look", "", 1),
-    )
+    assert docx_import_losses(foreign_file()) == (Loss("list-look", "", 1),)  # its styles come in (CODE-138)
 
 
 def test_a_paragraph_that_switches_numbering_off_is_no_item():
@@ -236,7 +232,8 @@ def test_a_file_without_a_list_gets_no_numbering_part_it_does_not_need():
 def test_a_style_a_file_has_is_kept_when_only_the_text_changes():
     original = foreign_file()
     baseline, current = docx_to_text(original), docx_to_text(original)
-    current.paragraphs[0] = Paragraph("b1", "body", "bullet!", current.paragraphs[0].runs, current.paragraphs[0].item)
+    first = current.paragraphs[0]
+    current.paragraphs[0] = Paragraph("b1", first.style, "bullet!", first.runs, first.item)
     document = Document(BytesIO(apply_edits_to_docx(original, baseline, current)))
     assert document.paragraphs[0].style.name == "List Bullet"
 

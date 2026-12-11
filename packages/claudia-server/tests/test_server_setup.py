@@ -19,13 +19,14 @@ from claudia_creates import SlideModel
 from claudia_server.app import create_app
 from claudia_server.auth import ScryptDirectory
 from claudia_server.hub import Hub, MemoryProvider
+from claudia_server.protocol import PROTOCOL_VERSION
 
 PASSWORD = "correct horse battery"
 
 
 def hello(client, *, create=True, locale=None, doc="plan"):
     socket = client.websocket_connect(f"/api/docs/{doc}/ws").__enter__()
-    params = {"user": "ann", "password": PASSWORD, "create": create}
+    params = {"protocol": PROTOCOL_VERSION, "user": "ann", "password": PASSWORD, "create": create}
     if locale is not None:
         params["locale"] = locale
     socket.send_text(json.dumps({"id": 1, "method": "hello", "params": params}))
@@ -55,6 +56,16 @@ def test_a_new_workbook_has_its_first_sheet_and_nothing_to_undo():
     assert isinstance(first.command, Setup) and first.author == "ann"
 
 
+@pytest.mark.parametrize(
+    ("locale", "name"), [("de", "Blatt1"), ("de-AT", "Blatt1"), ("en", "Sheet1"), ("fr", "Sheet1")]
+)
+def test_a_new_workbooks_first_sheet_is_named_in_its_makers_language(locale, name):
+    """UX-87: a German person got "Sheet1", and the web then offered her "Blatt2" for her next sheet. A language
+    without a catalog keeps the English word."""
+    document = made(WorkbookModel, locale=locale).open("plan")
+    assert [sheet.name for sheet in document.model.sheets.values()] == [name]
+
+
 @pytest.mark.parametrize("model_cls", [TextModel, SlideModel])
 def test_a_new_text_or_deck_is_in_the_language_of_its_makers_interface_and_has_nothing_to_undo(model_cls):
     document = made(model_cls, locale="de").open("plan")
@@ -67,7 +78,7 @@ def test_a_new_decks_first_slide_has_a_name_in_its_makers_language(locale, label
     """Every thing has a name (D550). The first slide is part of an empty presentation, not added by anybody, so no
     `add_slide` named it: it stayed nameless, and the next slide took "Slide 1" before it."""
     document = made(SlideModel, locale=locale).open("plan")
-    (first,) = document.model.slides
+    (first,) = document.model.order
     assert document.model.thing_name(first) == label
     assert list(document.model.unnamed_things()) == []
     assert not document.history_for("ann").can_undo, "naming it is part of the setup, nobody's undo step"

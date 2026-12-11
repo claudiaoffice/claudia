@@ -65,6 +65,33 @@ describe('applying events', () => {
     expect(paragraphs[0]!.runs).toEqual([[7, 'ann', null]])
   })
 
+  it('a moved section keeps its paragraphs, before a paragraph or at the end (E9.12)', () => {
+    const paragraphs = ['b1', 'b2', 'b3', 'b4', 'b5'].map((id) => paragraph(id, id))
+    expect(applyEvent(paragraphs, { type: 'move', first: 'b4', last: 'b5', before: 'b2' })).toBe(true)
+    expect(paragraphs.map((b) => b.id)).toEqual(['b1', 'b4', 'b5', 'b2', 'b3'])
+    expect(applyEvent(paragraphs, { type: 'move', first: 'b4', last: 'b5', before: null })).toBe(true)
+    expect(paragraphs.map((b) => b.id)).toEqual(['b1', 'b2', 'b3', 'b4', 'b5'])
+    expect(paragraphs[3]!.text).toBe('b4')
+  })
+
+  it('a move that does not fit is refused, so the caller can reload', () => {
+    const paragraphs = ['b1', 'b2', 'b3'].map((id) => paragraph(id, id))
+    for (const ev of [
+      { type: 'move', first: 'b9', last: 'b2', before: null },
+      { type: 'move', first: 'b2', last: 'b1', before: null },
+      { type: 'move', first: 'b1', last: 'b2', before: 'b2' },
+      { type: 'move', first: 'b1', last: 'b1', before: 'b9' },
+    ] as TextEvent[])
+      expect(applyEvent(paragraphs, ev)).toBe(false)
+    expect(paragraphs.map((b) => b.id)).toEqual(['b1', 'b2', 'b3'])
+  })
+
+  it('a caret and a zone stay in their paragraph when it moves', () => {
+    const move: TextEvent = { type: 'move', first: 'b2', last: 'b3', before: 'b1' }
+    expect(followSpan({ paragraph: 'b2', start: 1, end: 4 }, move)).toEqual({ paragraph: 'b2', start: 1, end: 4 })
+    expect(eventInUnits([paragraph('b1', 'x')], move)).toBe(move)
+  })
+
   it('a style change sets the style', () => {
     const paragraphs = [paragraph('b1', 'x')]
     applyEvent(paragraphs, { type: 'style', paragraph: 'b1', style: 'title' })
@@ -129,6 +156,13 @@ describe('reading the text', () => {
     expect(wordStart('one', 0)).toBe(0)
     expect(wordEnd('one two', 0)).toBe(3)
     expect(wordEnd('one  two', 3)).toBe(8)
+  })
+
+  it('keeps a word whole whatever letters it is written with (UX-111)', () => {
+    for (const word of ['Grüße', 'Straße', 'Äpfel', 'café', 'cafe\u0301', 'слово', 'x\u{1d4d0}y', 'Ende_2']) {
+      expect(wordStart(`vor ${word}`, 4 + word.length), word).toBe(4)
+      expect(wordEnd(`${word} nach`, 0), word).toBe(word.length)
+    }
   })
 
   it('counts words', () => {
@@ -214,5 +248,40 @@ describe('list items', () => {
       expect(eventInUnits([paragraph('b1', 'x')], ev)).toEqual(ev)
       expect(followSpan({ paragraph: 'b1', start: 1, end: 2 }, ev)).toEqual({ paragraph: 'b1', start: 1, end: 2 })
     }
+  })
+})
+
+describe('stated languages (E17.7, D1843)', () => {
+  it('keep runs of one author apart when their languages differ, and carry them through cuts', () => {
+    const runs: Run[] = [[4, 'ann', null], [3, 'ann', null, 'en']]
+    expect(normalizeRuns(runs)).toEqual(runs)
+    expect(normalizeRuns([[2, 'ann', null, 'en'], [1, 'ann', null, 'en']])).toEqual([[3, 'ann', null, 'en']])
+    expect(sliceRuns(runs, 3, 6)).toEqual([[1, 'ann', null], [2, 'ann', null, 'en']])
+  })
+
+  it('apply the languages event: the paragraph’s own and its words’', () => {
+    const paragraphs = [paragraph('b1', 'say take care')]
+    const ev: TextEvent = { type: 'languages', paragraph: 'b1', language: 'de', runs: [[4, 'ann', null], [9, 'ann', null, 'en']] }
+    expect(applyEvent(paragraphs, ev)).toBe(true)
+    expect(paragraphs[0]!.language).toBe('de')
+    expect(paragraphs[0]!.runs).toEqual([[4, 'ann', null], [9, 'ann', null, 'en']])
+    applyEvent(paragraphs, { type: 'languages', paragraph: 'b1', language: null, runs: [[13, 'ann', null]] })
+    expect(paragraphs[0]!.language).toBeUndefined()
+  })
+
+  it('refuse a languages event whose runs do not fit the text, so the replica asks again', () => {
+    const paragraphs = [paragraph('b1', 'abc')]
+    expect(applyEvent(paragraphs, { type: 'languages', paragraph: 'b1', language: 'en', runs: [[5, 'ann', null]] })).toBe(false)
+  })
+
+  it('a split paragraph’s rest starts in its language', () => {
+    const paragraphs: Paragraph[] = [{ ...paragraph('b1', 'one two'), language: 'en' }]
+    applyEvent(paragraphs, { type: 'split', paragraph: 'b1', offset: 3, new_id: 'b2', style: 'body' })
+    expect(paragraphs[1]!.language).toBe('en')
+  })
+
+  it('turn the server’s code points into units and back with their language', () => {
+    expect(runsToUnits('😀ab', [[1, 'ann', null, 'en'], [2, 'ann', null]])).toEqual([[2, 'ann', null, 'en'], [2, 'ann', null]])
+    expect(runsToPoints('😀ab', [[2, 'ann', null, 'en'], [2, 'ann', null]])).toEqual([[1, 'ann', null, 'en'], [2, 'ann', null]])
   })
 })

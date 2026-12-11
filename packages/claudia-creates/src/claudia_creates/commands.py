@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import ClassVar
 
-from claudia_core import AddObject, Command, Context
+from claudia_core import AddObject, Command, Context, DescribeThing, RenameThing
 
 from .events import PrintSetupChanged, SlideNotesChanged, SlidesChanged, SlideTimeChanged
 from .model import SlideModel
@@ -29,7 +29,7 @@ register = SlideModel.registry.register
 class AddSlide(Command):
     """Add an empty slide, at the end or at a place. It carries notes, a planned time and a name only when it is the
     inverse of removing a slide that had them (a name and a description too), or when the server names a new one
-    (D550)."""
+    (D550). ``layout`` is the layout it follows; ``""`` lets it follow the one of the slide before it (E10.4)."""
 
     kind: ClassVar[str] = "creates.AddSlide"
     id: str
@@ -38,6 +38,7 @@ class AddSlide(Command):
     seconds: int | None = None
     name: str = ""
     description: str = ""
+    layout: str = ""
 
     @property
     def label(self) -> str:
@@ -48,7 +49,7 @@ class AddSlide(Command):
         return "Added a slide"
 
     def apply(self, ctx: Context[SlideModel]) -> Command:
-        ctx.model.insert_slide(self.id, self.at, self.notes, self.seconds, self.name, self.description)
+        ctx.model.insert_slide(self.id, self.at, self.notes, self.seconds, self.name, self.description, self.layout)
         ctx.emit(SlidesChanged())
         return RemoveSlide(self.id)
 
@@ -62,6 +63,8 @@ class AddSlide(Command):
             data["name"] = self.name
         if self.description:
             data["description"] = self.description
+        if self.layout:
+            data["layout"] = self.layout
         return data
 
     @classmethod
@@ -73,6 +76,7 @@ class AddSlide(Command):
             data.get("seconds"),
             data.get("name", ""),
             data.get("description", ""),
+            data.get("layout", ""),
         )
 
     def shifted_by(self, other: Command) -> Command | None:
@@ -80,7 +84,7 @@ class AddSlide(Command):
 
     def redacted(self) -> Command:
         """Notes and the description are content (E1.8); the slide itself is what later commands refer to."""
-        return AddSlide(self.id, self.at, name=self.name)
+        return AddSlide(self.id, self.at, name=self.name, layout=self.layout)
 
 
 @register
@@ -102,11 +106,11 @@ class RemoveSlide(Command):
     def apply(self, ctx: Context[SlideModel]) -> Command:
         notes = ctx.model.notes.get(self.id, "")
         seconds = ctx.model.times.get(self.id)
-        name = ctx.model.slide_names.get(self.id, "")
-        description = ctx.model.slide_descriptions.get(self.id, "")
+        record = ctx.model.slides[self.id]
+        layout = ctx.model.slide_layouts[self.id]
         place = ctx.model.delete_slide(self.id)
         ctx.emit(SlidesChanged())
-        return AddSlide(self.id, place, notes, seconds, name, description)
+        return AddSlide(self.id, place, notes, seconds, record.name, record.description, layout)
 
     def to_data(self) -> dict:
         return {"id": self.id}
@@ -116,8 +120,51 @@ class RemoveSlide(Command):
         return cls(data["id"])
 
     def shifted_by(self, other: Command) -> Command | None:
-        """A colleague put something on the slide meanwhile: it is no longer mine to take away."""
-        return None if isinstance(other, AddObject) and other.anchor.get("holder") == self.id else self
+        """A colleague worked on the slide meanwhile (put something on it, gave it notes, a time, a layout, a name or a
+        description): it is no longer mine to take away (E1.4)."""
+        if isinstance(other, AddObject):
+            return None if other.anchor.get("holder") == self.id else self
+        about = getattr(other, "slide", None) or (other.id if isinstance(other, RenameThing | DescribeThing) else None)
+        return None if about == self.id else self
+
+    def redacted(self) -> Command:
+        return self
+
+
+@register
+@dataclass(frozen=True)
+class MoveSlide(Command):
+    """Put a slide at place ``at`` (from 0) in the order of the presentation (D2221): the final place, so that undo,
+    replay and a colleague's view end the same way. Its inverse puts it back where it was."""
+
+    kind: ClassVar[str] = "creates.MoveSlide"
+    id: str
+    at: int
+
+    @property
+    def label(self) -> str:
+        return "Move slide"
+
+    @property
+    def summary(self) -> str:
+        return "Moved a slide"
+
+    def apply(self, ctx: Context[SlideModel]) -> Command:
+        place = ctx.model.move_slide(self.id, self.at)
+        ctx.emit(SlidesChanged())
+        return MoveSlide(self.id, place)
+
+    def to_data(self) -> dict:
+        return {"id": self.id, "at": self.at}
+
+    @classmethod
+    def from_data(cls, data, registry) -> MoveSlide:
+        return cls(data["id"], data["at"])
+
+    def shifted_by(self, other: Command) -> Command | None:
+        """A colleague moved or removed the same slide after me: putting it back would overwrite their order, or the
+        slide is gone."""
+        return None if isinstance(other, MoveSlide | RemoveSlide) and other.id == self.id else self
 
     def redacted(self) -> Command:
         return self

@@ -21,7 +21,7 @@ Feature: Tables in a composes text (E9.32)
       When I choose Insert ▸ Table…
       Then a dialog asks for the number of columns and rows and whether the first row is the header
       When I close it with Esc
-      And I press Ctrl+Shift+F
+      And I press Ctrl+F12
       Then the same dialog is open, with the focus in the first field
 
     Scenario: A table of 3 columns and 4 rows with a header
@@ -47,7 +47,7 @@ Feature: Tables in a composes text (E9.32)
   Rule: A table goes where my caret is, also when my hands are quick
 
     Scenario: The key comes straight after the caret move
-      When I press Ctrl+Shift+F and insert a table of 2 columns and 2 rows with a header at once
+      When I press Ctrl+F12 and insert a table of 2 columns and 2 rows with a header at once
       Then the table is between "Before" and "After"
 
   @extended
@@ -226,6 +226,25 @@ Feature: Tables in a composes text (E9.32)
       Then the text reads "Before", "After", the table
       When I redo twice
       Then the text reads "Before", "After", the table, "Next"
+
+  # UX-104 (2026-12-01, size 3): put into an empty last paragraph, the table hung after it and the empty paragraph
+  # stayed, so the text did not end with the table (Q5 of tables.review.md said it is used up; D1785).
+  @core @firefox
+  Rule: A table put into an empty last paragraph uses it up (D1785)
+
+    Scenario: The empty paragraph at the end becomes the place of the table
+      Given the text has an empty paragraph after "After", the last of the text
+      And my caret is in that empty paragraph
+      When I insert a table of 2 columns and 2 rows with a header
+      Then the text reads "Before", "After", the table
+      And the history shows one entry for adding the table, and none for joining paragraphs
+
+    Scenario: Undo gives the empty paragraph back
+      Given the text has an empty paragraph after "After", the last of the text
+      And my caret is in that empty paragraph
+      And I have inserted a table of 2 columns and 2 rows with a header
+      When I undo
+      Then the text reads "Before", "After", ""
 
   @extended
   Rule: The words around a table and the table are one path for the arrow keys (D1330)
@@ -453,12 +472,12 @@ Feature: Tables in a composes text (E9.32)
 
     Scenario: Two neighbouring boxes become one
       Given my caret is in the box "Kale"
-      When I choose Edit ▸ Merge Cells
+      When I choose Merge Cells in the table's context menu
       Then "Kale" and the box to its right are one box, and the words of both are in it
 
     Scenario: Splitting gives the words back to the first box and leaves the others empty
       Given "Kale" and its neighbour are merged
-      When I choose Edit ▸ Split Cell
+      When I choose Split Cell in the table's context menu
       Then there are two boxes again
 
     Scenario: Adding and deleting rows around a merged box does not tear it
@@ -575,7 +594,7 @@ Feature: Tables in a composes text (E9.32)
     Scenario: A reference in the chat takes everybody to the table
       Given Ben has the document open and the table is called "Harvest"
       When I write "#Harvest" in the chat, choosing it from the list
-      And Ben clicks that tag
+      And Ben clicks that reference
       Then Ben's view shows the table
 
     Scenario: The names of the columns are the words of the header
@@ -680,23 +699,23 @@ Feature: Tables in a composes text (E9.32)
       Then Cleo sees "Kale"
       And Cleo cannot type in the box, nor open the options to change them, nor remove the table
 
-  # ================================================================ the assistant
+  # ================================================================ the ai
 
   @extended @needs-decision
-  Rule: The assistant (the stand-in, not a real model) and tables (Q16)
+  Rule: The ai (the stand-in, not a real model) and tables (Q16)
 
     Scenario: It fills in words when I ask, in "act" mode
       Given I have inserted a table of 2 columns and 3 rows with a header "Crop", "Kilos"
       When I write "@ai put Kale in the first row" in the chat in "act" mode
       Then the first "Crop" box reads "Kale"
 
-    Scenario: In "suggest" mode I see a proposal first and nothing changes until I take it
-      When I ask the same in "suggest" mode
+    Scenario: In "propose" mode I see a proposal first and nothing changes until I take it
+      When I ask the same in "propose" mode
       Then I am shown a preview, and the table is unchanged until I accept
 
     Scenario: It does not change the shape
       When I write "@ai add a column" in the chat
-      Then no column is added and the assistant says it can only change the words
+      Then no column is added and the ai says it can only change the words
 
   # ================================================================ search
 

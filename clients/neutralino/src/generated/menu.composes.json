@@ -1,6 +1,738 @@
 {
   "app": "composes",
+  "context_menus": [
+    {
+      "id": "object",
+      "label": "Object",
+      "sections": [
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt>d"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "format.describe",
+            "key_macos": "<Primary><Control>n",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Name & Describe\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>x"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.reference",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Reference in Chat",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "Return"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: an object that holds text",
+            "id": "edit.edit-text",
+            "key_macos": null,
+            "key_owner": "view",
+            "kind": "page",
+            "label": "Edit Text",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>a"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "format.apply-style",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Style\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>z"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: an object that can turn",
+            "id": "format.rotate-by",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Rotate By\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>r"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "format.wrap-text",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Wrap Text\u2026",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Primary>x"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.cut",
+            "key_macos": null,
+            "key_owner": "view",
+            "kind": "editing",
+            "label": "Cut",
+            "role": "cut:",
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary>c"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.copy",
+            "key_macos": null,
+            "key_owner": "view",
+            "kind": "editing",
+            "label": "Copy",
+            "role": "copy:",
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "Delete"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.delete",
+            "key_macos": null,
+            "key_owner": "view",
+            "kind": "page",
+            "label": "Delete",
+            "role": null,
+            "start": false
+          }
+        ]
+      ]
+    },
+    {
+      "id": "paragraph",
+      "label": "Paragraph",
+      "sections": [
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt>d"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "format.describe",
+            "key_macos": "<Primary><Control>n",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Name & Describe\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>a"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "format.apply-style",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Style\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>x"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.reference",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Reference in Chat",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Alt>l"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: text",
+            "id": "format.language.words",
+            "key_macos": "<Primary><Control>l",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Language of These Words\u2026",
+            "role": null,
+            "start": false
+          }
+        ]
+      ]
+    },
+    {
+      "id": "list",
+      "label": "List",
+      "sections": [
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt>d"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "format.describe",
+            "key_macos": "<Primary><Control>n",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Name & Describe\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>x"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.reference",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Reference in Chat",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Alt>l"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: text",
+            "id": "format.language.words",
+            "key_macos": "<Primary><Control>l",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Language of These Words\u2026",
+            "role": null,
+            "start": false
+          }
+        ]
+      ]
+    },
+    {
+      "id": "table",
+      "label": "Table",
+      "sections": [
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt>d"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "format.describe",
+            "key_macos": "<Primary><Control>n",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Name & Describe\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>x"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.reference",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Reference in Chat",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Shift>l"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "tools.table-options",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Table Options\u2026",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Primary><Shift>g"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: more than one cell of the table",
+            "id": "tools.merge-cells",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Merge Cells",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Shift>h"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: a merged cell",
+            "id": "tools.split-cell",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Split Cell",
+            "role": null,
+            "start": false
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
+                  "<Primary><Shift>x"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "tools.sort-ascending",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Ascending",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Shift>y"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "tools.sort-descending",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Descending",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Sort"
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "Delete"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.delete",
+            "key_macos": null,
+            "key_owner": "view",
+            "kind": "page",
+            "label": "Delete Table",
+            "role": null,
+            "start": false
+          }
+        ]
+      ]
+    },
+    {
+      "id": "heading",
+      "label": "Heading",
+      "sections": [
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt>d"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "format.describe",
+            "key_macos": "<Primary><Control>n",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Name & Describe\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>x"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.reference",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Reference in Chat",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.move-section-up",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Move Section Up",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.move-section-down",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Move Section Down",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "format.promote-heading",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Promote",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "format.demote-heading",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Demote",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Alt>l"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: text",
+            "id": "format.language.words",
+            "key_macos": "<Primary><Control>l",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Language of These Words\u2026",
+            "role": null,
+            "start": false
+          }
+        ]
+      ]
+    },
+    {
+      "id": "row-header",
+      "label": "Row Header",
+      "sections": [
+        [
+          {
+            "accelerators": [
+              "<Alt><Shift>Up"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.row-insert-above",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Row Above",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Alt><Shift>Down"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.row-insert-below",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Row Below",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>minus"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.row-delete",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Remove Row",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.row-height",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Row Height\u2026",
+            "role": null,
+            "start": false
+          }
+        ]
+      ]
+    },
+    {
+      "id": "column-header",
+      "label": "Column Header",
+      "sections": [
+        [
+          {
+            "accelerators": [
+              "<Alt><Shift>Left"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.column-insert-left",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Column Left",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Alt><Shift>Right"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.column-insert-right",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Column Right",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>underscore"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.column-delete",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Remove Column",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.column-width",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Column Width\u2026",
+            "role": null,
+            "start": false
+          }
+        ]
+      ]
+    },
+    {
+      "id": "reference",
+      "label": "Reference",
+      "sections": [
+        [
+          {
+            "items": [
+              {
+                "accelerators": [],
+                "checkable": true,
+                "fits": "role: editor or owner",
+                "id": "format.show-as-number",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Number",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [],
+                "checkable": true,
+                "fits": "role: editor or owner",
+                "id": "format.show-as-text",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Text",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [],
+                "checkable": true,
+                "fits": "role: editor or owner",
+                "id": "format.show-as-number-text",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Number and Text",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [],
+                "checkable": true,
+                "fits": "role: editor or owner",
+                "id": "format.show-as-page",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Page",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [],
+                "checkable": true,
+                "fits": "role: editor or owner",
+                "id": "format.show-as-name",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Name",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Show As"
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt>Return"
+            ],
+            "checkable": false,
+            "fits": "role: anyone",
+            "id": "edit.go-to-target",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Go to Target",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.remove-reference",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Remove Reference",
+            "role": null,
+            "start": false
+          }
+        ]
+      ]
+    }
+  ],
   "header_toggles": [],
+  "keys_only": [
+    {
+      "accelerators": [
+        "<Primary>underscore"
+      ],
+      "checkable": false,
+      "fits": "role: editor or owner",
+      "id": "edit.nonbreaking-hyphen",
+      "key_macos": null,
+      "key_owner": "page",
+      "kind": "page",
+      "label": "Non-breaking Hyphen",
+      "role": null,
+      "start": false
+    }
+  ],
   "menus": [
     {
       "label": "File",
@@ -11,7 +743,9 @@
               "<Primary><Alt>n"
             ],
             "checkable": false,
+            "fits": "role: anyone",
             "id": "file.new",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
             "label": "New",
@@ -19,28 +753,37 @@
             "start": true
           },
           {
-            "accelerators": [
-              "<Primary>o"
+            "items": [
+              {
+                "accelerators": [
+                  "<Primary>o"
+                ],
+                "checkable": false,
+                "fits": "role: anyone",
+                "id": "file.open",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Document\u2026",
+                "role": null,
+                "start": true
+              },
+              {
+                "accelerators": [
+                  "<Primary><Shift>o"
+                ],
+                "checkable": false,
+                "fits": "role: anyone",
+                "id": "file.open-file",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Import from Disk\u2026",
+                "role": null,
+                "start": true
+              }
             ],
-            "checkable": false,
-            "id": "file.open",
-            "key_owner": "page",
-            "kind": "page",
-            "label": "Open\u2026",
-            "role": null,
-            "start": true
-          },
-          {
-            "accelerators": [
-              "<Primary><Shift>o"
-            ],
-            "checkable": false,
-            "id": "file.open-file",
-            "key_owner": "page",
-            "kind": "page",
-            "label": "Open a File\u2026",
-            "role": null,
-            "start": true
+            "label": "Open"
           }
         ],
         [
@@ -49,22 +792,12 @@
               "<Primary>s"
             ],
             "checkable": false,
-            "id": "file.save",
-            "key_owner": "page",
-            "kind": "page",
-            "label": "Save",
-            "role": null,
-            "start": false
-          },
-          {
-            "accelerators": [
-              "<Primary><Shift>s"
-            ],
-            "checkable": false,
+            "fits": "role: editor or owner",
             "id": "file.save-as",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
-            "label": "Save New Checkpoint\u2026",
+            "label": "Save Checkpoint\u2026",
             "role": null,
             "start": false
           },
@@ -73,19 +806,25 @@
               "<Primary><Alt>s"
             ],
             "checkable": false,
+            "fits": "role: anyone",
             "id": "file.download",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
             "label": "Download",
             "role": null,
             "start": false
-          },
+          }
+        ],
+        [
           {
             "accelerators": [
               "<Primary>p"
             ],
             "checkable": false,
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "file.print",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
             "label": "Print\u2026",
@@ -101,7 +840,9 @@
                   "<Primary><Alt><Shift>s"
                 ],
                 "checkable": false,
+                "fits": "role: owner",
                 "id": "file.manage.share",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
                 "label": "Share\u2026",
@@ -113,46 +854,12 @@
                   "<Primary><Alt><Shift>w"
                 ],
                 "checkable": false,
+                "fits": "role: anyone",
                 "id": "file.manage.change-password",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
-                "label": "Change Password\u2026",
-                "role": null,
-                "start": false
-              },
-              {
-                "accelerators": [
-                  "<Primary><Alt><Shift>o"
-                ],
-                "checkable": false,
-                "id": "file.manage.assign-owner",
-                "key_owner": "page",
-                "kind": "page",
-                "label": "Assign New Owner\u2026",
-                "role": null,
-                "start": false
-              },
-              {
-                "accelerators": [
-                  "<Primary><Alt><Shift>c"
-                ],
-                "checkable": false,
-                "id": "file.manage.accept-owner",
-                "key_owner": "page",
-                "kind": "page",
-                "label": "Accept Ownership\u2026",
-                "role": null,
-                "start": false
-              },
-              {
-                "accelerators": [
-                  "<Primary><Alt><Shift>l"
-                ],
-                "checkable": false,
-                "id": "file.manage.leave",
-                "key_owner": "page",
-                "kind": "page",
-                "label": "Leave Document\u2026",
+                "label": "Password\u2026",
                 "role": null,
                 "start": false
               },
@@ -161,7 +868,9 @@
                   "<Primary><Alt><Shift>x"
                 ],
                 "checkable": false,
+                "fits": "role: anyone",
                 "id": "file.manage.export",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
                 "label": "Export\u2026",
@@ -173,7 +882,9 @@
                   "<Primary><Shift>F8"
                 ],
                 "checkable": false,
+                "fits": "role: editor or owner",
                 "id": "file.manage.redact",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
                 "label": "Redact History\u2026",
@@ -182,13 +893,15 @@
               },
               {
                 "accelerators": [
-                  "<Primary><Alt><Shift>r"
+                  "<Primary><Alt><Shift>l"
                 ],
                 "checkable": false,
-                "id": "file.manage.delete",
+                "fits": "role: anyone",
+                "id": "file.manage.my-role",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
-                "label": "Delete From Server\u2026",
+                "label": "My Role\u2026",
                 "role": null,
                 "start": false
               }
@@ -202,19 +915,25 @@
               "<Primary><Alt>w"
             ],
             "checkable": false,
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "file.close",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
-            "label": "Close Document",
+            "label": "Close",
             "role": null,
             "start": false
-          },
+          }
+        ],
+        [
           {
             "accelerators": [
               "<Primary>q"
             ],
             "checkable": false,
+            "fits": "client: desktop only \u00b7 preview: also in the print preview",
             "id": "file.quit",
+            "key_macos": null,
             "key_owner": "shell",
             "kind": "shell",
             "label": "Quit",
@@ -222,7 +941,8 @@
             "start": true
           }
         ]
-      ]
+      ],
+      "word": "file"
     },
     {
       "label": "Edit",
@@ -233,7 +953,9 @@
               "<Primary>z"
             ],
             "checkable": false,
+            "fits": "role: editor or owner \u00b7 document: something to undo",
             "id": "edit.undo",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
             "label": "Undo",
@@ -245,7 +967,9 @@
               "<Primary><Shift>z"
             ],
             "checkable": false,
+            "fits": "role: editor or owner \u00b7 document: something to redo",
             "id": "edit.redo",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
             "label": "Redo",
@@ -259,7 +983,9 @@
               "<Primary>c"
             ],
             "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: something",
             "id": "edit.copy",
+            "key_macos": null,
             "key_owner": "view",
             "kind": "editing",
             "label": "Copy",
@@ -271,7 +997,9 @@
               "<Primary>x"
             ],
             "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: something",
             "id": "edit.cut",
+            "key_macos": null,
             "key_owner": "view",
             "kind": "editing",
             "label": "Cut",
@@ -283,7 +1011,9 @@
               "<Primary>v"
             ],
             "checkable": false,
+            "fits": "role: editor or owner",
             "id": "edit.paste",
+            "key_macos": null,
             "key_owner": "view",
             "kind": "editing",
             "label": "Paste",
@@ -297,7 +1027,9 @@
                   "<Primary><Shift>v"
                 ],
                 "checkable": false,
+                "fits": "role: editor or owner",
                 "id": "edit.paste-as-plain",
+                "key_macos": null,
                 "key_owner": "view",
                 "kind": "editing",
                 "label": "Plain Text",
@@ -311,13 +1043,15 @@
         [
           {
             "accelerators": [
-              "<Primary>f"
+              "<Primary><Alt>d"
             ],
             "checkable": false,
-            "id": "edit.search-replace",
+            "fits": "role: editor or owner \u00b7 selection: something",
+            "id": "format.describe",
+            "key_macos": "<Primary><Control>n",
             "key_owner": "page",
             "kind": "page",
-            "label": "Search & Replace\u2026",
+            "label": "Name & Describe\u2026",
             "role": null,
             "start": false
           }
@@ -325,25 +1059,111 @@
         [
           {
             "accelerators": [
-              "<Primary><Alt>x"
+              "<Primary><Alt>j"
             ],
             "checkable": false,
-            "id": "edit.reference",
+            "fits": "role: editor or owner",
+            "id": "edit.jot",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
-            "label": "Reference in Chat",
+            "label": "Jot to Scrapbook\u2026",
             "role": null,
             "start": false
           },
           {
             "accelerators": [
-              "<Primary><Alt>Return"
+              "<Alt>p"
             ],
             "checkable": false,
-            "id": "edit.go-to-target",
+            "fits": "role: editor or owner",
+            "id": "edit.pin",
+            "key_macos": "<Primary><Control>p",
             "key_owner": "page",
             "kind": "page",
-            "label": "Go to Target",
+            "label": "Pin to Selection",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt>Page_Down"
+            ],
+            "checkable": false,
+            "fits": "role: anyone \u00b7 document: has objects here",
+            "id": "edit.select-next-object",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Select Next Object",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>Page_Up"
+            ],
+            "checkable": false,
+            "fits": "role: anyone \u00b7 document: has objects here",
+            "id": "edit.select-previous-object",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Select Previous Object",
+            "role": null,
+            "start": false
+          }
+        ]
+      ],
+      "word": "edit"
+    },
+    {
+      "label": "Insert",
+      "sections": [
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>i"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "insert.contents",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Table of Contents",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary>F2"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 document: has something to refer to",
+            "id": "insert.cross-reference",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Cross Reference\u2026",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Primary>F12"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "insert.table",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Table\u2026",
             "role": null,
             "start": false
           }
@@ -354,7 +1174,9 @@
               "<Primary><Alt>i"
             ],
             "checkable": false,
+            "fits": "role: editor or owner",
             "id": "edit.image",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
             "label": "Image\u2026",
@@ -366,91 +1188,62 @@
               "<Primary><Alt>b"
             ],
             "checkable": false,
+            "fits": "role: editor or owner",
             "id": "edit.text-box",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
             "label": "Text Box",
             "role": null,
             "start": false
-          }
-        ],
-        [
+          },
           {
             "items": [
               {
                 "accelerators": [
-                  "<Primary>minus"
+                  "<Primary><Alt><Shift>c"
                 ],
                 "checkable": false,
-                "id": "edit.soft-hyphen",
+                "fits": "role: editor or owner",
+                "id": "insert.shape.circle",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
-                "label": "Soft Hyphen",
+                "label": "Circle",
                 "role": null,
                 "start": false
               },
               {
                 "accelerators": [
-                  "<Primary>underscore"
+                  "<Primary><Alt><Shift>r"
                 ],
                 "checkable": false,
-                "id": "edit.nonbreaking-hyphen",
+                "fits": "role: editor or owner",
+                "id": "insert.shape.rectangle",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
-                "label": "Non-breaking Hyphen",
+                "label": "Rectangle",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>1"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "insert.shape.triangle",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Triangle",
                 "role": null,
                 "start": false
               }
             ],
-            "label": "Insert"
-          }
-        ]
-      ]
-    },
-    {
-      "label": "Insert",
-      "sections": [
-        [
-          {
-            "accelerators": [
-              "<Primary>F2"
-            ],
-            "checkable": false,
-            "id": "insert.cross-reference",
-            "key_owner": "page",
-            "kind": "page",
-            "label": "Cross-Reference\u2026",
-            "role": null,
-            "start": false
+            "label": "Shape"
           },
-          {
-            "accelerators": [
-              "<Primary><Alt><Shift>i"
-            ],
-            "checkable": false,
-            "id": "insert.contents",
-            "key_owner": "page",
-            "kind": "page",
-            "label": "Table of Contents",
-            "role": null,
-            "start": false
-          }
-        ],
-        [
-          {
-            "accelerators": [
-              "<Primary><Shift>f"
-            ],
-            "checkable": false,
-            "id": "insert.table",
-            "key_owner": "page",
-            "kind": "page",
-            "label": "Table\u2026",
-            "role": null,
-            "start": false
-          }
-        ],
-        [
           {
             "items": [
               {
@@ -458,7 +1251,9 @@
                   "<Primary><Alt><Shift>f"
                 ],
                 "checkable": false,
+                "fits": "role: editor or owner \u00b7 server: has the tool for LaTeX",
                 "id": "insert.container.latex",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
                 "label": "LaTeX",
@@ -470,7 +1265,9 @@
                   "<Primary><Alt><Shift>g"
                 ],
                 "checkable": false,
+                "fits": "role: editor or owner \u00b7 server: has the tool for Mermaid",
                 "id": "insert.container.mermaid",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
                 "label": "Mermaid",
@@ -482,7 +1279,9 @@
                   "<Primary><Alt><Shift>y"
                 ],
                 "checkable": false,
+                "fits": "role: editor or owner \u00b7 server: has the tool for Typst",
                 "id": "insert.container.typst",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
                 "label": "Typst",
@@ -492,48 +1291,90 @@
             ],
             "label": "Container"
           }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>k"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "insert.citation",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Citation\u2026",
+            "role": null,
+            "start": false
+          }
         ]
-      ]
+      ],
+      "word": "insert"
     },
     {
       "label": "Format",
       "sections": [
         [
           {
-            "accelerators": [
-              "<Primary><Alt>a"
+            "items": [
+              {
+                "accelerators": [
+                  "<Primary><Alt>a"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: something, or the cursor in a text",
+                "id": "format.apply-style",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Apply\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>h"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: something, or the cursor in a text",
+                "id": "format.look",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Edit\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>a"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "format.all-styles",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "All Styles\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Shift>f"
+                ],
+                "checkable": false,
+                "fits": "role: anyone",
+                "id": "format.fonts",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Fonts\u2026",
+                "role": null,
+                "start": false
+              }
             ],
-            "checkable": false,
-            "id": "format.apply-style",
-            "key_owner": "page",
-            "kind": "page",
-            "label": "Apply Style\u2026",
-            "role": null,
-            "start": false
-          },
-          {
-            "accelerators": [
-              "<Shift>F10"
-            ],
-            "checkable": false,
-            "id": "format.look",
-            "key_owner": "shell",
-            "kind": "page",
-            "label": "Edit This Style\u2026",
-            "role": null,
-            "start": false
-          },
-          {
-            "accelerators": [
-              "<Primary><Alt><Shift>a"
-            ],
-            "checkable": false,
-            "id": "format.all-styles",
-            "key_owner": "page",
-            "kind": "page",
-            "label": "All Styles\u2026",
-            "role": null,
-            "start": false
+            "label": "Style"
           },
           {
             "items": [
@@ -542,7 +1383,9 @@
                   "<Primary><Shift>8"
                 ],
                 "checkable": true,
+                "fits": "role: editor or owner \u00b7 selection: text",
                 "id": "format.bulleted-list",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
                 "label": "Bulleted List",
@@ -554,7 +1397,9 @@
                   "<Primary><Shift>7"
                 ],
                 "checkable": true,
+                "fits": "role: editor or owner \u00b7 selection: text",
                 "id": "format.numbered-list",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
                 "label": "Numbered List",
@@ -566,7 +1411,9 @@
                   "<Primary><Alt><Shift>p"
                 ],
                 "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: a list item",
                 "id": "format.list-continue",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
                 "label": "Continue Previous List",
@@ -578,7 +1425,9 @@
                   "<Primary><Alt><Shift>n"
                 ],
                 "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: a list item",
                 "id": "format.list-start",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
                 "label": "Start At\u2026",
@@ -590,7 +1439,9 @@
                   "Tab"
                 ],
                 "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: a list item",
                 "id": "format.list-indent",
+                "key_macos": null,
                 "key_owner": "view",
                 "kind": "page",
                 "label": "Indent",
@@ -602,7 +1453,9 @@
                   "<Shift>Tab"
                 ],
                 "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: a list item",
                 "id": "format.list-outdent",
+                "key_macos": null,
                 "key_owner": "view",
                 "kind": "page",
                 "label": "Outdent",
@@ -614,7 +1467,9 @@
                   "<Primary><Alt><Shift>b"
                 ],
                 "checkable": true,
+                "fits": "role: editor or owner",
                 "id": "format.number-headings",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
                 "label": "Number Headings",
@@ -623,10 +1478,12 @@
               },
               {
                 "accelerators": [
-                  "<Primary><Alt><Shift>j"
+                  "<Alt>n"
                 ],
                 "checkable": false,
+                "fits": "role: editor or owner",
                 "id": "format.all-numbering",
+                "key_macos": "<Primary><Alt><Shift>j",
                 "key_owner": "page",
                 "kind": "page",
                 "label": "All Numbering\u2026",
@@ -635,94 +1492,85 @@
               }
             ],
             "label": "List"
-          }
-        ],
-        [
+          },
           {
             "accelerators": [
               "<Primary><Alt>k"
             ],
             "checkable": false,
+            "fits": "role: editor or owner",
             "id": "format.colours",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
-            "label": "Colours\u2026",
+            "label": "Palette\u2026",
             "role": null,
             "start": false
-          }
-        ],
-        [
-          {
-            "accelerators": [
-              "<Primary><Alt>d"
-            ],
-            "checkable": false,
-            "id": "format.describe",
-            "key_owner": "page",
-            "kind": "page",
-            "label": "Name & describe\u2026",
-            "role": null,
-            "start": false
-          }
-        ],
-        [
+          },
           {
             "items": [
               {
                 "accelerators": [
-                  "<Primary><Alt>period"
+                  "<Alt><Shift>d"
                 ],
                 "checkable": false,
-                "id": "format.rotate-right",
+                "fits": "role: editor or owner",
+                "id": "format.language.document",
+                "key_macos": "<Primary><Control><Shift>d",
                 "key_owner": "page",
                 "kind": "page",
-                "label": "Rotate Right 90\u00b0",
+                "label": "Document\u2026",
                 "role": null,
                 "start": false
               },
               {
                 "accelerators": [
-                  "<Primary><Alt>comma"
+                  "<Alt><Shift>l"
                 ],
                 "checkable": false,
-                "id": "format.rotate-left",
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.language.paragraph",
+                "key_macos": "<Primary><Control><Shift>l",
                 "key_owner": "page",
                 "kind": "page",
-                "label": "Rotate Left 90\u00b0",
+                "label": "This Paragraph\u2026",
                 "role": null,
                 "start": false
               },
               {
                 "accelerators": [
-                  "<Primary><Alt><Shift>z"
+                  "<Alt>l"
                 ],
                 "checkable": false,
-                "id": "format.rotate-by",
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.language.words",
+                "key_macos": "<Primary><Control>l",
                 "key_owner": "page",
                 "kind": "page",
-                "label": "Rotate By\u2026",
+                "label": "These Words\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt>u"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.language.none",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "No Language",
                 "role": null,
                 "start": false
               }
             ],
-            "label": "Rotate"
-          }
-        ],
-        [
-          {
-            "accelerators": [
-              "<Primary><Alt>r"
-            ],
-            "checkable": false,
-            "id": "format.wrap-text",
-            "key_owner": "page",
-            "kind": "page",
-            "label": "Wrap Text",
-            "role": null,
-            "start": false
+            "label": "Language"
           }
         ]
-      ]
+      ],
+      "word": "format"
     },
     {
       "label": "View",
@@ -730,13 +1578,15 @@
         [
           {
             "accelerators": [
-              "<Primary><Alt>u"
+              "<Alt>w"
             ],
             "checkable": true,
+            "fits": "role: editor or owner",
             "id": "view.authors",
+            "key_macos": "<Primary><Control>w",
             "key_owner": "page",
             "kind": "page",
-            "label": "Show Who Wrote What",
+            "label": "Who Wrote What",
             "role": null,
             "start": false
           },
@@ -745,10 +1595,26 @@
               "<Primary><Alt>h"
             ],
             "checkable": true,
+            "fits": "role: anyone",
             "id": "view.panel",
+            "key_macos": "<Primary><Control>h",
             "key_owner": "page",
             "kind": "page",
-            "label": "History and Chat",
+            "label": "History & Chat",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Alt>s"
+            ],
+            "checkable": true,
+            "fits": "role: editor or owner",
+            "id": "view.scrapbook",
+            "key_macos": "<Primary><Control>s",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Scrapbook",
             "role": null,
             "start": false
           },
@@ -757,10 +1623,12 @@
               "<Primary><Alt>z"
             ],
             "checkable": false,
+            "fits": "role: editor or owner",
             "id": "view.replay",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
-            "label": "Replay History\u2026",
+            "label": "Replay\u2026",
             "role": null,
             "start": false
           },
@@ -769,10 +1637,12 @@
               "<Primary><Shift>b"
             ],
             "checkable": false,
+            "fits": "role: anyone \u00b7 document: a place to go back to",
             "id": "view.back",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
-            "label": "Back where I was",
+            "label": "Back Where I Was",
             "role": null,
             "start": false
           },
@@ -781,29 +1651,93 @@
               "<Primary><Alt><Shift>d"
             ],
             "checkable": true,
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "view.dark",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
             "label": "Dark Mode",
             "role": null,
             "start": true
-          }
-        ],
-        [
+          },
           {
             "accelerators": [
               "<Primary><Alt>p"
             ],
             "checkable": true,
+            "fits": "role: anyone",
             "id": "view.page",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
-            "label": "Page",
+            "label": "Page View",
             "role": null,
             "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>o"
+            ],
+            "checkable": true,
+            "fits": "role: anyone",
+            "id": "view.outline",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Document Outline",
+            "role": null,
+            "start": false
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
+                  "F7"
+                ],
+                "checkable": true,
+                "fits": "role: anyone",
+                "id": "view.writing.spelling",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Spelling",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Alt>F7"
+                ],
+                "checkable": false,
+                "fits": "role: anyone",
+                "id": "view.writing.next-gloss",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Next Gloss",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Alt><Shift>F7"
+                ],
+                "checkable": false,
+                "fits": "role: anyone",
+                "id": "view.writing.previous-gloss",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Previous Gloss",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Writing"
           }
         ]
-      ]
+      ],
+      "word": "view"
     },
     {
       "label": "Tools",
@@ -811,170 +1745,54 @@
         [
           {
             "accelerators": [
-              "<Primary><Alt>j"
+              "<Alt>a"
             ],
             "checkable": false,
+            "fits": "role: anyone \u00b7 ai: the ai can really answer",
             "id": "tools.ask",
+            "key_macos": "<Primary><Control>a",
             "key_owner": "page",
             "kind": "page",
-            "label": "Ask the Assistant\u2026",
+            "label": "Ask ai\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary>f"
+            ],
+            "checkable": false,
+            "fits": "role: anyone",
+            "id": "edit.search-replace",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Search and Replace\u2026",
             "role": null,
             "start": false
           }
         ],
         [
           {
-            "items": [
-              {
-                "accelerators": [
-                  "<Alt><Shift>Up"
-                ],
-                "checkable": false,
-                "id": "edit.row-insert-above",
-                "key_owner": "page",
-                "kind": "page",
-                "label": "Insert Above",
-                "role": null,
-                "start": false
-              },
-              {
-                "accelerators": [
-                  "<Alt><Shift>Down"
-                ],
-                "checkable": false,
-                "id": "edit.row-insert-below",
-                "key_owner": "page",
-                "kind": "page",
-                "label": "Insert Below",
-                "role": null,
-                "start": false
-              },
-              {
-                "accelerators": [
-                  "<Primary><Alt>minus"
-                ],
-                "checkable": false,
-                "id": "edit.row-delete",
-                "key_owner": "page",
-                "kind": "page",
-                "label": "Delete",
-                "role": null,
-                "start": false
-              }
-            ],
-            "label": "Row"
-          },
-          {
-            "items": [
-              {
-                "accelerators": [
-                  "<Alt><Shift>Left"
-                ],
-                "checkable": false,
-                "id": "edit.column-insert-left",
-                "key_owner": "page",
-                "kind": "page",
-                "label": "Insert Left",
-                "role": null,
-                "start": false
-              },
-              {
-                "accelerators": [
-                  "<Alt><Shift>Right"
-                ],
-                "checkable": false,
-                "id": "edit.column-insert-right",
-                "key_owner": "page",
-                "kind": "page",
-                "label": "Insert Right",
-                "role": null,
-                "start": false
-              },
-              {
-                "accelerators": [
-                  "<Primary><Alt>underscore"
-                ],
-                "checkable": false,
-                "id": "edit.column-delete",
-                "key_owner": "page",
-                "kind": "page",
-                "label": "Delete",
-                "role": null,
-                "start": false
-              }
-            ],
-            "label": "Column"
-          },
-          {
-            "items": [
-              {
-                "accelerators": [
-                  "<Primary><Shift>x"
-                ],
-                "checkable": false,
-                "id": "tools.sort-ascending",
-                "key_owner": "page",
-                "kind": "page",
-                "label": "Ascending",
-                "role": null,
-                "start": false
-              },
-              {
-                "accelerators": [
-                  "<Primary><Shift>y"
-                ],
-                "checkable": false,
-                "id": "tools.sort-descending",
-                "key_owner": "page",
-                "kind": "page",
-                "label": "Descending",
-                "role": null,
-                "start": false
-              }
-            ],
-            "label": "Sort"
-          },
-          {
             "accelerators": [
-              "<Primary><Shift>g"
+              "<Primary><Alt><Shift>o"
             ],
             "checkable": false,
-            "id": "tools.merge-cells",
+            "fits": "role: anyone",
+            "id": "tools.bibliography",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
-            "label": "Merge Cells",
-            "role": null,
-            "start": false
-          },
-          {
-            "accelerators": [
-              "<Primary><Shift>h"
-            ],
-            "checkable": false,
-            "id": "tools.split-cell",
-            "key_owner": "page",
-            "kind": "page",
-            "label": "Split Cell",
-            "role": null,
-            "start": false
-          },
-          {
-            "accelerators": [
-              "<Primary><Shift>l"
-            ],
-            "checkable": false,
-            "id": "tools.table-options",
-            "key_owner": "page",
-            "kind": "page",
-            "label": "Table Options\u2026",
+            "label": "Bibliography\u2026",
             "role": null,
             "start": false
           }
         ]
-      ]
+      ],
+      "word": "tools"
     },
     {
-      "label": "Config",
+      "label": "Preferences",
       "sections": [
         [
           {
@@ -982,21 +1800,51 @@
               "<Primary>question"
             ],
             "checkable": false,
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "config.shortcuts",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
             "label": "Shortcuts",
             "role": null,
             "start": false
-          }
-        ],
-        [
+          },
+          {
+            "accelerators": [
+              "<Primary><Shift><Alt>e"
+            ],
+            "checkable": false,
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
+            "id": "config.ai",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "AI\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Shift>s"
+            ],
+            "checkable": false,
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
+            "id": "config.signing",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Signing\u2026",
+            "role": null,
+            "start": false
+          },
           {
             "items": [
               {
                 "accelerators": [],
                 "checkable": true,
+                "fits": "role: anyone \u00b7 preview: also in the print preview",
                 "id": "config.language.en",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
                 "label": "English",
@@ -1006,7 +1854,9 @@
               {
                 "accelerators": [],
                 "checkable": true,
+                "fits": "role: anyone \u00b7 preview: also in the print preview",
                 "id": "config.language.de",
+                "key_macos": null,
                 "key_owner": "page",
                 "kind": "page",
                 "label": "Deutsch",
@@ -1017,7 +1867,8 @@
             "label": "App Language"
           }
         ]
-      ]
+      ],
+      "word": "preferences"
     },
     {
       "label": "Help",
@@ -1025,13 +1876,15 @@
         [
           {
             "accelerators": [
-              "<Primary>F1"
+              "<Alt>a"
             ],
             "checkable": false,
-            "id": "help.ask",
+            "fits": "ai: the ai can really answer \u00b7 preview: also in the print preview",
+            "id": "tools.ask",
+            "key_macos": "<Primary><Control>a",
             "key_owner": "page",
             "kind": "page",
-            "label": "Ask ai",
+            "label": "Ask ai\u2026",
             "role": null,
             "start": false
           },
@@ -1040,7 +1893,9 @@
               "F1"
             ],
             "checkable": false,
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "help.how-to",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
             "label": "How Do I\u2026?",
@@ -1052,7 +1907,9 @@
               "<Shift>F1"
             ],
             "checkable": false,
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "help.docs",
+            "key_macos": null,
             "key_owner": "page",
             "kind": "page",
             "label": "Documentation",
@@ -1064,15 +1921,18 @@
               "<Primary><Shift>F1"
             ],
             "checkable": false,
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "help.about",
+            "key_macos": null,
             "key_owner": "shell",
-            "kind": "shell",
-            "label": "About Claudia Composes",
+            "kind": "page",
+            "label": "About",
             "role": null,
             "start": true
           }
         ]
-      ]
+      ],
+      "word": "help"
     }
   ]
 }

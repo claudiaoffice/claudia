@@ -18,7 +18,7 @@ slide by slide. So a list runs on from one text box to the next as it does from 
 * ``contents`` and ``set_contents``: the entries of every table of contents (agenda), and its options (E9.31). Putting
   one into the document is each app's own (``insert_contents`` in composes, ``insert_agenda`` in creates).
 
-Each is one request and so one step in the history; what the assistant may call is its allow-list (SEC-10, D640).
+Each is one request and so one step in the history; what the ai may call is its allow-list (SEC-10, D640).
 Which Enter, Tab or Backspace does is the session's rule, built from these.
 """
 
@@ -61,8 +61,8 @@ from claudia_core import (
     plain,
 )
 
-from .i18n import msg
-from .protocol import Context, MethodTable, RequestError
+from .i18n import message_of, msg
+from .protocol import Context, Effect, MethodTable, RequestError
 from .wire import current_revision
 
 MAX_LISTED = 2_000  # paragraphs one request may touch
@@ -218,7 +218,7 @@ def _scheme_from(data: object) -> Scheme:
         scheme = Scheme.from_data(data)  # type: ignore[arg-type]
         scheme.check()
     except (KeyError, TypeError, ValueError, AttributeError) as exc:
-        raise RequestError("command_error", msg("not a numbering scheme: {reason}", reason=exc)) from None
+        raise RequestError("command_error", msg("not a numbering scheme: {reason}", reason=message_of(exc))) from None
     return scheme
 
 
@@ -237,13 +237,13 @@ def toc_from(data: object) -> Toc:
     try:
         made = generated_from_data(data)  # type: ignore[arg-type]
     except (KeyError, TypeError, ValueError, AttributeError) as exc:
-        reason = msg("not the options of a table of contents: {reason}", reason=exc)
+        reason = msg("not the options of a table of contents: {reason}", reason=message_of(exc))
         raise RequestError("command_error", reason) from None
     return made
 
 
 def _add_contents_methods(table: MethodTable) -> None:
-    @table.method("contents")
+    @table.method("contents", effect=Effect.READ)
     def _contents(ctx):
         """The entries of every table of contents (agenda) of the document, by its paragraph id: `{target, level,
         number, text, style, place}` (`place` the slide number in a presentation; in a text the layout finds the
@@ -255,7 +255,7 @@ def _add_contents_methods(table: MethodTable) -> None:
             "entries": {paragraph: [entry.to_data() for entry in found] for paragraph, found in entries.items()},
         }
 
-    @table.method("set_contents", "paragraph:str options:dict base:revision?", write=True)
+    @table.method("set_contents", "paragraph:str options:dict base:revision?", write=True, effect=Effect.COMMAND)
     def _set_contents(ctx, *, paragraph, options, base):
         """Give the table of contents (agenda) `paragraph` other options: `{kind: "toc", first, last, numbers,
         places, leader}` (levels 1 to 9; leader `dots` or `none`). One step; the same options are no step.
@@ -335,7 +335,7 @@ def _show(show: object) -> Show:
 
 
 def _add_reference_methods(table: MethodTable) -> None:
-    @table.method("fields")
+    @table.method("fields", effect=Effect.READ)
     def _fields(ctx):
         """What the references of the document read as, by paragraph id: for each U+FFFC of the paragraph's text in
         order `{text, state}` (`state` `ok`, `broken` when what it points at is gone, or `page` when the layout fills
@@ -347,13 +347,18 @@ def _add_reference_methods(table: MethodTable) -> None:
             "fields": {paragraph: [s.to_data() for s in found] for paragraph, found in shown.items()},
         }
 
-    @table.method("reference_targets", 'query:str=""')
+    @table.method("reference_targets", 'query:str=""', effect=Effect.READ)
     def _targets(ctx, *, query):
         """What a reference can point at, for the picker: headings with their numbers and levels, numbered items,
         named things, as `{id, kind, level, number, text, name}`; `query` filters (step H)."""
         return reference_targets(_host(ctx), query)
 
-    @table.method("insert_reference", "paragraph:str offset:int target:str show:str? base:revision?", write=True)
+    @table.method(
+        "insert_reference",
+        "paragraph:str offset:int target:str show:str? base:revision?",
+        write=True,
+        effect=Effect.COMMAND,
+    )
     def _insert_reference(ctx, *, paragraph, offset, target, show, base):
         """Put a reference to the thing `target` into `paragraph` at `offset`: one U+FFFC in the text that reads as
         `show` says (`number`, `text`, `number-text`, `page` or `name`; by default the target's number when it has
@@ -363,7 +368,7 @@ def _add_reference_methods(table: MethodTable) -> None:
         reference = RefField(target, wanted)
         return _run(ctx, [InsertText(paragraph, offset, FIELD_CHAR, fields=(reference,))], "Insert a reference", base)
 
-    @table.method("set_field", "paragraph:str index:int show:str base:revision?", write=True)
+    @table.method("set_field", "paragraph:str index:int show:str base:revision?", write=True, effect=Effect.COMMAND)
     def _set_field(ctx, *, paragraph, index, show, base):
         """Make the `index`-th reference of `paragraph` show `show` (Show As). One step; the same is no step."""
         model = _host(ctx)
@@ -378,7 +383,7 @@ def _add_reference_methods(table: MethodTable) -> None:
 
 
 def _add_list_methods(table: MethodTable) -> None:
-    @table.method("lists")
+    @table.method("lists", effect=Effect.READ)
     def _lists(ctx):
         """The lists (`{id, scheme, start, name}`), the schemes (`{id, name, kind, levels, indent, gap}`, a level being
         `{format, bullet, before, after, from_level}`), and `labels`: by paragraph id, what is drawn in front of each
@@ -391,7 +396,7 @@ def _add_list_methods(table: MethodTable) -> None:
             "labels": {paragraph: label.to_data() for paragraph, label in model.structure.labels().items()},
         }
 
-    @table.method("make_list", "paragraphs:list scheme:str? base:revision?", write=True)
+    @table.method("make_list", "paragraphs:list scheme:str? base:revision?", write=True, effect=Effect.COMMAND)
     def _make_list(ctx, *, paragraphs, scheme, base):
         """Make the paragraphs `paragraphs` (paragraph ids: paragraphs of a text, or the objects whose words they are)
         bullets (`scheme` `"bullets"`), numbers (`"numbers"`, or any scheme of the document), or plain again (`scheme`
@@ -404,7 +409,7 @@ def _add_list_methods(table: MethodTable) -> None:
             return _revision(ctx)
         return _run(ctx, commands, name, base)
 
-    @table.method("indent_item", "paragraphs:list by:int base:revision?", write=True)
+    @table.method("indent_item", "paragraphs:list by:int base:revision?", write=True, effect=Effect.COMMAND)
     def _indent_item(ctx, *, paragraphs, by, base):
         """Move the list items among `paragraphs` one level in (`by` 1) or out (`by` -1). An item goes no deeper than
         one below the paragraph read before it, and a list's first item cannot go in. Paragraphs that are no items,
@@ -417,7 +422,7 @@ def _add_list_methods(table: MethodTable) -> None:
             return {**_revision(ctx), "changed": 0}
         return {**_run(ctx, commands, "Indent list" if by > 0 else "Outdent list", base), "changed": len(commands)}
 
-    @table.method("continue_list", "paragraph:str base:revision?", write=True)
+    @table.method("continue_list", "paragraph:str base:revision?", write=True, effect=Effect.COMMAND)
     def _continue_list(ctx, *, paragraph, base):
         """Let the list that `paragraph` is an item of go on where the nearest earlier list of the same scheme ends: its
         items join that list and keep their levels. `command_error` if `paragraph` is no item or there is no such
@@ -426,7 +431,7 @@ def _add_list_methods(table: MethodTable) -> None:
         (target,) = _paragraphs(model, [paragraph])
         return _run(ctx, _plan_continue(model, target), "Continue list", base)
 
-    @table.method("list_start", "list:str start:int base:revision?", write=True)
+    @table.method("list_start", "list:str start:int base:revision?", write=True, effect=Effect.COMMAND)
     def _list_start(ctx, *, list, start, base):  # noqa: A002  (the parameter is named as it is on the wire)
         """Number the first level of the list `list` from `start` on (1 to 999999)."""
         model = _host(ctx)
@@ -436,7 +441,7 @@ def _add_list_methods(table: MethodTable) -> None:
             raise RequestError("command_error", exc.args[0]) from None
         return _run(ctx, [ChangeList(replace(current, start=start))], "List start", base)
 
-    @table.method("number_headings", "on:bool base:revision?", write=True)
+    @table.method("number_headings", "on:bool base:revision?", write=True, effect=Effect.COMMAND)
     def _number_headings(ctx, *, on, base):
         """Number the headings (`on` true): every paragraph style with a heading level of 1 or more that is not
         numbered yet is numbered in the list `outline` (made with the scheme `chapters` if the document has none), so
@@ -451,7 +456,7 @@ def _add_list_methods(table: MethodTable) -> None:
 
 
 def _add_scheme_methods(table: MethodTable) -> None:
-    @table.method("new_scheme", "like:str name:str base:revision?", write=True)
+    @table.method("new_scheme", "like:str name:str base:revision?", write=True, effect=Effect.COMMAND)
     def _new_scheme(ctx, *, like, name, base):
         """A new numbering scheme named `name`, drawn as the scheme `like` is to begin with. Returns
         `{revision, scheme}`, the new scheme's id."""
@@ -460,10 +465,10 @@ def _add_scheme_methods(table: MethodTable) -> None:
         try:
             made.check()
         except ValueError as exc:
-            raise RequestError("command_error", str(exc)) from None
+            raise RequestError("command_error", message_of(exc)) from None
         return {**_run(ctx, [CreateScheme(made)], "New numbering scheme", base), "scheme": made.id}
 
-    @table.method("change_scheme", "scheme:dict base:revision?", write=True)
+    @table.method("change_scheme", "scheme:dict base:revision?", write=True, effect=Effect.COMMAND)
     def _change_scheme(ctx, *, scheme, base):
         """Give the scheme with `scheme.id` the definition `scheme` (as `lists` sends schemes): every list that
         uses it, and so every item, is drawn the new way. `command_error` for a scheme that makes no sense. The
@@ -474,7 +479,7 @@ def _add_scheme_methods(table: MethodTable) -> None:
             return _revision(ctx)
         return _run(ctx, [ChangeScheme(wanted)], "Change numbering scheme", base)
 
-    @table.method("reset_scheme", "scheme:str base:revision?", write=True)
+    @table.method("reset_scheme", "scheme:str base:revision?", write=True, effect=Effect.COMMAND)
     def _reset_scheme(ctx, *, scheme, base):
         """Draw a built-in scheme (`bullets`, `numbers`, `chapters`) as it was built in again. `command_error` for
         a scheme of the document's own."""
@@ -486,7 +491,7 @@ def _add_scheme_methods(table: MethodTable) -> None:
             return _revision(ctx)
         return _run(ctx, [ChangeScheme(original)], "Reset numbering scheme", base)
 
-    @table.method("remove_scheme", "scheme:str base:revision?", write=True)
+    @table.method("remove_scheme", "scheme:str base:revision?", write=True, effect=Effect.COMMAND)
     def _remove_scheme(ctx, *, scheme, base):
         """Take a numbering scheme out of the document. `command_error` while a list uses it."""
         model = _host(ctx)

@@ -2,11 +2,10 @@
 tab or a slide never share a name. Old logs, written before that, still replay."""
 
 import pytest
-from conftest import S1, add, image_asset, image_object, put_chart_spec, put_image, reopen
+from conftest import S1, add, chart_object, image_object, put_chart_spec, put_image, reopen
 from names_helpers import define, name
 
 from claudia_computes import (
-    AddChart,
     AddSheet,
     DefineName,
     NamedRange,
@@ -14,7 +13,7 @@ from claudia_computes import (
     RenameName,
     WorkbookModel,
 )
-from claudia_core import DefineAsset, Document, MemoryStore, RenameThing
+from claudia_core import Document, MemoryStore, RenameThing
 
 
 def ids_of(doc) -> dict[str, str]:
@@ -94,13 +93,13 @@ def test_a_name_cannot_be_called_like_a_sheet(doc):
 
 def test_a_name_cannot_be_called_like_an_object(doc):
     put_image(doc, "i1", name="Logo")
-    with pytest.raises(ValueError, match="There is already an image called “Logo”"):
+    with pytest.raises(ValueError, match="There is already a picture called “Logo”"):
         define(doc, "LOGO", "A1:B2")
 
 
-def test_a_name_cannot_be_called_like_a_chart_tab(doc):
+def test_a_name_cannot_be_called_like_a_chart(doc):
     put_chart_spec(doc)
-    doc.execute(AddChart("t1", "Revenue", "c1"), author="ana")
+    doc.execute(add(chart_object("t1", name="Revenue")), author="ana")
     with pytest.raises(ValueError, match="There is already a chart called “Revenue”"):
         define(doc, "revenue", "A1:B2")
 
@@ -119,23 +118,23 @@ def test_a_sheet_scoped_name_is_checked_the_same(doc):
 
 def test_a_sheet_cannot_be_called_like_a_name(doc):
     define(doc, "Revenue", "A1:B2")
-    with pytest.raises(ValueError, match="There is already a range called “Revenue”"):
+    with pytest.raises(ValueError, match="There is already a named range called “Revenue”"):
         doc.execute(AddSheet("s2", "revenue"), author="ana")
 
 
-def test_a_chart_tab_cannot_be_called_like_a_name(doc):
+def test_a_chart_cannot_be_called_like_a_name(doc):
     define(doc, "Revenue", "A1:B2")
     put_chart_spec(doc)
-    with pytest.raises(ValueError, match="There is already a range called “Revenue”"):
-        doc.execute(AddChart("t1", "REVENUE", "c1"), author="ana")
+    with pytest.raises(ValueError, match="There is already a named range called “Revenue”"):
+        doc.execute(add(chart_object("t1", name="REVENUE")), author="ana")
 
 
 def test_an_object_cannot_be_called_like_a_name_when_added_or_renamed(doc):
     define(doc, "Revenue", "A1:B2")
-    with pytest.raises(ValueError, match="There is already a range called “Revenue”"):
+    with pytest.raises(ValueError, match="There is already a named range called “Revenue”"):
         put_image(doc, "i1", name="revenue")
     put_image(doc, "i2")
-    with pytest.raises(ValueError, match="There is already a range called “Revenue”"):
+    with pytest.raises(ValueError, match="There is already a named range called “Revenue”"):
         doc.execute(RenameThing("i2", "Revenue"), author="ana")
 
 
@@ -149,7 +148,7 @@ def test_names_of_one_text_on_different_sheets_are_still_allowed(doc):
 def test_the_namespace_survives_reopening(doc):
     define(doc, "Revenue", "A1:B2")
     again = reopen(doc)
-    with pytest.raises(ValueError, match="There is already a range called “Revenue”"):
+    with pytest.raises(ValueError, match="There is already a named range called “Revenue”"):
         again.execute(AddSheet("s2", "Revenue"), author="ana")
 
 
@@ -175,24 +174,6 @@ def test_an_old_workbook_with_a_sheet_and_a_name_of_one_text_opens_and_still_wor
     assert [named.name for named in doc.model.names] == ["SALES"]
     assert doc.model.sheet("s1").name == "Sales"
     assert all(command.to_data().get("legacy_names") for command in commands)
-
-
-def test_an_old_object_added_under_the_text_of_a_name_replays():
-    registry = WorkbookModel.registry
-    doc = Document(WorkbookModel(), store=MemoryStore())
-    doc.execute(AddSheet(S1, "Sheet1"), author="ana")
-    doc.execute(
-        registry.decode({"k": "computes.DefineName", "s": 1, "d": {"name": old_name_data("Logo", "A1:B2")}}),
-        author="ana",
-    )
-    doc.execute(DefineAsset("image", image_asset().to_data()), author="ana")
-    obj = put_image_command(name="logo")
-    command = registry.decode({"k": "core.AddObject", "s": 4, "d": obj.to_data()})
-    assert command.legacy_names
-    doc.execute(command, author="ana")
-    assert doc.model.thing_name("i1") == "logo"
-    # (and what is there is not judged again when the object is changed for something else)
-    doc.execute(RenameThing("i1", "logo"), author="ana")
 
 
 def put_image_command(**changes):

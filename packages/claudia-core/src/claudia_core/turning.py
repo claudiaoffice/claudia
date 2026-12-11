@@ -6,9 +6,17 @@ the arithmetic here is integer, from a table of sines to a millionth, exactly as
 
 ``turned_extent`` is how wide and how tall the turned outline is, rounded up so the outline never reaches further than
 the number says. ``nudge_into`` is the nearest place for the object to be at which that outline is inside a space.
+``frame_changed`` is what a person changed of an object's frame, which is all a kept file's turn and place follow
+(D1720).
 """
 
 from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .objects import Anchor, VisualObject
 
 #: ``sin(d°)`` in millionths for the whole degrees from 0 to 90 (rounded, from the true sine). Every other angle
 #: is a reflection of one of these.
@@ -64,3 +72,40 @@ def nudge_into(x: int, y: int, w: int, h: int, rotation: int, width: int, height
     if low_x > high_x or low_y > high_y:
         return None
     return min(max(x, low_x), high_x), min(max(y, low_y), high_y)
+
+
+#: What of an anchor's plain data is the object's place, by the kind of anchor (D1720): on a slide x and y, on a sheet
+#: the row and the column, in a text dx and dy (wrapping, the gap, the paragraph and the character it hangs from are
+#: not). The holder of a slide or a sheet is part of the place: an object put on another one is moved.
+_PLACE = {"slide": ("holder", "x", "y"), "cell": ("holder", "row", "col"), "paragraph": ("dx", "dy")}
+
+
+@dataclass(frozen=True)
+class FrameChange:
+    """What a person changed of an object's frame: its place, its size, its turning angle."""
+
+    moved: bool
+    resized: bool
+    turned: bool
+
+    @property
+    def any(self) -> bool:
+        """Was anything of the frame changed?"""
+        return self.moved or self.resized or self.turned
+
+
+def _place(anchor: Anchor) -> dict:
+    data = anchor.to_data()
+    keys = _PLACE.get(str(data.get("kind")), tuple(data))
+    return {"kind": data.get("kind"), **{key: data.get(key) for key in keys}}
+
+
+def frame_changed(before: VisualObject, after: VisualObject) -> FrameChange:
+    """What changed of the frame of an object from ``before`` to ``after`` (D1720): its place as its anchor counts it,
+    its size, its turning angle. New words, a name, a description or a style are not the frame: a kept file's turn and
+    place change only where this says so."""
+    return FrameChange(
+        moved=_place(before.anchor) != _place(after.anchor),
+        resized=(before.body.w, before.body.h) != (after.body.w, after.body.h),
+        turned=before.body.rotation != after.body.rotation,
+    )

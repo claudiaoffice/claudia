@@ -20,6 +20,17 @@ export const MAX_CHUNK_TEXT = 48 * 1024
 export const FILE_CHUNK_BYTES = 36 * 1024
 export const FILE_OUTCOMES = ['picked', 'saved', 'opened', 'cancelled', 'failed'] as const
 export type FileOutcome = (typeof FILE_OUTCOMES)[number]
+/** What became of a `signing_*` request (E2.14): the answer `signing_state` says one of these. */
+export const SIGNING_OUTCOMES = ['done', 'cancelled', 'refused', 'failed'] as const
+export type SigningOutcome = (typeof SIGNING_OUTCOMES)[number]
+/** What the page may know of the device's signing key (D2209). */
+export interface SigningKeyInfo {
+  fingerprint: string
+  short: string
+  created: string
+  user_ids: string[]
+  public_key: string
+}
 
 export const CONNECT_FAILED_CODES = [
   'bad_address',
@@ -40,6 +51,7 @@ export type Message = { type: string; [key: string]: unknown }
 
 const ACTION_ID = /^[a-z]+(\.[a-z][a-z0-9-]*)+$/
 const TOKEN = /^[a-z][a-z0-9-]*$/
+const MENU_WORD = /^[a-z]{1,32}$/ // a menu of the bar in 'empty': its word in the definition, lower case (D1645)
 const LOCALE = /^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/
 const MAX_ACTION_ID = 64
 const MAX_TOKEN = 32
@@ -48,6 +60,9 @@ const MAX_ADDRESS = 255
 const MAX_LABEL = 128
 const EXTENSION = /^[a-z0-9]{1,16}$/
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/
+const FINGERPRINT = /^([0-9A-F]{40}|[0-9A-F]{64})$/
+const EMAIL = /^[^@\s]+@[^@\s]+$/
+const PROBLEM = /^[a-z][a-z_]*$/
 
 /** A message that cannot be accepted. `code` is one of the schema's `error` codes. */
 export class ContractError extends Error {
@@ -134,6 +149,10 @@ const CHECKS: Record<string, Check> = {
       throw bad("'locale' is a BCP-47-ish tag such as 'de' or 'de-DE'")
     }
     if ('app' in message) token(message.app, "'app'")
+    if ('ask_administrator' in message) {
+      if (message.ask_administrator !== true) throw bad("'ask_administrator' is true when given")
+      if ('setup_code' in message) throw bad("'ask_administrator' comes without 'setup_code'")
+    }
   },
   action(message) {
     actionId(message.action)
@@ -141,16 +160,23 @@ const CHECKS: Record<string, Check> = {
   },
   action_state(message) {
     const states = message.states
+    const empty = message.empty
     if (!isRecord(states) || Object.keys(states).length === 0) {
       throw bad("'action_state' needs 'states' with at least one action")
     }
     for (const [name, state] of Object.entries(states)) {
       actionId(name)
       if (!isRecord(state)) throw bad(`the state of ${name} is an object`)
-      for (const flag of ['enabled', 'checked']) {
+      for (const flag of ['enabled', 'checked', 'visible']) {
         if (flag in state && typeof state[flag] !== 'boolean') throw bad(`'${flag}' of ${name} is true or false`)
       }
       text(state, 'label', 128)
+    }
+    if (empty === undefined) return
+    if (!isRecord(empty)) throw bad("'empty' names menus")
+    for (const [menu, why] of Object.entries(empty)) {
+      if (!MENU_WORD.test(menu)) throw bad(`'${menu}' in 'empty' is a menu's word in lower case`)
+      if (typeof why !== 'string' || why.length > 256) throw bad(`why '${menu}' is empty is text of at most 256 characters`)
     }
   },
   error(message) {
@@ -222,6 +248,53 @@ const CHECKS: Record<string, Check> = {
     text(message, 'path', 4096)
     text(message, 'message', MAX_TEXT)
   },
+  // The signing key on this device (E2.14). The page sends no key file and no passphrase (D2209).
+  signing_status(message) {
+    token(message.request, "'request'")
+  },
+  signing_import(message) {
+    token(message.request, "'request'")
+  },
+  signing_create(message) {
+    token(message.request, "'request'")
+    const { name, email } = message
+    if (!(typeof name === 'string' && name.length >= 1 && name.length <= MAX_LABEL)) throw bad(`'name' is text of 1 to ${MAX_LABEL} characters`)
+    if (!(typeof email === 'string' && email.length >= 3 && email.length <= 254 && EMAIL.test(email))) {
+      throw bad("'email' is an address such as tobi@example.org")
+    }
+  },
+  signing_turn(message) {
+    token(message.request, "'request'")
+    if (typeof message.on !== 'boolean') throw bad("'on' is true or false")
+  },
+  signing_state(message) {
+    token(message.request, "'request'")
+    if (!SIGNING_OUTCOMES.includes(message.outcome as SigningOutcome)) throw bad(`'outcome' is one of ${SIGNING_OUTCOMES.join(', ')}`)
+    const problem = message.problem
+    if (problem !== undefined && !(typeof problem === 'string' && problem.length <= MAX_TOKEN && PROBLEM.test(problem))) {
+      throw bad("'problem' is a word such as 'wrong_passphrase'")
+    }
+    text(message, 'message', MAX_TEXT)
+    if (typeof message.on !== 'boolean') throw bad("'on' is true or false")
+    if (message.key !== undefined) checkSigningKey(message.key)
+  },
+}
+
+function checkSigningKey(key: unknown): void {
+  if (!isRecord(key)) throw bad("'key' is an object")
+  if (!(typeof key.fingerprint === 'string' && FINGERPRINT.test(key.fingerprint))) throw bad("a key's 'fingerprint' is 40 or 64 upper-case hex digits")
+  for (const [field, limit] of [['short', 32], ['created', 40]] as const) {
+    const value = key[field]
+    if (!(typeof value === 'string' && value.length <= limit)) throw bad(`a key's '${field}' is text of at most ${limit} characters`)
+  }
+  const ids = key.user_ids
+  if (!(Array.isArray(ids) && ids.length <= 16 && ids.every((id) => typeof id === 'string' && id.length <= 256))) {
+    throw bad("a key's 'user_ids' is a list of at most 16 texts")
+  }
+  const publicKey = key.public_key
+  if (!(typeof publicKey === 'string' && publicKey.length <= MAX_CHUNK_TEXT && BASE64.test(publicKey))) {
+    throw bad(`a key's 'public_key' is base64 of at most ${MAX_CHUNK_TEXT} characters`)
+  }
 }
 
 function checkServerEntry(entry: unknown): void {
@@ -235,7 +308,9 @@ function checkServerEntry(entry: unknown): void {
     throw bad(`a server's 'label' is text of at most ${MAX_LABEL} characters`)
   }
   if (typeof entry.custom !== 'boolean') throw bad("a server's 'custom' is true or false")
-  if ('local' in entry && typeof entry.local !== 'boolean') throw bad("a server's 'local' is true or false")
+  for (const flag of ['local', 'shared']) {
+    if (flag in entry && typeof entry[flag] !== 'boolean') throw bad(`a server's '${flag}' is true or false`)
+  }
 }
 
 /** The message in `raw` (one JSON object), checked against the contract. Throws `ContractError` (`bad_json` or
@@ -286,8 +361,11 @@ export function welcome(options: {
   locale?: string
   /** The app of this window (D444): the page then shows that app's documents only. */
   app?: string
-  /** The setup code of the shell's own server, for a page of that server only (D1373). */
+  /** The setup code of the shell's own server, for a page of that server only (D1373); or of the computer's shared
+   * service when this person may read it (D1624). */
   setupCode?: string
+  /** A page of the shared service that she may not set up: "ask an administrator of this computer" (D1624). */
+  askAdministrator?: boolean
 }): Message {
   const built: Message = {
     type: 'welcome',
@@ -298,6 +376,7 @@ export function welcome(options: {
   if (options.locale !== undefined) built.locale = options.locale
   if (options.app !== undefined) built.app = options.app
   if (options.setupCode !== undefined) built.setup_code = options.setupCode
+  if (options.askAdministrator === true) built.ask_administrator = true
   return built
 }
 
@@ -326,7 +405,7 @@ export function connectFailed(code: ConnectFailedCode, message: string): Message
   return built
 }
 
-export type ServerEntry = { origin: string; label: string; custom: boolean; local?: boolean }
+export type ServerEntry = { origin: string; label: string; custom: boolean; local?: boolean; shared?: boolean }
 
 export function servers(entries: readonly ServerEntry[]): Message {
   const built: Message = { type: 'servers', servers: entries.map((entry) => ({ ...entry })) }
@@ -346,6 +425,21 @@ export function fileResult(
   if (details.path !== undefined) built.path = details.path.slice(0, 4096)
   if (details.message !== undefined) built.message = details.message.slice(0, MAX_TEXT)
   CHECKS.file_result?.(built)
+  return built
+}
+
+/** The answer to a `signing_*` request (E2.14): what became of it, and how signing stands now (`on`, and the `key`
+ * while one is kept: what the page may know of it, D2209). The message is cut to fit. */
+export function signingState(
+  request: string,
+  outcome: SigningOutcome,
+  details: { on: boolean; key?: SigningKeyInfo; problem?: string; message?: string },
+): Message {
+  const built: Message = { type: 'signing_state', request, outcome, on: details.on }
+  if (details.problem !== undefined) built.problem = details.problem
+  if (details.message !== undefined) built.message = details.message.slice(0, MAX_TEXT)
+  if (details.key !== undefined) built.key = { ...details.key }
+  CHECKS.signing_state?.(built)
   return built
 }
 

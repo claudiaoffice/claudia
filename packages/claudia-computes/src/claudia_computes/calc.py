@@ -25,8 +25,11 @@ A heavy call (a ``UserFunction`` with ``heavy``/``heavy_above``, see ``functions
 all: ``Bound.__call__`` raises :class:`~.functions.base.Deferred` instead of running it, and this module lets it
 through rather than treating it as an error. The cell keeps showing whatever it showed before -- there is no
 "calculating" state yet (PERF review 2026-11-08, D37, D1314) -- and the deferral is kept in
-``Calculator.pending_heavy`` for the caller (``claudia-server``) to run on a worker and apply later with
-``resolve_heavy``, or drop with ``discard_heavy`` if the inputs moved on before the worker finished.
+``Calculator.pending_heavy`` for the caller (``claudia-server``) to compute and apply later with ``resolve_heavy``,
+or drop with ``discard_heavy`` if the inputs moved on before the worker finished. What a worker computes is the whole
+formula, not the one call (D1884): ``heavy_job`` freezes what the formula reads, ``heavy.compute_heavy`` computes it,
+and ``heavy_inputs`` tells whether the answer is still the answer (D1883). A landed answer is kept with the inputs it
+was computed from, and calculating the formula again gives it, instead of deferring again, while they are the same.
 """
 
 from __future__ import annotations
@@ -38,21 +41,21 @@ from collections.abc import Iterable
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from . import heavy
 from .events import CellsChanged
 from .formula import Formula, parse_formula, print_formula
-from .formula.compiler import Binding, Compiler, Evaluator
+from .formula.compiler import Binding, Compiler, Evaluator, evaluate_formula
 from .formula.forms.alternatives import labels_of
 from .formula.nodes import Call, Str, shape_only_refs, walk
-from .formula.operators import single
 from .formula.scope import Scope
 from .functions.base import Deferred
-from .functions.range import Range, freeze
+from .functions.range import freeze
 from .functions.registry import FunctionRegistry
 from .limits import MAX_COLS, MAX_ROWS
 from .outcomes import Outcomes
 from .refs import Position, SheetId, column_name
 from .spill import Matrix, Table
-from .values import CIRC, SPILL, SYNTAX, ErrorValue, FormulaError, Value
+from .values import CIRC, SPILL, ErrorValue, Value
 
 if TYPE_CHECKING:
     from claudia_core import Context
@@ -80,7 +83,8 @@ class Compiled:
 
     Besides the cells its text names it reads the ones its *names* stood for when it was compiled (``bound``: see
     ``Binding``), and the cells of the ``SQL()`` formulas whose results it uses (``anchors``). ``mentions`` are
-    the texts of the names it uses, found or not; it is compiled again when what one of them means changes."""
+    the texts of the names it uses, found or not; it is compiled again when what one of them means changes.
+    ``headers`` are the header texts of the tables it names, as it was compiled with them."""
 
     __slots__ = (
         "alternatives",
@@ -88,6 +92,7 @@ class Compiled:
         "dynamic",
         "evaluate",
         "formula",
+        "headers",
         "mentions",
         "pivot",
         "random",
@@ -136,6 +141,7 @@ class Compiled:
             else:
                 ranges.append((sheet, row0, col0, row1, col1))
         self.mentions: frozenset[str] = frozenset(binding.mentions) if binding is not None else frozenset()
+        self.headers: dict[Rect, tuple[str, ...]] = dict(binding.header_texts) if binding is not None else {}
         self.cells: tuple[Key, ...] = tuple(dict.fromkeys(cells))
         self.ranges: tuple[Rect, ...] = tuple(ranges)
         self.reads: tuple[Rect, ...] = ()  # (dynamic formulas) where it looked the last time
@@ -210,11 +216,16 @@ class ColumnReaders:
 
 
 class Waiting:
-    """The formulas still to be calculated, found by place: a sorted list of rows for every column with some."""
+    """The formulas still to be calculated, found by place: a sorted list of rows for every column with some.
+
+    A formula done stays in its column's list until half of the list is done, and ``keys`` says which are still
+    waiting: a chain is calculated from its top, and deleting each one from the front of the list shifted all the rest,
+    which made a long chain quadratic (PERF-13)."""
 
     def __init__(self, keys: Iterable[Key]):
         self.keys: set[Key] = set(keys)
         self._rows: dict[tuple[SheetId, int], list[int]] = defaultdict(list)
+        self._done: dict[tuple[SheetId, int], int] = defaultdict(int)  # how many of a column's rows are done
         self._columns: dict[SheetId, list[int]] = defaultdict(list)
         by_column: dict[tuple[SheetId, int], list[int]] = defaultdict(list)
         for sheet, row, col in self.keys:
@@ -227,12 +238,19 @@ class Waiting:
             columns.sort()
 
     def done(self, key: Key) -> None:
+        if key not in self.keys:
+            return
         sheet, row, col = key
         self.keys.discard(key)
-        rows = self._rows[(sheet, col)]
-        del rows[bisect_left(rows, row)]
+        column = (sheet, col)
+        rows = self._rows[column]
+        self._done[column] += 1
+        if 2 * self._done[column] < len(rows):
+            return
+        rows[:] = [r for r in rows if (sheet, r, col) in self.keys]
+        self._done[column] = 0
         if not rows:
-            del self._rows[(sheet, col)]
+            del self._rows[column], self._done[column]
             columns = self._columns[sheet]
             del columns[bisect_left(columns, col)]
 
@@ -249,7 +267,8 @@ class Waiting:
             rows = self._rows[(sheet, col)]
             low = bisect_left(rows, row0)
             while low < len(rows) and rows[low] <= row1:
-                found.append((sheet, rows[low], col))
+                if (sheet, rows[low], col) in self.keys:
+                    found.append((sheet, rows[low], col))
                 low += 1
             at += 1
         return found
@@ -335,8 +354,9 @@ class Round:
 
         A heavy call past its threshold defers instead of running: nothing is stored for ``key`` this round (it
         keeps showing whatever it showed before), and the deferral is kept in ``calc.pending_heavy`` for the
-        caller to dispatch. ``key`` still counts as done for this round -- it is not waited for again until the
-        deferral resolves and touches it.
+        caller to dispatch -- unless an answer computed off the document landed for the same inputs: then that
+        answer is the formula's value (``calc.landed_answer``, D1884). ``key`` still counts as done for this
+        round -- it is not waited for again until the deferral resolves and touches it.
 
         A deferred formula goes through the rest of this method like any other: what it read is recorded, and when
         that turns out to be cells that still wait it waits for them first, so the arguments it defers with are
@@ -351,17 +371,22 @@ class Round:
         scope.reads = [] if compiled.dynamic or compiled.records else None
         scope.mentioned.clear()
         deferred: Deferred | None = None
+        result: Value | Matrix
         try:
-            value = calc._evaluate(compiled, scope)
+            result = calc._evaluate(compiled, scope)
         except Deferred as call:
-            value, deferred = None, call
+            landed = calc.landed_answer(key, scope.reads)
+            result, deferred = (landed[0], None) if landed is not None else (None, call)
         if scope.mentioned:
             calc._mention(key, compiled, scope.mentioned)
+        value: Value = None
         if deferred is None:
-            if value.__class__ is Table or value.__class__ is Matrix:
-                value = self._spill(key, value, scope)
-            elif key in calc.spills:
-                self._unspill(key)
+            if isinstance(result, Table | Matrix):
+                value = self._spill(key, result, scope)
+            else:
+                value = result
+                if key in calc.spills:
+                    self._unspill(key)
         if (
             compiled.dynamic or compiled.records or scope.reads or compiled.reads
         ):  # (a result that is blocked reads the cells in its way)
@@ -479,6 +504,8 @@ class Calculator:
         self.forced: set[Key] = set()  # formulas that must be calculated: new, rewritten or moved
         self.everything = False  # calculate every formula (after structure changed)
         self.pending_heavy: dict[Key, Deferred] = {}  # heavy calls waiting on a worker, by the cell that called them
+        # The answers worked out off the document, with the inputs they were worked out from (D1884)
+        self.landed: dict[Key, tuple[heavy.HeavyInputs, Value | Matrix]] = {}
 
     # ------------------------------------------------------------------ making formulas
     def compile(self, home: SheetId, text: str, at: Position | None = None) -> Compiled:
@@ -495,14 +522,7 @@ class Calculator:
         if formula.ast is None:
             return Compiled(formula, None, home)
         binding = Binding(home, None if at is None else at[0], self.model.names, self.model.header_texts)
-        self.compiler.binding = binding
-        self.compiler.top_args = formula.ast.args if isinstance(formula.ast, Call) else None
-        try:
-            evaluate = self.compiler.compile(formula.ast)
-        finally:
-            self.compiler.binding = None
-            self.compiler.top_args = None
-        return Compiled(formula, evaluate, home, binding)
+        return Compiled(formula, self.compiler.compile_bound(formula.ast, binding), home, binding)
 
     def _mention(self, key: Key, compiled: Compiled, texts: set[str]) -> None:
         """The formula looked up names that its text does not have (a query reads tables by name): it is compiled
@@ -620,6 +640,7 @@ class Calculator:
         self._leave_rects(key, compiled.ranges + compiled.reads)
         self.forced.discard(key)
         self.pending_heavy.pop(key, None)
+        self.landed.pop(key, None)
         return compiled
 
     def _enter_rects(self, key: Key, rects: Iterable[Rect]) -> None:
@@ -711,6 +732,7 @@ class Calculator:
         self.touched.clear()
         self.forced.clear()
         self.pending_heavy.clear()
+        self.landed.clear()
 
     def redraw(self) -> None:
         """The seed or the draw number changed: every formula that draws random numbers is calculated again."""
@@ -774,22 +796,46 @@ class Calculator:
         self.everything = False
 
     # ------------------------------------------------------------------ heavy calls
-    def resolve_heavy(self, key: Key, value: Value) -> None:
-        """A worker finished the heavy call deferred at ``key``: store its result and mark ``key`` touched, so the
+    def resolve_heavy(self, key: Key, value: Value | Matrix) -> None:
+        """A worker finished the formula deferred at ``key``: store its result and mark ``key`` touched, so the
         next ``settle`` recalculates whatever reads it, the same as any other change.
+
+        The answer is kept with the formula's inputs as they are now (D1884): while they stay the same, calculating
+        the formula again gives this answer instead of deferring again (a formula that reads where it likes is
+        calculated on every change). ``key`` is calculated again at the next ``settle``, which is where a ``Matrix``
+        fills its cells.
 
         A no-op if ``key`` is not (or is no longer) in ``pending_heavy`` -- the cell was edited again, its
         formula removed, or this answer already lost to a faster one -- so a result that arrives late can never
-        overwrite work that has moved on. The caller is additionally responsible for checking the call is not
-        stale by revision (nothing the formula read has changed since the snapshot the worker computed from)
-        before calling this -- ``calc.py`` does not know about revisions, only about which cell it is still
-        waiting on."""
+        overwrite work that has moved on. The caller is additionally responsible for checking the answer is not
+        stale (``heavy_inputs`` still equal to the job's ``inputs``, D1883) before calling this."""
         if key not in self.pending_heavy:
             return
         self.pending_heavy.pop(key, None)
+        self.landed[key] = (heavy.heavy_inputs(self, key), value)
+        self.forced.add(key)
+        if isinstance(value, Matrix):
+            return
         sheet = self.model.sheets.get(key[0])
         if sheet is not None and sheet.set_value((key[1], key[2]), value):
             self.touch(key)
+
+    def landed_answer(self, key: Key, reads: Iterable[Rect] | None = None) -> tuple[Value | Matrix] | None:
+        """The answer that landed for the formula at ``key``, if its inputs are still the ones it was worked out from
+        (``reads``: see ``heavy.heavy_inputs``); in a tuple, as the answer may be empty."""
+        entry = self.landed.get(key)
+        if entry is None or entry[0] != heavy.heavy_inputs(self, key, reads):
+            return None
+        return (entry[1],)
+
+    def heavy_job(self, key: Key) -> heavy.HeavyFormula:
+        """The job that computes the formula at ``key`` whole, off the document (D1884): see ``heavy.heavy_job``."""
+        return heavy.heavy_job(self, key)
+
+    def heavy_inputs(self, key: Key) -> heavy.HeavyInputs:
+        """What the formula at ``key`` reads, as it is now: equal to a job's ``inputs`` while nothing it reads (nor its
+        text) changed since the job was made (D1883). See ``heavy.heavy_inputs``."""
+        return heavy.heavy_inputs(self, key)
 
     def discard_heavy(self, key: Key) -> None:
         """A deferred call's result arrived too late to use (the inputs moved on since the snapshot): drop it
@@ -847,25 +893,9 @@ class Calculator:
             frontier = new
         return reached
 
-    def _evaluate(self, compiled: Compiled, scope: Scope) -> Value:
-        if compiled.evaluate is None:
-            return compiled.formula.error or ErrorValue(SYNTAX, "this is not a formula")
-        try:
-            value = compiled.evaluate(scope)
-            if value.__class__ is Range:
-                value = single(value)
-            elif value.__class__ is Matrix and value.height * value.width == 1:
-                value = value.value_at(0, 0)  # (one cell is a value, not a result that fills cells)
-        except Deferred:  # a heavy call, past its threshold: let it through, not an error (see Round._calculate)
-            raise
-        except FormulaError as problem:
-            return problem.value()
-        except RecursionError:
-            return ErrorValue(SYNTAX, "this formula is nested too deeply")
-        except Exception:  # a bug in a function must not stop the document from being edited
-            log.exception("calculating %s failed", compiled.source)
-            return ErrorValue(SYNTAX, "this formula failed: see the server's log")
-        return 0 if value is None else value
+    @staticmethod
+    def _evaluate(compiled: Compiled, scope: Scope) -> Value:
+        return evaluate_formula(compiled.evaluate, compiled.formula, scope)
 
     def _tell(self, ctx: Context, changed: dict[SheetId, set[Position]]) -> None:
         for sheet_id, positions in changed.items():

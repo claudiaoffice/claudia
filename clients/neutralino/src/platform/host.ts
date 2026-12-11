@@ -4,7 +4,10 @@
 // The page's side is src/platform/page.ts.
 
 import type { Dialogs } from '../files.js'
+import type { PassphraseKind } from '../signing/desk.js'
+import type { KeyStore } from '../signing/key-store.js'
 import type { AppIdentity } from '../identity.js'
+import type { Account } from '../private-port.js'
 import { platformId, type PlatformId } from './id.js'
 import { MACOS_HOST } from './macos.js'
 import { WINDOWS_HOST } from './windows.js'
@@ -32,11 +35,17 @@ export interface HostPlatform {
   neutralinoBinaryName(architecture: string): string
   /** The key of the core's command in neutralino.config.json's extension (Neutralino reads one per operating system). */
   readonly coreCommandKey: 'commandDarwin' | 'commandWindows'
+  /** Whether Neutralino takes the window's size in physical pixels, so the config's size must be asked for in logical
+   * ones to show the whole page on a scaled display (Windows; macOS sizes windows in points already; D749). */
+  readonly windowSizeInPhysicalPixels: boolean
   /** The binary a window is started from: on macOS a small .app bundle around the downloaded one, so the app's name
    * shows; on Windows the downloaded binary itself. */
   windowBinary(appDir: string, downloaded: string, identity: AppIdentity): WindowBinary
   /** The Open and Save dialogs and the viewer that prints (D501, D502). */
   dialogs(log?: (message: string) => void): Dialogs
+  /** Where the signing key is kept and how its passphrase is asked (E2.14 #914): the keychain on a Mac, a DPAPI file
+   * on Windows (D2210); absent where this desktop app cannot sign. */
+  readonly signing?: () => SigningParts
   /** Ends the process `pid` and everything it started (`false`: it could not); absent where signals to the process
    * group do that (POSIX). */
   readonly killTree?: (pid: number) => Promise<boolean>
@@ -44,6 +53,18 @@ export interface HostPlatform {
   shortPath(path: string): string | null
   /** How a person stops a server that will not go, in words. */
   readonly endTheServer: string
+  /** Who she is on this computer, which her private server's port follows (private-port.ts, E8.5, D1621): her account
+   * number on a Mac, her profile folder (`home`) on Windows, which has no account numbers. */
+  account(home: string): Account
+  /** Where the installer of the computer's service writes the service file (shared-service.ts, E8.5, D1622). */
+  sharedServiceFile(env: Env): string
+}
+
+/** The parts of signing that differ by operating system. */
+export interface SigningParts {
+  store: KeyStore
+  /** The desktop app's passphrase window (D2209): the passphrase, or `null` when the person cancelled. */
+  askPassphrase: (kind: PassphraseKind) => Promise<string | null>
 }
 
 /** The host platform of this build (src/platform/id.ts). */

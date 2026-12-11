@@ -34,8 +34,8 @@ from claudia_core import (
     validate_css,
 )
 
-from .i18n import msg
-from .protocol import Context, MethodTable, RequestError
+from .i18n import message_of, msg
+from .protocol import Context, Effect, MethodTable, RequestError
 
 #: How many targets one request may name (composes has the same bound for paragraphs, D75).
 MAX_TARGETS = 200
@@ -87,7 +87,8 @@ class ObjectTargets:
     def uses(self, model: Any) -> Counter[str]:
         counted: Counter[str] = Counter()
         for obj in model.objects.values():
-            counted[obj.body.style] += 1
+            if obj.body.style:  # a group has none of its own (D1746)
+                counted[obj.body.style] += 1
             if obj.body.paragraph is not None:
                 counted[obj.body.paragraph.style] += 1
         return counted
@@ -132,7 +133,7 @@ class _Resolver:
             except KeyError as exc:
                 raise RequestError("command_error", str(exc.args[0])) from None
             except ValueError as exc:
-                raise RequestError("bad_request", str(exc)) from None
+                raise RequestError("bad_request", message_of(exc)) from None
             self.items.append((adapter, target, thing))
 
     def chosen_slots(self, thing: str, slot: str | None) -> list[str]:
@@ -189,7 +190,9 @@ def _run(ctx: Context, steps: list[Command], name: str, base) -> Any:
     try:
         return ctx.document.execute(command, author=ctx.user, base=base)
     except (KeyError, ValueError) as exc:
-        raise RequestError("command_error", str(exc.args[0] if isinstance(exc, KeyError) else exc)) from None
+        raise RequestError(
+            "command_error", str(exc.args[0]) if isinstance(exc, KeyError) else message_of(exc)
+        ) from None
 
 
 def add_target_methods(
@@ -202,7 +205,7 @@ def add_target_methods(
     """Register ``style_model``, ``apply_style``, ``deviate`` and ``style_uses`` for ``targets``."""
     adapters = {adapter.key: adapter for adapter in targets}
 
-    @table.method("style_model")
+    @table.method("style_model", effect=Effect.VIEW)
     def _style_model(ctx):
         """What a style property means and where a style can go (D303-D305, D312, D316): `{facets, kinds, slots,
         targets}`. `facets` maps each facet to its properties, `kinds` each kind to the facets it may hold, `slots`
@@ -211,7 +214,7 @@ def add_target_methods(
         with this and keeps no copy of its own."""
         return {**slots.to_data(), "targets": list(adapters)}
 
-    @table.method("apply_style", "targets:list style:str slot:str? base:revision?", write=True)
+    @table.method("apply_style", "targets:list style:str slot:str? base:revision?", write=True, effect=Effect.COMMAND)
     def _apply_style(ctx, *, targets, style, slot, base):
         """Put `style` into the slots of `targets`, in one step. A target is `{"object": id}`, `{"paragraph": id}` or
         `{"sheet": id, "range": [r0, c0, r1, c1]}` (see `style_model`'s `targets`). With `slot`, only that slot of
@@ -222,7 +225,12 @@ def add_target_methods(
         applied = _run(ctx, steps, "Apply style", base)
         return {"revision": applied.revision.to_data()}
 
-    @table.method("deviate", "parent:str targets:list slot:str? set:dict? text:text? base:revision?", write=True)
+    @table.method(
+        "deviate",
+        "parent:str targets:list slot:str? set:dict? text:text? base:revision?",
+        write=True,
+        effect=Effect.COMMAND,
+    )
     def _deviate(ctx, *, parent, targets, slot, set, text, base):
         """Make a new style from `parent` that differs in the CSS given (`set` properties, or `text`) and put it
         into `targets`, in one step: "change these only" (D75). The new style is of the parent's kind, gets a
@@ -245,7 +253,7 @@ def add_target_methods(
         applied = _run(ctx, steps, "Deviate style", base)
         return {"style": made.id, "name": name, "revision": applied.revision.to_data()}
 
-    @table.method("style_uses")
+    @table.method("style_uses", effect=Effect.VIEW)
     def _style_uses(ctx):
         """How many things use each style, one count per slot that holds it: `{uses: {style: count}}`. A paragraph,
         an object's box and its words, and every cell of a style range each count once."""

@@ -185,3 +185,26 @@ Open for the owner: the keys (Alt+M, F2, Del); whether a file may be removed whi
 the document keeps the name and gets a stand-in); changing a collection's licence and scope later (not in these mocks).
 Server side, the existing `add_collection`/`remove_collection` become file-level (`add_files`, `remove_file`) with the
 same check, the same lock and the same answer of the whole page; the LaTeX container needs nothing more (CODE-50).
+
+
+## Revised 2026-11-30: after the grilling with the owner (slices g–k of E3.13)
+
+What changed against the proposal above (the decisions are listed in E3.13; this note keeps the screens):
+
+- **Where it sits:** Format ▸ Style ▸ Fonts… (not beside Palette…), Ctrl+Shift+F. `mockups/fonts-3-fonts-in-this-document.svg/png` was redrawn: the current Style submenu, the sentence now counts every font not as written (the same-width stand-in too), the checkbox is "Also keep the fonts this server has" (fonts the server lacks are always kept), Add to server… on a Kept row, Used by lists styles that only inherit a font.
+- **`mockups/fonts-9-add-font.svg/png`:** Add font… for every editor, check first, destination server or this document, the administrator's sign-in asked and never assumed (D151), refusals in words, Add to server… on a Kept row, the history line.
+- **`mockups/fonts-10-replace-and-notice.svg/png`:** the notice on opening replaces the banner (D1306; D1320's rule that Get is hidden is superseded), Replace…, Used by in full.
+- **Settled instead of open:** open questions 1–6 above are answered in E3.13 (keep by default: server first, only what the server lacks; users add to the document or, signed in, to the server; `fsType` decides what may be kept; the key is not Ctrl+Alt+E; the tint toggle is out of this build).
+
+## Get open fonts from font sources (E3.13 slice d, proposed 2026-12-01)
+
+Board `mockups/fonts-11-get-from-a-font-source.svg/png`, after the grilling of 2026-12-01 (D1800–D1805):
+
+- **A** Fonts… with **Get** on the rows of families a font source has (Lato, Lora on Google Fonts; Liberation Serif on
+  the Liberation fonts) and **Get all N** under the sentence; Microsoft's fonts (Calibri, Segoe UI) have no Get.
+- **B** While getting ("Getting… 0.4 of 1.2 MB", announced as a status), waiting on another document's Get, and the row
+  after it (*As written*, "got from Google Fonts just now").
+- **C** Failures in words; nothing changes and Get stays.
+- **D** The history lines, one per Get, naming the person and the server; Get all is one line.
+- **E** Server settings ▸ Fonts: the switch, the space for got fonts with Change limit…, a got font collection, and
+  *Remove collection…* that says what is deleted from the disk and counts the open documents that ask for it.

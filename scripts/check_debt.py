@@ -36,7 +36,8 @@ checks are:
              when Node and `npm install` in layout/ are there. Its tests fetch the starter fonts once (pinned by hash)
 * web lint   ESLint over web/ (``eslint.config.mjs``, CODE-01), when Node and `npm install` in web/ are there
 * web tests  the web app's unit tests (vitest) with their coverage thresholds, and its types (vue-tsc), likewise
-* e2e greeting  three servers of one app each in a real browser, each greeting with its own app (UX-10). Needs
+* e2e greeting  each app on the one server of all three, and a server of one app, in a real browser, each greeting
+             with its own app (UX-10). Needs
              the web app built and a Chromium for Playwright (``uv run playwright install chromium``, or point
              ``$CLAUDIA_CHROMIUM`` at one); it skips, saying which is missing, when they are not there
 * linux client  its types (for Python 3.12) and its tests on the distribution's Python (clients/linux/README.md);
@@ -46,6 +47,7 @@ checks are:
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import shutil
 import subprocess
@@ -53,15 +55,18 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = sorted(str(p) for p in ROOT.glob("packages/*/src"))
 PERF = (
     "packages/claudia-core/tests/test_performance.py",
     "packages/claudia-composes/tests/test_text_performance.py",
+    "packages/claudia-composes-io/tests/test_text_import_performance.py",
     "packages/claudia-computes/tests/test_formula_performance.py",
     "packages/claudia-computes/tests/test_index_performance.py",
     "packages/claudia-computes/tests/test_cellstyle_performance.py",
+    "packages/claudia-server/tests/test_document_process_performance.py",
 )  # (each runs on its own: the packages' conftest files would clash)
 #: The one browser-driven test: it starts three servers and wants the web app built, so it is its own step (UX-10).
 SERVER_LOCALE_DIR = "packages/claudia-server/src/claudia_server/locale"
@@ -234,13 +239,21 @@ def e2e_checks() -> list[Check]:
     Playwright. The test works that out itself, so the reason is written once; this asks it.
     """
     try:
-        sys.path.insert(0, str(ROOT))
-        from tests.e2e.test_greeting import SKIP as reason
+        reason = _module_of(ROOT / E2E / "test_greeting.py").SKIP
     except Exception as exc:  # noqa: BLE001 - an import that cannot even answer is a skip with its own reason
         reason = f"the browser test cannot load ({exc})"
-    finally:
-        sys.path.remove(str(ROOT))
-    return [Check("e2e greeting", ("uv", "run", "--quiet", "pytest", E2E), slow=True, skip_reason=reason)]
+    tests = (f"{E2E}/test_greeting.py", f"{E2E}/test_computes_grid.py")
+    return [Check("e2e greeting", ("uv", "run", "--quiet", "pytest", *tests), slow=True, skip_reason=reason)]
+
+
+def _module_of(path: Path) -> ModuleType:
+    """The module in ``path``, loaded from its file: ``import tests.e2e…`` finds the package ``tests`` that a dependency
+    (spylls) puts into site-packages, not this repository's."""
+    spec = importlib.util.spec_from_file_location(f"_gate_{path.stem}", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def client_python() -> str | None:

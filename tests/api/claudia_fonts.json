@@ -24,6 +24,9 @@
  "COLLECTION_FILE": {
   "value": "'collection.json'"
  },
+ "COMES_WITH_WINDOWS": {
+  "value": "'comes-with-windows'"
+ },
  "Catalogue": {
   "class": [
    "object"
@@ -58,7 +61,7 @@
   "class": [
    "object"
   ],
-  "init": "(name: 'str', licence: 'str', redistributable: 'bool', source: 'str' = '', version: 'str' = '', added_by: 'str' = '', added: 'str' = '') -> None",
+  "init": "(name: 'str', licence: 'str', redistributable: 'bool', source: 'str' = '', version: 'str' = '', added_by: 'str' = '', added: 'str' = '', got: 'bool' = False) -> None",
   "methods": {
    "from_data": "(data: 'object') -> 'CollectionRecord'",
    "to_data": "(self) -> 'dict'"
@@ -72,6 +75,9 @@
  },
  "DEFAULT_SUBSTITUTIONS": {
   "value": "<mappingproxy>"
+ },
+ "Download": {
+  "function": "(*args, **kwargs)"
  },
  "FetchError": {
   "class": [
@@ -109,6 +115,38 @@
   "methods": {},
   "properties": []
  },
+ "FontSource": {
+  "class": [
+   "object"
+  ],
+  "init": "(id: 'str', name: 'str', version: 'str', url: 'str', hosts: 'tuple[str, ...]', delivery: 'Delivery') -> None",
+  "methods": {},
+  "properties": [
+   "kind"
+  ]
+ },
+ "FontSources": {
+  "class": [
+   "object"
+  ],
+  "init": "(sources: 'Iterable[tuple[FontSource, Iterable[SourceFamily]]]') -> 'None'",
+  "methods": {
+   "find": "(self, family: 'str') -> 'SourceFamily | None'",
+   "from_data": "(data: 'Mapping') -> 'Self'",
+   "shipped": "() -> 'FontSources'"
+  },
+  "properties": [
+   "sources"
+  ]
+ },
+ "GetRefused": {
+  "class": [
+   "Exception"
+  ],
+  "init": "(code: 'str', detail: 'str') -> 'None'",
+  "methods": {},
+  "properties": []
+ },
  "JobFonts": {
   "class": [
    "object"
@@ -121,7 +159,7 @@
   "class": [
    "object"
   ],
-  "init": "(name: 'str', folder: 'str', licence: 'str', redistributable: 'bool', source: 'str', version: 'str', files: 'tuple[LockedFile, ...]') -> None",
+  "init": "(name: 'str', folder: 'str', licence: 'str', redistributable: 'bool', source: 'str', version: 'str', files: 'tuple[LockedFile, ...]', archives: 'Mapping[str, str]' = <factory>) -> None",
   "methods": {},
   "properties": []
  },
@@ -135,6 +173,12 @@
    "is_at": "(self, path: 'Path') -> 'bool'"
   },
   "properties": []
+ },
+ "MAX_FAMILY_BYTES": {
+  "value": "67108864"
+ },
+ "MAX_FILE_BYTES": {
+  "value": "16777216"
  },
  "MAY_GO": {
   "value": "('anywhere', 'this-server')"
@@ -178,18 +222,41 @@
    "closeness"
   ]
  },
+ "SourceFamily": {
+  "class": [
+   "object"
+  ],
+  "init": "(family: 'str', source: 'FontSource', licence: 'str', files: 'tuple[SourceFile, ...]', licence_file: 'SourceFile | None' = None) -> None",
+  "methods": {
+   "fits": "(self, *, max_bytes: 'int', max_file_bytes: 'int') -> 'bool'"
+  },
+  "properties": [
+   "all_files",
+   "download_size",
+   "largest_download"
+  ]
+ },
+ "SourceFile": {
+  "class": [
+   "object"
+  ],
+  "init": "(name: 'str', path: 'str', size: 'int', check: 'str | None' = None) -> None",
+  "methods": {},
+  "properties": []
+ },
  "WebFontCache": {
   "class": [
    "object"
   ],
-  "init": "(directory: 'str | Path') -> 'None'",
+  "init": "(directory: 'str | Path', *, compress: 'Callable[[bytes], bytes]' = <function to_woff2>) -> 'None'",
   "methods": {
+   "forget": "(self, sha256: 'str') -> 'None'",
    "get": "(self, font: 'FontFile', *, local: 'bool' = False) -> 'Path'"
   },
   "properties": []
  },
  "add_collection": {
-  "function": "(root: 'str | Path', files: 'Sequence[tuple[str, bytes]]', catalogue: 'Catalogue', *, name: 'str', licence: 'str', redistributable: 'bool', added_by: 'str', added: 'str') -> 'Path'"
+  "function": "(root: 'str | Path', files: 'Sequence[tuple[str, bytes]]', catalogue: 'Catalogue', *, name: 'str', licence: 'str', redistributable: 'bool', added_by: 'str', added: 'str', source: 'str' = '', version: 'str' = '', got: 'bool' = False, licence_file: 'tuple[str, bytes] | None' = None) -> 'Path'"
  },
  "builtin_folder": {
   "function": "() -> 'Path'"
@@ -197,8 +264,17 @@
  "check_files": {
   "function": "(files: 'Sequence[tuple[str, bytes]]', catalogue: 'Catalogue') -> 'tuple[FileCheck, ...]'"
  },
+ "clear_unfinished": {
+  "function": "(root: 'str | Path') -> 'list[Path]'"
+ },
  "collection_folders": {
   "function": "(path: 'str | Path') -> 'list[Path]'"
+ },
+ "comes_with_windows": {
+  "function": "(family: 'str', data: 'bytes') -> 'bool'"
+ },
+ "embedding_rights": {
+  "function": "(data: 'bytes') -> 'str'"
  },
  "fetch": {
   "function": "(target: 'str | Path', collections: 'Iterable[LockedCollection] | None' = None, *, download: 'Callable[[str], bytes] | None' = None, report: 'Callable[[str], None]' = <function <lambda>>) -> 'list[Path]'"
@@ -206,8 +282,17 @@
  "font_face_css": {
   "function": "(catalogue: 'Catalogue', family: 'str', url_for: 'Callable[[FontFile], str]') -> 'str'"
  },
+ "get_family": {
+  "function": "(family: 'SourceFamily', download: 'Download', *, max_bytes: 'int' = 67108864, max_file_bytes: 'int' = 16777216, on_progress: 'Progress | None' = None) -> 'list[tuple[str, bytes]]'"
+ },
+ "linked_families": {
+  "function": "(name: 'str') -> 'tuple[str, ...]'"
+ },
  "read_font": {
   "function": "(path: 'str | Path', collection: 'Collection') -> 'FontFile'"
+ },
+ "read_font_data": {
+  "function": "(data: 'bytes', path: 'Path', record: 'CollectionRecord') -> 'FontFile'"
  },
  "read_lock": {
   "function": "(text: 'str | None' = None) -> 'tuple[LockedCollection, ...]'"
@@ -217,6 +302,12 @@
  },
  "rename_collection": {
   "function": "(folder: 'str | Path', name: 'str') -> 'None'"
+ },
+ "to_woff2": {
+  "function": "(data: 'bytes') -> 'bytes'"
+ },
+ "windows_family": {
+  "function": "(family: 'str') -> 'bool'"
  },
  "write_fontconfig": {
   "function": "(catalogue: 'Catalogue', directory: 'str | Path', cache_directory: 'str | Path') -> 'JobFonts'"

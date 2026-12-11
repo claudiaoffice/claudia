@@ -9,8 +9,10 @@ by their name. What a file cannot say of a style is returned with it, so that it
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from xml.sax.saxutils import quoteattr
+
+from lxml import etree
 
 from claudia_core import StyleBook, StyleDef
 from claudia_odf_io import NS, encode_style_name
@@ -46,9 +48,13 @@ class StyleNames:
     """The odt name of each paragraph style of a book: the built-in ones by their well-known name, the others by their
     own name made safe for a file, and never two the same."""
 
-    def __init__(self, book: StyleBook, taken: Collection[str] = ()) -> None:
+    def __init__(
+        self, book: StyleBook, taken: Collection[str] = (), file_names_by_shown: Mapping[str, str] | None = None
+    ) -> None:
         """``taken`` are names that a style of the book may not have besides the built-in ones: the names of the
-        styles a file already has, when the book is written into it."""
+        styles a file already has, when the book is written into it. ``file_names_by_shown``: the file's own name of
+        each of its styles, by the name a person sees, which a style of that name keeps (an internal name such as
+        ``P_Custom`` does not come back from encoding the name it shows: CODE-165)."""
         self.book = book
         self._names: dict[str, str] = {}
         taken = {*BUILTIN_NAMES.values(), *taken}
@@ -58,7 +64,7 @@ class StyleNames:
             if style.id in BUILTIN_NAMES:
                 self._names[style.id] = BUILTIN_NAMES[style.id]
                 continue
-            base = candidate = encode_style_name(style.name) or "Style"
+            base = candidate = (file_names_by_shown or {}).get(style.name) or encode_style_name(style.name) or "Style"
             number = 1
             while candidate in taken:
                 number += 1
@@ -157,3 +163,44 @@ def _text_properties(look: Look) -> str:
     if look.strike is not None:
         said.append(("style:text-line-through-style", "solid" if look.strike else "none"))
     return "".join(f" {key}={quoteattr(value)}" for key, value in said)
+
+
+#: The properties of a style that say what its words are (their language and script), which the model does not hold:
+#: a style written over the file's keeps them (CODE-147).
+_WORDS = tuple(
+    f"{{{NS[prefix]}}}{name}"
+    for prefix, names in (
+        ("fo", ("language", "country", "script")),
+        (
+            "style",
+            (
+                "rfc-language-tag",
+                "language-asian",
+                "country-asian",
+                "script-asian",
+                "rfc-language-tag-asian",
+                "language-complex",
+                "country-complex",
+                "script-complex",
+                "rfc-language-tag-complex",
+            ),
+        ),
+    )
+    for name in names
+)
+
+
+def with_words_of(old: etree._Element, new: bytes) -> bytes:
+    """``new``, a ``style:style`` that takes the place of ``old``, with the language and script ``old`` gave its words
+    (CODE-147)."""
+    found = old.find("style:text-properties", NS)
+    said = {} if found is None else {key: value for key in _WORDS if (value := found.get(key)) is not None}
+    if not said:
+        return new
+    style = etree.fromstring(new)
+    text = style.find("style:text-properties", NS)
+    if text is None:
+        text = etree.SubElement(style, f"{{{NS['style']}}}text-properties")
+    for key, value in said.items():
+        text.set(key, value)
+    return etree.tostring(style)

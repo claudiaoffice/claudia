@@ -13,9 +13,10 @@ from __future__ import annotations
 
 from collections.abc import Hashable, Mapping, Sequence
 
+from claudia_office_io import LossLog
+
 from claudia_computes import Sheet, WorkbookModel
 from claudia_computes.model import DEFAULT_COL_WIDTH, DEFAULT_ROW_HEIGHT
-from claudia_odf_io import LossLog
 
 from .layout_sizes import fit_height, fit_width
 

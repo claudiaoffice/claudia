@@ -34,12 +34,14 @@
   /* Borrowed GNOME red, not a Claudia colour on purpose (canvas note s4): reserved for the one or two actions on the
    * server settings pages where getting it wrong is expensive (rotating the access secret, removing an
    * administrator) — never used for an ordinary document-level "danger" action, which stays `--rose` (see
-   * DeleteDocumentDialog.vue). A single fixed hex in both themes, the same choice already made for `--rose`,
+   * DeleteFromListDialog.vue). A single fixed hex in both themes, the same choice already made for `--rose`,
    * `--teal` and `--apricot` as filled button backgrounds: 10.8:1 for white text, so dark mode needs no override. */
   /* What a replay marks (D553): what the step on show changed, and what changed after it. Told apart by line style
    * (solid or dashed) and not only by colour. */
   --tint-now: var(--rose-dark);
   --tint-since: var(--iris);
+  /* E17.6, D1850: the gloss a pair of glasses leaves (spelling: a wavy underline and a tick in the margin) */
+  --gloss-spelling: #c01c28;
   --danger: #c01c28;
   --danger-dark: #a01822;
 
@@ -53,6 +55,10 @@
    * (the design system's rule is still: Rose and Teal are backgrounds with white text; these two are the exception). */
   --rose-dark: #b8386a;
   --teal-dark: #0d7768;
+  /* UX-66: the words on an apricot pill (the Styles dialog's "to name"), `color.apricot-dark` in the Penpot design
+   * system: 6.3:1 on the pill's tint of 28% apricot in white. The pill keeps that light tint in the dark scheme too,
+   * so the value holds in both. */
+  --apricot-dark: #7a4710;
   /* The wordmark only: Rose lightened for a dark background (7.7:1 on `--page-dark`, 6.6:1 on `--surface-dark`) —
    * the inverse of `--rose-dark` above, which is Rose darkened for a light one. */
   --rose-light: #ef87ac;
@@ -98,8 +104,13 @@
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
   --font-hand: 'Sacramento', cursive;
 
-  --radius: 10px;
+  /* The one corner of everything that floats over the page: every dialog (Modal.vue), floating panel, popover and
+   * dropdown menu, so they all look alike. */
+  --radius-floating: 12px;
   --shadow: 0 1px 2px rgb(31 26 51 / 8%), 0 8px 24px rgb(31 26 51 / 8%);
+  /* UX-66: the chosen segment of a switch, lifted off its track; `--shadow` lifts a whole panel off the page. Ink is
+   * no shadow on the dark surface, so the dark scheme has its own. */
+  --shadow-raised: 0 1px 2px color-mix(in srgb, var(--ink) 14%, transparent);
   /* E10.15: the creates grid overlay, a helper the view draws, not part of the slide. Not themed like `--line` —
    * a slide's own canvas (`SlideCanvas.vue`'s `.slide`) is always white, light or dark mode, like a real slide. */
   --grid: rgb(31 26 51 / 8%);
@@ -120,11 +131,13 @@
 /* UX-05: dark mode. The app accent (`--app`/`--app-dark`/`--app-soft`) stays the same in both schemes — it already
  * reads fine on the dark surface (see the mockup) — only the neutral tokens move. */
 :root[data-theme='dark'] {
+  --gloss-spelling: #ff7b72;
   color-scheme: dark;
   --text: var(--text-dark);
   --muted: color-mix(in srgb, var(--muted-dark) 100%, transparent);
   --line: var(--line-dark);
   --line-field: var(--line-field-dark);
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 40%);
   --surface: var(--surface-dark);
   --page: var(--page-dark);
   --wordmark: var(--rose-light);

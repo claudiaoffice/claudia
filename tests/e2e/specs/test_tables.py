@@ -8,8 +8,8 @@ is. Nothing here calls the server or reads the app's state.
 from __future__ import annotations
 
 import re
-import time
 
+from conftest import eventually
 from pytest_bdd import given, parsers, scenarios, then, when
 
 scenarios("../../../claudiaoffice-log/specs/composes/tables.feature")
@@ -39,19 +39,6 @@ def entries_with(person, word: str) -> int:
 
 def settle(person) -> None:
     person.page.wait_for_timeout(SETTLE_MS)
-
-
-def eventually(check, seconds: float = 5.0) -> None:
-    """Run ``check`` (it asserts) until it holds, for at most ``seconds``; the last failure is the answer."""
-    end = time.monotonic() + seconds
-    while True:
-        try:
-            check()
-            return
-        except AssertionError:
-            if time.monotonic() > end:
-                raise
-            time.sleep(0.1)
 
 
 @given('a new composes document "report" in which I am Ann, an owner')
@@ -110,9 +97,9 @@ def _close_dialog(world):
     world.ann.page.wait_for_selector("[data-testid=table-dialog]", state="detached")
 
 
-@when("I press Ctrl+Shift+F")
+@when("I press Ctrl+F12")
 def _press_insert_key(world):
-    world.ann.page.keyboard.press("Control+Shift+F")
+    world.ann.page.keyboard.press("Control+F12")  # Insert ▸ Table… (D2141)
 
 
 @then("the same dialog is open, with the focus in the first field")
@@ -146,7 +133,7 @@ def _insert_table(world, cols, rows, header):
 )
 def _insert_at_once(world, cols, rows):
     ann = world.ann
-    ann.page.keyboard.press("Control+Shift+F")
+    ann.page.keyboard.press("Control+F12")
     ann.page.wait_for_selector("[data-testid=table-dialog]")
     return fill_dialog(ann, int(cols), int(rows), True)
 
@@ -525,7 +512,7 @@ def _type(world, text):
 @when(parsers.parse('I click in the empty space below the table and type "{text}"'))
 def _click_below(world, text):
     page = world.ann.page
-    page.click("[data-testid=after-tables]")
+    page.click("[data-testid=after-end]")
     eventually(lambda: _assert_true(caret_in_text(world.ann) is not None, "the caret is in the words"))
     page.keyboard.type(text)
 
@@ -610,3 +597,21 @@ def _one_new_paragraph(world):
 
 def _assert_true(value, what: str) -> None:
     assert value, what
+
+
+# --------------------------------------------------------------------- a table in an empty last paragraph (D1785)
+ADD_TABLE = "Add table"  # how the history speaks of a table that was added
+JOINED = "join"  # and of paragraphs that were joined
+
+
+@when("I undo")
+def _undo(world):
+    world.ann.page.keyboard.press("Escape")  # out of a box: undo is the document's, not the words of a box
+    world.ann.menu("Edit", "Undo")
+
+
+@then("the history shows one entry for adding the table, and none for joining paragraphs")
+def _one_table_entry(world):
+    eventually(lambda: _assert_equal(history_count(world.ann, ADD_TABLE), 1))
+    settle(world.ann)  # must not happen: a second entry, or one for the join, coming late
+    _assert_equal((history_count(world.ann, ADD_TABLE), history_count(world.ann, JOINED)), (1, 0))

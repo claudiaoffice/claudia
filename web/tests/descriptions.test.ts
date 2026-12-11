@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { MAX_DESCRIPTION, describeParams, descriptionProblem, isDescribed, objectName, pictureAlt, type Describable } from '~/lib/descriptions'
+import { MAX_DESCRIPTION, describeParams, descriptionProblem, isDescribed, objectName, pictureAlt, spoken, type Describable } from '~/lib/descriptions'
 
 const body = (extra: Partial<Describable> = {}): Describable => ({ kind: 'text', description: '', decorative: false, imported: null, ...extra })
 const picture = (extra: Partial<Describable> = {}) => body({ kind: 'image', description: 'two cyclists', ...extra })
@@ -15,8 +15,8 @@ describe('objectName: what a screen reader says for an object', () => {
     expect(objectName(picture({ description: '' }))).toBe('Picture (no description)')
   })
   it('names a chart the same way', () => {
-    expect(objectName(body({ kind: 'diagram', description: 'sales by quarter' }))).toBe('Chart: sales by quarter')
-    expect(objectName(body({ kind: 'diagram' }))).toBe('Chart (no description)')
+    expect(objectName(body({ kind: 'chart', description: 'sales by quarter' }))).toBe('Chart: sales by quarter')
+    expect(objectName(body({ kind: 'chart' }))).toBe('Chart (no description)')
   })
   it('names a container (a formula, a diagram drawn from text) as the picture it is shown as', () => {
     expect(objectName(body({ kind: 'container', description: 'the quadratic formula' }), { words: 'x = ...' })).toBe('Picture: the quadratic formula')
@@ -65,7 +65,7 @@ describe('descriptionProblem: what the dialog tells the person', () => {
   })
   it('lets any other object go without', () => {
     expect(descriptionProblem('shape', '', false)).toBeNull()
-    expect(descriptionProblem('diagram', '', false)).toBeNull()
+    expect(descriptionProblem('chart', '', false)).toBeNull()
   })
   it('keeps to the length the model keeps to', () => {
     expect(MAX_DESCRIPTION).toBe(300)
@@ -94,5 +94,20 @@ describe('describeShortcut', () => {
     def.run()
     expect(run).toHaveBeenCalledOnce()
     expect(def.enabled!()).toBe(true)
+  })
+})
+
+describe('spoken: an object read by its own name, its description as its description (UX-126)', () => {
+  it('is read by the name it goes by, and described by its description', () => {
+    expect(spoken(picture(), 'Figure 1', 'Picture: two cyclists')).toEqual({ name: 'Figure 1', description: 'two cyclists' })
+  })
+
+  it('says what it is while it has no name yet, and then has no description of its own', () => {
+    expect(spoken(picture(), '', 'Picture: two cyclists')).toEqual({ name: 'Picture: two cyclists', description: '' })
+    expect(spoken(picture(), undefined, 'Picture: two cyclists')).toEqual({ name: 'Picture: two cyclists', description: '' })
+  })
+
+  it('reads a decoration as one, whatever its name', () => {
+    expect(spoken(picture({ decorative: true, description: '' }), 'Figure 1', 'Picture (decorative)')).toEqual({ name: 'Picture (decorative)', description: '' })
   })
 })

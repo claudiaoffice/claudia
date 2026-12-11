@@ -16,10 +16,11 @@ from claudia_computes_io import (
     ods_to_workbook,
     workbook_to_ods,
 )
+from claudia_office_io import DocumentInfo, LossLog
 
 from claudia_computes import CellAnchor, ObjectBody, Sheet, SheetId, VisualObject, WorkbookModel
 from claudia_core import Paragraph
-from claudia_odf_io import NS, DocumentInfo, LossLog, OdfError, new_package, problems, read_info
+from claudia_odf_io import NS, OdfError, new_package, problems, read_info
 from claudia_opc_io import read_parts, write_parts
 
 DECLS = " ".join(f'xmlns:{p}="{u}"' for p, u in NS.items() if p != "xml")
@@ -93,7 +94,7 @@ def edited(data: bytes, *changes: tuple[str, int, int, dict | None]) -> tuple[Wo
             sheet.cells.pop((r, c), None)
         else:
             sheet.cells[(r, c)] = content
-    current._calculate_loaded()
+    current.calculate_loaded()
     return baseline, current
 
 
@@ -370,7 +371,7 @@ def a_workbook() -> WorkbookModel:
     model = WorkbookModel()
     first, second = Sheet(SheetId("s1"), "Data & more"), Sheet(SheetId("s2"), "Other")
     for sheet in (first, second):
-        model.sheets[sheet.id] = sheet
+        model.add_sheet(sheet, None)
         model.open_holder(str(sheet.id))
     first.cells.update(
         {
@@ -387,7 +388,7 @@ def a_workbook() -> WorkbookModel:
         }
     )
     second.cells[(0, 0)] = {"t": "int", "v": 21}
-    model._calculate_loaded()
+    model.calculate_loaded()
     return model
 
 
@@ -424,7 +425,7 @@ def test_a_workbook_with_nothing_in_it_is_still_a_file_with_a_sheet():
     assert problems(data) == []
     assert [sheet.name for sheet in ods_to_workbook(data).sheets.values()] == ["Sheet1"]
     empty = WorkbookModel()
-    empty.sheets[SheetId("s1")] = Sheet(SheetId("s1"), "Nothing")
+    empty.add_sheet(Sheet(SheetId("s1"), "Nothing"), None)
     assert problems(workbook_to_ods(empty)) == []
 
 

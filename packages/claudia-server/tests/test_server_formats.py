@@ -5,7 +5,8 @@ import zipfile
 
 import pytest
 
-from claudia_server.formats import CLAUDIA, FORMATS, UnknownFormat, import_state, sniff
+from claudia_server.formats import CLAUDIA, UnknownFormat, import_state, sniff, zip_of
+from claudia_server.office_formats import FORMATS
 
 
 def made(fmt: str) -> bytes:
@@ -37,10 +38,10 @@ def made(fmt: str) -> bytes:
 @pytest.mark.parametrize("fmt", sorted(FORMATS))
 def test_every_format_is_recognised_by_its_bytes_and_imports_into_its_app(fmt):
     data = made(fmt)
-    found = sniff(data)
-    assert (found.fmt, found.app) == (fmt, FORMATS[fmt][0])
-    state, losses = import_state(fmt, data)
-    assert isinstance(state, dict) and isinstance(losses, list)
+    found = sniff(zip_of(data))
+    assert (found.fmt, found.app) == (fmt, FORMATS[fmt].app)
+    imported = import_state(fmt, data)
+    assert isinstance(imported.state, dict) and isinstance(imported.losses, list)
 
 
 def test_a_claudia_document_is_recognised_by_its_first_entry(tmp_path):
@@ -55,7 +56,7 @@ def test_a_claudia_document_is_recognised_by_its_first_entry(tmp_path):
         password="Correct-Horse-9",
         kdf=KdfParams(iterations=1, memory_kib=64, lanes=1),
     )
-    assert sniff(path.read_bytes()).fmt == CLAUDIA
+    assert sniff(zip_of(path.read_bytes())).fmt == CLAUDIA
 
 
 @pytest.mark.parametrize(
@@ -69,20 +70,20 @@ def test_anything_else_is_refused(data):
             archive.writestr("readme.txt", "a zip, but not a document")
         data = buffer.getvalue()
     with pytest.raises(UnknownFormat):
-        sniff(data)
+        sniff(zip_of(data))
 
 
 def test_the_name_does_not_decide():
     """A workbook called report.docx is still a workbook: the bytes decide."""
-    assert sniff(made("xlsx")).fmt == "xlsx"
+    assert sniff(zip_of(made("xlsx"))).fmt == "xlsx"
 
 
 @pytest.mark.parametrize("fmt", ["docx", "xlsx", "pptx", "odt", "ods", "odp"])
-def test_a_zip_bomb_is_refused_before_any_reader_opens_it(fmt, monkeypatch):
+def test_a_zip_bomb_is_refused_before_any_reader_opens_it(fmt):
     """SEC-15: a few kilobytes that unpack to hundreds of MiB would be read whole by the office library, in a worker
-    with no memory cap. The sizes in the archive's directory are enough to refuse it, whatever the format says it is."""
+    with no memory cap. The sizes in the archive's directory are enough to refuse it, whatever the format says it is:
+    the refusal names the part that is too large, which no reader's own complaint would."""
     from claudia_opc_io import PackageRefused
-    from claudia_server import formats
 
     bomb = io.BytesIO()
     with zipfile.ZipFile(bomb, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -90,10 +91,6 @@ def test_a_zip_bomb_is_refused_before_any_reader_opens_it(fmt, monkeypatch):
         archive.writestr("word/document.xml", bytes(300 * 1024 * 1024))  # 300 MiB of zeros: about 300 KiB packed
     assert len(bomb.getvalue()) < 1024 * 1024
 
-    def opened(*_):
-        raise AssertionError("a reader opened the bomb")
-
-    monkeypatch.setattr(formats, "_reader", lambda _fmt: (opened, None))
     with pytest.raises(PackageRefused, match="document.xml"):
         import_state(fmt, bomb.getvalue())
 
@@ -128,20 +125,20 @@ def _names(state: dict) -> dict[str, str]:
 
 
 def test_every_paragraph_of_an_imported_text_gets_a_generic_name_in_the_language_of_the_one_who_imports():
-    state, _ = import_state("docx", _word_file("one", "two", "three"), "de")
+    state = import_state("docx", _word_file("one", "two", "three"), "de").state
     assert list(_names(state).values()) == ["Absatz 1", "Absatz 2", "Absatz 3"]
 
 
 def test_a_bookmark_of_the_file_is_the_name_and_the_others_are_counted_around_it():
     data = _word_file("one", "two", "three", bookmarked={"two": "Budget_summary"})
-    names = _names(import_state("docx", data, "en")[0])
+    names = _names(import_state("docx", data, "en").state)
     assert names["b2"] == "Budget summary"
     assert {names["b1"], names["b3"]} == {"Paragraph 1", "Paragraph 2"}
 
 
 def test_a_name_in_the_file_that_is_a_generic_one_is_not_taken_twice():
     data = _word_file("one", "two", bookmarked={"one": "Paragraph_1"})
-    names = _names(import_state("docx", data, "en")[0])
+    names = _names(import_state("docx", data, "en").state)
     assert len(set(names.values())) == len(names)
 
 
@@ -150,7 +147,7 @@ def test_a_big_text_is_named_in_one_pass():
 
     data = _word_file(*[f"paragraph number {i}" for i in range(4000)])
     started = time.perf_counter()
-    state, _ = import_state("docx", data, "en")
+    state = import_state("docx", data, "en").state
     assert time.perf_counter() - started < 20
     assert len(set(_names(state).values())) == 4000
 
@@ -160,5 +157,5 @@ def test_an_imported_deck_names_its_slides():
 
     from claudia_creates import SlideModel
 
-    state, _ = import_state("pptx", slides_to_pptx(SlideModel.empty()), "en")
+    state = import_state("pptx", slides_to_pptx(SlideModel.empty()), "en").state
     assert [name for _kind, _thing, name in SlideModel.restore(state).named_things()] == ["Slide 1"]

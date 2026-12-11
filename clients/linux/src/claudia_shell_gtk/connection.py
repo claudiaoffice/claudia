@@ -8,7 +8,8 @@ panel D; step 1, the address itself, is :func:`claudia_shell_gtk.servers.parse_a
   that is not the server's) is *offered to the person* as :class:`NeedsTrust`, unless it is the very certificate she
   trusted before (``trust``). One that has expired — or is not valid yet, or is broken in any other way — is never
   offered: it is refused;
-* **same app** — ``/api/docs`` names the app the server runs, and it must be the app of this window. A server that
+* **same app** — ``/api/docs`` names the app the server runs (or, for a server of several apps, lists them in
+  ``apps``), and it must be the app of this window or among them. A server that
   keeps its document list behind a secret does not say; the page's own hello, which names the app, is checked again
   when the page loads (``bridge``).
 
@@ -33,8 +34,8 @@ from typing import Literal, NamedTuple, Protocol
 
 from . import x509
 from .i18n import translate as _
-from .identity import UnknownApp
 from .identity import get as get_identity
+from .identity import names
 from .servers import Address
 
 __all__ = [
@@ -196,8 +197,31 @@ def _json(response: Response) -> object:
         return None
 
 
+def _hosted_apps(listing: object) -> list[str] | None:
+    """The apps a server of several apps names in ``/api/docs`` (D430), the ones this client knows; ``None`` when it
+    names none (a missing or unreadable list, or only apps of a newer suite)."""
+    apps = listing.get("apps") if isinstance(listing, dict) else None
+    if not isinstance(apps, list):
+        return None
+    known = [app for app in apps if isinstance(app, str) and app in names()]
+    return known or None
+
+
+def _apps_run(listing: object) -> list[str] | None:
+    """The apps the server of this ``/api/docs`` listing runs, or ``None`` if it does not say in a way we can read.
+    One app says ``"app": "<name>"``; a server of several (the private and the shared place of a computer, CODE-108)
+    says ``"app": null`` and lists them in ``apps``."""
+    if not isinstance(listing, dict):
+        return None
+    app = listing.get("app")
+    if isinstance(app, str):
+        return [app] if app in names() else None
+    return _hosted_apps(listing) if app is None else None
+
+
 def _interpret(fetched: Fetched, expected_app: str) -> Refused | str | None:
-    """Is this a Claudia server of ``expected_app``? A refusal, or the app it named (``None`` if it did not say)."""
+    """Is this a Claudia server of ``expected_app``? A refusal, or the app it named (``None`` if it did not say). A
+    server of several apps is the window's server when the window's app is among them."""
     health = fetched.responses.get(HEALTH_PATH)
     body = _json(health) if health is not None and health.status == 200 else None
     if not (isinstance(body, dict) and body.get("ok") is True):
@@ -205,22 +229,17 @@ def _interpret(fetched: Fetched, expected_app: str) -> Refused | str | None:
     docs = fetched.responses.get(DOCS_PATH)
     if docs is None or docs.status in (401, 403, 404):
         return None
-    listing = _json(docs) if docs.status == 200 else None
-    app = listing.get("app") if isinstance(listing, dict) else None
-    try:
-        other = get_identity(app) if isinstance(app, str) else None
-    except UnknownApp:
-        other = None
-    if other is None:
+    runs = _apps_run(_json(docs) if docs.status == 200 else None)
+    if runs is None:
         return _not_claudia()
-    if app != expected_app:
+    if expected_app not in runs:
         return _refused(
             "wrong_app",
             _("That server runs {other}. This window is {this} — open it there.").format(
-                other=other.title, this=get_identity(expected_app).title
+                other=", ".join(get_identity(app).title for app in runs), this=get_identity(expected_app).title
             ),
         )
-    return app
+    return expected_app
 
 
 def _certificate_refusal(code: int, host: str) -> Refused:

@@ -27,6 +27,6 @@ Inside the process each module keeps its own `Hub` (`suite.py`, `Suite` routes t
 (D16) and its tests stay as they were. D134 stays in force for what it says about the pool (one per process, in
 `claudia-server`); only its premise "one process per app" no longer holds, so the one pool now serves all modules.
 
-What this costs and is tracked (E3.12): one failing module stops every app until the modules run in their own
+What this costs and is tracked (E3.12; the isolation part since 2026-11-28 in E3.15): one failing module stops every app until the modules run in their own
 processes (D436); a server update restarts every app's sessions; the AI model is still per server and now shared by
 the apps that have a lens (the AI server, D2/E7.1, is a separate piece of work).

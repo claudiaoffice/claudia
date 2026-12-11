@@ -3,7 +3,9 @@
 import contextlib
 import itertools
 import json
+import sys
 
+import pytest
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
@@ -15,7 +17,8 @@ from claudia_server.admin_start import ResetNote, load_reset_note
 from claudia_server.app import create_app
 from claudia_server.auth import ScryptDirectory
 from claudia_server.hub import Hub, MemoryProvider
-from claudia_server.server_settings import ServerSettings
+from claudia_server.protocol import PROTOCOL_VERSION
+from claudia_server.server_settings import ServerSettings, load_settings
 from claudia_server.setup_code import SetupCode, read_code, write_code
 
 PASSWORD = "correct horse battery"
@@ -30,7 +33,7 @@ def serve(*, exposed=True, ai_enabled=True, admins=None, settings=None, state_di
         sessions=AdminSessions(),
         settings=settings if settings is not None else ServerSettings(max_documents=hub.max_documents),
         state_dir=state_dir,
-        ai=AiRuntime(models=(ListModel,), enabled=ai_enabled),
+        ai_runtime=AiRuntime(models=(ListModel,), enabled=ai_enabled),
         exposed=exposed,
         setup_code=SetupCode.of(CODE),
     )
@@ -39,7 +42,7 @@ def serve(*, exposed=True, ai_enabled=True, admins=None, settings=None, state_di
 
 
 def hello(user="ann", password=PASSWORD, create=True, **extra):
-    params = {"user": user, "password": password, "create": create, **extra}
+    params = {"protocol": PROTOCOL_VERSION, "user": user, "password": password, "create": create, **extra}
     return json.dumps({"id": 1, "method": "hello", "params": params})
 
 
@@ -51,6 +54,7 @@ def test_status_says_an_administrator_is_needed_only_when_exposed_and_none_exist
             "needs_administrator": True,
             "exposed": True,
             "administrator": None,
+            "name": None,
             "setup_code": True,
         }
 
@@ -60,6 +64,7 @@ def test_status_says_an_administrator_is_needed_only_when_exposed_and_none_exist
             "needs_administrator": False,
             "exposed": False,
             "administrator": None,
+            "name": None,
             "setup_code": True,
         }
 
@@ -315,6 +320,51 @@ def test_max_documents_takes_effect_on_the_live_hub_and_is_saved(tmp_path):
     assert hub.max_documents == 20
 
 
+def test_the_most_open_documents_is_set_and_saved_and_refuses_nonsense(tmp_path):
+    """D1888: a setting of its own; it limits a server of document processes, and one process keeps it for later."""
+    app, _, _ = serve(state_dir=tmp_path)
+    with TestClient(app) as client:
+        token = client.post("/api/admin/setup", json={"name": "tobi", "password": PASSWORD, "code": CODE}).json()[
+            "token"
+        ]
+        headers = {"Authorization": f"Bearer {token}"}
+        assert client.get("/api/admin/settings", headers=headers).json()["most_open_documents"] == 50
+        url = "/api/admin/settings/most-open-documents"
+        response = client.put(url, headers=headers, json={"most_open_documents": 12})
+        assert (response.status_code, response.json()["most_open_documents"]) == (200, 12)
+        assert response.json()["changed"]["most_open_documents"]["by"] == "tobi"
+        for bad in (0, -1, "many", True):
+            assert client.put(url, headers=headers, json={"most_open_documents": bad}).status_code == 400
+        assert client.put(url, json={"most_open_documents": 3}).status_code == 401
+    assert load_settings(tmp_path, default_max_documents=1).most_open_documents == 12
+
+
+def test_the_server_gets_a_name_of_its_own_from_an_administrator_and_keeps_it(tmp_path):
+    """D1060: unnamed until an administrator names it; a blank name takes it away again."""
+    app, _, _ = serve(state_dir=tmp_path)
+    with TestClient(app) as client:
+        token = client.post("/api/admin/setup", json={"name": "tobi", "password": PASSWORD, "code": CODE}).json()[
+            "token"
+        ]
+        headers = {"Authorization": f"Bearer {token}"}
+        assert client.get("/api/admin/settings", headers=headers).json()["name"] is None
+        named = client.put("/api/admin/settings/name", headers=headers, json={"name": "  Studio server "})
+        assert (named.status_code, named.json()["name"]) == (200, "Studio server")
+        assert named.json()["changed"]["name"]["by"] == "tobi"
+        assert client.get("/api/admin/status").json()["name"] == "Studio server"  # public: the pages' label (D168)
+        for bad in (7, "two\nlines", "x" * 81):
+            assert client.put("/api/admin/settings/name", headers=headers, json={"name": bad}).status_code == 400
+        assert client.put("/api/admin/settings/name", json={"name": "Mine"}).status_code == 401
+    assert load_settings(tmp_path, default_max_documents=1).name == "Studio server"
+    with TestClient(app) as client:
+        token = client.post("/api/admin/login", json={"name": "tobi", "password": PASSWORD}).json()["token"]
+        cleared = client.put(
+            "/api/admin/settings/name", headers={"Authorization": f"Bearer {token}"}, json={"name": " "}
+        )
+        assert cleared.json()["name"] is None
+        assert client.get("/api/admin/status").json()["name"] is None
+
+
 def test_max_documents_rejects_nonsense(tmp_path):
     app, _, _ = serve(state_dir=tmp_path)
     with TestClient(app) as client:
@@ -369,31 +419,26 @@ def test_the_access_secret_is_rejected_when_too_short(tmp_path):
 
 
 def test_typeset_settings_are_saved_and_diagnosed(tmp_path):
+    """A program that cannot be found is refused with a sentence (SEC-16: nothing is kept that was not seen to run);
+    with nothing configured the programs are looked up on the PATH, and the answer says whether they are there."""
     app, _, _ = serve(state_dir=tmp_path)
     with TestClient(app) as client:
-        token = client.post("/api/admin/setup", json={"name": "tobi", "password": PASSWORD, "code": CODE}).json()[
-            "token"
-        ]
-        headers = {"Authorization": f"Bearer {token}"}
+        headers = _admin(client)
+        missing = client.put("/api/admin/settings/typeset", headers=headers, json={"xelatex": "/no/such/xelatex"})
+        assert missing.status_code == 400
+        assert "/no/such/xelatex" in missing.json()["detail"]
+
         response = client.put(
-            "/api/admin/settings/typeset",
-            headers=headers,
-            json={"xelatex": "/no/such/xelatex", "pdftocairo": None},
+            "/api/admin/settings/typeset", headers=headers, json={"xelatex": None, "pdftocairo": None}
         )
         assert response.status_code == 200
         body = response.json()
-        assert body["typeset"]["xelatex"] == "/no/such/xelatex"
-        assert body["typeset_diagnosis"]["xelatex"]["ok"] is False
-        assert (
-            "install" in body["typeset_diagnosis"]["xelatex"]["detail"].lower()
-            or body["typeset_diagnosis"]["xelatex"]["detail"]
-        )
-
-        settings_view = client.get("/api/admin/settings", headers=headers).json()
-        assert settings_view["typeset"]["xelatex"] == "/no/such/xelatex"
+        assert body["typeset"] == {"xelatex": None, "pdftocairo": None}
+        assert set(body["typeset_diagnosis"]) == {"xelatex", "pdftocairo"}
+        assert client.get("/api/admin/settings", headers=headers).json()["typeset"]["xelatex"] is None
 
 
-def test_ai_settings_are_refused_when_the_assistant_is_disabled(tmp_path):
+def test_ai_settings_are_refused_when_the_ai_is_disabled(tmp_path):
     app, _, _ = serve(state_dir=tmp_path, ai_enabled=False)
     with TestClient(app) as client:
         token = client.post("/api/admin/setup", json={"name": "tobi", "password": PASSWORD, "code": CODE}).json()[
@@ -406,7 +451,7 @@ def test_ai_settings_are_refused_when_the_assistant_is_disabled(tmp_path):
 
 
 def test_ai_settings_without_a_model_dir_use_the_scripted_stand_in(tmp_path):
-    """``ListModel`` has no stand-in or model-driven assistant of its own, so turning the AI "off" (``model_dir``
+    """``ListModel`` has no stand-in or model-driven ai of its own, so turning the ai "off" (``model_dir``
     ``None``) is the one AI change this test can make without a real OpenVINO model to load."""
     app, hub, admin = serve(state_dir=tmp_path, ai_enabled=True)
     with TestClient(app) as client:
@@ -417,8 +462,8 @@ def test_ai_settings_without_a_model_dir_use_the_scripted_stand_in(tmp_path):
         response = client.put("/api/admin/settings/ai", headers=headers, json={"model_dir": None})
         assert response.status_code == 200
         assert response.json()["ai"]["model_dir"] is None
-    assert hub.assistant is None  # ListModel has no stand-in: apply() correctly set it to None
-    assert admin.ai.runner is None
+    assert hub.ai_factory is None  # ListModel has no stand-in: apply() correctly set it to None
+    assert admin.ai_runtime.runner is None
 
 
 def answer_create(client, **extra):
@@ -431,3 +476,58 @@ def answer_create(client, **extra):
         with contextlib.suppress(WebSocketDisconnect):
             ws.receive_json()
         return frame["error"]["code"]
+
+
+# SEC-16: the LaTeX programs are run for every formula, so a setting is accepted only when the program says it is one.
+
+
+def _program(folder, name: str, says: str, *, to_stderr: bool = False):
+    """A stand-in program in ``folder`` that prints ``says`` and ends well."""
+    import stat
+
+    script = folder / name
+    redirect = " >&2" if to_stderr else ""
+    script.write_text(f"#!/bin/sh\necho '{says}'{redirect}\n")
+    script.chmod(script.stat().st_mode | stat.S_IXUSR)
+    return str(script)
+
+
+def _admin(client) -> dict:
+    token = client.post("/api/admin/setup", json={"name": "tobi", "password": PASSWORD, "code": CODE}).json()["token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the stand-in programs are shell scripts")
+def test_a_program_that_is_not_xelatex_is_refused_as_xelatex(tmp_path):
+    app, _, _ = serve(state_dir=tmp_path / "state")
+    other = _program(tmp_path, "true-ish", "hello")
+    with TestClient(app) as client:
+        headers = _admin(client)
+        response = client.put("/api/admin/settings/typeset", headers=headers, json={"xelatex": other})
+        assert response.status_code == 400
+        assert "XeTeX" in response.json()["detail"]
+        assert client.get("/api/admin/settings", headers=headers).json()["typeset"]["xelatex"] is None
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the stand-in programs are shell scripts")
+def test_a_program_that_says_it_is_xelatex_and_pdftocairo_is_kept(tmp_path):
+    app, _, _ = serve(state_dir=tmp_path / "state")
+    xelatex = _program(tmp_path, "xelatex", "XeTeX 3.141592653-2.6-0.999996 (TeX Live 2025)")
+    pdftocairo = _program(tmp_path, "pdftocairo", "pdftocairo version 24.02.0", to_stderr=True)
+    with TestClient(app) as client:
+        headers = _admin(client)
+        response = client.put(
+            "/api/admin/settings/typeset", headers=headers, json={"xelatex": xelatex, "pdftocairo": pdftocairo}
+        )
+        assert response.status_code == 200
+        assert response.json()["typeset"] == {"xelatex": xelatex, "pdftocairo": pdftocairo}
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the stand-in programs are shell scripts")
+def test_a_program_that_is_not_pdftocairo_is_refused_as_pdftocairo(tmp_path):
+    app, _, _ = serve(state_dir=tmp_path / "state")
+    other = _program(tmp_path, "echo-ish", "XeTeX 3.14")
+    with TestClient(app) as client:
+        response = client.put("/api/admin/settings/typeset", headers=_admin(client), json={"pdftocairo": other})
+        assert response.status_code == 400
+        assert "pdftocairo" in response.json()["detail"]

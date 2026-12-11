@@ -1,4 +1,4 @@
-"""CI runs what the repository says it can run (PROC-19).
+"""CI runs what the repository says it can run (PROC-19, PROC-50).
 
 At ``cfa2d91`` six of the eighteen browser scripts in ``web/package.json`` (lists, regions, the grid's accessibility,
 describing objects in computes and creates, the macOS shell window) were never run by CI, and the macOS client's own
@@ -19,10 +19,34 @@ def _e2e_scripts() -> list[str]:
     return sorted(name for name in scripts if name == "e2e" or name.startswith("e2e:"))
 
 
-def test_every_browser_script_of_the_web_app_is_run_by_ci():
-    run = set(re.findall(r"npm run (e2e(?::[\w-]+)?)\b", CI))
-    missing = [name for name in _e2e_scripts() if name not in run]
-    assert not missing, f"web/package.json has browser scripts CI never runs: {missing}"
+def test_every_browser_script_of_the_web_app_is_in_the_one_list(run_e2e):
+    """``./run-e2e.sh`` and CI run the same scripts from one list (PROC-50, D1452)."""
+    listed = sorted(script.npm for script in run_e2e.SCRIPTS)
+    assert listed == _e2e_scripts(), (
+        "web/package.json and SCRIPTS in scripts/run_e2e.py name different browser scripts:"
+        f" only in package.json {sorted(set(_e2e_scripts()) - set(listed))},"
+        f" only in SCRIPTS {sorted(set(listed) - set(_e2e_scripts()))}"
+    )
+
+
+def test_ci_runs_the_browser_scripts_through_the_one_list():
+    """A script CI calls by itself would be a second list, and a computer would not run it (objects.cjs, PROC-50)."""
+    assert re.search(r"^\s*run: \./run-e2e\.sh regression\b", CI, re.MULTILINE), (
+        "CI does not run ./run-e2e.sh regression"
+    )
+    by_hand = re.findall(r"npm run (e2e(?::[\w-]+)?)\b", CI)
+    assert not by_hand, f"CI runs these browser scripts outside ./run-e2e.sh: {by_hand}"
+
+
+def test_the_parts_of_the_chromium_job_run_the_whole_list(run_e2e):
+    """PROC-83, PROC-92: the end-to-end job reached its time limit, so it runs in parts side by side. Together they
+    must run everything ``./run-e2e.sh regression`` runs: every block of tests/e2e in one each, every other script in
+    another."""
+    parts = re.findall(r"^\s*which: (.+)$", _job("e2e"), re.MULTILINE)
+    blocks = [part.removeprefix("--only pytest --block ") for part in parts if part.startswith("--only pytest")]
+    assert blocks == [block.name for block in run_e2e.blocks().BLOCKS], "other blocks than blocks.py"
+    assert [part for part in parts if not part.startswith("--only pytest")] == ["--skip pytest"], parts
+    assert "${{ matrix.which }}" in _job("e2e")
 
 
 def test_every_native_client_with_its_own_tests_is_tested_by_ci():
@@ -129,3 +153,48 @@ def test_ci_audits_the_locked_python_dependencies():
     """SEC-08: ``npm audit`` ran in the gate; the Python side was audited by hand once in a while."""
     assert re.search(r"pip-audit .*-r \S+", CI), "ci.yml never runs pip-audit on the locked requirements"
     assert "uv export --frozen" in CI
+
+
+def _job(name: str) -> str:
+    """The text of the job ``name`` of ci.yml, up to the next job."""
+    start = CI.index(f"\n  {name}:\n")
+    following = re.search(r"\n  [a-z0-9-]+:\n", CI[start + 1 :])
+    return CI[start : start + 1 + following.start()] if following else CI[start:]
+
+
+def test_the_libreoffice_job_fails_ci_when_libreoffice_cannot_read_a_file():
+    """PROC-22: it read 31 of 31 files in every round since PROC-11; a failure must now turn CI red."""
+    assert "continue-on-error" not in _job("odf-libreoffice")
+
+
+def test_ci_runs_the_firefox_specs_in_firefox():
+    """PROC-59: Firefox is the owner's main test browser, but CI ran the specs in Chromium only. Every ``@core``
+    scenario and the ``@extended`` ones tagged ``@firefox`` (``tests/e2e/specs/conftest.py``, D2020) run there on every
+    push."""
+    jobs = [name for name in re.findall(r"\n  ([a-z0-9-]+):\n", CI) if "--browser firefox" in _job(name)]
+    assert jobs, "no job of ci.yml runs ./run-e2e.sh with --browser firefox"
+    job = _job(jobs[0])
+    assert "./run-e2e.sh setup --browser firefox" in job
+    assert re.search(r"\./run-e2e\.sh (core|specs) --browser firefox", job)
+    assert "install-deps firefox" in job
+
+
+def test_the_firefox_blocks_run_all_the_firefox_specs(run_e2e):
+    """PROC-84, PROC-92: the Firefox specs passed their 60 minutes, then one of two shards did; they run in the blocks
+    of tests/e2e/blocks.py side by side, and a block no job runs is specs not run."""
+    job = _job("e2e-firefox")
+    blocks = re.findall(r"^\s*block: (\S+)$", job, re.MULTILINE)
+    assert blocks == [block.name for block in run_e2e.blocks().BLOCKS], "other blocks than blocks.py"
+    assert "--block ${{ matrix.block }}" in job
+
+
+def test_a_stopped_end_to_end_job_still_leaves_its_logs():
+    """PROC-92: the cancelled jobs said nothing of where their time went. The test step stops before the job does, and
+    the logs with the timings are uploaded whatever happened."""
+    for name in ("e2e", "e2e-firefox"):
+        job = _job(name)
+        step = int(re.search(r"^\s{8}timeout-minutes: (\d+)$", job, re.MULTILINE)[1])
+        whole = int(re.search(r"^\s{4}timeout-minutes: (\d+)$", job, re.MULTILINE)[1])
+        assert step < whole, f"{name}: the tests' step must stop before the job, so the upload still runs"
+        logs = job.split("path: .claudia/e2e/logs/", 1)[0].rsplit("- uses:", 1)[1]
+        assert "if: always()" in logs, f"{name} uploads its logs only sometimes"

@@ -8,9 +8,9 @@ import pytest
 from claudia_composes import TextModel
 from claudia_core import Document, MemoryStore
 from claudia_creates import SlideModel
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.creates.methods import creates_methods
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
-from claudia_server.creates import creates_methods
 from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")
@@ -25,11 +25,13 @@ def call(doc, name, params=None, account=ANN):
 
 @pytest.fixture
 def deck():
-    """Two slides; on the first a title and a text box, on the second a title and two text boxes."""
+    """Two slides; on the first a title and a text box, on the second a title and two text boxes. Each slide reads its
+    title first and then its boxes in the order of their names: the stack is read front first (D1740), so the one read
+    last is put in first."""
     doc = Document(SlideModel.empty(), store=MemoryStore())
     second = call(doc, "add_slide")["slide"]
     ids = {}
-    for name, slide in (("t1", "s1"), ("a", "s1"), ("t2", second), ("b", second), ("c", second)):
+    for name, slide in (("a", "s1"), ("t1", "s1"), ("c", second), ("b", second), ("t2", second)):
         given = {"slide": slide, "kind": "text", "x": 100, "y": 100, "w": 400, "h": 120, "text": name}
         ids[name] = call(doc, "add_object", given)["object"]
     for title in ("t1", "t2"):
@@ -215,12 +217,23 @@ def test_typing_into_a_table_of_contents_is_refused_and_removing_it_keeps_its_ti
 
 def test_an_agenda_lists_the_slide_titles_with_their_slide_numbers(deck):
     ids = deck.ids
-    agenda = call(deck, "insert_agenda", {"slide": deck.model.slides[0]})["object"]
+    agenda = call(deck, "insert_agenda", {"slide": deck.model.order[0]})["object"]
     assert entries_of(deck, agenda) == [(ids["t1"], None, "t1", "1"), (ids["t2"], None, "t2", "2")]
     call(deck, "number_headings", {"on": True})
     assert [e[1] for e in entries_of(deck, agenda)] == ["1", "2"]
     with pytest.raises(RequestError):
         call(deck, "set_text", {"id": agenda, "text": "typed"})
+
+
+def test_numbered_titles_and_an_agenda_follow_a_moved_slide(deck):
+    """The slide-order scenario "Numbered slide titles and an agenda follow a move" (E10.1, D2221)."""
+    ids = deck.ids
+    agenda = call(deck, "insert_agenda", {"slide": deck.model.order[0]})["object"]
+    call(deck, "number_headings", {"on": True})
+    call(deck, "move_slide", {"slide": deck.model.order[1], "at": 0})
+    assert entries_of(deck, agenda) == [(ids["t2"], "1", "t2", "1"), (ids["t1"], "2", "t1", "2")]
+    call(deck, "undo")
+    assert entries_of(deck, agenda) == [(ids["t1"], "1", "t1", "1"), (ids["t2"], "2", "t2", "2")]
 
 
 # ----------------------------------------------------------------------------- references (step H)
@@ -273,3 +286,18 @@ def test_a_reference_in_a_text_box_to_a_slide_title_shows_its_words_or_its_slide
     call(deck, "set_field", {"paragraph": deck.ids["a"], "index": 0, "show": "page"})
     assert call(deck, "fields")["fields"][deck.ids["a"]] == [{"text": "2", "state": "ok"}]
     assert any(t["id"] == deck.ids["t2"] and t["kind"] == "heading" for t in call(deck, "reference_targets"))
+
+
+# ------------------------------------------------------------------------- the end of the text (UX-104, D1780)
+def test_a_paragraph_is_made_after_a_table_of_contents_that_ends_the_text(paper):
+    last = call(paper, "paragraphs")["paragraphs"][-1]["id"]
+    made = call(paper, "insert_contents", {"paragraph": last})["paragraph"]
+    new = call(paper, "add_paragraph_after", {"paragraph": made})["paragraph"]
+    paragraphs = call(paper, "paragraphs")["paragraphs"]
+    assert [b["id"] for b in paragraphs][-2:] == [made, new]
+    assert paragraphs[-2]["generated"]["kind"] == "toc", "the table of contents is still one"
+    assert "generated" not in paragraphs[-1] and paragraphs[-1]["text"] == "", "the new paragraph is one to write in"
+    call(paper, "replace_text", {"paragraph": new, "start": 0, "end_paragraph": new, "end": 0, "text": "Next"})
+    call(paper, "undo")
+    call(paper, "undo")
+    assert call(paper, "paragraphs")["paragraphs"][-1]["id"] == made, "one step made it, one undo takes it back"

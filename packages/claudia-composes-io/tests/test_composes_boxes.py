@@ -22,12 +22,12 @@ from claudia_composes_io import (
     text_to_docx,
     text_to_odt,
 )
+from claudia_office_io import Loss, LossLog
 from docx import Document
 from docx.oxml.ns import qn
 
 from claudia_composes import DEFAULT_STYLE, Paragraph, ParagraphAnchor, TextModel
 from claudia_core import ObjectBody, Run, VisualObject, paragraph_for, primitive
-from claudia_odf_io import Loss, LossLog
 
 
 def a_text(*texts: str) -> TextModel:

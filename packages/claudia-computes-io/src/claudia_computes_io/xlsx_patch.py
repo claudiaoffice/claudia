@@ -436,14 +436,14 @@ class PackagePatch:
         return pattern.format(n)
 
     def add_relationship(self, source: str, kind: str, target_part: str) -> str:
-        """A new relationship from ``source`` to ``target_part``; returns its id."""
+        """A new relationship from ``source`` to ``target_part``; returns its id. ``kind`` is a type of the standard's
+        (``chart``) or a whole one (Excel's newer charts, ``http://schemas.microsoft.com/…/chartEx``)."""
         name = rels_part(source)
         root = parse_xml(self.parts.get(name) or f'<Relationships xmlns="{_PR}"/>'.encode())
         used = {rel.get("Id") for rel in root}
         rid = next(f"rId{n}" for n in range(1, len(used) + 2) if f"rId{n}" not in used)
-        etree.SubElement(
-            root, f"{{{_PR}}}Relationship", Id=rid, Type=_REL + kind, Target=_relative(source, target_part)
-        )
+        rel_type = kind if kind.startswith("http") else _REL + kind
+        etree.SubElement(root, f"{{{_PR}}}Relationship", Id=rid, Type=rel_type, Target=_relative(source, target_part))
         self.parts[name] = serialized(root)
         return rid
 
@@ -463,6 +463,11 @@ class PackagePatch:
         for rel in [r for r in root if r.get("Type") == _REL + kind]:
             root.remove(rel)
         self.parts[name] = serialized(root)
+
+    def reached(self, part: str) -> bool:
+        """Whether a relationship of the package points at ``part``."""
+        sources = (_source_of(name) for name in self.parts if name.endswith(".rels"))
+        return any(target == part for source in sources for _, _, target in relationships(self.parts, source))
 
     def declare(self, part: str, content_type: str) -> None:
         """``part`` in ``[Content_Types].xml`` with ``content_type``."""
@@ -508,6 +513,12 @@ class PackagePatch:
         if self._types is not None:
             self.parts["[Content_Types].xml"] = serialized(self._types)
         return self.parts
+
+
+def _source_of(rels: str) -> str:
+    """The part whose relationships the part ``rels`` holds (the inverse of :func:`rels_part`)."""
+    folder, name = posixpath.split(rels)
+    return posixpath.join(posixpath.dirname(folder), name.removesuffix(".rels"))
 
 
 def _relative(source: str, target: str) -> str:

@@ -16,11 +16,12 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
+from claudia_office_io import LossLog
 from lxml import etree
 
 from claudia_computes import Aggregation, PivotFilter, SheetId, ValueField, WorkbookModel
 from claudia_computes.values import Value, format_value
-from claudia_odf_io import NS, LossLog, qname
+from claudia_odf_io import NS, qname
 from claudia_odf_io import local_name as local_of
 
 from .ods_names import SheetPlace, address_of, range_of

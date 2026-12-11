@@ -15,7 +15,7 @@ import copy
 
 from lxml import etree
 
-from claudia_core import FIELD_CHAR, RefField, Show, Shown
+from claudia_core import FIELD_CHAR, Field, RefField, Show, Shown
 from claudia_odf_io import NS, read_text
 
 from ._references import ReadReference
@@ -44,10 +44,11 @@ def mark_target(paragraph: etree._Element, name: str) -> None:
     paragraph.insert(0, bookmark)
 
 
-def reference_item(field: RefField, shown: Shown, targets: set[str]) -> etree._Element | str:
-    """What a reference is written as: a ``text:bookmark-ref`` reading as it does now, or its words alone."""
-    if field.target not in targets or field.show not in _FORMATS:
-        return shown.text
+def reference_item(field: Field, shown: Shown, targets: set[str]) -> etree._Element | str:
+    """What a reference is written as: a ``text:bookmark-ref`` reading as it does now, or its words alone; any other
+    field (a citation) its words."""
+    if not isinstance(field, RefField) or field.target not in targets or field.show not in _FORMATS:
+        return shown.text  # a citation is its words until a bibliography is written out (E9.16)
     element = etree.Element(_REFERENCE)
     element.set(_FORMAT, _FORMATS[field.show])
     element.set(_REF_NAME, bookmark_name(field.target))

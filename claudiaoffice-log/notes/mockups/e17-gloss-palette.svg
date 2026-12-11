@@ -1,0 +1,91 @@
+<svg viewBox="0 0 1464 760" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="1464" height="760" rx="0" fill="#f3f1ea" stroke="none"/>
+<text x="40" y="44" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">claudia — gloss colours, light and dark (proposal)</text>
+<text x="40" y="66" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">Prototype for review (E17). New roles: gloss-spelling, gloss-prose, readability tint from easy to hard. The tint is a continuous mix by degree: no tint in the middle, lighter than in the first mock.</text>
+<rect x="40" y="90" width="680" height="640" rx="14" fill="#f7f3ec" stroke="#d8d2e6"/>
+<text x="62" y="122" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">Light</text>
+<rect x="62" y="136" width="636" height="330" rx="10" fill="#ffffff" stroke="#e3dfee"/>
+<rect x="108" y="159" width="560" height="24" rx="4" fill="#e8f0fa" stroke="none"/>
+<text x="74" y="175" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="400" fill="#6e6880" text-anchor="start">○○○</text>
+<text x="114" y="176" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#1f1a33" text-anchor="start">Wir messen die Verständlichkeit.</text>
+<rect x="108" y="189" width="560" height="24" rx="4" fill="#f6f9fd" stroke="none"/>
+<text x="74" y="205" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="400" fill="#6e6880" text-anchor="start">○○○</text>
+<text x="114" y="206" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#1f1a33" text-anchor="start">Dazu zählen wir Sätze und Wörter.</text>
+<rect x="108" y="219" width="560" height="24" rx="4" fill="#ffffff" stroke="none"/>
+<text x="74" y="235" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="400" fill="#6e6880" text-anchor="start">●○○</text>
+<text x="114" y="236" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#1f1a33" text-anchor="start">Jeder Absatz wird für sich gezählt.</text>
+<rect x="108" y="249" width="560" height="24" rx="4" fill="#fcf2f0" stroke="none"/>
+<text x="74" y="265" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="400" fill="#6e6880" text-anchor="start">●●○</text>
+<text x="114" y="266" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#1f1a33" text-anchor="start">Die Zählung, die wir je Absatz vornehmen, folgt Kercher.</text>
+<rect x="108" y="279" width="560" height="24" rx="4" fill="#fae6e2" stroke="none"/>
+<text x="74" y="295" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="400" fill="#6e6880" text-anchor="start">●●●</text>
+<text x="114" y="296" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#1f1a33" text-anchor="start">Die Berechnung, die wir, nachdem die Texte, die aus vielen</text>
+<rect x="108" y="309" width="560" height="24" rx="4" fill="#fae6e2" stroke="none"/>
+<text x="74" y="325" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="400" fill="#6e6880" text-anchor="start">●●●</text>
+<text x="114" y="326" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#1f1a33" text-anchor="start">Quellen stammen, bereinigt wurden, durchführten, folgt ihm.</text>
+<text x="114" y="366" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#1f1a33" text-anchor="start">Meine neue Adress ist in Hamburg. Sie wurde von mir geändert.</text>
+<path d="M192 370 Q193.5 367.8 195 370 Q196.5 372.2 198 370 Q199.5 367.8 201 370 Q202.5 372.2 204 370 Q205.5 367.8 207 370 Q208.5 372.2 210 370 Q211.5 367.8 213 370 Q214.5 372.2 216 370 Q217.5 367.8 219 370 Q220.5 372.2 222 370 Q223.5 367.8 225 370 Q226.5 372.2 228 370 Q229.5 367.8 231 370 Q232.5 372.2 234 370 Q235.5 367.8 237 370 Q238.5 372.2 240 370" fill="none" stroke="#c01c28" stroke-width="1.3"/>
+<line x1="377" y1="370" x2="534" y2="370" stroke="#9a6700" stroke-width="1.4" stroke-dasharray="2 2"/>
+<text x="72" y="366" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#c01c28" text-anchor="start">▍</text>
+<text x="114" y="406" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">spelling: wavy underline + margin tick   ·   prose: dotted underline   ·   readability: tint + ●○○</text>
+<rect x="62" y="492" width="150" height="54" rx="8" fill="#c01c28" stroke="#e3dfee"/>
+<text x="62" y="566" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">gloss-spelling</text>
+<text x="62" y="582" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">#c01c28</text>
+<rect x="222" y="492" width="150" height="54" rx="8" fill="#9a6700" stroke="#e3dfee"/>
+<text x="222" y="566" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">gloss-prose</text>
+<text x="222" y="582" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">#9a6700</text>
+<rect x="382" y="492" width="150" height="54" rx="8" fill="#e8f0fa" stroke="#e3dfee"/>
+<text x="382" y="566" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">readability, easy end</text>
+<text x="382" y="582" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">#e8f0fa</text>
+<rect x="542" y="492" width="150" height="54" rx="8" fill="#fae6e2" stroke="#e3dfee"/>
+<text x="542" y="566" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">readability, hard end</text>
+<text x="542" y="582" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">#fae6e2</text>
+<text x="62" y="620" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">✓ spelling on surface 6.1 : 1</text>
+<text x="62" y="639" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">✓ prose on surface 4.9 : 1</text>
+<text x="62" y="658" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">✓ text on easy tint 14.6 : 1</text>
+<text x="62" y="677" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">✓ text on hard tint 13.9 : 1</text>
+<text x="62" y="696" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">✓ prose on hard tint 4.1 : 1 (≥ 3 needed for marks)</text>
+<rect x="744" y="90" width="680" height="640" rx="14" fill="#15111f" stroke="#d8d2e6"/>
+<text x="766" y="122" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#f7f3ec" text-anchor="start">Dark</text>
+<rect x="766" y="136" width="636" height="330" rx="10" fill="#241f3a" stroke="#352e52"/>
+<rect x="812" y="159" width="560" height="24" rx="4" fill="#26324d" stroke="none"/>
+<text x="778" y="175" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="400" fill="#a79fc4" text-anchor="start">○○○</text>
+<text x="818" y="176" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#f7f3ec" text-anchor="start">Wir messen die Verständlichkeit.</text>
+<rect x="812" y="189" width="560" height="24" rx="4" fill="#252742" stroke="none"/>
+<text x="778" y="205" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="400" fill="#a79fc4" text-anchor="start">○○○</text>
+<text x="818" y="206" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#f7f3ec" text-anchor="start">Dazu zählen wir Sätze und Wörter.</text>
+<rect x="812" y="219" width="560" height="24" rx="4" fill="#241f3a" stroke="none"/>
+<text x="778" y="235" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="400" fill="#a79fc4" text-anchor="start">●○○</text>
+<text x="818" y="236" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#f7f3ec" text-anchor="start">Jeder Absatz wird für sich gezählt.</text>
+<rect x="812" y="249" width="560" height="24" rx="4" fill="#32223a" stroke="none"/>
+<text x="778" y="265" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="400" fill="#a79fc4" text-anchor="start">●●○</text>
+<text x="818" y="266" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#f7f3ec" text-anchor="start">Die Zählung, die wir je Absatz vornehmen, folgt Kercher.</text>
+<rect x="812" y="279" width="560" height="24" rx="4" fill="#40263a" stroke="none"/>
+<text x="778" y="295" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="400" fill="#a79fc4" text-anchor="start">●●●</text>
+<text x="818" y="296" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#f7f3ec" text-anchor="start">Die Berechnung, die wir, nachdem die Texte, die aus vielen</text>
+<rect x="812" y="309" width="560" height="24" rx="4" fill="#40263a" stroke="none"/>
+<text x="778" y="325" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="400" fill="#a79fc4" text-anchor="start">●●●</text>
+<text x="818" y="326" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#f7f3ec" text-anchor="start">Quellen stammen, bereinigt wurden, durchführten, folgt ihm.</text>
+<text x="818" y="366" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#f7f3ec" text-anchor="start">Meine neue Adress ist in Hamburg. Sie wurde von mir geändert.</text>
+<path d="M896 370 Q897.5 367.8 899 370 Q900.5 372.2 902 370 Q903.5 367.8 905 370 Q906.5 372.2 908 370 Q909.5 367.8 911 370 Q912.5 372.2 914 370 Q915.5 367.8 917 370 Q918.5 372.2 920 370 Q921.5 367.8 923 370 Q924.5 372.2 926 370 Q927.5 367.8 929 370 Q930.5 372.2 932 370 Q933.5 367.8 935 370 Q936.5 372.2 938 370 Q939.5 367.8 941 370 Q942.5 372.2 944 370" fill="none" stroke="#ff7b72" stroke-width="1.3"/>
+<line x1="1081" y1="370" x2="1238" y2="370" stroke="#e3b341" stroke-width="1.4" stroke-dasharray="2 2"/>
+<text x="776" y="366" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#ff7b72" text-anchor="start">▍</text>
+<text x="818" y="406" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#a79fc4" text-anchor="start">spelling: wavy underline + margin tick   ·   prose: dotted underline   ·   readability: tint + ●○○</text>
+<rect x="766" y="492" width="150" height="54" rx="8" fill="#ff7b72" stroke="#352e52"/>
+<text x="766" y="566" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#f7f3ec" text-anchor="start">gloss-spelling</text>
+<text x="766" y="582" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="400" fill="#a79fc4" text-anchor="start">#ff7b72</text>
+<rect x="926" y="492" width="150" height="54" rx="8" fill="#e3b341" stroke="#352e52"/>
+<text x="926" y="566" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#f7f3ec" text-anchor="start">gloss-prose</text>
+<text x="926" y="582" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="400" fill="#a79fc4" text-anchor="start">#e3b341</text>
+<rect x="1086" y="492" width="150" height="54" rx="8" fill="#26324d" stroke="#352e52"/>
+<text x="1086" y="566" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#f7f3ec" text-anchor="start">readability, easy end</text>
+<text x="1086" y="582" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="400" fill="#a79fc4" text-anchor="start">#26324d</text>
+<rect x="1246" y="492" width="150" height="54" rx="8" fill="#40263a" stroke="#352e52"/>
+<text x="1246" y="566" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#f7f3ec" text-anchor="start">readability, hard end</text>
+<text x="1246" y="582" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="400" fill="#a79fc4" text-anchor="start">#40263a</text>
+<text x="766" y="620" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#f7f3ec" text-anchor="start">✓ spelling on surface 6.3 : 1</text>
+<text x="766" y="639" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#f7f3ec" text-anchor="start">✓ prose on surface 8.1 : 1</text>
+<text x="766" y="658" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#f7f3ec" text-anchor="start">✓ text on easy tint 11.5 : 1</text>
+<text x="766" y="677" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#f7f3ec" text-anchor="start">✓ text on hard tint 12.2 : 1</text>
+<text x="766" y="696" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#f7f3ec" text-anchor="start">✓ spelling on easy tint 5.1 : 1</text>
+</svg>

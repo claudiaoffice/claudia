@@ -24,9 +24,40 @@ BUILT = re.compile(r"\bbuilt\b", re.IGNORECASE)
 PATH = re.compile(r"`((?:web|packages|clients|scripts|docs)/[a-zA-Z0-9_.\-/]+)`")
 # directories that a fresh, unbuilt checkout never has: naming one of these is not a claim the tree must satisfy
 NOT_EXPECTED_IN_A_CHECKOUT = {"node_modules", ".venv", ".nuxt", ".output", "dist", "_build", "__pycache__"}
-# folders a decision moved: a note written before the move keeps the old name, and the claim holds if the file is at
-# the new place (D660: the macOS and Windows clients became one package)
-MOVED = {"clients/macos": "clients/neutralino", "clients/windows": "clients/neutralino"}
+# folders and files a decision moved: a note written before the move keeps the old name, and the claim holds if the
+# file is at the new place (D660: the macOS and Windows clients became one package; E11.9 #884: the sheet workspace's
+# component was renamed)
+MOVED = {
+    "clients/macos": "clients/neutralino",
+    "clients/windows": "clients/neutralino",
+    "web/app/components/Workspace.vue": "web/app/components/SheetWorkspace.vue",
+}
+
+# CODE-29: the apps' modules of the server went into claudia_server/apps/<app>/ (CODE-21 then split computes' methods
+# into a module per feature; its table is assembled in apps/computes/methods.py)
+SERVER = "packages/claudia-server/src/claudia_server/"
+SERVER_MOVED = {
+    "apps": "apps/registry",
+    "computes": "apps/computes/methods",
+    "computes_search": "apps/computes/search",
+    "workbook_lens": "apps/computes/lens",
+    "standin": "apps/computes/standin",
+    "composes": "apps/composes/methods",
+    "composes_annotations": "apps/composes/annotations",
+    "composes_contents": "apps/composes/contents",
+    "composes_sections": "apps/composes/sections",
+    "composes_words": "apps/composes/words",
+    "composes_search": "apps/composes/search",
+    "glasses_methods": "apps/composes/glasses",
+    "document_lens": "apps/composes/lens",
+    "standin_text": "apps/composes/standin",
+    "creates": "apps/creates/methods",
+    "creates_search": "apps/creates/search",
+    "slide_lens": "apps/creates/lens",
+    "layout_methods": "apps/creates/layouts",
+    "template_methods": "apps/creates/templates",
+}
+MOVED.update({f"{SERVER}{old}.py": f"{SERVER}{new}.py" for old, new in SERVER_MOVED.items()})
 
 
 def _build_outputs() -> set[str]:
@@ -40,10 +71,20 @@ def _made_by_a_build(cited: str, outputs: set[str]) -> bool:
     return any(cited == out or cited.startswith(out + "/") for out in outputs)
 
 
+#: The web app's components went into folders by app and purpose (CODE-39): a note written before names a component
+#: at the top of this folder, and the claim holds if a component of that file name is in one of its folders.
+COMPONENTS = "web/app/components"
+
+
 def _where_it_is_now(cited: str) -> str:
     for old, new in MOVED.items():
         if cited == old or cited.startswith(old + "/"):
-            return new + cited[len(old) :]
+            cited = new + cited[len(old) :]
+    folder, _, name = cited.rpartition("/")
+    if folder == COMPONENTS and name.endswith(".vue") and not (ROOT / cited).exists():
+        found = sorted((ROOT / COMPONENTS).rglob(name))
+        if found:
+            return found[0].relative_to(ROOT).as_posix()
     return cited
 
 
@@ -86,3 +127,11 @@ def test_a_note_from_before_a_move_names_the_old_folder():
     assert _where_it_is_now("clients/windows") == "clients/neutralino"
     assert _where_it_is_now("clients/macosx/a.ts") == "clients/macosx/a.ts"
     assert _where_it_is_now("web/app/lib/pointing.ts") == "web/app/lib/pointing.ts"
+
+
+def test_a_note_from_before_the_component_folders_names_the_component_at_the_top():
+    """Notes written before CODE-39 say `web/app/components/SheetGrid.vue`; it is in `sheet/` now. A component that is
+    in no folder is still missing, and a renamed one is followed into its folder."""
+    assert _where_it_is_now("web/app/components/SheetGrid.vue") == "web/app/components/sheet/SheetGrid.vue"
+    assert _where_it_is_now("web/app/components/Workspace.vue") == "web/app/components/sheet/SheetWorkspace.vue"
+    assert _where_it_is_now("web/app/components/NoSuchThing.vue") == "web/app/components/NoSuchThing.vue"

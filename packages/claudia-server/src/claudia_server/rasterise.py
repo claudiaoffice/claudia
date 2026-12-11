@@ -13,9 +13,11 @@ from __future__ import annotations
 import shutil
 import subprocess
 import tempfile
-from collections.abc import Callable
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
-from claudia_creates_io import Rasterise
+if TYPE_CHECKING:
+    from claudia_creates_io import Rasterise
 
 PROGRAM = "rsvg-convert"
 DENSITY = 2  # pixels per unit of the frame: twice as many as the frame shows, so that it stays sharp when printed
@@ -28,21 +30,28 @@ class RasteriseError(RuntimeError):
 
 
 def svg_rasteriser(program: str | None = None) -> Rasterise | None:
-    """A function that draws an SVG as a PNG with ``program`` (default ``rsvg-convert`` on the PATH), or ``None`` if it
-    is not there."""
+    """What draws an SVG as a PNG with ``program`` (default ``rsvg-convert`` on the PATH), or ``None`` if it is not
+    there."""
     found = shutil.which(program or PROGRAM)
     if found is None:
         return None
-    return _drawing_with(found)
+    return SvgRasteriser(found)
 
 
-def _drawing_with(program: str) -> Callable[[bytes, int, int], bytes]:
-    def draw(svg: bytes, width: int, height: int) -> bytes:
+@dataclass(frozen=True)
+class SvgRasteriser:
+    """Draws an SVG as a PNG with ``program``: a plain value, so an export made in a worker process takes it along
+    (E3.17, D1822)."""
+
+    program: str
+
+    def __call__(self, svg: bytes, width: int, height: int) -> bytes:
+        """``svg`` as a PNG ``width`` (in the units of the drawing) wide, at most ``MAX_PIXELS``."""
         pixels = max(1, min(MAX_PIXELS, round(width * DENSITY)))
         try:
             with tempfile.TemporaryDirectory() as folder:
                 done = subprocess.run(  # noqa: S603 - a program the administrator chose, no shell, arguments fixed
-                    [program, "--format", "png", "--width", str(pixels), "--keep-aspect-ratio"],
+                    [self.program, "--format", "png", "--width", str(pixels), "--keep-aspect-ratio"],
                     input=svg,
                     capture_output=True,
                     timeout=TIMEOUT_SECONDS,
@@ -56,5 +65,3 @@ def _drawing_with(program: str) -> Callable[[bytes, int, int], bytes]:
             said = " ".join(done.stderr.decode("utf-8", errors="replace").split())[:200]
             raise RasteriseError(f"the picture could not be drawn: {said or 'no picture came out'}")
         return done.stdout
-
-    return draw

@@ -1,12 +1,13 @@
 [project]
 name = "claudia-ai"
 dynamic = ["version"]
-description = "claudia-ai: the language model behind the AI user (OpenVINO), the prompt and the reading of its answers (E7.1)"
+description = "claudia-ai: the language model behind the ai (OpenVINO), the prompt and the reading of its answers (E7.1)"
 requires-python = ">=3.14"
 dependencies = []
 
 [project.optional-dependencies]
 openvino = ["openvino-genai>=2025.2"]
+server = ["fastapi>=0.115", "uvicorn>=0.30"]
 
 [build-system]
 requires = ["hatchling"]

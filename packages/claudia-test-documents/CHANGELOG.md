@@ -3,6 +3,12 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+
+## [Unreleased]
+
+### Added
+- `claudia_test_documents.libreoffice.round_trip`: the one way the tests open a file in LibreOffice (E10.32).
+
 ## [0.3.0] - 2026-11-18
 
 ### Added

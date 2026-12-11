@@ -8,10 +8,10 @@ from test_server_creates import add_image, add_shape, add_text, call
 from claudia_computes import AddSheet, WorkbookModel
 from claudia_core import Document, MemoryStore, RenameThing
 from claudia_creates import SlideModel
+from claudia_server.apps.computes.methods import computes_methods
 from claudia_server.auth import Account
-from claudia_server.computes import computes_methods
 from claudia_server.i18n import translate
-from claudia_server.protocol import Context, Limits, RequestError
+from claudia_server.protocol import Context, Limits, RequestError, answered
 
 BEN = Account("ben", "editor")
 VERA = Account("vera", "viewer")
@@ -83,7 +83,7 @@ def test_a_removed_things_default_name_comes_free_again(deck):
 
 def test_default_names_are_said_in_the_language_of_the_one_who_made_the_thing(deck):
     ctx = Context(deck, Account("ann", "owner"), Limits(), users=lambda: ["ann"], lock_seconds=30.0, locale="de")
-    from claudia_server.creates import creates_methods
+    from claudia_server.apps.creates.methods import creates_methods
 
     made = creates_methods.dispatch(
         ctx, "add_object", {"slide": "s1", "kind": "text", "x": 1, "y": 1, "w": 400, "h": 100}
@@ -100,6 +100,16 @@ def test_anyone_who_may_edit_renames_a_thing_and_the_old_name_is_free_again(deck
     other = add_text(deck, y=300)
     call(deck, "rename_thing", {"id": other, "name": "Text box 1"})
     assert name_of(deck, other) == "Text box 1"
+
+
+def test_the_history_says_from_which_name_to_which_and_the_undo_says_it_back(deck):
+    box = add_text(deck)
+    call(deck, "rename_thing", {"id": box, "name": "Logo"})
+    assert deck.history_for("ann").undo_label == "Rename"
+    assert list(deck.log)[-1].command.summary == "Rename Text box 1 → Logo"
+    deck.undo("ann")
+    assert name_of(deck, box) == "Text box 1"
+    assert deck.history_for("ann").redo_label == "Rename"
 
 
 def test_a_slide_is_renamed_like_an_object(deck):
@@ -121,8 +131,23 @@ def test_a_clash_is_refused_with_the_name_of_the_one_who_has_it(deck):
     with pytest.raises(RequestError) as caught:
         call(deck, "rename_thing", {"id": two, "name": "TEXT BOX 1"})
     assert caught.value.code == "command_error"
-    assert "There is already a text called “Text box 1”" in str(caught.value.message)
+    assert "There is already a text box called “Text box 1”" in str(caught.value.message)
     assert name_of(deck, one) == "Text box 1"
+
+
+def test_a_clash_is_said_in_the_language_of_the_one_who_asked(book):
+    """A refusal of the model reaches a German person in German (CODE-78, D1510)."""
+    on_book(book, "add_sheet", {"name": "Costs"})
+    with pytest.raises(RequestError) as caught:
+        on_book(book, "rename_thing", {"id": "s1", "name": "costs"}, locale="de")
+    assert caught.value.to_dict("de")["message"] == "Es gibt schon ein Tabellenblatt namens „Costs“"
+    assert caught.value.to_dict("en")["message"] == "There is already a sheet called “Costs”"
+
+
+def test_a_name_without_text_is_refused_in_german_too(book):
+    with pytest.raises(RequestError) as caught:
+        on_book(book, "rename_thing", {"id": "s1", "name": "   "}, locale="de")
+    assert caught.value.to_dict("de")["message"] == "Ein Name braucht etwas Text"
 
 
 @pytest.mark.parametrize("bad", ["", "   ", "x" * 61])
@@ -202,7 +227,7 @@ def test_a_sheet_cannot_take_the_name_of_a_named_range(book):
     on_book(book, "define_name", {"definition": {"name": "Revenue", "range": area}})
     with pytest.raises(RequestError) as caught:
         on_book(book, "rename_thing", {"id": "s1", "name": "revenue"})
-    assert "There is already a range called “Revenue”" in str(caught.value.message)
+    assert "There is already a named range called “Revenue”" in str(caught.value.message)
 
 
 def test_a_new_sheet_may_not_take_the_name_of_a_picture(book):
@@ -210,7 +235,7 @@ def test_a_new_sheet_may_not_take_the_name_of_a_picture(book):
     on_book(book, "rename_thing", {"id": picture, "name": "Logo"})
     with pytest.raises(RequestError) as caught:
         on_book(book, "add_sheet", {"name": "logo"})
-    assert "There is already an image called “Logo”" in str(caught.value.message)
+    assert "There is already a picture called “Logo”" in str(caught.value.message)
 
 
 def _image_params() -> dict:
@@ -240,10 +265,10 @@ def text():
 
 
 def on_text(doc, name, params=None, account=ANN, locale="en"):
-    from claudia_server.composes import composes_methods
+    from claudia_server.apps.composes.methods import composes_methods
 
     ctx = Context(doc, account, Limits(), users=lambda: ["ann", "ben"], lock_seconds=30.0, locale=locale)
-    return composes_methods.dispatch(ctx, name, params)
+    return answered(composes_methods.dispatch(ctx, name, params))
 
 
 def test_a_heading_is_called_by_its_words_and_pointing_at_it_writes_nothing(text):
@@ -419,6 +444,22 @@ def test_a_picture_needs_words_or_the_tick(deck):
     picture = add_image(deck)
     with pytest.raises(RequestError):
         call(deck, "name_and_describe", {"id": picture, "name": "Logo", "description": "", "decorative": False})
+
+
+def test_a_table_is_named_and_described_and_one_undo_takes_both_back(text):
+    """UX-85: a table is an object that is read, not looked at: it has words for a screen reader and no tick."""
+    table = on_text(text, "add_table", {"paragraph": "b2", "offset": 0, "cells": [["Crop", "Kilos"], ["Beans", "4"]]})[
+        "object"
+    ]
+    answer = on_text(text, "name_and_describe", {"id": table, "name": "Harvest", "description": "Kilos per crop"})
+    assert answer["description"] == "Kilos per crop"
+    assert text.model.thing_description(table) == "Kilos per crop" and name_of(text, table) == "Harvest"
+    details = on_text(text, "thing_details", {"id": table})
+    assert (details["description"], details["drawn"], details["decorative"]) == ("Kilos per crop", False, False)
+    text.undo("ann")
+    assert text.model.thing_description(table) == "" and name_of(text, table) != "Harvest"
+    with pytest.raises(RequestError, match="decorat"):
+        on_text(text, "name_and_describe", {"id": table, "name": "Harvest", "description": "", "decorative": True})
 
 
 def test_the_tick_is_refused_for_something_that_is_not_drawn(text):

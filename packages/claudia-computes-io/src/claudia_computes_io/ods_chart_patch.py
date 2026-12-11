@@ -2,7 +2,8 @@
 
 What the person did to the charts since the file was read is put into the file's own XML: a chart that was added is a
 new frame (in the ``table:shapes`` of its sheet) with a new part, one that was removed is taken out with its part, one
-that was moved or made another size has its frame changed, and one whose definition changed -- or whose numbers did,
+that was moved or made another size has its frame changed (written upright, as the model holds it: a turn the file gave
+it is lost and said, D1723), and one whose definition changed -- or whose numbers did,
 for a chart that carries a copy of them -- has its part drawn again. A chart the model does not hold, and every chart
 that was not touched, stays byte for byte as it was. A chart somebody else's program drew that is drawn again is drawn
 the way this program draws a bar chart, and says so (``chart``, ``look``); a chart this program wrote is not changed by
@@ -13,17 +14,18 @@ from __future__ import annotations
 
 import copy
 import re
-from collections.abc import Callable, Mapping, Sequence
-from dataclasses import replace
+from collections.abc import Callable, Iterable, Mapping, Sequence
 
 from lxml import etree
 
 from claudia_computes import ChartSpec, SheetId, VisualObject, WorkbookModel
-from claudia_odf_io import NS, XmlPart, local_name, qname, update_manifest, xml_safe
+from claudia_core import frame_changed
+from claudia_odf_io import CM_PER_PIXEL, NS, XmlPart, local_name, qname, turned_in_place, update_manifest, xml_safe
 
-from .chart_plan import offset_of
+from ._charts import chart_change, definition_of
+from ._placed import placed_on_its_sheet
 from .ods_chart_files import FileChart
-from .ods_charts import Parts, a_chart, chart_document, new_shapes, tab_sheet
+from .ods_charts import Parts, a_chart, chart_document, chart_styles, new_shapes, place_of
 from .ods_layout import text_of
 
 #: What a table of a file holds that comes after its drawings.
@@ -40,19 +42,87 @@ _AFTER_SHAPES = (
 _FOLDER = re.compile(r"Object (\d+)/")
 
 
-def _definition(model: WorkbookModel, obj: VisualObject) -> ChartSpec:
-    assert obj.body.diagram is not None  # (the caller picks diagram objects)
-    spec = model.diagrams[obj.body.diagram]
-    assert isinstance(spec, ChartSpec)
-    return spec
+class SheetShapes:
+    """Where the frames a patch puts on the sheets of a kept file go: the ``table:shapes`` of a sheet of the file, one
+    made for a sheet that has none, or the table of a sheet the patch adds (charts and pictures share them)."""
+
+    def __init__(
+        self,
+        part: XmlPart,
+        tables: Mapping[SheetId, etree._Element],
+        new_tables: Mapping[SheetId, etree._Element],
+    ) -> None:
+        self.part, self.tables, self.new_tables = part, tables, new_tables
+        self.made: dict[SheetId, etree._Element] = {}  # the ``table:shapes`` made for sheets that had none
+
+    def holds(self, frame: etree._Element, sheet: SheetId) -> bool:
+        """Whether ``frame`` is among the drawings of ``sheet`` in the file (and not, say, in one of its cells)."""
+        shapes = frame.getparent()
+        table = self.tables.get(sheet)
+        return shapes is not None and local_name(shapes.tag) == "shapes" and table is not None and shapes in table
+
+    def put(self, sheet: SheetId, frame: etree._Element) -> None:
+        """Put ``frame`` among the drawings of ``sheet``, which may be a sheet this run adds."""
+        new = self.new_tables.get(sheet)
+        if new is not None:
+            shapes = new.find("table:shapes", NS)
+            if shapes is None:
+                shapes = new_shapes()
+                new.insert(0, shapes)
+            shapes.append(frame)
+            return
+        table = self.tables[sheet]
+        shapes = table.find("table:shapes", NS)
+        if shapes is not None:
+            self.part.insert_into(shapes, frame)
+        elif sheet in self.made:
+            self.made[sheet].append(frame)
+        else:
+            made = self.made[sheet] = new_shapes()
+            made.append(frame)
+            first = next(
+                (child for child in table if isinstance(child.tag, str) and local_name(child.tag) in _AFTER_SHAPES),
+                None,
+            )
+            if first is None:
+                self.part.insert_into(table, made)
+            else:
+                self.part.insert_before(first, made)
+
+    def move(
+        self, frame: etree._Element, sheet: SheetId, attributes: Mapping[str, str], remove: Iterable[str] = ()
+    ) -> etree._Element:
+        """``frame`` among the drawings of ``sheet`` with ``attributes`` (where it is: :func:`.ods_charts.place_of`)
+        and without those named in ``remove``, and returned: a frame in a cell of the file is taken out of it and a
+        copy is put there, at the corner of the cell. A place it no longer has (``svg:x`` and ``svg:y``, or
+        ``draw:transform``) is taken off."""
+        gone = [*(key for key in ("svg:x", "svg:y", "draw:transform") if key not in attributes), *remove]
+        if self.holds(frame, sheet):
+            self.part.set_attributes(frame, attributes, remove=gone)
+            return frame
+        moved = copy.deepcopy(frame)
+        for key, value in attributes.items():
+            moved.set(qname(key), value)
+        for key in gone:
+            if qname(key) in moved.attrib:
+                del moved.attrib[qname(key)]
+        self.part.remove(frame)
+        self.put(sheet, moved)
+        return moved
 
 
-def _without_id(spec: ChartSpec) -> ChartSpec:
-    return replace(spec, id="")
-
-
-def _size(obj: VisualObject) -> tuple[int, int]:
-    return obj.body.w, obj.body.h
+def describe(part: XmlPart, frame: etree._Element, text: str) -> None:
+    """What a frame of the file (in ``part``) says to someone who cannot see it: ``svg:desc``. A description that came
+    from the title of the frame is taken from there."""
+    desc, title = frame.find("svg:desc", NS), frame.find("svg:title", NS)
+    if desc is None and title is not None:
+        part.remove(title)
+    if desc is not None and text:
+        part.replace(desc, part.make("svg:desc", text=xml_safe(text)))
+    elif desc is not None:
+        part.remove(desc)
+    elif text:
+        part.insert_into(frame, part.make("svg:desc", text=xml_safe(text)))
 
 
 class ChartPatch:
@@ -65,20 +135,18 @@ class ChartPatch:
         baseline: WorkbookModel,
         current: WorkbookModel,
         charts: Sequence[FileChart],
-        tables: Mapping[SheetId, etree._Element],
-        new_tables: Mapping[SheetId, etree._Element],
+        shapes: SheetShapes,
         lose: Callable[[str, str], None],
     ) -> None:
         self.part, self.parts, self.baseline, self.current = part, parts, baseline, current
-        self.charts, self.tables, self.new_tables, self.lose = charts, tables, new_tables, lose
+        self.charts, self.shapes, self.lose = charts, shapes, lose
+        self.tables = shapes.tables
         self.by_object = {chart.object_id: chart for chart in charts if chart.held is not None}
         self.listed: dict[str, str] = {}  # the parts to list in the manifest
         self.unlisted: list[str] = []  # the folders to take off it
-        self.shapes: dict[SheetId, etree._Element] = {}  # the ``table:shapes`` made for sheets that had none
         names = [int(found.group(1)) for name in parts if (found := _FOLDER.match(name))]
         self.number = max(names, default=0) + 1
         self.changed = False
-        self.tab_tables: list[etree._Element] = []
 
     # -- the run -----------------------------------------------------------------------------------------------
     def run(self) -> bool:
@@ -87,8 +155,8 @@ class ChartPatch:
         for chart in self.charts:
             if chart.sheet in gone:  # (the sheet is taken out of the file with its frames)
                 self._forget(chart)
-        old = {obj.id: obj for obj in self.baseline.objects.values() if obj.body.diagram is not None}
-        new = {obj.id: obj for obj in self.current.objects.values() if obj.body.diagram is not None}
+        old = {obj.id: obj for obj in self.baseline.objects.values() if obj.body.chart is not None}
+        new = {obj.id: obj for obj in self.current.objects.values() if obj.body.chart is not None}
         for object_id, was in old.items():
             file = self.by_object[object_id]
             if file.sheet in gone:
@@ -101,7 +169,6 @@ class ChartPatch:
         for object_id, now in new.items():
             if object_id not in old:
                 self._add(now)
-        self._add_tabs()
         if self.changed:
             update_manifest(self.parts, add=self.listed, remove=tuple(self.unlisted))
         return self.changed
@@ -122,60 +189,23 @@ class ChartPatch:
             self.listed[name] = media
         self.changed = True
 
-    # -- where a frame goes ------------------------------------------------------------------------------------
-    def _put(self, sheet: SheetId, frame: etree._Element) -> None:
-        """Put ``frame`` among the drawings of ``sheet``, which may be a sheet this run adds."""
-        new = self.new_tables.get(sheet)
-        if new is not None:
-            shapes = new.find("table:shapes", NS)
-            if shapes is None:
-                shapes = new_shapes()
-                new.insert(0, shapes)
-            shapes.append(frame)
-            return
-        table = self.tables[sheet]
-        shapes = table.find("table:shapes", NS)
-        if shapes is not None:
-            self.part.insert_into(shapes, frame)
-        elif sheet in self.shapes:
-            self.shapes[sheet].append(frame)
-        else:
-            made = self.shapes[sheet] = new_shapes()
-            made.append(frame)
-            first = next(
-                (child for child in table if isinstance(child.tag, str) and local_name(child.tag) in _AFTER_SHAPES),
-                None,
-            )
-            if first is None:
-                self.part.insert_into(table, made)
-            else:
-                self.part.insert_before(first, made)
-
-    def _corner(self, sheet: SheetId, row: int, col: int) -> tuple[float, float]:
-        found = self.current.sheets[sheet]
-        return offset_of(found.col_widths, found.row_heights, row, col)
-
     # -- changes -----------------------------------------------------------------------------------------------
     def _remove(self, file: FileChart) -> None:
         self.part.remove(file.frame)
         self._forget(file)
 
     def _change(self, file: FileChart, was: VisualObject, now: VisualObject) -> None:
-        spec_was, spec_now = _definition(self.baseline, was), _definition(self.current, now)
-        redefined = _without_id(spec_was) != _without_id(spec_now)
-        needs_redraw = (
-            redefined
-            or _size(was) != _size(now)
-            or self.baseline.chart_figure(spec_was.id) != self.current.chart_figure(spec_now.id)
-        )
-        if needs_redraw and not self._redraw(file, (spec_was, was), (spec_now, now), drawn_differently=redefined):
+        change = chart_change(self.baseline, self.current, was, now)
+        before, after = (change.before, was), (change.after, now)
+        if change.redraw and not self._redraw(file, before, after, drawn_differently=change.redefined):
             return
-        size = {"svg:width": text_of(now.body.w), "svg:height": text_of(now.body.h)}
-        if was.anchor != now.anchor:
-            self._relocate(file, now, size)
-        elif _size(was) != _size(now):
-            self.part.set_attributes(file.frame, size)
-            self.changed = True
+        framed = frame_changed(was, now)
+        if framed.moved:
+            self._relocate(file, now, place_of(placed_on_its_sheet(self.current, now)))
+        elif framed.resized:
+            self._resize(file, now)
+        if (framed.moved or framed.resized) and file.turn:
+            self.lose("turn", "")  # (written upright, as the model holds it: D1723)
         if was.body.description != now.body.description:
             self._describe(file.frame, now.body.description)
 
@@ -203,65 +233,38 @@ class ChartPatch:
                 return True
             self.lose("chart", "look")
         self.parts[key] = document
+        styles = chart_styles(self.current, spec_now)
+        if styles is not None:
+            self._keep_parts({f"{file.folder}/styles.xml": (styles, "text/xml")})
         self.changed = True
         return True
 
-    def _relocate(self, file: FileChart, now: VisualObject, size: Mapping[str, str]) -> None:
-        """The frame at another cell, or on another sheet: a frame in a cell of the file is taken out of it and a
-        copy is put among the drawings of the sheet, at the corner of the cell."""
-        sheet = now.anchor.sheet
-        x, y = self._corner(sheet, now.anchor.row, now.anchor.col)
-        where = {"svg:x": text_of(x), "svg:y": text_of(y)}
-        shapes = file.frame.getparent()
-        if file.sheet == sheet and shapes is not None and local_name(shapes.tag) == "shapes":
-            self.part.set_attributes(file.frame, {**where, **size})
+    def _relocate(self, file: FileChart, now: VisualObject, place: Mapping[str, str]) -> None:
+        """The frame at another cell, or on another sheet (:meth:`SheetShapes.move`)."""
+        self.shapes.move(file.frame, now.anchor.sheet, place)
+        self.changed = True
+
+    def _resize(self, file: FileChart, now: VisualObject) -> None:
+        """The frame as big as the chart is now, where it is: an upright one keeps its ``svg:x`` and ``svg:y``, a turned
+        one is written upright at the corner of its unturned frame (D1723, D1724)."""
+        width, height = now.body.w * CM_PER_PIXEL, now.body.h * CM_PER_PIXEL
+        if file.turn:
+            attributes, remove = turned_in_place(file.frame, 0, (width, height))
+            self.part.set_attributes(file.frame, attributes, remove=remove)
         else:
-            frame = copy.deepcopy(file.frame)
-            for key, value in {**where, **size}.items():
-                frame.set(qname(key), value)
-            self.part.remove(file.frame)
-            self._put(sheet, frame)
+            self.part.set_attributes(file.frame, {"svg:width": text_of(now.body.w), "svg:height": text_of(now.body.h)})
         self.changed = True
 
     def _describe(self, frame: etree._Element, text: str) -> None:
-        """What the frame says to someone who cannot see it: ``svg:desc``. A description that came from the title of
-        the frame is taken from there."""
-        desc, title = frame.find("svg:desc", NS), frame.find("svg:title", NS)
-        if desc is None and title is not None:
-            self.part.remove(title)
-        if desc is not None and text:
-            self.part.replace(desc, self.part.make("svg:desc", text=xml_safe(text)))
-        elif desc is not None:
-            self.part.remove(desc)
-        elif text:
-            self.part.insert_into(frame, self.part.make("svg:desc", text=xml_safe(text)))
+        describe(self.part, frame, text)
         self.changed = True
 
     # -- additions ---------------------------------------------------------------------------------------------
     def _add(self, now: VisualObject) -> None:
-        spec = _definition(self.current, now)
-        corner = self._corner(now.anchor.sheet, now.anchor.row, now.anchor.col)
-        made = a_chart(self.current, spec, self.number, (now.body.w, now.body.h), corner, now.body.description)
+        spec = definition_of(self.current, now)
+        made = a_chart(self.current, spec, self.number, placed_on_its_sheet(self.current, now))
         if made is None:
             return  # (it shows nothing: counted among what could not be written)
         self.number += 1
         self._keep_parts(made.parts)
-        self._put(now.anchor.sheet, made.frame)
-
-    def _add_tabs(self) -> None:
-        """The chart tabs that were added: a sheet each, after the last sheet of the workbook."""
-        taken = {sheet.name.casefold() for sheet in self.current.sheets.values()}
-        for tab_id in self.current.charts:
-            if tab_id in self.baseline.charts:
-                continue
-            made = tab_sheet(self.current, tab_id, self.number, taken)
-            if made is None:
-                continue
-            name, shapes, parts = made
-            self.number += 1
-            self._keep_parts(parts)
-            table = etree.Element(qname("table:table"), nsmap={p: u for p, u in NS.items() if p != "xml"})
-            table.set(qname("table:name"), name)
-            table.append(shapes)
-            etree.SubElement(etree.SubElement(table, qname("table:table-row")), qname("table:table-cell"))
-            self.tab_tables.append(table)
+        self.shapes.put(now.anchor.sheet, made.frame)

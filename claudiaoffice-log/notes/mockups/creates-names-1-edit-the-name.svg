@@ -1,0 +1,273 @@
+<svg viewBox="0 0 1760 1340" xmlns="http://www.w3.org/2000/svg" font-family="Inter, 'Segoe UI', system-ui, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">claudia creates — click a name to change it (E10.1, E1.13)</title>
+<desc id="d">Every name shown in the slide, in the list, in the group&#x27;s crumb and in the row of a group just made can be clicked to open a field; rules and refusals as E1.13.</desc>
+<rect width="1760" height="1340" fill="#f3f1ea"/>
+<defs><filter id="sh" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1f1a33" flood-opacity="0.22"/></filter><filter id="sh2" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1f1a33" flood-opacity="0.16"/></filter></defs>
+<text x="40.0" y="44.0" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">claudia creates — a name is shown, and a click on it opens a field (E10.1, E1.13)</text>
+<text x="40.0" y="66.0" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">For review before any code. Content is invented. Your idea of 2026-11-30, kept. Names are the things of E1.13 (one name space per document, 1 to 60 characters); what is new is where they can be clicked.</text>
+<rect x="40.0" y="96.0" width="1060.0" height="450.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="126.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">A · On the slide: the selected object wears its name, and the name is clickable</text>
+<text x="62.0" y="144.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A chip above the frame&#x27;s top-left corner. The rotate handle stays in the middle of the top edge.</text>
+<rect x="62.0" y="176.0" width="520.0" height="292.5" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<g opacity="1.0">
+<text x="94.5" y="224.8" font-family="Fraunces, Georgia, serif" font-size="25.35" font-weight="600" fill="#1f1a33" text-anchor="start">Why we meet</text>
+</g>
+<g opacity="1.0">
+<rect x="328.5" y="283.2" width="208.0" height="136.5" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="3.25" filter="url(#sh2)"/>
+<polygon points="349.3,400.6 407.5,340.6 442.9,373.3 478.3,324.2 524.0,400.6" fill="#b3a8e3"/>
+<circle cx="374.3" cy="318.7" r="12.285" fill="#f2a057"/>
+</g>
+<g opacity="1.0">
+<circle cx="99.0" cy="285.6" r="2.1125000000000003" fill="#f2a057"/>
+<text x="107.5" y="290.4" font-size="14.950000000000001" font-weight="400" fill="#1f1a33" text-anchor="start">Three questions we bring</text>
+<circle cx="99.0" cy="312.9" r="2.1125000000000003" fill="#f2a057"/>
+<text x="107.5" y="317.7" font-size="14.950000000000001" font-weight="400" fill="#1f1a33" text-anchor="start">One hour, four rounds</text>
+<circle cx="99.0" cy="340.2" r="2.1125000000000003" fill="#f2a057"/>
+<text x="107.5" y="345.0" font-size="14.950000000000001" font-weight="400" fill="#1f1a33" text-anchor="start">Everybody speaks once</text>
+</g>
+<g opacity="1.0">
+<polygon points="354.5,291.1 459.3,291.1 459.3,273.5 523.5,302.8 459.3,332.0 459.3,314.4 354.5,314.4" fill="#fdeedd" stroke="#f2a057" stroke-width="2.6" stroke-linejoin="round"/>
+</g>
+<g opacity="1.0" transform="rotate(-8 481.2 275.1)">
+<rect x="419.5" y="250.8" width="123.5" height="48.8" rx="3" fill="#ffffff" stroke="#d6477a" stroke-width="2.6"/>
+<rect x="423.4" y="254.7" width="115.7" height="40.9" rx="2" fill="none" stroke="#d6477a" stroke-width="0.9750000000000001"/>
+<text x="481.2" y="285.9" font-family="Fraunces, Georgia, serif" font-size="28.275" font-weight="600" fill="#1f1a33" text-anchor="middle">Draft</text>
+</g>
+<g>
+<rect x="328.5" y="283.2" width="208.0" height="136.5" fill="none" stroke="#5b4bc4" stroke-width="1.5"/>
+<rect x="324.5" y="279.2" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="532.5" y="279.2" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="324.5" y="415.8" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="532.5" y="415.8" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="428.5" y="279.2" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="428.5" y="415.8" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="324.5" y="347.5" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="532.5" y="347.5" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<line x1="432.5" y1="283.2" x2="432.5" y2="269.2" stroke="#5b4bc4" stroke-width="1.2"/>
+<circle cx="432.5" cy="263.2" r="6" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<path d="M429.9 262.2 a3 3 0 1 1 1.2 2.6" fill="none" stroke="#5b4bc4" stroke-width="1.1"/>
+</g>
+<rect x="328.5" y="255.2" width="76.5" height="20.0" rx="4" fill="#5b4bc4"/>
+<text x="336.5" y="269.2" font-size="11" font-weight="500" fill="#ffffff" text-anchor="start">Picture 1</text>
+<line x1="336.5" y1="271.2" x2="381.0" y2="271.2" stroke="#ffffff" stroke-width="1"/>
+<polygon points="388.0,270.2 389.0,266.6 395.0,261.1 397.2,263.2 391.6,269.2" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="314.5" cy="263.2" r="9.5" fill="#5b4bc4"/>
+<text x="314.5" y="267.2" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<text x="62.0" y="484.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Picture 1 · a picture · 4 of 4 from the front · held by you</text>
+<text x="640.0" y="190.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">At rest</text>
+<rect x="640.0" y="204.0" width="64.6" height="22.0" rx="4" fill="#5b4bc4"/>
+<text x="648.0" y="219.3" font-size="12" font-weight="500" fill="#ffffff" text-anchor="start">Picture 1</text>
+<text x="640.0" y="262.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">The pointer over it: underline and a pencil</text>
+<rect x="640.0" y="276.0" width="80.6" height="22.0" rx="4" fill="#5b4bc4"/>
+<text x="648.0" y="291.3" font-size="12" font-weight="500" fill="#ffffff" text-anchor="start">Picture 1</text>
+<line x1="648.0" y1="294.0" x2="696.6" y2="294.0" stroke="#ffffff" stroke-width="1"/>
+<polygon points="703.6,292.0 704.6,288.4 710.6,282.8 712.8,285.0 707.2,291.0" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M726.5953125 284 L726.5953125 301 L731.0953125 297 L734.5953125 304 L737.0953125 303 L733.5953125 296 L739.5953125 296 Z" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/>
+<circle cx="760.6" cy="288.0" r="9.5" fill="#5b4bc4"/>
+<text x="760.6" y="292.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<text x="640.0" y="342.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">After the click: a field, the whole name selected</text>
+<rect x="640.0" y="356.0" width="120.0" height="30.0" rx="6" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.8"/>
+<rect x="649.0" y="361.0" width="54.0" height="20.0" rx="2" fill="#d9d1f5"/>
+<text x="650.0" y="375.3" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">Picture 1</text>
+<circle cx="800.0" cy="372.0" r="9.5" fill="#5b4bc4"/>
+<text x="800.0" y="376.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<text x="640.0" y="412.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Type Logo, press Enter: one history line, “Rename Picture 1 → Logo”.</text>
+<text x="640.0" y="429.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Esc or no change: nothing is written.</text>
+<text x="640.0" y="454.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Without a pointer: Ctrl+Alt+D, Name &amp; describe… (D1317).</text>
+<rect x="1120.0" y="96.0" width="600.0" height="450.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1142.0" y="126.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">B · In the list: the name, not the row</text>
+<text x="1142.0" y="144.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A click on the rest of a row selects it, as on sheet 4. The popover stays open while a name is edited.</text>
+<text x="1142.0" y="170.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">The pointer over a name</text>
+<rect x="1142.0" y="180.0" width="330.0" height="136.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="1158.0" y="205.0" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">2 objects here</text>
+<text x="1158.0" y="223.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Click a name to change it</text>
+<line x1="1152.0" y1="232.0" x2="1462.0" y2="232.0" stroke="#e3dfee" stroke-width="1"/>
+<circle cx="1156.0" cy="248.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="248.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="253.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="253.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="258.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="258.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="1193.0" y="246.3" width="22.0" height="13.4" rx="2" fill="#ffffff" stroke="#d6477a" stroke-width="1.5"/>
+<rect x="1196.0" y="249.3" width="16.0" height="7.4" rx="1" fill="none" stroke="#d6477a" stroke-width="0.8"/>
+</g>
+<text x="1226.0" y="257.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Stamp 1</text>
+<text x="1456.0" y="257.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<rect x="1147.0" y="273.0" width="320.0" height="36.0" rx="6" fill="#e9e4f6"/>
+<circle cx="1156.0" cy="286.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="286.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="291.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="291.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="296.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="296.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<polygon points="1192.0,286.2 1206.9,286.2 1206.9,279.0 1216.0,291.0 1206.9,303.0 1206.9,295.8 1192.0,295.8" fill="#fdeedd" stroke="#f2a057" stroke-width="1.5" stroke-linejoin="round"/>
+</g>
+<text x="1226.0" y="295.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Arrow 2</text>
+<text x="1456.0" y="295.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<line x1="1226.0" y1="298.5" x2="1273.2" y2="298.5" stroke="#5b4bc4" stroke-width="1.4"/>
+<polygon points="1281.2,297.5 1282.2,293.9 1289.2,287.3 1291.4,289.5 1284.8,296.5" fill="none" stroke="#5b4bc4" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="1486.0" cy="291.0" r="9.5" fill="#5b4bc4"/>
+<text x="1486.0" y="295.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+<text x="1142.0" y="346.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">A name that is taken: the field stays open, her entry stays</text>
+<rect x="1142.0" y="356.0" width="330.0" height="136.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="1158.0" y="381.0" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">2 objects here</text>
+<text x="1158.0" y="399.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Enter saves · Esc cancels · Tab goes on</text>
+<line x1="1152.0" y1="408.0" x2="1462.0" y2="408.0" stroke="#e3dfee" stroke-width="1"/>
+<circle cx="1156.0" cy="424.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="424.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="429.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="429.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="434.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="434.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="1193.0" y="422.3" width="22.0" height="13.4" rx="2" fill="#ffffff" stroke="#d6477a" stroke-width="1.5"/>
+<rect x="1196.0" y="425.3" width="16.0" height="7.4" rx="1" fill="none" stroke="#d6477a" stroke-width="0.8"/>
+</g>
+<text x="1226.0" y="433.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Stamp 1</text>
+<text x="1456.0" y="433.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<rect x="1147.0" y="449.0" width="320.0" height="36.0" rx="6" fill="#e9e4f6" stroke="#5b4bc4" stroke-width="2"/>
+<circle cx="1156.0" cy="462.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="462.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="467.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="467.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="472.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="472.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<polygon points="1192.0,462.2 1206.9,462.2 1206.9,455.0 1216.0,467.0 1206.9,479.0 1206.9,471.8 1192.0,471.8" fill="#fdeedd" stroke="#f2a057" stroke-width="1.5" stroke-linejoin="round"/>
+</g>
+<text x="1226.0" y="471.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Arrow 2</text>
+<text x="1456.0" y="471.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<rect x="1222.0" y="452.0" width="200.0" height="30.0" rx="0" fill="#ede9f9"/>
+<rect x="1220.0" y="452.0" width="196.0" height="30.0" rx="6" fill="#ffffff" stroke="#9a2f4a" stroke-width="1.8"/>
+<text x="1230.0" y="471.3" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Logo</text>
+<rect x="1260.7" y="458.0" width="1.6" height="18.0" rx="0" fill="#5b4bc4"/>
+<text x="1408.0" y="471.0" font-size="10" font-weight="400" fill="#6e6880" text-anchor="end">4/60</text>
+<rect x="1182.0" y="490.0" width="290.0" height="46.0" rx="8" fill="#fbeaf0" stroke="#9a2f4a" stroke-width="1.2"/>
+<text x="1196.0" y="509.0" font-size="11.5" font-weight="500" fill="#9a2f4a" text-anchor="start">“Logo” is the name of Picture 1 on slide 2.</text>
+<text x="1196.0" y="525.0" font-size="11" font-weight="400" fill="#9a2f4a" text-anchor="start">Nothing was changed; your entry is still here.</text>
+<circle cx="1486.0" cy="467.0" r="9.5" fill="#5b4bc4"/>
+<text x="1486.0" y="471.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+<rect x="40.0" y="566.0" width="600.0" height="400.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="596.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">C · The other places a name is shown</text>
+<text x="62.0" y="614.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Inside a group, the crumb names it. A group just made by a drop has its name clickable at once.</text>
+<text x="62.0" y="636.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">Inside Group 1: the pointer over its name</text>
+<rect x="62.0" y="644.0" width="540.0" height="28.0" rx="0" fill="#f1edfb" stroke="#a89bde" stroke-width="1"/>
+<text x="76.0" y="663.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Slide 4  ›</text>
+<rect x="146.0" y="649.0" width="71.8" height="18.0" rx="4" fill="#5b4bc4"/>
+<text x="154.0" y="662.0" font-size="11" font-weight="500" fill="#ffffff" text-anchor="start">Group 1</text>
+<line x1="154.0" y1="663.0" x2="193.8" y2="663.0" stroke="#ffffff" stroke-width="1"/>
+<polygon points="200.8,663.0 201.8,659.4 207.8,653.8 210.0,656.0 204.4,662.0" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M223.828125 656 L223.828125 673 L228.328125 669 L231.828125 676 L234.328125 675 L230.828125 668 L236.828125 668 Z" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/>
+<text x="62.0" y="706.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">After the click</text>
+<rect x="62.0" y="714.0" width="540.0" height="28.0" rx="0" fill="#f1edfb" stroke="#a89bde" stroke-width="1"/>
+<text x="76.0" y="733.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Slide 4  ›</text>
+<rect x="146.0" y="715.0" width="120.0" height="26.0" rx="6" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.8"/>
+<rect x="155.0" y="720.0" width="45.2" height="16.0" rx="2" fill="#d9d1f5"/>
+<text x="156.0" y="732.3" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Group 1</text>
+<circle cx="614.0" cy="658.0" r="9.5" fill="#5b4bc4"/>
+<text x="614.0" y="662.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+<text x="62.0" y="792.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">Right after a drop (sheet 6): the new group&#x27;s name, edited in its row</text>
+<rect x="62.0" y="804.0" width="300.0" height="136.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="78.0" y="829.0" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">Objects here</text>
+<text x="78.0" y="847.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Group 1 made · Undo</text>
+<line x1="72.0" y1="856.0" x2="352.0" y2="856.0" stroke="#e3dfee" stroke-width="1"/>
+<rect x="67.0" y="859.0" width="290.0" height="36.0" rx="6" fill="#e9e4f6"/>
+<circle cx="76.0" cy="872.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="872.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="877.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="877.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="882.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="882.0" r="1.15" fill="#8d86a3"/>
+<text x="98.0" y="881.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="start">▾</text>
+<g opacity="1">
+<rect x="113.0" y="866.0" width="14.9" height="14.9" rx="2" fill="#ffffff" stroke="#7a6cd0" stroke-width="1.3" stroke-dasharray="3 2"/>
+<rect x="120.2" y="873.2" width="14.9" height="14.9" rx="2" fill="#ffffff" stroke="#7a6cd0" stroke-width="1.3"/>
+</g>
+<text x="146.0" y="881.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Group 1</text>
+<text x="346.0" y="881.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">group of 2</text>
+<circle cx="76.0" cy="910.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="910.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="915.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="915.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="920.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="920.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<ellipse cx="146.0" cy="915.0" rx="10.1" ry="10.1" fill="#d9ece8" stroke="#13917f" stroke-width="1.5"/>
+</g>
+<text x="168.0" y="919.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Circle 1</text>
+<text x="346.0" y="919.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<rect x="140.0" y="863.0" width="118.0" height="28.0" rx="6" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.8"/>
+<rect x="149.0" y="868.0" width="47.0" height="18.0" rx="2" fill="#d9d1f5"/>
+<text x="150.0" y="881.3" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Group 1</text>
+<circle cx="376.0" cy="877.0" r="9.5" fill="#5b4bc4"/>
+<text x="376.0" y="881.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">7</text>
+<text x="390.0" y="864.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Enter saves, Esc keeps</text>
+<text x="390.0" y="879.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">“Group 1”. The notice with</text>
+<text x="390.0" y="894.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Undo stays meanwhile.</text>
+<rect x="660.0" y="566.0" width="1060.0" height="400.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="682.0" y="596.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">D · The rules, which are E1.13&#x27;s and the contracts&#x27; already</text>
+<text x="682.0" y="628.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Click</text>
+<text x="790.0" y="628.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">A name in a chip, a list row, or the crumb opens a field with the whole name selected. Enter saves, Esc cancels, a</text>
+<text x="790.0" y="643.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">click elsewhere saves if the name is fine.</text>
+<text x="682.0" y="670.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Length</text>
+<text x="790.0" y="670.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">1 to 60 characters. A counter shows from 50. An empty field is refused: “A name needs 1 to 60 characters.”</text>
+<text x="682.0" y="697.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Taken</text>
+<text x="790.0" y="697.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">One name space per document, compared cleaned and case-folded: “logo” and “Logo ” are one name. The refusal says who</text>
+<text x="790.0" y="712.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">has it, and the field stays open with her entry.</text>
+<text x="682.0" y="739.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">History</text>
+<text x="790.0" y="739.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">One line, “Rename Picture 1 → Logo”; Undo gives the old name back (RenameThing has an exact inverse).</text>
+<text x="682.0" y="766.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">References</text>
+<text x="790.0" y="766.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">A # reference in the chat stores the thing and shows its current name, so a rename follows it (E5.20).</text>
+<text x="682.0" y="793.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Held</text>
+<text x="790.0" y="793.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">A held object cannot be renamed: no pencil, the plain pointer, and “held by anna” on hover. A viewer sees names as</text>
+<text x="790.0" y="808.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">text.</text>
+<text x="682.0" y="835.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Keys</text>
+<text x="790.0" y="835.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">In a list F2 renames the focused row; Tab saves and opens the next row (front to back), Shift+Tab the one before. On a</text>
+<text x="790.0" y="850.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">selected object F2 stays Edit text (D561); its name is Ctrl+Alt+D.</text>
+<text x="682.0" y="877.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Other apps</text>
+<text x="790.0" y="877.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">The same chip and rows in computes and composes. Slide, sheet and chart tabs keep double-click and F2: a click on a</text>
+<text x="790.0" y="892.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">tab goes there.</text>
+<text x="682.0" y="919.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">BITV</text>
+<text x="790.0" y="919.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">The chip is a button named “Rename Picture 1”; the field has a label; a refusal is announced (4.1.3); the pencil and</text>
+<text x="790.0" y="934.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">underline are not the only cue (1.4.1).</text>
+<rect x="40.0" y="986.0" width="1680.0" height="330.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="1016.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">What the numbers mean</text>
+<circle cx="72.0" cy="1040.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1044.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<text x="90.0" y="1044.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">The name chip on the selected object; it is a button.</text>
+<circle cx="72.0" cy="1064.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1068.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<text x="90.0" y="1068.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Pointer over it: underline and pencil.</text>
+<circle cx="72.0" cy="1088.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1092.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<text x="90.0" y="1092.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">A field with the whole name selected.</text>
+<circle cx="72.0" cy="1112.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1116.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+<text x="90.0" y="1116.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">In the list the name is the click zone; the rest of the row selects.</text>
+<circle cx="72.0" cy="1136.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1140.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+<text x="90.0" y="1140.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">A taken name: the field stays, the refusal names its owner.</text>
+<circle cx="72.0" cy="1160.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1164.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+<text x="90.0" y="1164.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Inside a group the crumb&#x27;s name is clickable.</text>
+<circle cx="72.0" cy="1184.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1188.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">7</text>
+<text x="90.0" y="1188.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">A group just made (sheet 6): its name is clickable at once.</text>
+<text x="900.0" y="1016.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">Open points, with a recommendation each</text>
+<text x="900.0" y="1044.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">1 Where exactly is the click zone?</text>
+<text x="900.0" y="1061.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: the name&#x27;s own text; a pencil and an underline show it on hover. The rest of a row</text>
+<text x="900.0" y="1077.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">selects. No change or Esc writes nothing, so a stray click costs nothing.</text>
+<text x="900.0" y="1102.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">2 A name chip on the selected object  Answered: keep</text>
+<text x="900.0" y="1119.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Selected objects show their name and it can be edited (your answer of the same day). It is new</text>
+<text x="900.0" y="1135.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">(today only a group&#x27;s chip is drawn, on my mock); top-left above the frame, inside it when there is</text>
+<text x="900.0" y="1151.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">no room.</text>
+<text x="900.0" y="1176.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">3 A click elsewhere</text>
+<text x="900.0" y="1193.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: saves if the name is fine, otherwise puts the old name back with a notice.</text>
+<text x="900.0" y="1218.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">4 F2</text>
+<text x="900.0" y="1235.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: renames in lists only; on a selected object F2 stays Edit text (D561).</text>
+<text x="900.0" y="1260.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">5 Tab through the names</text>
+<text x="900.0" y="1277.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: yes, in lists: it is the quick way to name several objects.</text>
+<text x="40.0" y="1326.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">E1.13 still lists &#x27;a taken name is refused in the dialog, which stays open with her entry&#x27; as open; this sheet relies on it. Not checked against the code.</text>
+</svg>

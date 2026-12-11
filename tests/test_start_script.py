@@ -125,10 +125,10 @@ def test_the_ai_model_is_handed_to_the_one_server(tmp_path):
     model = _model(tmp_path, "qwen-ov")
     args = start.parse_args(["composes", "--ai", str(model), "--ai-device", "CPU", "--dir", str(tmp_path)])
     command = start.server_command(args)
-    assert command[command.index("--ai") + 1] == str(model)
+    assert command[command.index("--ai-model-dir") + 1] == str(model)
     assert command[command.index("--ai-device") + 1] == "CPU"
     assert "qwen-ov" in start.guide(args)
-    assert "--ai" not in start.server_command(start.parse_args([])), "no model unless asked for"
+    assert "--ai-model-dir" not in start.server_command(start.parse_args([])), "no model unless asked for"
 
 
 def test_ai_without_a_folder_takes_the_one_model_in_ai_models(tmp_path, monkeypatch):
@@ -220,3 +220,22 @@ def test_the_starter_fonts_are_fetched_once_and_a_failure_does_not_stop_the_star
 
     assert start.ensure_fonts(tmp_path / "other", fetch=offline) is False
     assert "Could not fetch the fonts" in capsys.readouterr().out
+
+
+def test_the_checkouts_own_templates_are_in_the_servers_library_on_every_start(tmp_path):
+    """The proposal template is made by a script, so a start puts the current file where the server finds it, and puts
+    it back when it was removed or is out of date."""
+    from claudia_server.template_library import TemplateLibrary
+
+    state = tmp_path / "state"
+    assert start.ensure_templates(state) == ["project-proposal"]
+    library = TemplateLibrary(state / "templates")
+    assert [entry.template.info.name for entry in library.entries()] == ["Basic", "Project proposal"]
+
+    stored = state / "templates" / "project-proposal.claudia-export.zip"
+    assert start.ensure_templates(state) == [], "the same file is not written again"
+    stored.write_bytes(b"an older one")
+    assert start.ensure_templates(state) == ["project-proposal"]
+    stored.unlink()
+    assert start.ensure_templates(state) == ["project-proposal"]
+    assert TemplateLibrary(state / "templates").get("project-proposal") is not None

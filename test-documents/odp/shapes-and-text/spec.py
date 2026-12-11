@@ -13,12 +13,12 @@ from claudia_test_documents.case import Case
 
 
 def import_checks(model: SlideModel) -> None:
-    assert model.slides == ["s1", "s2"]
-    assert [(o.body.kind, o.body.paragraph.text, o.body.shape) for o in model.objects_on("s1")] == [
+    assert model.order == ["s1", "s2"]
+    assert [(o.body.kind, o.body.paragraph.text, o.body.shape) for o in model.painting_order("s1")] == [
         ("text", "Welcome to Claudia", None),
         ("shape", "Idea", "circle"),
     ]
-    assert [(o.body.kind, o.body.paragraph.text, o.body.shape) for o in model.objects_on("s2")] == [
+    assert [(o.body.kind, o.body.paragraph.text, o.body.shape) for o in model.painting_order("s2")] == [
         ("shape", "Box", "rectangle")
     ]
 
@@ -33,8 +33,8 @@ def modify(model: SlideModel) -> SlideModel:
 
 
 def after_checks(model: SlideModel) -> None:
-    assert [o.body.paragraph.text for o in model.objects_on("s1")] == ["Welcome to Claudia", "Idea (refined)"]
-    box = model.objects_on("s2")[0]
+    assert [o.body.paragraph.text for o in model.painting_order("s1")] == ["Welcome to Claudia", "Idea (refined)"]
+    box = model.painting_order("s2")[0]
     assert (box.anchor.x, box.anchor.y) == (150, 550)
 
 

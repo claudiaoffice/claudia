@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="920" viewBox="0 0 1280 920">
+<rect x="0" y="0" width="1280" height="920" rx="0" fill="#f7f3ec" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="1280" height="44" rx="0" fill="#fbf9f5" stroke="none" stroke-width="1"/>
+<rect x="14" y="10" width="24" height="24" rx="6" fill="#13917F" stroke="none" stroke-width="1"/>
+<text x="50" y="27" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#1f1a33" font-weight="500" text-anchor="start">sales</text>
+<text x="120" y="27" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" fill="#1f1a33" font-weight="400" text-anchor="start">File</text>
+<text x="170" y="27" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" fill="#1f1a33" font-weight="400" text-anchor="start">Edit</text>
+<text x="222" y="27" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" fill="#1f1a33" font-weight="400" text-anchor="start">View</text>
+<text x="278" y="27" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" fill="#1f1a33" font-weight="400" text-anchor="start">Insert</text>
+<text x="340" y="27" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" fill="#1f1a33" font-weight="400" text-anchor="start">Format</text>
+<text x="408" y="27" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" fill="#1f1a33" font-weight="400" text-anchor="start">Tools</text>
+<text x="468" y="27" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" fill="#1f1a33" font-weight="400" text-anchor="start">Help</text>
+<rect x="0" y="44" width="1280" height="32" rx="0" fill="#fff" stroke="none" stroke-width="1"/>
+<text x="20" y="65" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#6e6880" font-weight="400" text-anchor="start">A1:B4</text>
+<text x="110" y="65" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="start">Region</text>
+<rect x="0" y="76" width="1280" height="800" rx="0" fill="#fff" stroke="none" stroke-width="1"/>
+<rect x="40" y="76" width="105" height="24" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="92" y="93" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="middle">A</text>
+<rect x="145" y="76" width="105" height="24" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="197" y="93" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="middle">B</text>
+<rect x="250" y="76" width="105" height="24" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="302" y="93" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="middle">C</text>
+<rect x="355" y="76" width="105" height="24" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="407" y="93" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="middle">D</text>
+<rect x="460" y="76" width="105" height="24" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="512" y="93" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="middle">E</text>
+<rect x="565" y="76" width="105" height="24" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="617" y="93" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="middle">F</text>
+<rect x="670" y="76" width="105" height="24" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="722" y="93" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="middle">G</text>
+<rect x="775" y="76" width="105" height="24" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="827" y="93" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="middle">H</text>
+<rect x="0" y="100.0" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="118.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">1</text>
+<line x1="40" y1="100.0" x2="880" y2="100.0" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="126.8" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="144.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">2</text>
+<line x1="40" y1="126.8" x2="880" y2="126.8" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="153.6" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="171.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">3</text>
+<line x1="40" y1="153.6" x2="880" y2="153.6" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="180.4" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="198.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">4</text>
+<line x1="40" y1="180.4" x2="880" y2="180.4" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="207.2" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="225.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">5</text>
+<line x1="40" y1="207.2" x2="880" y2="207.2" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="234.0" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="252.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">6</text>
+<line x1="40" y1="234.0" x2="880" y2="234.0" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="260.8" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="278.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">7</text>
+<line x1="40" y1="260.8" x2="880" y2="260.8" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="287.6" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="305.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">8</text>
+<line x1="40" y1="287.6" x2="880" y2="287.6" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="314.4" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="332.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">9</text>
+<line x1="40" y1="314.4" x2="880" y2="314.4" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="341.20000000000005" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="359.20000000000005" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">10</text>
+<line x1="40" y1="341.20000000000005" x2="880" y2="341.20000000000005" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="368.0" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="386.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">11</text>
+<line x1="40" y1="368.0" x2="880" y2="368.0" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="394.8" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="412.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">12</text>
+<line x1="40" y1="394.8" x2="880" y2="394.8" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="421.6" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="439.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">13</text>
+<line x1="40" y1="421.6" x2="880" y2="421.6" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="448.40000000000003" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="466.40000000000003" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">14</text>
+<line x1="40" y1="448.40000000000003" x2="880" y2="448.40000000000003" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="475.2" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="493.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">15</text>
+<line x1="40" y1="475.2" x2="880" y2="475.2" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="502.0" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="520.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">16</text>
+<line x1="40" y1="502.0" x2="880" y2="502.0" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="528.8" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="546.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">17</text>
+<line x1="40" y1="528.8" x2="880" y2="528.8" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="555.6" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="573.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">18</text>
+<line x1="40" y1="555.6" x2="880" y2="555.6" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="582.4000000000001" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="600.4000000000001" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">19</text>
+<line x1="40" y1="582.4000000000001" x2="880" y2="582.4000000000001" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="609.2" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="627.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">20</text>
+<line x1="40" y1="609.2" x2="880" y2="609.2" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="636.0" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="654.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">21</text>
+<line x1="40" y1="636.0" x2="880" y2="636.0" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="662.8000000000001" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="680.8000000000001" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">22</text>
+<line x1="40" y1="662.8000000000001" x2="880" y2="662.8000000000001" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="689.6" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="707.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">23</text>
+<line x1="40" y1="689.6" x2="880" y2="689.6" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="716.4" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="734.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">24</text>
+<line x1="40" y1="716.4" x2="880" y2="716.4" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="743.2" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="761.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">25</text>
+<line x1="40" y1="743.2" x2="880" y2="743.2" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="770.0" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="788.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">26</text>
+<line x1="40" y1="770.0" x2="880" y2="770.0" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="796.8000000000001" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="814.8000000000001" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">27</text>
+<line x1="40" y1="796.8000000000001" x2="880" y2="796.8000000000001" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="823.6" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="841.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">28</text>
+<line x1="40" y1="823.6" x2="880" y2="823.6" stroke="#e3ded5" stroke-width="1"/>
+<rect x="0" y="850.4" width="40" height="26.8" rx="0" fill="#f2eee6" stroke="#e3ded5" stroke-width="1"/>
+<text x="20" y="868.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="middle">29</text>
+<line x1="40" y1="850.4" x2="880" y2="850.4" stroke="#e3ded5" stroke-width="1"/>
+<line x1="40" y1="100" x2="40" y2="876" stroke="#e3ded5" stroke-width="1"/>
+<line x1="145" y1="100" x2="145" y2="876" stroke="#e3ded5" stroke-width="1"/>
+<line x1="250" y1="100" x2="250" y2="876" stroke="#e3ded5" stroke-width="1"/>
+<line x1="355" y1="100" x2="355" y2="876" stroke="#e3ded5" stroke-width="1"/>
+<line x1="460" y1="100" x2="460" y2="876" stroke="#e3ded5" stroke-width="1"/>
+<line x1="565" y1="100" x2="565" y2="876" stroke="#e3ded5" stroke-width="1"/>
+<line x1="670" y1="100" x2="670" y2="876" stroke="#e3ded5" stroke-width="1"/>
+<line x1="775" y1="100" x2="775" y2="876" stroke="#e3ded5" stroke-width="1"/>
+<line x1="880" y1="100" x2="880" y2="876" stroke="#e3ded5" stroke-width="1"/>
+<text x="48" y="118.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="600" text-anchor="start">Region</text>
+<text x="242" y="118.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="600" text-anchor="end">Amount</text>
+<text x="48" y="144.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="start">East</text>
+<text x="242" y="144.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="end">300</text>
+<text x="48" y="171.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="start">West</text>
+<text x="242" y="171.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="end">120</text>
+<text x="48" y="198.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="start">North</text>
+<text x="242" y="198.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="end">70</text>
+<rect x="40" y="100" width="210" height="107.2" rx="0" fill="none" stroke="#13917F" stroke-width="1"/>
+<rect x="50" y="226" width="400" height="48" rx="8" fill="#fbf9f5" stroke="#cfc9d8" stroke-width="1"/>
+<text x="60" y="245" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="start">The outlined cells are the chart's source.</text>
+<text x="60" y="263" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="start">Selecting others does not change it; the sheet stays editable.</text>
+<rect x="0" y="876" width="1280" height="44" rx="0" fill="#fbf9f5" stroke="#e3ded5" stroke-width="1"/>
+<text x="30" y="902" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="600" text-anchor="start">Sheet1</text>
+<rect x="856" y="88" width="404" height="780" rx="12" fill="#fff" stroke="#cfc9d8" stroke-width="1"/>
+<text x="874" y="115" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15" fill="#1f1a33" font-weight="600" text-anchor="start">Insert chart</text>
+<text x="1242" y="115" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="17" fill="#6e6880" font-weight="400" text-anchor="end">×</text>
+<line x1="856" y1="130" x2="1260" y2="130" stroke="#e3ded5" stroke-width="1"/>
+<rect x="874" y="142" width="368" height="184" rx="8" fill="#fcfcfb" stroke="#e3ded5" stroke-width="1"/>
+<text x="1058.0" y="163" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" fill="#1f1a33" font-weight="600" text-anchor="middle">Sales by region</text>
+<line x1="924" y1="298.0" x2="1228" y2="298.0" stroke="#e3ded5" stroke-width="1"/>
+<text x="916" y="302.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" fill="#6e6880" font-weight="400" text-anchor="end">0</text>
+<line x1="924" y1="258.0" x2="1228" y2="258.0" stroke="#e3ded5" stroke-width="1"/>
+<text x="916" y="262.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" fill="#6e6880" font-weight="400" text-anchor="end">100</text>
+<line x1="924" y1="218.0" x2="1228" y2="218.0" stroke="#e3ded5" stroke-width="1"/>
+<text x="916" y="222.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" fill="#6e6880" font-weight="400" text-anchor="end">200</text>
+<line x1="924" y1="178.0" x2="1228" y2="178.0" stroke="#e3ded5" stroke-width="1"/>
+<text x="916" y="182.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" fill="#6e6880" font-weight="400" text-anchor="end">300</text>
+<rect x="956" y="178.0" width="46" height="120.0" rx="2" fill="#13917F" stroke="none" stroke-width="1"/>
+<text x="979" y="313" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" fill="#6e6880" font-weight="400" text-anchor="middle">East</text>
+<rect x="1050" y="250.0" width="46" height="48.0" rx="2" fill="#13917F" stroke="none" stroke-width="1"/>
+<text x="1073" y="313" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" fill="#6e6880" font-weight="400" text-anchor="middle">West</text>
+<rect x="1144" y="270.0" width="46" height="28.0" rx="2" fill="#13917F" stroke="none" stroke-width="1"/>
+<text x="1167" y="313" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" fill="#6e6880" font-weight="400" text-anchor="middle">North</text>
+<text x="874" y="346" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="start">Source</text>
+<rect x="874" y="352" width="240" height="28" rx="7" fill="#fff" stroke="#928da0" stroke-width="1"/>
+<text x="884" y="370" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="start">Cells Sheet1!A1:B4</text>
+<path d="M1094 364 l5 5 l5 -5" fill="none" stroke="#6e6880" stroke-width="1.5"/>
+<rect x="1126" y="352" width="116" height="28" rx="7" fill="#fff" stroke="#928da0" stroke-width="1"/>
+<text x="1184" y="370" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#1f1a33" font-weight="400" text-anchor="middle">Use selection</text>
+<text x="874" y="402" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="start">Series in</text>
+<circle cx="942" cy="398" r="6" fill="#fff" stroke="#13917F" stroke-width="1.5"/>
+<circle cx="942" cy="398" r="3" fill="#13917F"/>
+<text x="953" y="402" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#1f1a33" font-weight="400" text-anchor="start">Columns</text>
+<circle cx="1022" cy="398" r="6" fill="#fff" stroke="#928da0" stroke-width="1.5"/>
+<text x="1033" y="402" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#1f1a33" font-weight="400" text-anchor="start">Rows</text>
+<rect x="1096" y="391" width="13" height="13" rx="3" fill="#13917F" stroke="#13917F" stroke-width="1"/>
+<path d="M1099 397.5 l2.5 2.5 l4.5 -5" fill="none" stroke="#fff" stroke-width="1.6"/>
+<text x="1115" y="402" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#1f1a33" font-weight="400" text-anchor="start">First row is a header</text>
+<line x1="856" y1="416" x2="1260" y2="416" stroke="#e3ded5" stroke-width="1"/>
+<text x="874" y="437" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="start">Compare categories</text>
+<rect x="874" y="444" width="64" height="30" rx="15" fill="#e8f4f2" stroke="#13917F" stroke-width="1"/>
+<text x="906" y="463" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="600" text-anchor="middle">Bar</text>
+<text x="952" y="463" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" fill="#6e6880" font-weight="400" text-anchor="start">More kinds join here, grouped by purpose</text>
+<line x1="856" y1="486" x2="1260" y2="486" stroke="#e3ded5" stroke-width="1"/>
+<text x="874" y="506" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="start">Category</text>
+<rect x="874" y="512" width="178" height="28" rx="7" fill="#fff" stroke="#928da0" stroke-width="1"/>
+<text x="884" y="530" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="start">Automatic (Region)</text>
+<path d="M1032 524 l5 5 l5 -5" fill="none" stroke="#6e6880" stroke-width="1.5"/>
+<text x="1064" y="506" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="start">Value</text>
+<rect x="1064" y="512" width="178" height="28" rx="7" fill="#fff" stroke="#928da0" stroke-width="1"/>
+<text x="1074" y="530" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="start">Automatic (Amount)</text>
+<path d="M1222 524 l5 5 l5 -5" fill="none" stroke="#6e6880" stroke-width="1.5"/>
+<rect x="874" y="557" width="13" height="13" rx="3" fill="#13917F" stroke="#13917F" stroke-width="1"/>
+<path d="M877 563.5 l2.5 2.5 l4.5 -5" fill="none" stroke="#fff" stroke-width="1.6"/>
+<text x="893" y="568" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#1f1a33" font-weight="400" text-anchor="start">Gridlines</text>
+<rect x="994" y="557" width="13" height="13" rx="3" fill="#13917F" stroke="#13917F" stroke-width="1"/>
+<path d="M997 563.5 l2.5 2.5 l4.5 -5" fill="none" stroke="#fff" stroke-width="1.6"/>
+<text x="1013" y="568" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#1f1a33" font-weight="400" text-anchor="start">Legend</text>
+<line x1="856" y1="582" x2="1260" y2="582" stroke="#e3ded5" stroke-width="1"/>
+<text x="874" y="602" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="start">Title</text>
+<rect x="874" y="608" width="368" height="28" rx="7" fill="#fff" stroke="#928da0" stroke-width="1"/>
+<text x="884" y="626" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="start">Sales by region</text>
+<text x="874" y="654" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="start">X axis</text>
+<rect x="874" y="660" width="178" height="28" rx="7" fill="#fff" stroke="#928da0" stroke-width="1"/>
+<text x="884" y="678" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="start">Region</text>
+<text x="1064" y="654" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="start">Y axis</text>
+<rect x="1064" y="660" width="178" height="28" rx="7" fill="#fff" stroke="#928da0" stroke-width="1"/>
+<text x="1074" y="678" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="start">Amount</text>
+<line x1="856" y1="704" x2="1260" y2="704" stroke="#e3ded5" stroke-width="1"/>
+<text x="874" y="726" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="start">Show as</text>
+<circle cx="942" cy="722" r="6" fill="#fff" stroke="#13917F" stroke-width="1.5"/>
+<circle cx="942" cy="722" r="3" fill="#13917F"/>
+<text x="953" y="726" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#1f1a33" font-weight="400" text-anchor="start">A slide</text>
+<circle cx="1016" cy="722" r="6" fill="#fff" stroke="#928da0" stroke-width="1.5"/>
+<text x="1027" y="726" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#1f1a33" font-weight="400" text-anchor="start">A floating object on the sheet</text>
+<text x="874" y="750" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#6e6880" font-weight="400" text-anchor="start">Name of the chart</text>
+<rect x="874" y="756" width="368" height="28" rx="7" fill="#fff" stroke="#928da0" stroke-width="1"/>
+<text x="884" y="774" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="start">Chart 1</text>
+<line x1="856" y1="804" x2="1260" y2="804" stroke="#e3ded5" stroke-width="1"/>
+<rect x="1064" y="818" width="92" height="34" rx="8" fill="#fff" stroke="#928da0" stroke-width="1"/>
+<text x="1110" y="839" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" fill="#1f1a33" font-weight="400" text-anchor="middle">Cancel</text>
+<rect x="1164" y="818" width="78" height="34" rx="8" fill="#0d7768" stroke="none" stroke-width="1"/>
+<text x="1203" y="839" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" fill="#fff" font-weight="600" text-anchor="middle">Insert</text>
+<rect x="60" y="300" width="760" height="250" rx="12" fill="#fbf9f5" stroke="#cfc9d8" stroke-width="1"/>
+<text x="80" y="328" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" fill="#1f1a33" font-weight="600" text-anchor="start">The preview in its other states</text>
+<text x="80" y="354" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="start">No source yet</text>
+<rect x="80" y="362" width="228" height="130" rx="8" fill="#fff" stroke="#e3ded5" stroke-width="1"/>
+<rect x="126" y="400" width="28" height="70" rx="2" fill="#c9c4d2" stroke="none" stroke-width="1"/>
+<rect x="176" y="426" width="28" height="44" rx="2" fill="#c9c4d2" stroke="none" stroke-width="1"/>
+<rect x="226" y="442" width="28" height="28" rx="2" fill="#c9c4d2" stroke="none" stroke-width="1"/>
+<rect x="90" y="370" width="82" height="20" rx="10" fill="#efeaf8" stroke="none" stroke-width="1"/>
+<text x="131" y="384" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" fill="#1f1a33" font-weight="400" text-anchor="middle">Sample data</text>
+<text x="324" y="354" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="start">Source deleted</text>
+<rect x="324" y="362" width="228" height="130" rx="8" fill="#fff" stroke="#e3ded5" stroke-width="1"/>
+<text x="438" y="424" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="middle">“Sales” is gone.</text>
+<text x="438" y="443" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="middle">Choose another source.</text>
+<text x="568" y="354" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="start">Refused</text>
+<rect x="568" y="362" width="228" height="130" rx="8" fill="#fff" stroke="#e3ded5" stroke-width="1"/>
+<text x="682" y="424" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="middle">A chart's range must be</text>
+<text x="682" y="443" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" fill="#1f1a33" font-weight="400" text-anchor="middle">inside the sheet.</text>
+<text x="80" y="516" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="start">In all three, Insert is disabled.</text>
+<text x="80" y="536" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#6e6880" font-weight="400" text-anchor="start">Narrow window: the same panel as a sheet at the bottom, with Insert always in view.</text>
+</svg>

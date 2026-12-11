@@ -14,16 +14,19 @@
 import { Bridge } from './bridge.js'
 import { CORE_ID, FROM_CORE, TO_CORE, isCoreMessage } from './core-protocol.js'
 import { CONNECT_FAILED_CODES, type ConnectFailedCode } from './contract.js'
-import type { CoreMessage, CoreRequest } from './core.js'
+import type { CoreMessage, CoreRequest, Setup } from './core.js'
 import type { App } from './identity.js'
-import type { WindowMenuItem } from './menu.js'
-import { applyActionStates, routeMenuClick, type ActionState, type KnownAction } from './menu-actions.js'
+import type { ShellMenuItem, WindowMenuItem } from './menu.js'
+import { applyActionStates, drawMenu, routeMenuClick, type ActionState, type KnownAction } from './menu-actions.js'
 import { pagePlatform, type PagePlatform } from './platform/page.js'
+import type { SigningRequest } from './signing/desk.js'
 
 export interface NeutralinoLike {
   init(): void
   app: { exit(code?: number): Promise<unknown> }
-  window: { setMainMenu(items: WindowMenuItem[]): Promise<unknown> }
+  window: {
+    setMainMenu(items: WindowMenuItem[]): Promise<unknown>
+  }
   events: { on(event: string, handler: (event: { detail: unknown }) => void): Promise<unknown> }
   extensions: {
     dispatch(id: string, event: string, data: unknown): Promise<unknown>
@@ -49,10 +52,12 @@ export interface StatusView {
 export interface PageEnv {
   app: App
   version: string
+  /** The process of the window (`NL_PID` on the page): the core ends with it (CODE-97, D753). */
+  windowPid?: number
   /** The native menu, as `menu.ts` built it for this app. */
-  menu: readonly WindowMenuItem[]
+  menu: readonly ShellMenuItem[]
   /** The short menu of the front page (sheet 11); without it the whole menu is always shown. */
-  startMenu?: readonly WindowMenuItem[]
+  startMenu?: readonly ShellMenuItem[]
   neutralino: NeutralinoLike
   frame: FrameLike
   status: StatusView
@@ -95,7 +100,9 @@ const WATCH_SECONDS = 20
 const HELLO_WAIT_MS = 5000
 
 export class ShellPage {
-  private menu: WindowMenuItem[]
+  private menu: ShellMenuItem[]
+  /** The menus of the bar with nothing left, by their word, and the line that says why (D1645, D1603). */
+  private empty: Record<string, string> = {}
   /** Which menu is shown: the front page's short one (first, before any page) or a document's whole one. */
   private view: 'start' | 'document' = 'start'
   private readonly known: KnownAction[]
@@ -103,8 +110,8 @@ export class ShellPage {
   private readonly bridge: Bridge
   /** The origin of the web app in the frame; messages from any other are refused. `null` while no page is shown. */
   private frameOrigin: string | null = null
-  /** The setup code the core sent with the server shown now: its own server's, for its settings pages (D1373). */
-  private setupCode: string | undefined
+  /** What the core sent with the server shown now about setting it up (D1373, D1624), for its settings pages. */
+  private setup: Setup = {}
   private menuPending = false
   /** Has the core said anything yet? Until then the page cannot know that it is there at all. */
   private coreSeen = false
@@ -122,7 +129,7 @@ export class ShellPage {
         if (this.frameOrigin !== null) this.env.frame.contentWindow?.postMessage(raw, this.frameOrigin)
       },
       ...(env.locale !== undefined ? { locale: env.locale } : {}),
-      onStates: (states) => this.applyStates(states),
+      onStates: (states, empty) => this.applyStates(states, empty),
       onReady: () => {
         this.showView(this.bridge.view)
         this.env.status.hide()
@@ -131,7 +138,9 @@ export class ShellPage {
       onConnect: (address) => this.ask({ kind: 'connect', address }),
       onServers: (servers) => this.ask({ kind: 'servers', servers }),
       // D501, D502: the core shows the dialogs and reads and writes the files; this page only passes the pieces on.
-      setupCode: () => this.setupCode,
+      setup: () => this.setup,
+      // E2.14: the core keeps the key and asks for its passphrase in a window of its own; this page passes requests on.
+      ...(this.platform.canSign ? { signing: (message: SigningRequest) => this.ask({ kind: 'signing', message }) } : {}),
       files: {
         pick: (request, accept, title) => this.ask({ kind: 'pick_file', request, accept, ...(title !== undefined ? { title } : {}) }),
         begin: (request, name, size, purpose) => this.ask({ kind: 'save_begin', request, name, size, purpose }),
@@ -183,7 +192,7 @@ export class ShellPage {
 
   private async setMenu(): Promise<void> {
     try {
-      await this.env.neutralino.window.setMainMenu(this.menu)
+      await this.env.neutralino.window.setMainMenu(drawMenu(this.menu, this.empty))
     } catch (problem) {
       this.log(`the native menu could not be set: ${(problem as Error).message}`)
     }
@@ -194,7 +203,7 @@ export class ShellPage {
     const sleep = this.env.sleep ?? ((ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)))
     for (let attempt = 0; attempt < START_ATTEMPTS; attempt++) {
       try {
-        await this.dispatch({ kind: 'start' })
+        await this.dispatch({ kind: 'start', ...(this.env.windowPid ? { windowPid: this.env.windowPid } : {}) })
         return true
       } catch (problem) {
         this.log(`the core is not there yet (${(problem as Error).message})`)
@@ -265,7 +274,8 @@ export class ShellPage {
       case 'show': {
         this.bridge.reset()
         this.frameOrigin = new URL(message.origin).origin
-        this.setupCode = message.setupCode
+        const { kind: _kind, origin: _origin, ...setup } = message
+        this.setup = setup
         this.env.status.show('Opening…', undefined, false)
         this.env.frame.src = `${this.frameOrigin}/`
         return
@@ -287,6 +297,9 @@ export class ShellPage {
         this.bridge.sendFileResult(request, outcome, details)
         return
       }
+      case 'signing_state':
+        this.bridge.sendSigningState(message.answer)
+        return
       case 'file_chunk':
         this.bridge.sendFileChunk(message.request, message.index, message.data)
         return
@@ -344,14 +357,15 @@ export class ShellPage {
     if (view === this.view || this.env.startMenu === undefined) return
     this.view = view
     this.menu = (view === 'start' ? this.env.startMenu : this.env.menu).map((item) => structuredClone(item))
-    this.applyStates({})
+    this.applyStates({}, {})
   }
 
-  private applyStates(states: Record<string, ActionState>): void {
+  private applyStates(states: Record<string, ActionState>, empty?: Record<string, string>): void {
     for (const [id, state] of Object.entries(states)) {
       if (state.checked !== undefined) this.checked[id] = state.checked
     }
     this.menu = applyActionStates(this.menu, states)
+    if (empty !== undefined) this.empty = empty
     if (this.menuPending) return
     this.menuPending = true
     // Neutralino has no per-item update, only the whole menu again: one call for a burst of states.

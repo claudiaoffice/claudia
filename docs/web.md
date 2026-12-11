@@ -8,9 +8,19 @@ One server serves all three apps (D430), and the web app shows whatever the serv
 The header, menus, side panel, open dialog and colours are shared; each app has its own colour (`data-app` on the
 page, `tokens.css`).
 
+The components sit in folders by app and purpose (CODE-39): `sheet/`, `text/` and `slide/` for what one app alone
+uses, `start/` for the front page, `admin/` for the server's settings pages, `document/` for the frame, panels and
+objects every app shares, `dialogs/` for the dialogs they share, `styles/` for the style pickers and `ui/` for the
+small parts used everywhere (`Modal`, `Popover`, `AppIcon`). A component is named by its file alone, wherever it sits
+(`pathPrefix: false` in `nuxt.config.ts`), so moving one changes no template; a test reads its source with
+`componentSource` (`web/tests/support/components.ts`).
+
 ## The front page and File ▸ Open (D443)
 
-The page a server greets with (`OpenDialog.vue`) and File ▸ Open… (Ctrl+O, the same component in a dialog):
+The page a server greets with (`OpenDialog.vue`) and File ▸ Open… (Ctrl+O, the same component in a dialog). It
+arranges `ServerList.vue` (the places, `lib/server-list.ts`), `CollectionList.vue` and `DocumentList.vue` (Mine, the
+collections and the place's documents, `lib/collections.ts`) around the form that opens or creates a document, and
+takes a file from the computer with `lib/file-import.ts`:
 
 * **My places** on the left: the servers of this browser (or of the desktop shell), "This computer" for a local one,
   "+ Connect to a server…". **Collections** below: groups a person makes of documents from any place. A document
@@ -76,15 +86,15 @@ it has). Apply saves and measures again. The page says that a document keeps the
 * An open/create dialog with the documents of the server (`GET /api/docs`; `--no-list` hides them).
 * The grid, a formula bar, undo/redo (per author, refused when a colleague wrote the same cell after you).
 * A panel docked on the right with the **history** (every command: who, what, when) and the **chat**; `@name`
-  mentions people, `@ai` asks the assistant.
-  Above the chat box a switch, **Act at once | Suggest first**, says how the AI treats *your* requests in *this*
-  document (D262). It is kept in the browser (`lib/ai-mode.ts`, one key per server and document), is *suggest* until
+  mentions people, `@ai` asks the ai.
+  Above the chat box a switch, **Act at once | Propose first**, says how the ai treats *your* requests in *this*
+  document (D262). It is kept in the browser (`lib/ai-mode.ts`, one key per server and document), is *propose* until
   you choose, and goes with every chat message as `ai_mode`; a colleague can choose differently.
 * Presence: other people's cursors and locks are outlined with their colour and name.
 * File ▸ Save makes a checkpoint; File ▸ Share lets an owner add people (`add_user`), change an editor to "only look" and back (`change_role`), remove a person (`remove_person`; both renew keys and ask first, D1263) and make a new recovery key (`new_recovery_key`). A new document shows its recovery key once, before it opens (`created` in the answer to `hello`); "I forgot my password" on the start page comes in with it (`hello` with `recovery_key`).
 * A banner while the connection is lost; the app reconnects by itself and reloads what it shows.
 
-The assistant in this demo is a **scripted stand-in** (`claudia_server.ScriptedEngine`): it understands a few
+The ai in this demo is a **scripted stand-in** (`claudia_server.ScriptedEngine`): it understands a few
 phrases (say `@ai help`) and says so when it does not understand. It edits through the same method table as everybody
 else, so locks and roles apply to it. The real model replaces the engine (E3.6) without any change in the client.
 
@@ -125,12 +135,12 @@ the paragraphs, the events that change them, where a caret or zone goes when som
   page itself. Everything goes through `replace_text` (a range, which may span paragraphs, replaced by text).
 * **Colleagues**: their caret with their name and the ± 3 words around it (D11), which are locked for everybody else
   while they write there. Your own zone is held the same way.
-* **Who wrote what** (View ▸ Show who wrote what): runs coloured by author; text that came from a suggestion is
+* **Who wrote what** (View ▸ Show who wrote what): runs coloured by author; text that came from a proposal is
   dotted and says whose it was.
-* **The assistant suggests** in texts (D262: both modes suggest here for now). `@ai review this text` (or `check this
-  paragraph`) makes suggestions; they are marked in the text, and clicking a mark opens it: what would change and why,
+* **The ai proposes** in texts (D262: both modes propose here for now). `@ai review this text` (or `check this
+  paragraph`) makes proposals; they are marked in the text, and clicking a mark opens it: what would change and why,
   with Accept and Reject (or Dismiss for a remark). The count in the bottom bar opens the first one. Accepting is an
-  ordinary edit by the accepter. A suggestion whose text changed cannot be accepted any more.
+  ordinary edit by the accepter. A proposal whose text changed cannot be accepted any more.
 * Flow and Page views, Save as Markdown (current text only).
 
 Known gaps: bold/italic and lists, windowing of very long texts (the whole text is loaded), an exact page layout
@@ -151,7 +161,7 @@ Naming an app only chooses the page the browser opens (D433):
 ./start.sh                       # all three apps at http://127.0.0.1:8765/; or: uv run python scripts/start.py
 ./start.sh composes              # the same server; the browser opens ?app=composes
 ./start.sh creates               # the same server; the browser opens ?app=creates
-./start.sh --ai                  # the AI user of computes and creates answers with the model in ai-models/ (OpenVINO)
+./start.sh --ai                  # the ai of computes and creates answers with the model in ai-models/ (OpenVINO)
 ./start.sh --dir ~/claudia-data --port 9000 --no-browser
 ./start.sh --rebuild             # build the web app again first
 ./start.sh --tls                 # encrypted; the browser warns once about the server's own certificate
@@ -166,7 +176,7 @@ cd .. && uv run python -m claudia_server --no-tls --dir .claudia/documents \
 ```
 
 Open <http://localhost:8765>, create a document (the creator is its owner), then share it and join from a second
-browser to see presence, locks and the assistant working.
+browser to see presence, locks and the ai working.
 
 ## Tests
 
@@ -177,30 +187,48 @@ npm run typecheck            # nuxt typecheck (vue-tsc over the generated projec
 npm run lint                 # ESLint
 ```
 
+### The fake server of the unit tests (E11.7)
+
+A test that opens a session talks to one fake server, `web/tests/support/fake-server.ts`, and not to a fake of its own:
+
+```ts
+const link = new FakeServer('computes') // or 'composes', 'creates'
+  .on('set_cells', ({ sheet }) => ({ revision: 'main:4', sheet }))
+const session = new Session(() => link)
+await session.open() // answered by the opening of the app, `tests/support/opening.ts`: an empty document
+link.push('cells', { ... }) // an event of the server; link.calls, link.sent('set_cells'), link.last(...) say what was asked
+```
+
+It is held to the server's own description of its protocol (`MethodTable.describe`, served at `/api/<app>/protocol`),
+kept in `web/tests/support/protocol/<app>.json`: it refuses a method, a parameter (an unknown one, a missing required
+one, one of the wrong kind) or an event that the description does not have, and a test fails afterwards for each such
+refusal, even where the session told the person "something went wrong" and carried on. So a method, a parameter or an
+event that is renamed on the server or in the page breaks a test. The files are written by
+`uv run python scripts/generate_protocol.py` (`--check` fails when they are out of date, and
+`tests/test_protocol_generated.py` runs that check): run it after a change of a method's parameters, and commit the
+files. A handler of a test wins over the opening's answer; `link.without('method')` makes a method unknown for one test, as
+it is on an older server.
+
 The browser scripts in `web/e2e/` drive real Chromium windows through Playwright (a dev dependency; fetch the
-browser once with `npx playwright install chromium`). Build the app (`npm run build`). Until the web app chooses the app
-by address (D431), each script talks to a server of one app: start one per app the old way (D433), on the ports the
-scripts expect, as CI does:
+browser once with `npx playwright install chromium`). Build the app (`npm run build`). Each script talks to the one
+server of all three apps (D430) and names its app in the address (`?app=`, as `./start.sh <app>` opens it). Start it as
+CI does:
 
 ```bash
-port=8765
-for model in claudia_computes.model:WorkbookModel claudia_composes:TextModel claudia_creates:SlideModel; do
-  uv run python -m claudia_server --no-tls --port $port --model $model --web web/.output/public \
-    --dir /tmp/claudia-e2e-$port --state-dir /tmp/claudia-e2e-state-$port &
-  port=$((port + 1))
-done
+uv run python -m claudia_server --no-tls --port 8765 --web web/.output/public \
+  --dir /tmp/claudia-e2e --state-dir /tmp/claudia-e2e-state &
 ```
 
 then:
 
 ```bash
-URL=http://127.0.0.1:8765/ npm run e2e            # two people and the assistant in one table
-URL=http://127.0.0.1:8765/ npm run e2e:pointing   # picking cells with the mouse while typing a formula
-URL=http://127.0.0.1:8766/ npm run e2e:composes   # two people and the assistant in one text
-URL=http://127.0.0.1:8766/ npm run e2e:composes-wrap  # the lines go round a text box, a picture and a shape (set CHROME=/path/to/chrome to use an installed browser)
-URL=http://127.0.0.1:8766/ npm run e2e:styling    # the style menu, the colour roles and the CSS view
-URL=http://127.0.0.1:8766/ npm run e2e:style-delete # deleting and hiding styles: assign, re-base, Undo, Hide/Show
-URL=http://127.0.0.1:8767/ npm run e2e:slides     # two people on one slide
+URL='http://127.0.0.1:8765/?app=computes' npm run e2e            # two people and the ai in one table
+URL='http://127.0.0.1:8765/?app=computes' npm run e2e:pointing   # picking cells with the mouse while typing a formula
+URL='http://127.0.0.1:8765/?app=composes' npm run e2e:composes   # two people and the ai in one text
+URL='http://127.0.0.1:8765/?app=composes' npm run e2e:composes-wrap  # the lines go round a text box, a picture and a shape (set CLAUDIA_CHROMIUM=/path/to/chrome to use an installed browser)
+URL='http://127.0.0.1:8765/?app=composes' npm run e2e:styling    # the style menu, the colour roles and the CSS view
+URL='http://127.0.0.1:8765/?app=composes' npm run e2e:style-delete # deleting and hiding styles: assign, re-base, Undo, Hide/Show
+URL='http://127.0.0.1:8765/?app=creates' npm run e2e:slides     # two people on one slide
 npm run e2e:resilience       # starts its own server on 8766, restarts it, checks that both browsers come back
 npm run e2e:recovery         # starts its own server on 8767: the recovery key, shown once, and a new one
 npm run e2e:search           # starts its own server on 8768: Edit ▸ Search & replace, the marks, the builder, one undoable replace
@@ -209,11 +237,11 @@ npm run e2e:macos-shell      # the macOS client's window: its shell page and cor
 npm run e2e:windows-shell    # the same, built for Windows
 ```
 
-The scripts that start a server of their own need ports 8766, 8767, 8768 and 8769 free, so stop the three servers first. `e2e:macos-shell` needs the macOS and Windows client built for macOS
+The scripts that start a server of their own need ports 8766, 8767, 8768 and 8769 free, so stop the server on 8765 first (8769 is the last of them; the shared scripts need only 8765). `e2e:macos-shell` needs the macOS and Windows client built for macOS
 (`cd clients/neutralino && npm ci && npm run build:macos`) as well as the web app (`e2e:windows-shell` the same with `build:windows`; the two write
 the same folders, so build right before each), starts a server of its own for each app and one on 8791
-for `--server`, and fakes only Neutralino's client library; `CHROMIUM=/path/to/chrome` picks a browser binary other than Playwright's. CI runs all of them in its `e2e` job,
-together with `tests/e2e` (the Python test that checks each server greets with its own app).
+for `--server`, and fakes only Neutralino's client library; `CLAUDIA_CHROMIUM=/path/to/chrome` picks a browser binary other than Playwright's. CI runs all of them in its `e2e` job,
+together with `tests/e2e` (the Python test that checks each app's address greets with its own app).
 
 `npm run lint` runs ESLint (`eslint.config.mjs`: Nuxt's recommended rules without the stylistic ones; every rule
 switched off or narrowed there says why), and `npm run coverage` runs the unit tests with `app/lib`'s coverage held to
@@ -230,6 +258,19 @@ or with an `overrides` entry in `package.json` where the dependent has no newer 
 recorded in `pyproject.toml` under `[[tool.claudia.npm-audit-allow]]`, one entry per advisory with its reason; an entry
 that nothing needs any more fails the audit. Where npm or the registry cannot be reached the check is skipped and says
 so, and `--ci` fails on that skip.
+
+`web/package.json` has no room for comments, so the reason for each of its `overrides` is written here. An override goes
+when the packages that pull in the dependency ask for a fixed version themselves; `npm audit` without the entry shows
+whether that has happened.
+
+* `glob` `^14.0.4`: `@vercel/nft` (through Nuxt) asks for `^13`, which has GHSA-qxr8-q827-836c and
+  GHSA-c6wh-w8c3-cv3g (moderate).
+* `minimatch` `^11.0.8`: ESLint and its parts ask for `^10.2`, which has GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4
+  (moderate).
+* `tar` `^8.0.5`: `@mapbox/node-pre-gyp` asks for `^7.4`; SEC-34.
+
+(E11.6, 2026-12-06: a `node-forge` override was dropped. `listhen` asks for `^1.4.0`, which already resolves to a fixed
+release.)
 
 
 ## Presentations (creates)
@@ -252,20 +293,20 @@ slide view for `creates`, the table for `computes`. Start a presentation server 
 * `e2e/slides.cjs` (`npm run e2e:slides`) runs two people on one slide in two real browser windows.
 
 Not in this first draft: text formatting beyond the two built-in styles, images, groups, copy and paste of objects,
-reordering objects, slide order and slide thumbnails, and the assistant (the AI user does not answer in presentations
+reordering objects, slide order and slide thumbnails, and the ai (the ai does not answer in presentations
 yet; the panel with history and chat is there).
 
 ## Printing (composes and creates)
 
 **File ▸ Print…** (Ctrl+P) shows the pages in place of the document, laid out in the browser by `@claudia/layout`
 (D901); Print… hands the very PDF the pages are drawn from to the browser's print dialog, Download PDF saves it, Esc
-goes back. It is one component in both apps (`components/PrintPreview.vue`, D918): what it prints comes from a print
-source (`lib/print/source.ts`, `textSource` and `slideSource`), and `lib/print/use-print.ts` gives each window its
-Ctrl+P, its printing mode and the language a new document starts in. The bar is the same in both — paper,
-orientation, margins, language, page numbers — and a presentation adds **Layout**: slides one to a page (on a
-slide-sized page by default) or handouts of 2, 3 (with lines for notes), 4, 6 or 9 to a page (D917). How a document
-prints is part of it, one step in its history for everybody; a viewer sees the pages but cannot change them.
-`e2e/print.cjs` and `e2e/print-creates.cjs` (`npm run e2e:print`, `npm run e2e:print-creates`) drive both.
+goes back. It is one component in both apps (`components/document/PrintPreview.vue`, D918): what it prints comes from a
+print source (`lib/print/source.ts`, `textSource` and `slideSource`), and `lib/print/use-print.ts` gives each window its
+Ctrl+P, its printing mode and the language a new document starts in. The bar is the same in both — paper, orientation,
+margins, language, page numbers — and a presentation adds **Layout**: slides one to a page (on a slide-sized page by
+default) or handouts of 2, 3 (with lines for notes), 4, 6 or 9 to a page (D917). How a document prints is part of it,
+one step in its history for everybody; a viewer sees the pages but cannot change them. `e2e/print.cjs` and
+`e2e/print-creates.cjs` (`npm run e2e:print`, `npm run e2e:print-creates`) drive both.
 
 A text's **table of contents** gets its page numbers from the same layout (E9.31): the server never paginates. The
 layout finds the page each heading starts on, prints it right-aligned after the entry with the leader before it (the
@@ -305,13 +346,13 @@ Home and End jump, a typed number and Enter go to that slide, **G** the overview
 between the audience view and the presenter view (current and next slide, the notes formatted, elapsed time against the
 planned total, the pace, this slide against its time, the clock), **F** toggles fullscreen, **Esc** steps back out one
 layer and then ends. The window announces each slide to a screen reader and respects reduced motion. The rules are in
-`lib/show.ts` (tested without a browser); `components/PresentShow.vue` draws them; `e2e/present.cjs`
-(`npm run e2e:present`, `BROWSER=firefox` for Firefox) drives all of it. A second audience window on another screen is
+`lib/show.ts` (tested without a browser); `components/slide/PresentShow.vue` draws them; `e2e/present.cjs`
+(`npm run e2e:present`, `CLAUDIA_E2E_BROWSER=firefox` for Firefox) drives all of it. A second audience window on another screen is
 not built yet (D345).
 
 ## Search & replace panel, movable dialogs, help topics
 
-**Search & replace** (Edit ▸ Search & replace…, Ctrl+F; D282) is one component, `components/SearchPanel.vue`, for all three
+**Search & replace** (Edit ▸ Search & replace…, Ctrl+F; D282) is one component, `components/document/SearchPanel.vue`, for all three
 apps; each app gives it a `SearchHost` (`lib/sheet-search-host.ts`, `lib/text-search-host.ts`, `lib/slide-search-host.ts`)
 that says which kinds of text exist (`switches`), how far to look (`scopes`), how to name and go to a match, and which help
 topic explains it (`helpTopic`). Its quick path is a find field, a **Look in** button, the scope list, two checkboxes and
@@ -323,7 +364,7 @@ lookInSummary(kinds, t)               // "Everything (5)", "Text, Headings (2)",
 matchSummary(count, units, unit, t)   // "No matches", "One match", "12 matches", "12 matches in 5 cells"
 ```
 
-**Moving** (D520). `components/Modal.vue` (every dialog) and the search panel have a title bar that is the handle:
+**Moving** (D520). `components/ui/Modal.vue` (every dialog) and the search panel have a title bar that is the handle:
 
 * `lib/dragging.ts` is the pure part: `clampShift` keeps a box inside the window with a 48 px strip of its title bar
   reachable, `dragged` and `keyShift` say where a drag or Alt+arrows (20 px, Shift 100 px) take it, `startsDrag` says that a
@@ -339,7 +380,7 @@ A new dialog gets all of this by using `Modal.vue` with a `title`; nothing else 
 
 **Help topics** (D522). The Help tab shows a topic's Markdown, not its source: `lib/help-markdown.ts` joins the line breaks
 inside a paragraph (the files are written in lines of about 120 characters) and `lib/notes-markdown.ts`, the reader of the
-speaker notes (D347), turns the text into lines of spans, which `components/NotesText.vue` (with `flow`) draws. It is
+speaker notes (D347), turns the text into lines of spans, which `components/ui/NotesText.vue` (with `flow`) draws. It is
 never HTML. A host opens its own topic with `frame.openHelp('how-to', host.helpTopic)`; an unknown id shows the how-to
 list. A topic is a file of the app's package (`claudia_<app>/help/<name>.md` and `<name>.de.md`; the German one carries
 the `source-hash` of the English file, see `claudia_server/help.py`).

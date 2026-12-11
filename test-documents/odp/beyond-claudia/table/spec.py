@@ -14,7 +14,7 @@ PREVIEW = "Pictures/TablePreview1.svm"
 
 
 def import_checks(model: SlideModel) -> None:
-    assert [(o.body.kind, o.body.paragraph.text) for o in model.objects_on("s1")] == [("text", "Status report.")]
+    assert [(o.body.kind, o.body.paragraph.text) for o in model.painting_order("s1")] == [("text", "Status report.")]
 
 
 def modify(model: SlideModel) -> SlideModel:
@@ -25,7 +25,7 @@ def modify(model: SlideModel) -> SlideModel:
 
 
 def after_checks(model: SlideModel) -> None:
-    assert [(o.body.kind, o.body.paragraph.text) for o in model.objects_on("s1")] == [
+    assert [(o.body.kind, o.body.paragraph.text) for o in model.painting_order("s1")] == [
         ("text", "Status report (updated).")
     ]
 

@@ -6,8 +6,9 @@ the view it already has draws the answers. Nothing of the live document is touch
 model rebuilt at that step (:meth:`claudia_core.Document.materialize`), kept for a short while because a view asks a
 dozen things at once and a person who turns the wheel asks for the next step a moment later.
 
-Only what a view reads with can be asked, named in :data:`VIEW_READS`: a method not marked as writing is still not for a
-look (`delete_document`, `change_password`, `leave` and `new_recovery_key` are not marked, and must stay out of reach).
+Only what a view reads with can be asked: the methods whose effect is ``view`` (D2026). Any other is out of reach, a
+read as much as a change (`delete_document`, `change_password`, `leave` and `new_recovery_key` need no role that may
+write).
 """
 
 from __future__ import annotations
@@ -20,51 +21,9 @@ from weakref import WeakKeyDictionary
 
 from claudia_core import Document, DocumentModel, KernelError, ObjectModel, Revision
 
-from .i18n import msg
+from .i18n import message_of, msg
 from .planned import planned_state
-from .protocol import Context, MethodTable, RequestError
-
-#: The requests a view reads the document with, the same in every app; a replay may ask these, and nothing else.
-VIEW_READS = frozenset(
-    {
-        # the whole document as plain data, and what every app's frame reads
-        "snapshot",
-        "log",
-        "checkpoints",
-        "language",
-        "palette",
-        "styles",
-        "style_model",
-        "style_uses",
-        "images",
-        "containers",
-        "container_types",
-        "shapes",
-        "print_setup",
-        # creates
-        "slides",
-        "slide",
-        # computes
-        "sheets",
-        "cells",
-        "sizes",
-        "charts",
-        "diagrams",
-        "chart_figure",
-        "names",
-        "number_formats",
-        "cell_styles",
-        "cell_style_at",
-        "outcome_table",
-        "random_state",
-        "objects",
-        # composes
-        "paragraphs",
-        "page",
-        "look",
-        "suggestions",
-    }
-)
+from .protocol import Context, Effect, MethodTable, RequestError
 
 #: How many past states are kept, and for how long: a view's dozen requests of one step all find the one rebuilt state.
 KEPT_STATES = 6
@@ -109,28 +68,28 @@ class PastDocument:
 def add_replay_methods(table: MethodTable) -> None:
     """Add ``as_of`` and ``as_planned`` to an app's method table, answering from that table."""
 
-    @table.method("as_of", "revision:revision method:str params:dict={}", reads="history")
+    @table.method("as_of", "revision:revision method:str params:dict={}", reads="history", effect=Effect.READ)
     def as_of(ctx: Context, *, revision: Revision, method: str, params: dict) -> Any:
         """Answer one read request for the document as it was after the step `revision` (D551), so that the view an app
         already has can show the past: `method` is one of the requests a view reads with (`slides`, `slide`, `cells`,
         `paragraphs`, `objects`, `styles`, `snapshot`, `log` ...) and `params` its own, exactly as without `as_of`.
         `log` ends at that step. Nothing else can be asked this way (`forbidden`), and nothing changes. `command_error`
         for a revision the document does not have."""
-        if method not in VIEW_READS:
+        if table.effect_of(method) is not Effect.VIEW:
             raise RequestError("forbidden", msg("{method} cannot be asked for an earlier step", method=method))
         try:
             model = state_at(ctx.document, revision)
         except KernelError as exc:
-            raise RequestError("command_error", str(exc)) from exc
+            raise RequestError("command_error", message_of(exc)) from exc
         past = replace(ctx, document=PastDocument(ctx.document, revision, model))  # type: ignore[arg-type]
         return table.dispatch(past, method, params)
 
-    @table.method("as_planned", "plan:str method:str params:dict={}", reads="history")
+    @table.method("as_planned", "plan:str method:str params:dict={}", reads="history", effect=Effect.READ)
     def as_planned(ctx: Context, *, plan: str, method: str, params: dict) -> Any:
         """Answer one read request for the document as a redaction would leave it (D721): `plan` is the token
         `redaction_plan` gave, `method` and `params` as for `as_of`. What the preview of a redaction is drawn with.
         Nothing changes. `command_error` once the plan is no longer kept: ask for it again."""
-        if method not in VIEW_READS:
+        if table.effect_of(method) is not Effect.VIEW:
             raise RequestError("forbidden", msg("{method} cannot be asked for an earlier step", method=method))
         model = planned_state(ctx.document, plan)
         if model is None:
@@ -149,7 +108,7 @@ MAX_CHANGES = 500
 def add_changes_since_method(table: MethodTable) -> None:
     """Add ``changes_since`` to an app's method table."""
 
-    @table.method("changes_since", "revision:revision", reads="history")
+    @table.method("changes_since", "revision:revision", reads="history", effect=Effect.READ)
     def changes_since(ctx: Context, *, revision: Revision) -> dict:
         """Where the document has changed after the step `revision` (D553): `{regions, truncated}`, each place once, in
         the order it was first changed, as the same `{kind: cells|text|objects ...}` regions presence uses. What the
@@ -158,18 +117,18 @@ def add_changes_since_method(table: MethodTable) -> None:
         try:
             found = ctx.document.changes_since(revision, MAX_CHANGES)
         except KernelError as exc:
-            raise RequestError("command_error", str(exc)) from exc
+            raise RequestError("command_error", message_of(exc)) from exc
         return {"regions": [r.to_data() for r in found.regions], "truncated": found.truncated}
 
 
 def add_thing_history_method(table: MethodTable) -> None:
     """Add ``thing_last_seen`` to an app's method table."""
 
-    @table.method("thing_last_seen", "id:str", reads="history")
+    @table.method("thing_last_seen", "id:str", reads="history", effect=Effect.READ)
     def thing_last_seen(ctx: Context, *, id: str) -> dict:  # noqa: A002 - the wire name
-        """Where a thing (an object, slide, sheet or chart tab, by id) is in the history of the line the document is on
+        """Where a thing (an object, slide or sheet, by id) is in the history of the line the document is on
         (D551): `{present, revision}`. `present` is whether it is there now; `revision` is the last step after which it
-        was, `null` if it never was. A tag in the chat to something deleted since takes a replay there."""
+        was, `null` if it never was. A reference in the chat to something deleted since takes a replay there."""
         model = ctx.document.model
         if not isinstance(model, ObjectModel):
             raise RequestError("command_error", msg("this document has nothing that can be named"))

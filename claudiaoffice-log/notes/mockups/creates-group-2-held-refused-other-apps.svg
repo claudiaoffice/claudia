@@ -1,0 +1,456 @@
+<svg viewBox="0 0 1760 1990" xmlns="http://www.w3.org/2000/svg" font-family="Inter, 'Segoe UI', system-ui, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">claudia creates, computes, composes — held groups, refusals and the other two apps</title>
+<desc id="d">A group held by another person; what is refused and the notice it gets; how arrange and group adapt in computes and composes; the rows the menus workbook gets; files, history, the ai and other connected work; open points.</desc>
+<rect width="1760" height="1990" fill="#f3f1ea"/>
+<defs><filter id="sh" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1f1a33" flood-opacity="0.22"/></filter><filter id="sh2" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1f1a33" flood-opacity="0.16"/></filter></defs>
+<text x="40.0" y="44.0" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">Groups and stack order — held by someone else, what is refused, and the other two apps (E10.1)</text>
+<text x="40.0" y="66.0" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">For review before any code. Content is invented. Sheet 1 is Arrange, sheet 2 selecting and grouping. Notices follow D1604 and D1642: one sentence, the first reason that fails.</text>
+<rect x="40.0" y="96.0" width="860.0" height="420.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="126.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">A · A group held by someone else</text>
+<text x="62.0" y="144.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Holding is as D82 has it for one object, and it covers the whole group. Anna is inside Group 1, so tobi cannot</text>
+<text x="62.0" y="159.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">select it; he sees her colour round the group and her name on the member she holds.</text>
+<rect x="62.0" y="190.0" width="480.0" height="270.0" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<g opacity="1.0">
+<text x="92.0" y="235.0" font-family="Fraunces, Georgia, serif" font-size="23.4" font-weight="600" fill="#1f1a33" text-anchor="start">Why we meet</text>
+</g>
+<g opacity="1.0">
+<circle cx="96.2" cy="291.2" r="1.95" fill="#f2a057"/>
+<text x="104.0" y="295.6" font-size="13.799999999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Three questions we bring</text>
+<circle cx="96.2" cy="316.4" r="1.95" fill="#f2a057"/>
+<text x="104.0" y="320.8" font-size="13.799999999999999" font-weight="400" fill="#1f1a33" text-anchor="start">One hour, four rounds</text>
+<circle cx="96.2" cy="341.6" r="1.95" fill="#f2a057"/>
+<text x="104.0" y="346.0" font-size="13.799999999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Everybody speaks once</text>
+</g>
+<g opacity="1.0">
+<rect x="308.0" y="289.0" width="192.0" height="126.0" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="3.0" filter="url(#sh2)"/>
+<polygon points="327.2,397.4 381.0,341.9 413.6,372.2 446.2,326.8 488.5,397.4" fill="#b3a8e3"/>
+<circle cx="350.2" cy="321.8" r="11.34" fill="#f2a057"/>
+</g>
+<g opacity="1.0">
+<polygon points="332.0,296.2 428.7,296.2 428.7,280.0 488.0,307.0 428.7,334.0 428.7,317.8 332.0,317.8" fill="#fdeedd" stroke="#f2a057" stroke-width="2.4" stroke-linejoin="round"/>
+</g>
+<g opacity="1.0" transform="rotate(-8 449.0 281.5)">
+<rect x="392.0" y="259.0" width="114.0" height="45.0" rx="3" fill="#ffffff" stroke="#d6477a" stroke-width="2.4"/>
+<rect x="395.6" y="262.6" width="106.8" height="37.8" rx="2" fill="none" stroke="#d6477a" stroke-width="0.8999999999999999"/>
+<text x="449.0" y="291.4" font-family="Fraunces, Georgia, serif" font-size="26.099999999999998" font-weight="600" fill="#1f1a33" text-anchor="middle">Draft</text>
+</g>
+<g>
+<rect x="308.0" y="251.5" width="200.4" height="163.5" fill="none" stroke="#d6477a" stroke-width="1.6" stroke-dasharray="6 4"/>
+</g>
+<g>
+<rect x="332.0" y="280.0" width="156.0" height="54.0" fill="none" stroke="#d6477a" stroke-width="2"/>
+</g>
+<rect x="332.0" y="262.0" width="38.6" height="17.0" rx="4" fill="#d6477a"/>
+<text x="351.3" y="274.0" font-size="10.5" font-weight="500" fill="#ffffff" text-anchor="middle">anna</text>
+<rect x="308.0" y="233.5" width="90.7" height="17.0" rx="4" fill="#d6477a"/>
+<text x="353.4" y="245.5" font-size="10.5" font-weight="500" fill="#ffffff" text-anchor="middle">Group 1 · inside</text>
+<rect x="114.0" y="414.0" width="376.0" height="34.0" rx="7" fill="#1f1a33"/>
+<text x="302.0" y="435.5" font-size="12" font-weight="400" fill="#f3f1ea" text-anchor="middle">Group 1 is held by anna.</text>
+<path d="M382 360 L382 377 L386.5 373 L390 380 L392.5 379 L389 372 L395 372 Z" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/>
+<circle cx="554.0" cy="230.0" r="9.5" fill="#5b4bc4"/>
+<text x="554.0" y="234.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<circle cx="502.0" cy="431.0" r="9.5" fill="#5b4bc4"/>
+<text x="502.0" y="435.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<text x="62.0" y="482.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Text box 3 is still free: tobi can edit it while anna is inside the group.</text>
+<text x="572.0" y="214.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">A press on the group or on a member</text>
+<text x="572.0" y="231.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Refused, with the notice.</text>
+<text x="572.0" y="260.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Marquee, Shift+click, Ctrl+A</text>
+<text x="572.0" y="277.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The held group is left out; the rest is</text>
+<text x="572.0" y="292.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">selected, and a notice says so: “Group 1 is</text>
+<text x="572.0" y="307.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">held by anna and was left out.”</text>
+<text x="572.0" y="336.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Anna leaves the group, deselects, or goes idle</text>
+<text x="572.0" y="353.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The hold ends for the whole group at once</text>
+<text x="572.0" y="368.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">(E10.6).</text>
+<text x="572.0" y="397.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Someone holds one object that is then grouped</text>
+<text x="572.0" y="414.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Group is refused: “Arrow 2 is held by anna.”</text>
+<rect x="920.0" y="96.0" width="800.0" height="420.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="942.0" y="126.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">B · What is refused, and the sentence it gets</text>
+<text x="942.0" y="144.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Most things simply are not offered (D1600). A refusal happens only when the menu could not know in advance,</text>
+<text x="942.0" y="159.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">and a key whose entry is not shown says why (D1604).</text>
+<rect x="942.0" y="176.0" width="756.0" height="1.0" rx="0" fill="#e3dfee"/>
+<text x="942.0" y="192.0" font-size="11.8" font-weight="600" fill="#1f1a33" text-anchor="start">A selection holds an object that follows a layout placeholder</text>
+<text x="942.0" y="209.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Group is refused: “Title is a placeholder of the layout and cannot be grouped. Edit the layout to change</text>
+<text x="942.0" y="224.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">it.”</text>
+<rect x="942.0" y="239.0" width="756.0" height="1.0" rx="0" fill="#e3dfee"/>
+<text x="942.0" y="255.0" font-size="11.8" font-weight="600" fill="#1f1a33" text-anchor="start">Groups would nest deeper than 8 levels</text>
+<text x="942.0" y="272.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">“A group can hold groups up to 8 levels deep.”</text>
+<rect x="942.0" y="287.0" width="756.0" height="1.0" rx="0" fill="#e3dfee"/>
+<text x="942.0" y="303.0" font-size="11.8" font-weight="600" fill="#1f1a33" text-anchor="start">One object selected, Ctrl+Shift+Alt+2</text>
+<text x="942.0" y="320.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Key notice: “Group needs two or more objects.” Ungroup on a plain object: “Ungroup needs a group.”</text>
+<rect x="942.0" y="335.0" width="756.0" height="1.0" rx="0" fill="#e3dfee"/>
+<text x="942.0" y="351.0" font-size="11.8" font-weight="600" fill="#1f1a33" text-anchor="start">A viewer presses a key</text>
+<text x="942.0" y="368.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">“Only editors and owners can group or arrange objects.”</text>
+<rect x="942.0" y="383.0" width="756.0" height="1.0" rx="0" fill="#e3dfee"/>
+<text x="942.0" y="399.0" font-size="11.8" font-weight="600" fill="#1f1a33" text-anchor="start">Editing a layout (E10.27): a logo made of three shapes</text>
+<text x="942.0" y="416.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Allowed. Only a placeholder cannot be grouped, on a layout as on a slide.</text>
+<rect x="942.0" y="431.0" width="756.0" height="1.0" rx="0" fill="#e3dfee"/>
+<text x="942.0" y="447.0" font-size="11.8" font-weight="600" fill="#1f1a33" text-anchor="start">Arrange when nothing lies above or below</text>
+<text x="942.0" y="464.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Not offered; the key says: “Arrow 2 is already at the front.”</text>
+<circle cx="1700.0" cy="188.0" r="9.5" fill="#5b4bc4"/>
+<text x="1700.0" y="192.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<rect x="40.0" y="536.0" width="1680.0" height="430.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="566.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">C · The other two apps: the same entries and keys, adapted to where the object is anchored</text>
+<text x="62.0" y="584.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Text and cells stay at the bottom (D1222): Arrange orders objects among themselves only. The anchor of a group is the anchor of one object: the cell under its top left, or the paragraph and character it hangs from (D1023).</text>
+<rect x="62.0" y="612.0" width="5.0" height="330.0" rx="2" fill="#13917f"/>
+<text x="78.0" y="630.0" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="600" fill="#1f1a33" text-anchor="start">claudia computes</text>
+<rect x="78.0" y="644.0" width="496.0" height="240.0" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<rect x="118.0" y="644.0" width="76.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="156.0" y="660.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">A</text>
+<rect x="194.0" y="644.0" width="76.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="232.0" y="660.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">B</text>
+<rect x="270.0" y="644.0" width="76.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="308.0" y="660.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">C</text>
+<rect x="346.0" y="644.0" width="76.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="384.0" y="660.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">D</text>
+<rect x="422.0" y="644.0" width="76.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="460.0" y="660.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">E</text>
+<rect x="498.0" y="644.0" width="76.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="536.0" y="660.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">F</text>
+<rect x="78.0" y="668.0" width="40.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="98.0" y="684.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">1</text>
+<rect x="118.0" y="668.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="194.0" y="668.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="270.0" y="668.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="346.0" y="668.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="422.0" y="668.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="498.0" y="668.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="78.0" y="692.0" width="40.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="98.0" y="708.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">2</text>
+<rect x="118.0" y="692.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="194.0" y="692.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="270.0" y="692.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="346.0" y="692.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="422.0" y="692.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="498.0" y="692.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="78.0" y="716.0" width="40.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="98.0" y="732.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">3</text>
+<rect x="118.0" y="716.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="194.0" y="716.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="270.0" y="716.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="346.0" y="716.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="422.0" y="716.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="498.0" y="716.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="78.0" y="740.0" width="40.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="98.0" y="756.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">4</text>
+<rect x="118.0" y="740.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="194.0" y="740.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="270.0" y="740.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="346.0" y="740.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="422.0" y="740.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="498.0" y="740.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="78.0" y="764.0" width="40.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="98.0" y="780.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">5</text>
+<rect x="118.0" y="764.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="194.0" y="764.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="270.0" y="764.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="346.0" y="764.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="422.0" y="764.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="498.0" y="764.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="78.0" y="788.0" width="40.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="98.0" y="804.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">6</text>
+<rect x="118.0" y="788.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="194.0" y="788.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="270.0" y="788.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="346.0" y="788.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="422.0" y="788.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="498.0" y="788.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="78.0" y="812.0" width="40.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="98.0" y="828.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">7</text>
+<rect x="118.0" y="812.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="194.0" y="812.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="270.0" y="812.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="346.0" y="812.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="422.0" y="812.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="498.0" y="812.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="78.0" y="836.0" width="40.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="98.0" y="852.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">8</text>
+<rect x="118.0" y="836.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="194.0" y="836.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="270.0" y="836.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="346.0" y="836.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="422.0" y="836.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="498.0" y="836.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="78.0" y="860.0" width="40.0" height="24.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="98.0" y="876.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">9</text>
+<rect x="118.0" y="860.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="194.0" y="860.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="270.0" y="860.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="346.0" y="860.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="422.0" y="860.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<rect x="498.0" y="860.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#e3dfee" stroke-width="1"/>
+<text x="124.0" y="684.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10.5" font-weight="400" fill="#1f1a33" text-anchor="start">Sales</text>
+<text x="264.0" y="684.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10.5" font-weight="400" fill="#1f1a33" text-anchor="end">1200</text>
+<text x="124.0" y="708.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10.5" font-weight="400" fill="#1f1a33" text-anchor="start">Costs</text>
+<text x="264.0" y="708.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10.5" font-weight="400" fill="#1f1a33" text-anchor="end">840</text>
+<text x="124.0" y="732.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10.5" font-weight="400" fill="#1f1a33" text-anchor="start">Margin</text>
+<text x="264.0" y="732.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10.5" font-weight="400" fill="#1f1a33" text-anchor="end">360</text>
+<rect x="346.0" y="692.0" width="76.0" height="24.0" rx="0" fill="none" stroke="#13917f" stroke-width="1.6" stroke-dasharray="4 3"/>
+<rect x="350.0" y="696.0" width="190.0" height="130.0" rx="0" fill="none" stroke="#5b4bc4" stroke-width="1.5"/>
+<rect x="362.0" y="708.0" width="110.0" height="84.0" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh2)"/>
+<rect x="372.0" y="752.0" width="16.0" height="30.0" rx="2" fill="#13917f"/>
+<rect x="396.0" y="730.0" width="16.0" height="52.0" rx="2" fill="#13917f"/>
+<rect x="420.0" y="742.0" width="16.0" height="40.0" rx="2" fill="#13917f"/>
+<rect x="444.0" y="720.0" width="16.0" height="62.0" rx="2" fill="#13917f"/>
+<rect x="438.0" y="748.0" width="90.0" height="68.0" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="4" filter="url(#sh2)"/>
+<polygon points="446,808 472,774 490,794 506,768 522,808" fill="#b3a8e3"/>
+<rect x="346.0" y="692.0" width="8.0" height="8.0" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="536.0" y="692.0" width="8.0" height="8.0" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="346.0" y="822.0" width="8.0" height="8.0" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="536.0" y="822.0" width="8.0" height="8.0" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="350.0" y="678.0" width="60.0" height="17.0" rx="4" fill="#5b4bc4"/>
+<text x="380.0" y="690.0" font-size="10.5" font-weight="500" fill="#ffffff" text-anchor="middle">Group 1</text>
+<rect x="278.0" y="614.0" width="166.3" height="20.0" rx="10.0" fill="#ffffff" stroke="#13917f" stroke-width="1"/>
+<text x="361.2" y="627.8" font-size="10.5" font-weight="500" fill="#13917f" text-anchor="middle">dashed: the cell it hangs from</text>
+<circle cx="334.0" cy="704.0" r="9.5" fill="#5b4bc4"/>
+<text x="334.0" y="708.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+<text x="78.0" y="912.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A chart, a picture and a shape on a sheet can be grouped; the group moves as one and takes the cell</text>
+<text x="78.0" y="927.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">under its top left as its anchor. Cells never pass through a press on a group (D1222).</text>
+<rect x="640.0" y="612.0" width="5.0" height="330.0" rx="2" fill="#d6477a"/>
+<text x="656.0" y="630.0" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="600" fill="#1f1a33" text-anchor="start">claudia composes</text>
+<rect x="656.0" y="644.0" width="500.0" height="232.0" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<rect x="674.0" y="660.0" width="287.7" height="8.0" rx="3" fill="#cfc9e2"/>
+<rect x="674.0" y="675.5" width="272.0" height="8.0" rx="3" fill="#cfc9e2"/>
+<rect x="674.0" y="691.0" width="272.0" height="8.0" rx="3" fill="#cfc9e2"/>
+<rect x="674.0" y="706.5" width="272.0" height="8.0" rx="3" fill="#cfc9e2"/>
+<rect x="674.0" y="722.0" width="272.0" height="8.0" rx="3" fill="#cfc9e2"/>
+<rect x="674.0" y="737.5" width="272.0" height="8.0" rx="3" fill="#cfc9e2"/>
+<rect x="674.0" y="753.0" width="272.0" height="8.0" rx="3" fill="#cfc9e2"/>
+<rect x="674.0" y="768.5" width="272.0" height="8.0" rx="3" fill="#cfc9e2"/>
+<rect x="674.0" y="784.0" width="272.0" height="8.0" rx="3" fill="#cfc9e2"/>
+<rect x="674.0" y="799.5" width="272.0" height="8.0" rx="3" fill="#cfc9e2"/>
+<rect x="674.0" y="815.0" width="445.4" height="8.0" rx="3" fill="#cfc9e2"/>
+<rect x="674.0" y="830.5" width="445.4" height="8.0" rx="3" fill="#cfc9e2"/>
+<rect x="674.0" y="846.0" width="287.7" height="8.0" rx="3" fill="#cfc9e2"/>
+<rect x="674.0" y="861.5" width="445.4" height="8.0" rx="3" fill="#cfc9e2"/>
+<rect x="960.0" y="678.0" width="170.0" height="118.0" rx="0" fill="none" stroke="#5b4bc4" stroke-width="1.5"/>
+<rect x="970.0" y="690.0" width="98.0" height="72.0" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="4" filter="url(#sh2)"/>
+<polygon points="976,756 1002,722 1020,742 1036,716 1060,756" fill="#b3a8e3"/>
+<rect x="1014.0" y="744.0" width="108.0" height="40.0" rx="3" fill="#ffffff" stroke="#d6477a" stroke-width="2"/>
+<text x="1068.0" y="772.0" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="middle">Draft</text>
+<rect x="956.0" y="674.0" width="8.0" height="8.0" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="1126.0" y="674.0" width="8.0" height="8.0" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="956.0" y="792.0" width="8.0" height="8.0" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="1126.0" y="792.0" width="8.0" height="8.0" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="960.0" y="660.0" width="60.0" height="17.0" rx="4" fill="#5b4bc4"/>
+<text x="990.0" y="672.0" font-size="10.5" font-weight="500" fill="#ffffff" text-anchor="middle">Group 1</text>
+<circle cx="674.0" cy="757.0" r="4" fill="#d6477a"/>
+<rect x="674.0" y="842.0" width="168.7" height="20.0" rx="10.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="758.3" y="855.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Wrap text ▸ Around the object</text>
+<circle cx="1144.0" cy="698.0" r="9.5" fill="#5b4bc4"/>
+<text x="1144.0" y="702.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+<text x="656.0" y="912.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The group is one floating object; the dot marks the paragraph it hangs</text>
+<text x="656.0" y="927.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">from. It has its own wrap, round its whole box as D1226 does for a</text>
+<text x="656.0" y="942.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">turned object, one anchor and one place among the floating objects.</text>
+<text x="656.0" y="957.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A table in the text is in the flow and cannot be grouped. Ctrl+click</text>
+<text x="656.0" y="972.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">takes a group that lies behind the text (D1063).</text>
+<rect x="1236.0" y="612.0" width="5.0" height="330.0" rx="2" fill="#1f1a33"/>
+<text x="1252.0" y="630.0" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="600" fill="#1f1a33" text-anchor="start">The same in all three apps</text>
+<text x="1252.0" y="654.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Format ▸ Arrange ▸ four entries, Group,</text>
+<text x="1252.0" y="669.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Ungroup: the same rows, the same keys.</text>
+<text x="1252.0" y="685.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start"></text>
+<text x="1252.0" y="700.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The object menu: Arrange ▸ after Rotate</text>
+<text x="1252.0" y="716.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">by…; Ungroup in a group&#x27;s menu; Group in</text>
+<text x="1252.0" y="731.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">the menu of several objects.</text>
+<text x="1252.0" y="747.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start"></text>
+<text x="1252.0" y="762.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Holds, history entries, names and the</text>
+<text x="1252.0" y="778.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">ai&#x27;s action catalogue are the shared</text>
+<text x="1252.0" y="793.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">object layer&#x27;s: written once in core.</text>
+<text x="1252.0" y="809.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start"></text>
+<text x="1252.0" y="824.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A marquee over cells would select cells, so</text>
+<text x="1252.0" y="840.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">in computes and composes several objects</text>
+<text x="1252.0" y="855.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">are taken with Shift+click or Edit ▸ Select</text>
+<text x="1252.0" y="871.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">all objects; Ctrl+A keeps its meaning there.</text>
+<circle cx="1500.0" cy="626.0" r="9.5" fill="#5b4bc4"/>
+<text x="1500.0" y="630.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+<rect x="40.0" y="986.0" width="860.0" height="370.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="1016.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">D · What claudia-menus.xlsx gets</text>
+<text x="62.0" y="1034.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">New rows, keys proposed (blue cells), “Fits when” in the words of D1601; three new conditions.</text>
+<text x="62.0" y="1058.0" font-size="11" font-weight="600" fill="#6e6880" text-anchor="start">Entry</text>
+<text x="330.0" y="1058.0" font-size="11" font-weight="600" fill="#6e6880" text-anchor="start">Key</text>
+<text x="470.0" y="1058.0" font-size="11" font-weight="600" fill="#6e6880" text-anchor="start">Fits when</text>
+<rect x="62.0" y="1066.0" width="816.0" height="1.0" rx="0" fill="#e3dfee"/>
+<text x="62.0" y="1085.0" font-size="11.8" font-weight="500" fill="#1f1a33" text-anchor="start">Format ▸ Arrange ▸ Bring to front</text>
+<rect x="326.0" y="1070.0" width="122.0" height="20.0" rx="4" fill="#e8f0fc"/>
+<text x="333.0" y="1084.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="start">Ctrl+Shift+Alt+Home</text>
+<text x="470.0" y="1085.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">role: editor or owner · selection: an object with something above it</text>
+<rect x="62.0" y="1093.0" width="816.0" height="1.0" rx="0" fill="#e3dfee"/>
+<text x="62.0" y="1112.0" font-size="11.8" font-weight="500" fill="#1f1a33" text-anchor="start">Format ▸ Arrange ▸ Bring forward</text>
+<rect x="326.0" y="1097.0" width="119.8" height="20.0" rx="4" fill="#e8f0fc"/>
+<text x="333.0" y="1111.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="start">Ctrl+Shift+Alt+PgUp</text>
+<text x="470.0" y="1112.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">same</text>
+<rect x="62.0" y="1120.0" width="816.0" height="1.0" rx="0" fill="#e3dfee"/>
+<text x="62.0" y="1139.0" font-size="11.8" font-weight="500" fill="#1f1a33" text-anchor="start">Format ▸ Arrange ▸ Send backward</text>
+<rect x="326.0" y="1124.0" width="119.3" height="20.0" rx="4" fill="#e8f0fc"/>
+<text x="333.0" y="1138.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="start">Ctrl+Shift+Alt+PgDn</text>
+<text x="470.0" y="1139.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">… an object with something below it</text>
+<rect x="62.0" y="1147.0" width="816.0" height="1.0" rx="0" fill="#e3dfee"/>
+<text x="62.0" y="1166.0" font-size="11.8" font-weight="500" fill="#1f1a33" text-anchor="start">Format ▸ Arrange ▸ Send to back</text>
+<rect x="326.0" y="1151.0" width="111.0" height="20.0" rx="4" fill="#e8f0fc"/>
+<text x="333.0" y="1165.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="start">Ctrl+Shift+Alt+End</text>
+<text x="470.0" y="1166.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">same</text>
+<rect x="62.0" y="1174.0" width="816.0" height="1.0" rx="0" fill="#e3dfee"/>
+<text x="62.0" y="1193.0" font-size="11.8" font-weight="500" fill="#1f1a33" text-anchor="start">Format ▸ Group</text>
+<rect x="326.0" y="1178.0" width="97.5" height="20.0" rx="4" fill="#e8f0fc"/>
+<text x="333.0" y="1192.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="start">Ctrl+Shift+Alt+2</text>
+<text x="470.0" y="1193.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">… two or more objects</text>
+<rect x="62.0" y="1201.0" width="816.0" height="1.0" rx="0" fill="#e3dfee"/>
+<text x="62.0" y="1220.0" font-size="11.8" font-weight="500" fill="#1f1a33" text-anchor="start">Format ▸ Ungroup</text>
+<rect x="326.0" y="1205.0" width="97.8" height="20.0" rx="4" fill="#e8f0fc"/>
+<text x="333.0" y="1219.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="start">Ctrl+Shift+Alt+3</text>
+<text x="470.0" y="1220.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">… a group</text>
+<rect x="62.0" y="1228.0" width="816.0" height="1.0" rx="0" fill="#e3dfee"/>
+<text x="62.0" y="1247.0" font-size="11.8" font-weight="500" fill="#1f1a33" text-anchor="start">Edit ▸ Select all objects</text>
+<rect x="326.0" y="1232.0" width="96.8" height="20.0" rx="4" fill="#e8f0fc"/>
+<text x="333.0" y="1246.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="start">Ctrl+A (creates)</text>
+<text x="470.0" y="1247.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">document: has objects</text>
+<rect x="62.0" y="1255.0" width="816.0" height="1.0" rx="0" fill="#e3dfee"/>
+<text x="62.0" y="1274.0" font-size="11.8" font-weight="500" fill="#1f1a33" text-anchor="start">Edit ▸ Add next object to selection</text>
+<rect x="326.0" y="1259.0" width="119.3" height="20.0" rx="4" fill="#e8f0fc"/>
+<text x="333.0" y="1273.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="start">Shift+Ctrl+Alt+PgDn</text>
+<text x="470.0" y="1274.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">selection: an object</text>
+<text x="62.0" y="1298.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Context menus: Object ▸ Arrange ▸ · Group and Ungroup rows; Release from grid and Delete serve a group too.</text>
+<rect x="920.0" y="986.0" width="800.0" height="370.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="942.0" y="1016.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">E · Also true when this is built</text>
+<text x="942.0" y="1044.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Files.</text>
+<text x="942.0" y="1059.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">pptx and odp readers drop a group today and report it as a loss (code “group”); they will read and</text>
+<text x="942.0" y="1074.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">write groups (p:grpSp, draw:g). The order of shapes in the file is the stack, so Arrange survives</text>
+<text x="942.0" y="1089.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">export and import.</text>
+<text x="942.0" y="1113.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">The ai.</text>
+<text x="942.0" y="1128.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">It uses the same commands, under the same holds; the action catalogue (E7.12) gets Arrange, Group,</text>
+<text x="942.0" y="1143.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Ungroup and Select several.</text>
+<text x="942.0" y="1167.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Grid and snap.</text>
+<text x="942.0" y="1182.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A group moves as one frame (D214). Members keep their own snap flag, which applies while you are</text>
+<text x="942.0" y="1197.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">inside.</text>
+<text x="942.0" y="1221.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Turning.</text>
+<text x="942.0" y="1236.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A group turns as one about its centre (E10.20), unless it holds a chart or a table (panel F);</text>
+<text x="942.0" y="1251.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">members keep their own turn. This also lets you turn several objects at once, by grouping them.</text>
+<text x="942.0" y="1275.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Print, PDF, the show.</text>
+<text x="942.0" y="1290.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Members are drawn in stack order inside the group; a group has no look of its own.</text>
+<text x="942.0" y="1314.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">BITV.</text>
+<text x="942.0" y="1329.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Every action has a menu entry and a key; where you are is said in words (status line, bar), not by</text>
+<text x="942.0" y="1344.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">the veil alone.</text>
+<rect x="40.0" y="1376.0" width="1680.0" height="330.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="1406.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">F · A group that holds a chart or a table does not turn (E10.34)</text>
+<text x="62.0" y="1424.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Charts and tables do not turn (D1021, D1224), so a group that holds one, at any depth, does not either. A group of shapes, pictures and text boxes turns as before.</text>
+<text x="62.0" y="1460.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">A group of shapes: the turn handle is there</text>
+<rect x="62.0" y="1468.0" width="330.0" height="185.6" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<g opacity="1.0">
+<text x="82.6" y="1498.9" font-family="Fraunces, Georgia, serif" font-size="16.0875" font-weight="600" fill="#1f1a33" text-anchor="start">Why we meet</text>
+</g>
+<g opacity="1.0">
+<rect x="231.1" y="1536.1" width="132.0" height="86.6" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="2.0625" filter="url(#sh2)"/>
+<polygon points="244.3,1610.6 281.3,1572.4 303.7,1593.2 326.2,1562.0 355.2,1610.6" fill="#b3a8e3"/>
+<circle cx="260.2" cy="1558.6" r="7.79625" fill="#f2a057"/>
+</g>
+<g opacity="1.0">
+<polygon points="247.6,1541.0 314.1,1541.0 314.1,1529.9 354.9,1548.4 314.1,1567.0 314.1,1555.9 247.6,1555.9" fill="#fdeedd" stroke="#f2a057" stroke-width="1.6" stroke-linejoin="round"/>
+</g>
+<g opacity="1.0">
+<ellipse cx="284.8" cy="1581.4" rx="16.5" ry="16.5" fill="#d9ece8" stroke="#13917f" stroke-width="1.6"/>
+</g>
+<g>
+<rect x="231.1" y="1529.9" width="132.0" height="92.8" fill="none" stroke="#5b4bc4" stroke-width="1.6"/>
+<rect x="227.1" y="1525.9" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="359.1" y="1525.9" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="227.1" y="1618.7" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="359.1" y="1618.7" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="293.1" y="1525.9" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="293.1" y="1618.7" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="227.1" y="1572.3" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="359.1" y="1572.3" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<line x1="297.1" y1="1529.9" x2="297.1" y2="1515.9" stroke="#5b4bc4" stroke-width="1.2"/>
+<circle cx="297.1" cy="1509.9" r="6" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<path d="M294.5 1508.9 a3 3 0 1 1 1.2 2.6" fill="none" stroke="#5b4bc4" stroke-width="1.1"/>
+</g>
+<rect x="231.1" y="1511.9" width="52.0" height="17.0" rx="4" fill="#5b4bc4"/>
+<text x="257.1" y="1523.9" font-size="10.5" font-weight="500" fill="#ffffff" text-anchor="middle">Group 1</text>
+<text x="430.0" y="1460.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">A group with a chart: handles to scale, no turn handle</text>
+<rect x="430.0" y="1468.0" width="330.0" height="185.6" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<g opacity="1.0">
+<text x="450.6" y="1498.9" font-family="Fraunces, Georgia, serif" font-size="16.0875" font-weight="600" fill="#1f1a33" text-anchor="start">Why we meet</text>
+</g>
+<rect x="603.2" y="1536.1" width="78.4" height="70.1" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh2)"/>
+<rect x="609.5" y="1580.9" width="8.6" height="19.6" rx="1" fill="#13917f"/>
+<rect x="623.6" y="1566.9" width="8.6" height="33.7" rx="1" fill="#b3a8e3"/>
+<rect x="637.7" y="1575.3" width="8.6" height="25.2" rx="1" fill="#f2a057"/>
+<rect x="651.8" y="1555.7" width="8.6" height="44.9" rx="1" fill="#5b4bc4"/>
+<rect x="666.0" y="1569.7" width="8.6" height="30.9" rx="1" fill="#13917f"/>
+<g opacity="1.0">
+<ellipse cx="683.7" cy="1585.6" rx="20.6" ry="20.6" fill="#d9ece8" stroke="#13917f" stroke-width="1.6"/>
+</g>
+<g>
+<rect x="601.2" y="1534.0" width="107.2" height="74.2" fill="none" stroke="#5b4bc4" stroke-width="1.6"/>
+<rect x="597.2" y="1530.0" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="704.4" y="1530.0" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="597.2" y="1604.2" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="704.4" y="1604.2" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="650.8" y="1530.0" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="650.8" y="1604.2" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="597.2" y="1567.1" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="704.4" y="1567.1" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+</g>
+<rect x="601.2" y="1516.0" width="52.0" height="17.0" rx="4" fill="#5b4bc4"/>
+<text x="627.2" y="1528.0" font-size="10.5" font-weight="500" fill="#ffffff" text-anchor="middle">Group 1</text>
+<text x="800.0" y="1460.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">Its menu</text>
+<rect x="800.0" y="1468.0" width="262.0" height="173.0" rx="8" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="816.0" y="1491.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Name &amp; describe…</text>
+<text x="1046.0" y="1491.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Alt+D</text>
+<text x="816.0" y="1516.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Reference in chat</text>
+<text x="1046.0" y="1516.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Alt+X</text>
+<text x="816.0" y="1541.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Arrange</text>
+<text x="1046.0" y="1541.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="end">▸</text>
+<text x="816.0" y="1566.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Ungroup</text>
+<text x="1046.0" y="1566.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Shift+Alt+3</text>
+<line x1="808.0" y1="1579.0" x2="1054.0" y2="1579.0" stroke="#e3dfee" stroke-width="1"/>
+<text x="816.0" y="1602.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Release from grid</text>
+<text x="816.0" y="1627.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Delete</text>
+<text x="1046.0" y="1627.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Del</text>
+<text x="1110.0" y="1460.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">What is refused, and the sentence it gets</text>
+<text x="1110.0" y="1482.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">The turn key, Ctrl+Shift+Alt+Z</text>
+<text x="1110.0" y="1499.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Key notice (proposed wording): “A group with a chart does not</text>
+<text x="1110.0" y="1514.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">turn.” (a table: “A group with a table does not turn.”)</text>
+<text x="1110.0" y="1543.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">A chart or a table dropped on a turned group</text>
+<text x="1110.0" y="1560.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Refused: “A turned group cannot hold a chart.” Turn it upright</text>
+<text x="1110.0" y="1575.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">first, then add it.</text>
+<text x="1110.0" y="1604.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Group with a chart among the objects</text>
+<text x="1110.0" y="1621.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Allowed: the new group starts upright and has no turn handle.</text>
+<text x="1110.0" y="1650.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">The chart leaves the group</text>
+<text x="1110.0" y="1667.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The turn handle and Rotate by… are back, at the angle the</text>
+<text x="1110.0" y="1682.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">group has (0°).</text>
+<text x="62.0" y="1676.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">A chart or a table anywhere inside, even in a group in a group,</text>
+<text x="62.0" y="1691.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">takes the turn handle away from every group around it.</text>
+<text x="430.0" y="1676.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Same handles to scale; only the turn handle is missing.</text>
+<text x="800.0" y="1661.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Rotate by… is not offered (D1600),</text>
+<text x="800.0" y="1676.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">as for a chart alone.</text>
+<rect x="40.0" y="1716.0" width="1680.0" height="250.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="1746.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">What the numbers mean, and open points with a recommendation each</text>
+<circle cx="72.0" cy="1772.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1776.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<text x="90.0" y="1776.0" font-size="11.3" font-weight="400" fill="#1f1a33" text-anchor="start">The hold: the whole group in anna&#x27;s colour, her name on the member she holds,</text>
+<text x="90.0" y="1791.0" font-size="11.3" font-weight="400" fill="#1f1a33" text-anchor="start">and the same refusal as for one object.</text>
+<circle cx="72.0" cy="1810.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1814.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<text x="90.0" y="1814.0" font-size="11.3" font-weight="400" fill="#1f1a33" text-anchor="start">The notice: one sentence naming the holder, in the ink bar as D82&#x27;s refusal.</text>
+<circle cx="72.0" cy="1833.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1837.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<text x="90.0" y="1837.0" font-size="11.3" font-weight="400" fill="#1f1a33" text-anchor="start">Refusals are few because the menus do not offer what cannot work; these are</text>
+<text x="90.0" y="1852.0" font-size="11.3" font-weight="400" fill="#1f1a33" text-anchor="start">the cases the menu cannot know.</text>
+<circle cx="72.0" cy="1871.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1875.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+<text x="90.0" y="1875.0" font-size="11.3" font-weight="400" fill="#1f1a33" text-anchor="start">Where a group hangs from: the cell under its top left (dashed), as one anchor.</text>
+<circle cx="72.0" cy="1894.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1898.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+<text x="90.0" y="1898.0" font-size="11.3" font-weight="400" fill="#1f1a33" text-anchor="start">Wrap belongs to the group; members inside have none.</text>
+<circle cx="72.0" cy="1917.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1921.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+<text x="90.0" y="1921.0" font-size="11.3" font-weight="400" fill="#1f1a33" text-anchor="start">Select all objects: a menu entry in every app; Ctrl+A only in creates.</text>
+<text x="900.0" y="1776.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">1  Do computes and composes get Arrange and Group in this round?</text>
+<text x="900.0" y="1793.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: the menu rows go in for all three now (one shared core, one set of entries), creates is built</text>
+<text x="900.0" y="1809.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">first, and the others follow when their object layers carry multiple selection.</text>
+<text x="900.0" y="1834.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">2  Ctrl+A in composes and computes</text>
+<text x="900.0" y="1851.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: it keeps selecting all text or cells; Select all objects is a menu entry there with no key of its</text>
+<text x="900.0" y="1867.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">own.</text>
+<text x="900.0" y="1892.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">3  Groups on a layout</text>
+<text x="900.0" y="1909.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: allowed for anything but a placeholder, so a logo can be one object that every slide shows beneath</text>
+<text x="900.0" y="1925.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">it.</text>
+</svg>

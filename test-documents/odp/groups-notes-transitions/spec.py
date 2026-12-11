@@ -1,6 +1,7 @@
 """A group, a line, speaker notes with words, a slide transition and an animation sit on the slide whose text box
-an edit rewrites. None of them is in the model (the import says so), all of them are in the file afterwards: the
-slide's markup is the original's byte for byte except the one paragraph that was edited (D412)."""
+an edit rewrites. The group of two rectangles comes in as a group (D1755); none of the others is in the model (the
+import says so), all of them are in the file afterwards: the slide's markup is the original's byte for byte except the
+one paragraph that was edited (D412)."""
 
 from __future__ import annotations
 
@@ -10,10 +11,17 @@ from claudia_test_documents.case import Case
 
 
 def import_checks(model: SlideModel) -> None:
-    assert [(o.body.kind, o.body.paragraph.text, o.body.shape) for o in model.objects_on("s1")] == [
+    assert [(o.body.kind, words(o), o.body.shape) for o in model.painting_order("s1")] == [
         ("text", "Quarterly plan", None),
+        ("group", None, None),
         ("shape", "Goal", "circle"),
     ]
+    (group,) = (o for o in model.painting_order("s1") if o.body.kind == "group")
+    assert [o.body.shape for o in model.painting_order(group.id)] == ["rectangle", "rectangle"]
+
+
+def words(obj) -> str | None:  # noqa: ANN001
+    return obj.body.paragraph.text if obj.body.paragraph is not None else None
 
 
 def modify(model: SlideModel) -> SlideModel:
@@ -24,7 +32,7 @@ def modify(model: SlideModel) -> SlideModel:
 
 
 def after_checks(model: SlideModel) -> None:
-    assert [o.body.paragraph.text for o in model.objects_on("s1")] == ["Quarterly plan (draft)", "Goal"]
+    assert [words(o) for o in model.painting_order("s1")] == ["Quarterly plan (draft)", None, "Goal"]
 
 
 def everything_else_is_untouched(original: bytes, edited: bytes) -> None:

@@ -7,12 +7,12 @@ own (:mod:`claudia_core.table_commands`), since it is edited box by box, and is 
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, ClassVar
 
 from .asset_store import TABLE, AssetKind, AssetsChanged, AssetStore, asset_kind
 from .commands import Command, CommandRegistry, core_commands
-from .objects import AddObject, object_model_of
+from .object_commands import AddObject, object_model_of
 
 if TYPE_CHECKING:
     from .context import Context
@@ -70,7 +70,12 @@ class DefineAsset(Command):
     def shifted_by(self, other: Command) -> Command | None:
         """Refuse when a colleague defined the same asset since."""
         mine = (self.asset_kind, self.data.get("id"))
-        return None if isinstance(other, DefineAsset) and (other.asset_kind, other.data.get("id")) == mine else self
+        if isinstance(other, DefineAsset) and (other.asset_kind, other.data.get("id")) == mine:
+            return None
+        data = other.moved_asset(self.asset_kind, self.data)
+        if data is None or data == self.data:
+            return None if data is None else self
+        return replace(self, data=data)
 
     def redacted(self) -> Command:
         return self.redacted_in(None)
@@ -96,7 +101,8 @@ class UpdateAsset(Command):
 
     @property
     def summary(self) -> str:
-        return f"Edited the {_commanded(self.asset_kind).noun} {self.id}"
+        """The words of the history for the step, the kind without the id of its record, which nobody sees (UX-130)."""
+        return f"Edited the {_commanded(self.asset_kind).noun}"
 
     def apply(self, ctx: Context) -> Command:
         kind = _commanded(self.asset_kind)
@@ -115,10 +121,14 @@ class UpdateAsset(Command):
         return cls(data["asset_kind"], data["id"], dict(data["data"]))
 
     def shifted_by(self, other: Command) -> Command | None:
-        """Never destroy what a colleague has done to the asset since (changed it again, or forgotten it)."""
+        """Never destroy what a colleague has done to the asset since (changed it again, or forgotten it); what it
+        points at moves with a colleague's edits."""
         if isinstance(other, UpdateAsset | ForgetAsset) and (other.asset_kind, other.id) == (self.asset_kind, self.id):
             return None
-        return self
+        data = other.moved_asset(self.asset_kind, self.data)
+        if data is None or data == self.data:
+            return None if data is None else self
+        return replace(self, data=data)
 
     def redacted(self) -> Command:
         return self.redacted_in(None)

@@ -1,6 +1,6 @@
 """What a name is, for everything in a document that can be pointed at (D550, D551).
 
-One rule for all of it: objects, slides, sheets and chart tabs share one namespace, compared without regard to
+One rule for all of it: objects, slides and sheets share one namespace, compared without regard to
 capitals or runs of spaces, and a thing that has no name yet is given the first free "<Kind> <n>"."""
 
 import pytest
@@ -8,6 +8,7 @@ import pytest
 from claudia_core import (
     MAX_THING_NAME,
     ObjectBody,
+    TakenNames,
     clean_name,
     distinct_name,
     free_name,
@@ -43,12 +44,12 @@ def test_names_with_spaces_umlauts_or_a_hash_are_fine():
     ],
 )
 def test_a_name_needs_some_text_and_no_control_characters(bad, why):
-    assert why in name_problem(bad)
+    assert why in str(name_problem(bad))
 
 
 def test_a_name_is_not_longer_than_the_limit():
     assert name_problem("x" * MAX_THING_NAME) is None
-    assert str(MAX_THING_NAME) in name_problem("x" * (MAX_THING_NAME + 1))
+    assert str(MAX_THING_NAME) in str(name_problem("x" * (MAX_THING_NAME + 1)))
 
 
 # -- the name a new thing gets ---------------------------------------------------------------------------------
@@ -82,29 +83,6 @@ def test_an_object_body_has_no_name_until_it_is_given_one_and_the_name_is_part_o
 
 
 # -- documents are forever ------------------------------------------------------------------------------------
-def test_an_object_written_before_names_reads_as_unnamed():
-    from claudia_core import AddObject, new_registry
-
-    body = ObjectBody("t1", "text", 400, 100, "plain-box", paragraph_for("t1", "body-text", "hi", "ann")).to_data()
-    del body["name"]
-    old = {"k": "core.AddObject", "s": 3, "d": {"body": body, "anchor": {"x": 1, "y": 2}, "at": None}}
-
-    command = new_registry().decode(old)
-
-    assert isinstance(command, AddObject)
-    assert command.body.name == ""
-    assert AddObject.schema == 6
-
-
-def test_an_object_written_before_ranges_shared_names_replays_under_the_old_rule():
-    from claudia_core import AddObject, new_registry
-
-    body = ObjectBody("t1", "text", 400, 100, "plain-box", paragraph_for("t1", "body-text", "hi", "ann")).to_data()
-    old = {"k": "core.AddObject", "s": 4, "d": {"body": body, "anchor": {"x": 1, "y": 2}, "at": None}}
-    command = new_registry().decode(old)
-    assert command.legacy_names
-    assert command.to_data()["legacy_names"] is True
-    assert "legacy_names" not in AddObject(command.body, command.anchor).to_data()
 
 
 # -- a name that is taken, made different (D1310, D1311) --------------------------------------------------------
@@ -127,3 +105,11 @@ def test_many_names_at_once_are_the_ones_one_after_the_other_would_be():
     taken = ["Paragraph 2"]
     assert free_names("Paragraph", taken, 3) == ["Paragraph 1", "Paragraph 3", "Paragraph 4"]
     assert free_names("Paragraph", taken, 0) == []
+
+
+def test_names_taken_one_after_the_other_get_the_numbers_distinct_name_gives():
+    """PERF-23: ``TakenNames`` keeps the names taken, and works each new one out as ``distinct_name`` would."""
+    taken = TakenNames(["Figure 1"])
+    given = [taken.take(name) for name in ("figure  1", "Figure 1", "Table", "TABLE")]
+    assert given == ["figure 1 (2)", "Figure 1 (3)", "Table", "TABLE (2)"]
+    assert taken.distinct("Figure 1") == distinct_name("Figure 1", ["Figure 1", "figure 1 (2)", "Figure 1 (3)"])

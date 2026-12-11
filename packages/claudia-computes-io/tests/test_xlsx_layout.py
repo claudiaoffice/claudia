@@ -15,11 +15,11 @@ from claudia_computes_io import (
     xlsx_unwritten_changes,
 )
 from claudia_computes_io.xlsx_layout import height_of, size_of_height, size_of_width, width_of
+from claudia_office_io import Loss
 from lxml import etree
 
 from claudia_computes import Sheet, SheetId, WorkbookModel
 from claudia_computes.model import DEFAULT_COL_WIDTH, DEFAULT_ROW_HEIGHT
-from claudia_odf_io import Loss
 
 DATA = SheetId("s1")
 MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -28,14 +28,14 @@ NS = {"x": MAIN}
 
 def a_model(*, widths: dict[int, float] | None = None, heights: dict[int, float] | None = None) -> WorkbookModel:
     model = WorkbookModel()
-    model.sheets[DATA] = Sheet(DATA, "Data")
+    model.add_sheet(Sheet(DATA, "Data"), None)
     model.open_holder(str(DATA))
     sheet = model.sheets[DATA]
     sheet.cells[(0, 0)] = {"t": "text", "v": "Item"}
     sheet.cells[(1, 1)] = {"t": "int", "v": 4}
     sheet.col_widths.update(widths or {})
     sheet.row_heights.update(heights or {})
-    model._calculate_loaded()
+    model.calculate_loaded()
     return model
 
 

@@ -11,10 +11,10 @@ from claudia_computes_io import (
     workbook_to_ods,
 )
 from claudia_computes_io.ods_names import address_of, range_of
+from claudia_office_io import Loss
 from test_ods import an_ods, blank, content_of, formula, kinds, num, row, table, text
 
 from claudia_computes import CellRef, NamedRange, RangeRef, Sheet, SheetId, WorkbookModel
-from claudia_odf_io import Loss
 
 DATA, OTHER = SheetId("s1"), SheetId("s2")
 
@@ -27,7 +27,7 @@ def a_model(*names: NamedRange, sheet_name: str = "Data") -> WorkbookModel:
     model = WorkbookModel()
     for sheet_id, name in ((DATA, sheet_name), (OTHER, "Other")):
         sheet = Sheet(sheet_id, name)
-        model.sheets[sheet_id] = sheet
+        model.add_sheet(sheet, None)
         model.open_holder(str(sheet_id))
     data = model.sheets[DATA]
     for position, content in {
@@ -41,7 +41,7 @@ def a_model(*names: NamedRange, sheet_name: str = "Data") -> WorkbookModel:
         data.cells[position] = content
     for named in names:
         model.names.put(named)
-    model._calculate_loaded()
+    model.calculate_loaded()
     return model
 
 
@@ -108,7 +108,7 @@ def test_a_name_of_one_sheet_is_written_inside_that_sheet():
 def test_a_formula_that_uses_a_name_still_calculates_after_the_trip():
     model = a_model(RATE)
     model.sheets[DATA].cells[(1, 3)] = {"t": "formula", "v": "=Rate*10"}
-    model._calculate_loaded()
+    model.calculate_loaded()
     back = ods_to_workbook(workbook_to_ods(model))
     assert back.sheets[DATA].cells[(1, 3)] == {"t": "formula", "v": "=Rate*10"}
     assert back.sheets[DATA].grid[(1, 3)] == 40
@@ -117,7 +117,7 @@ def test_a_formula_that_uses_a_name_still_calculates_after_the_trip():
 def test_a_formula_that_names_a_table_column_is_written_as_its_value_because_openformula_has_no_columns():
     model = a_model(TABLE)
     model.sheets[DATA].cells[(0, 3)] = {"t": "formula", "v": "=SUM(Sales[Amount])"}
-    model._calculate_loaded()
+    model.calculate_loaded()
     assert model.sheets[DATA].grid[(0, 3)] == 10
     assert Loss("formula", "reference", 1) in ods_export_losses(model)
     back = ods_to_workbook(workbook_to_ods(model))
@@ -297,8 +297,7 @@ def test_a_name_of_a_name_the_file_has_twice_is_the_first_and_the_second_is_coun
 def test_a_name_of_a_sheet_that_is_added_comes_with_the_sheet():
     original = an_ods(table("Data", row(num("1"))))
     baseline, current = ods_to_workbook(original), ods_to_workbook(original)
-    current.sheets[OTHER] = Sheet(OTHER, "Extra")
-    current.open_holder("s2")
+    current.add_sheet(Sheet(OTHER, "Extra"), None)
     current.names.put(NamedRange("Fresh", OTHER, box(OTHER, (0, 0))))
     out = apply_edits_to_ods(original, baseline, current)
     assert names_of(ods_to_workbook(out)) == [NamedRange("Fresh", OTHER, box(OTHER, (0, 0)))]

@@ -16,3 +16,6 @@ superseded-by: []
 **Notes.** The skill's validator was actually run, not eyeballed — color is "computable, so compute it" is the skill's own rule, and the first two orderings tried genuinely failed before the third passed. Not yet re-validated against a dark surface, since the suite has no dark mode wired up for computes yet (tracked under the Menus/dark-mode open question below); worth a look together once that lands, not blocking here.
 
 **Checked against the code, 2026-11-17 (`main` at `6814bac`).** Dark mode exists since (UX-05, D129), computes included; the series palette is still validated against the light surface only (E6.6).
+
+**Superseded in part, 2026-12-02, by D1864:** a fifth series gets a colour of its own instead of folding into "Other".
+The four colours and their order stand.

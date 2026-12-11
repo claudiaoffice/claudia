@@ -19,6 +19,10 @@ How
   whether it was sampled.
 * **When.** After every change that reaches a component's cells; a change elsewhere costs nothing. A workbook without
   alternatives never gets here.
+* **Off the document (D1967).** With a bound set (``Outcomes.defer_above``, the server's), a component whose work --
+  combinations run x cells -- is above it, or that once took longer than ``slow_after`` with the edit, is not computed
+  with the edit: it keeps its last summaries and waits in ``deferred`` until a worker's answer lands (``land``),
+  computed from the component alone (``outcome_jobs``). Without a bound everything is computed with the edit.
 
 Evaluating changes the sheet's values for a moment and then puts the first alternatives back (the calculation of a
 command, and ``Calculator.outcome_table``, are synchronous: nobody sees the between).
@@ -28,10 +32,13 @@ from __future__ import annotations
 
 import math
 import statistics
+import time
 from collections import defaultdict
 from dataclasses import dataclass, field
 from itertools import product
 from typing import TYPE_CHECKING
+
+from claudia_core import Refusal
 
 from .draws import uniform
 from .formula.forms.alternatives import brace_text, items_of
@@ -40,6 +47,7 @@ from .values import ErrorValue, Value
 
 if TYPE_CHECKING:
     from .calc import Calculator
+    from .outcome_jobs import OutcomeInputs, OutcomeJob
 
 Key = tuple[SheetId, int, int]
 
@@ -48,6 +56,11 @@ SAMPLES = 2_000  # how many combinations a sampled component runs
 MIN_SAMPLES = 100  # a component whose cells are many still runs at least this many
 MAX_WORK = 2_000_000  # combinations x cells that one component may calculate
 MAX_POINTS = 200  # how many outcomes a summary carries for a client to draw (evenly spread over the sorted ones)
+#: The most work (combinations run x cells) computed with an edit where a worker takes larger components (D1967): about
+#: 50 ms, at the 4.5 us a cell computation took in PERF-10's model.
+INLINE_WORK = 11_000
+#: A component that took longer than this with an edit is computed off the document from then on (D1967).
+SLOW_AFTER = 0.05
 
 
 # ------------------------------------------------------------------------------------------------ what is reported
@@ -285,10 +298,18 @@ class Outcomes:
     The results are written to the sheets (``Sheet.alternatives`` and ``Sheet.outcomes``, which ``Sheet.view``
     shows)."""
 
+    INLINE_WORK = INLINE_WORK
+
     def __init__(self, calc: Calculator):
         self.calc = calc
         self.cells: dict[Key, InputCell] = {}
         self.summaries: dict[Key, Summary] = {}
+        #: The most work computed with an edit (``None``: everything is, the default without a worker; D1967)
+        self.defer_above: int | None = None
+        self.slow_after = SLOW_AFTER
+        #: The components waiting for a worker's answer, by their inputs: they show their last summaries meanwhile
+        self.deferred: dict[tuple[Key, ...], Component] = {}
+        self._slow: set[tuple] = set()  # the signatures of components that took too long with an edit
         self._components: list[Component] = []
         self._graph = -1  # the calculator's graph version the components were built for
         self._state: dict[
@@ -302,6 +323,8 @@ class Outcomes:
         self._components = []
         self._graph = -1
         self._state.clear()
+        self.deferred.clear()
+        self._slow.clear()
 
     # -- keeping up
     def refresh(self, todo: set[Key] | None) -> dict[SheetId, set[Position]]:
@@ -326,13 +349,82 @@ class Outcomes:
                 or self._state.get(component.inputs) != state[component.inputs]
                 or not todo.isdisjoint(component.cells)
             )
-            if fresh:
-                summaries.update(self._summaries(component))
+            if fresh and not self._defers(component):
+                summaries.update(self._timed(component))
+                self.deferred.pop(component.inputs, None)
             else:
+                if fresh:
+                    self.deferred[component.inputs] = component  # its last summaries stay until the answer lands
                 summaries.update({o: self.summaries[o] for o in component.outputs if o in self.summaries})
+        for inputs in [i for i in self.deferred if i not in state]:
+            del self.deferred[inputs]  # the component is gone (an input removed, or merged into another)
         changed = self._apply(cells, summaries)
         self.cells, self.summaries, self._state = cells, summaries, state
         return changed
+
+    def components(self) -> list[Component]:
+        """The components of the workbook's inputs as they are now."""
+        self._ensure_components()
+        return list(self._components)
+
+    # -- off the document (D1967)
+    def _work(self, component: Component) -> int:
+        """Combinations run x cells: what computing ``component`` costs."""
+        runs = self._sample_size(component) or math.prod(len(self.calc.alternatives[k]) for k in component.inputs)
+        return runs * max(1, len(component.cells))
+
+    def _defers(self, component: Component) -> bool:
+        if self.defer_above is None:
+            return False
+        return component.signature() in self._slow or self._work(component) > self.defer_above
+
+    def _timed(self, component: Component) -> dict[Key, Summary]:
+        started = time.perf_counter()
+        found = self._summaries(component)
+        if self.defer_above is not None and time.perf_counter() - started > self.slow_after:
+            self._slow.add(component.signature())
+        return found
+
+    def _component(self, inputs: tuple[Key, ...]) -> Component | None:
+        self._ensure_components()
+        return next((c for c in self._components if c.inputs == inputs), None)
+
+    def job(self, inputs: tuple[Key, ...]) -> OutcomeJob:
+        """The job that computes the component of ``inputs`` off the document (``KeyError`` if there is none)."""
+        from .outcome_jobs import outcome_job  # noqa: PLC0415
+
+        component = self._component(inputs)
+        if component is None:
+            raise KeyError(inputs)
+        return outcome_job(self.calc, component)
+
+    def job_inputs(self, inputs: tuple[Key, ...]) -> OutcomeInputs | None:
+        """What the component of ``inputs`` depends on as the document holds it now (``None``: it is gone): equal
+        to a job's ``inputs`` while its answer is still the answer (D1883)."""
+        from .outcome_jobs import outcome_inputs  # noqa: PLC0415
+
+        component = self._component(inputs)
+        return None if component is None else outcome_inputs(self.calc, component)
+
+    def land(
+        self, inputs: tuple[Key, ...], made_from: OutcomeInputs, found: dict[Key, Summary]
+    ) -> dict[SheetId, set[Position]]:
+        """The summaries a worker ``found`` for the component of ``inputs`` from ``made_from``: kept if it still
+        waits for them and nothing they depend on changed. Returns the cells whose outcomes changed, for the people
+        watching (nothing when the answer did not land)."""
+        component = self.deferred.get(inputs)
+        if component is None or self.job_inputs(inputs) != made_from:
+            return {}
+        summaries = {k: v for k, v in self.summaries.items() if k not in component.outputs}
+        summaries.update({o: found[o] for o in component.outputs if o in found})
+        changed = self._apply(self.cells, summaries)
+        self.summaries = summaries
+        del self.deferred[inputs]
+        return changed
+
+    def compute(self, component: Component) -> dict[Key, Summary]:
+        """The summaries of ``component``, computed now (where a job runs: ``outcome_jobs.compute_outcomes``)."""
+        return self._summaries(component)
 
     def _ensure_components(self) -> None:
         if self._graph != self.calc.graph_version:
@@ -450,7 +542,9 @@ class Outcomes:
         sampled = False
         if combine == "pair":
             if len(set(counts)) > 1:
-                raise ValueError(f"to pair them the inputs must have the same number of alternatives, not {counts}")
+                raise Refusal(
+                    "to pair them the inputs must have the same number of alternatives, not {counts}", counts=counts
+                )
             projected = [tuple([a] * len(needs)) for a in range(counts[0])]
             full = [self._widen(component, needs, choice) for choice in projected]
         else:
@@ -469,6 +563,18 @@ class Outcomes:
         inputs = tuple(self._input(component.inputs[p]) for p in needs)
         return OutcomeTable(inputs, rows, sampled, _swings(list(rows), counts))
 
+    def table_of(
+        self, key: Key, rows: tuple[OutcomeRow, ...], sensitivity: tuple[Swing, ...], sampled: bool
+    ) -> OutcomeTable | None:
+        """The table of the cell ``key`` from what a worker found for it (``outcome_jobs.compute_outcome_table``),
+        with its inputs as this document names them; ``None`` when the cell has no outcomes any more."""
+        self._ensure_components()
+        found = self._component_of(key)
+        if found is None:
+            return None
+        component, needs = found
+        return OutcomeTable(tuple(self._input(component.inputs[p]) for p in needs), rows, sampled, sensitivity)
+
     @staticmethod
     def _widen(component: Component, needs: tuple[int, ...], choice: tuple[int, ...]) -> tuple[int, ...]:
         """One choice per input of the component, from the choices of the ``needs`` inputs (the others: the first)."""
@@ -476,6 +582,12 @@ class Outcomes:
         for position, alternative in zip(needs, choice, strict=True):
             wide[position] = alternative
         return tuple(wide)
+
+    def component_of(self, key: Key) -> Component | None:
+        """The component whose outcomes the cell ``key`` has, if it has any."""
+        self._ensure_components()
+        found = self._component_of(key)
+        return None if found is None else found[0]
 
     def _component_of(self, key: Key) -> tuple[Component, tuple[int, ...]] | None:
         for component in self._components:

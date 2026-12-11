@@ -78,6 +78,13 @@ def test_a_table_is_an_object_that_hangs_from_a_paragraph_and_follows_the_words_
     assert d.model.objects["tb1"].anchor.offset == 9
 
 
+def test_a_table_goes_along_with_what_is_typed_at_its_place():
+    """D2018 is for what floats: a table stays at the end, for Enter there takes it along (D1781)."""
+    d = table_in_a_text()
+    d.execute(InsertText("b1", 9, " more", keep=True), author="ben")
+    assert d.model.objects["tb1"].anchor.offset == 14
+
+
 def test_a_table_object_needs_a_definition_the_document_has():
     d = Document(TextModel(), store=MemoryStore())
     body = ObjectBody("tb1", "table", 480, 120, "plain-box", ref="t1")
@@ -158,7 +165,7 @@ def test_the_tables_are_in_the_snapshot_and_a_text_from_before_tables_reads():
     assert again.serialize() == state
     del state["tables"]
     assert TextModel.restore(state).tables == {}
-    assert TextModel.state_schema == 16  # 16: paragraph descriptions
+    assert TextModel.state_schema == 18  # 18: paragraphs and runs may state their language (E17.7)
 
 
 # -- typing in a box ----------------------------------------------------------------------------------------------
@@ -390,6 +397,22 @@ def test_an_undo_of_words_a_colleague_changed_since_is_refused():
     d.execute(SetEntries("t1", (("r2", "c1", entry_paragraph("t1", "r2", "c1", "Court", author="ben")),)), author="ben")
     with pytest.raises((UndoConflict, UndoRefused)):
         d.undo("ann")
+
+
+def test_undoing_an_inserted_table_a_colleague_has_typed_in_is_refused():
+    """E1.4: an undo never destroys a colleague's work. Ann's table, Ben's words in it: Ann's Ctrl+Z would take the
+    table and Ben's words with it, so it is refused."""
+    d = table_in_a_text()
+    d.execute(InsertText(box("r2", "c1"), 0, "Garden"), author="ben")
+    with pytest.raises((UndoConflict, UndoRefused)):
+        d.undo("ann")
+    assert words(d, "r2", "c1") == "Garden"
+
+
+def test_undoing_an_inserted_table_nobody_else_touched_takes_it_away():
+    d = table_in_a_text()
+    d.undo("ann")
+    assert "t1" not in d.model.tables
 
 
 def test_a_row_a_colleague_deleted_cannot_be_put_in_front_of_by_an_old_undo():

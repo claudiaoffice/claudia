@@ -1,5 +1,5 @@
 """Paragraphs are things (D554): a heading, a list item or a plain paragraph can have a name in the one namespace of
-the document (D550), so a tag in the chat can point at it, as named ranges became things in computes (D552).
+the document (D550), so a reference in the chat can point at it, as named ranges became things in computes (D552).
 
 A paragraph is named when it is made (D1310): the server puts the first free "Paragraph N", in the language of the
 person who makes it, in the command that makes it (``SplitParagraph.name``). A heading is the exception (D1311, A3 of
@@ -78,7 +78,7 @@ def test_a_named_paragraph_says_what_kind_of_paragraph_it_is(three):
 
 def test_a_paragraph_shares_the_namespace_with_everything_else(three):
     three.execute(RenameThing("b2", "Point A"), author="ann")
-    with pytest.raises(ValueError, match="There is already an item called “Point A”"):
+    with pytest.raises(ValueError, match="There is already a list item called “Point A”"):
         three.execute(RenameThing("b3", "point a"), author="ann")
     assert three.model.thing_name("b3") == ""
 

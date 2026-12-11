@@ -34,7 +34,9 @@ spans the whole edited axis (a column style under a row edit) stays whole.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+
+from claudia_core import Refusal
 
 from .limits import MAX_COLS, MAX_ROWS
 from .refs import StructuralEdit
@@ -134,6 +136,19 @@ class CellStyles:
                     return style, layer
         return DEFAULT_CELL_STYLE, "default"
 
+    def styles_in(self, area: Area, slot: str) -> tuple[frozenset[str], Callable[[int, int], str]]:
+        """The styles cells of ``area`` have in ``slot``, and what says the style of one of them: :meth:`style_at` for
+        many cells, which asks only the ranges that meet the area."""
+        pieces = [piece for layer in reversed(LAYERS) for piece in self.pieces(slot, layer, area)]
+
+        def style_at(row: int, col: int) -> str:
+            for (r0, c0, r1, c1), style in pieces:
+                if r0 <= row <= r1 and c0 <= col <= c1:
+                    return style
+            return DEFAULT_CELL_STYLE
+
+        return frozenset((DEFAULT_CELL_STYLE, *(style for _, style in pieces))), style_at
+
     def ranges_in(self, window: Area) -> list[dict]:
         """Every range that meets ``window``, cut to it, as plain data ``{slot, layer, area, style}`` — what a
         client paints from, least specific layer first so that a later one paints over it."""
@@ -191,7 +206,7 @@ class CellStyles:
             kept.extend((rest, style) for rest in rests)
         kept.extend(given)
         if len(self) - len(self._ranges[(slot, layer)]) + len(kept) > MAX_STYLE_RANGES:
-            raise ValueError(f"a sheet holds at most {MAX_STYLE_RANGES} style ranges")
+            raise Refusal("a sheet holds at most {limit} style ranges", limit=MAX_STYLE_RANGES)
         self._ranges[(slot, layer)] = kept
 
     def plan(self, slot: str, area: Area, style: str | None) -> list[tuple[str, Area, tuple[Piece, ...]]]:

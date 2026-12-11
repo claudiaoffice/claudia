@@ -8,13 +8,13 @@ from io import BytesIO
 
 import pytest
 from claudia_composes_io import apply_edits_to_docx, docx_import_losses, docx_to_text, text_to_docx
+from claudia_office_io import Loss
 from docx import Document
 from docx.enum.section import WD_ORIENT
 from docx.oxml.ns import qn
 from docx.shared import Twips
 
 from claudia_composes import PageSetup, Paragraph, TextModel
-from claudia_odf_io import Loss
 
 
 def parts(data: bytes) -> dict[str, bytes]:
@@ -244,3 +244,15 @@ def test_whatever_is_changed_about_the_setup_the_file_says_it():
         language = rng.choice([None, "de", "en-GB", "pt-BR", "zh-Hant-TW"])
         read = docx_to_text(edit(original, page=page, language=language))
         assert same_page(read.page, page) and read.language == language
+
+
+def test_a_fresh_file_states_only_the_language_of_the_text_and_no_finished_spell_check():
+    """CODE-146: python-docx's template said English for East Asian and Arabic for complex-script text, and that
+    spelling and grammar had been checked."""
+    written = parts(text_to_docx(TextModel([Paragraph("b1", "body", "Ein Text.")], language="de-DE")))
+    styles, settings = written["word/styles.xml"].decode(), written["word/settings.xml"].decode()
+
+    assert 'w:lang w:val="de-DE"/>' in styles
+    assert "w:eastAsia=" not in styles and "w:bidi=" not in styles
+    assert "proofState" not in settings
+    assert "ja-JP" not in settings and "en-US" not in settings

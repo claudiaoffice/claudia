@@ -63,6 +63,9 @@ export interface Line {
    *  `height` and has no lead. */
   lead?: number
   advance?: number
+  /** Only beside objects: the line's row starts a new page, because the objects left it no room on the page before
+   *  (its `lead` is then from the top of that page). */
+  newPage?: boolean
   words: PlacedWord[]
   text: string
   /** the line ends in a hyphen the layout added (a word broken at a soft hyphen or a hyphenation point) */
@@ -76,18 +79,23 @@ export interface ParagraphLayout {
   lines: Line[]
   /** sum of the line heights (not counting space before and after) */
   height: number
+  /** how far the letters reach above the baseline (the font's ascender): a line's letters start at its
+   *  `baseline - ascent`, where a browser's text starts within the line */
+  ascent: number
   /** true when a line is wider than `width` (`white-space: nowrap`, or a letter wider than a line) */
   overflows: boolean
 }
 
 /** A stretch of a row that a line may fill, in the paragraph's own coordinates (`x` 0 is the left edge of its content
  *  box, `x + w` at most its width). `row` tells rows apart: slots with one `row` are on one row, left to right.
- *  `lead` is the space a row was pushed down by an object, from where the row above ended (D1061). */
+ *  `lead` is the space a row was pushed down by an object, from where the row above ended (D1061), or from the top of
+ *  the page when `newPage` says the row starts a new page (an object left it no room on the one before). */
 export interface Slot {
   x: number
   w: number
   row: number
   lead: number
+  newPage?: boolean
 }
 
 /** The slots lines go into, in order: line `i` goes into `at(i)`. It must be defined for every `i >= 0`. */
@@ -100,6 +108,9 @@ export interface SlotSource {
  *  can keep out stretches no word fits in, and answers a source; without it every line is as wide as the paragraph. */
 export interface ParagraphOptions {
   hyphenator?: Hyphenator | null
+  /** stretches of the text (`[start, end)`, offsets of `text`) whose words the patterns do not break: words stated in
+   *  another language than their paragraph's (E17.7, D1858). A soft hyphen typed into them still breaks them. */
+  noHyphenation?: readonly (readonly [number, number])[]
   slots?: (widest: number) => SlotSource
 }
 
@@ -214,6 +225,8 @@ export function layoutParagraph(fonts: FontSet, style: ParagraphStyle, text: str
   const justify = style.align === 'justify'
   const hyphens = style.hyphens ?? 'manual'
   const hyphenator = hyphens === 'auto' ? (options.hyphenator ?? null) : null
+  const kept = options.noHyphenation ?? []
+  const unbroken = (from: number, to: number) => kept.some(([s, e]) => from < e && s < to)
 
   // line box: CSS half-leading around the font's ascender and descender
   const asc = toMpt(metrics.ascender)
@@ -314,6 +327,7 @@ export function layoutParagraph(fonts: FontSet, style: ParagraphStyle, text: str
         for (const m of word.text.matchAll(LETTERS)) {
           const letters = m[0]
           if ([...letters].length < HYPHENATION.minWord) continue
+          if (unbroken(word.src[m.index]!, word.src[m.index + letters.length]!)) continue
           for (const p of hyphenator.points(letters)) {
             const before = [...letters.slice(0, p)].length
             const after = [...letters.slice(p)].length
@@ -468,13 +482,15 @@ export function layoutParagraph(fonts: FontSet, style: ParagraphStyle, text: str
     let height = 0
     lines.forEach((line, i) => {
       const slot = source.at(i)
-      line.lead = i === 0 || source.at(i - 1).row !== slot.row ? slot.lead : 0
+      const starts = i === 0 || source.at(i - 1).row !== slot.row
+      line.lead = starts ? slot.lead : 0
+      if (starts && slot.newPage) line.newPage = true
       line.advance = i + 1 < lines.length && source.at(i + 1).row === slot.row ? 0 : style.lineHeight
       height += line.lead + line.advance
     })
-    return { style, width, lines, height, overflows }
+    return { style, width, lines, height, ascent: asc, overflows }
   }
-  return { style, width, lines, height: lines.length * style.lineHeight, overflows }
+  return { style, width, lines, height: lines.length * style.lineHeight, ascent: asc, overflows }
 
   function placeWord(w: Piece, g0: number, g1: number, x: number): PlacedWord {
     const base = w.cum[g0]!

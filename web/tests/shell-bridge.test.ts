@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { nextTick, reactive, watchEffect } from 'vue'
-import { forgetSetupCode, rememberedSetupCode } from '~/lib/setup-code'
+import { forgetSetupCode, mustAskAdministrator, rememberedSetupCode } from '~/lib/setup-code'
 import { FILE_CHUNK_BYTES, ShellBridge, acceptedExtensions, createShellBridge, currentShell, detectHandler, detectParentSink, isApp, isShellOrigin, tabTitle } from '~/lib/shell-bridge'
 
 function fakeSink() {
@@ -61,6 +61,15 @@ describe('ShellBridge', () => {
     forgetSetupCode()
   })
 
+  it('keeps "ask an administrator of this computer" as each welcome says it (D1624)', () => {
+    const bridge = new ShellBridge('composes', fakeSink().sink)
+    const shell = { name: 'neutralino', platform: 'macos', version: '1' }
+    bridge.receive(JSON.stringify({ type: 'welcome', contract: 1, shell, capabilities: [], ask_administrator: true }))
+    expect(mustAskAdministrator()).toBe(true)
+    bridge.receive(JSON.stringify({ type: 'welcome', contract: 1, shell, capabilities: [], ask_administrator: 'yes' }))
+    expect(mustAskAdministrator()).toBe(false)
+  })
+
   it('dispatches an action message to every registered handler, with its target', () => {
     const { sink } = fakeSink()
     const bridge = new ShellBridge('composes', sink)
@@ -68,6 +77,15 @@ describe('ShellBridge', () => {
     bridge.onAction((id, target) => calls.push([id, target]))
     bridge.receive(JSON.stringify({ type: 'action', action: 'view.page', target: 'on' }))
     expect(calls).toEqual([['view.page', 'on']])
+  })
+
+  it('hands on a target only when it is text, as a handler expects', () => {
+    const { sink } = fakeSink()
+    const bridge = new ShellBridge('composes', sink)
+    const calls: Array<[string, string | undefined]> = []
+    bridge.onAction((id, target) => calls.push([id, target]))
+    bridge.receive(JSON.stringify({ type: 'action', action: 'view.page', target: 3 }))
+    expect(calls).toEqual([['view.page', undefined]])
   })
 
   it('onAction returns a remover', () => {
@@ -107,6 +125,19 @@ describe('ShellBridge', () => {
     bridge.reportStates({ 'edit.undo': { enabled: false }, 'edit.redo': { enabled: false } })
     bridge.reportStates({ 'edit.undo': { enabled: true }, 'edit.redo': { enabled: false } })
     expect(posted[2]).toEqual({ type: 'action_state', states: { 'edit.undo': { enabled: true } } })
+  })
+
+  it('reportStates says which menus have nothing left, and again only when that changed (D1645)', () => {
+    const { sink, posted } = fakeSink()
+    const bridge = new ShellBridge('computes', sink)
+    bridge.receive(JSON.stringify({ type: 'welcome', contract: 1, shell: { name: 'gtk', platform: 'linux', version: '1' }, capabilities: [] }))
+    bridge.reportStates({ 'insert.image': { enabled: false, visible: false } }, { insert: 'Nothing to insert: you can only look at this document.' })
+    bridge.reportStates({ 'insert.image': { enabled: false, visible: false } }, { insert: 'Nothing to insert: you can only look at this document.' })
+    bridge.reportStates({ 'insert.image': { enabled: false, visible: false } }, { insert: 'Nichts einzufügen: Sie dürfen dieses Dokument nur ansehen.' })
+    expect(posted.slice(1)).toEqual([
+      { type: 'action_state', states: { 'insert.image': { enabled: false, visible: false } }, empty: { insert: 'Nothing to insert: you can only look at this document.' } },
+      { type: 'action_state', states: { 'insert.image': { enabled: false, visible: false } }, empty: { insert: 'Nichts einzufügen: Sie dürfen dieses Dokument nur ansehen.' } },
+    ])
   })
 
   it('reportStates sends nothing, and posts nothing, when nothing changed', () => {
@@ -171,7 +202,7 @@ describe('ShellBridge server list', () => {
     const bridge = new ShellBridge('computes', sink)
     expect(bridge.servers).toBeNull()
     bridge.receive(JSON.stringify({ type: 'servers', servers: [LOCAL, DEMO, { origin: 3 }, 'x'] }))
-    expect(bridge.servers).toEqual([LOCAL, DEMO])
+    expect(bridge.servers).toEqual([{ ...LOCAL, label: 'Private on this computer' }, DEMO])
   })
   it('never sends a list before the shell has sent its own (an empty page must not wipe what the shell keeps)', () => {
     const { sink, posted } = fakeSink()
@@ -396,13 +427,24 @@ describe('files through the shell (D501, D502)', () => {
     const picking = bridge.pickFile(['docx', 'odt'], 'Open a File')
     expect(posted).toEqual([{ type: 'pick_file', request: expect.stringMatching(/^[a-z][a-z0-9-]*$/), accept: ['docx', 'odt'], title: 'Open a File' }])
     const request = posted[0]!.request as string
-    say({ type: 'file_result', request, outcome: 'picked', name: 'budget.docx', size: 11 })
+    say({ type: 'file_result', request, outcome: 'picked', name: 'budget.docx', size: 11, path: '/home/ann/budget.docx' })
     say({ type: 'file_chunk', request, index: 0, data: b64('hello ') })
     say({ type: 'file_chunk', request, index: 1, data: b64('world') })
     say({ type: 'file_done', request, chunks: 2 })
-    const file = await picking
-    expect(file?.name).toBe('budget.docx')
-    expect(await file?.text()).toBe('hello world')
+    const picked = await picking
+    expect(picked?.file.name).toBe('budget.docx')
+    expect(await picked?.file.text()).toBe('hello world')
+    expect(picked?.path).toBe('/home/ann/budget.docx') // SEC-27: for "Don't save the path" in Insert ▸ Image
+  })
+
+  it('gives no path when an older shell does not say where the picked file is', async () => {
+    const { bridge, posted, say } = welcomed()
+    const picking = bridge.pickFile([])
+    const request = posted[0]!.request
+    say({ type: 'file_result', request, outcome: 'picked', name: 'a.txt', size: 2 })
+    say({ type: 'file_chunk', request, index: 0, data: b64('hi') })
+    say({ type: 'file_done', request, chunks: 1 })
+    expect((await picking)?.path).toBeNull()
   })
 
   it('gives null when the person cancelled, and an error with the shell\'s words when it failed', async () => {
@@ -446,19 +488,24 @@ describe('files through the shell (D501, D502)', () => {
     expect(got).toHaveLength(1)
   })
 
-  it('drops an offered file that is too large or arrives short, without throwing', () => {
+  // E11.6 (debt review 2026-12-06, Q5): both used to end in a console warning only, so the person who dropped the file
+  // saw nothing happen. Whoever takes dropped files is now told which one failed, and why.
+  it('drops an offered file that is too large or arrives short, and says which and why', () => {
     const { bridge, say } = welcomed()
     const got: File[] = []
+    const failed: [string, string][] = []
     bridge.onFileOffered((file) => got.push(file))
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    bridge.onFileOfferFailed((name, why) => failed.push([name, why]))
     say({ type: 'offer_file', request: 'drop-1', name: 'huge.ods', size: 200 * 1024 * 1024 })
     say({ type: 'file_done', request: 'drop-1', chunks: 0 })
     say({ type: 'offer_file', request: 'drop-2', name: 'short.ods', size: 4 })
     say({ type: 'file_chunk', request: 'drop-2', index: 0, data: b64('ab') })
     say({ type: 'file_done', request: 'drop-2', chunks: 1 })
     expect(got).toEqual([])
-    expect(warn).toHaveBeenCalledTimes(2)
-    warn.mockRestore()
+    expect(failed).toEqual([
+      ['huge.ods', 'too-large'],
+      ['short.ods', 'incomplete'],
+    ])
   })
 
   it('ignores answers to a request it did not make', () => {
@@ -525,5 +572,85 @@ describe('currentShell', () => {
     expect(currentShell()).toBe(first)
     first.detach()
     expect(currentShell()).toBeNull()
+  })
+})
+
+describe('ShellBridge signing (E2.14, D2209)', () => {
+  const shell = { name: 'gtk', platform: 'linux', version: '1' }
+  const welcome = (capabilities: string[]) => JSON.stringify({ type: 'welcome', contract: 1, shell, capabilities })
+  const KEY = {
+    fingerprint: '9F3AE2B0112233445566778899AABBCCB271008A',
+    short: '9F3A E2B0 … B271 008A',
+    created: '2026-11-07T09:00:00.000Z',
+    user_ids: ['Tobi <tobi@example.org>'],
+    public_key: 'xjMEZ0==',
+  }
+
+  it('can sign only where the shell offers it', () => {
+    const { sink } = fakeSink()
+    const bridge = new ShellBridge('computes', sink)
+    expect(bridge.canSign).toBe(false)
+    bridge.receive(welcome(['native-menu']))
+    expect(bridge.canSign).toBe(false)
+    bridge.receive(welcome(['native-menu', 'signing']))
+    expect(bridge.canSign).toBe(true)
+  })
+
+  it('sends each request with a name of its own and resolves it with the answer to that name', async () => {
+    const { sink, posted } = fakeSink()
+    const bridge = new ShellBridge('computes', sink)
+    bridge.receive(welcome(['signing']))
+    const status = bridge.signing({ type: 'signing_status' })
+    const create = bridge.signing({ type: 'signing_create', name: 'Tobi', email: 'tobi@example.org' })
+    const [askedStatus, askedCreate] = posted.slice(-2)
+    expect(askedStatus).toMatchObject({ type: 'signing_status' })
+    expect(askedCreate).toMatchObject({ type: 'signing_create', name: 'Tobi', email: 'tobi@example.org' })
+    expect(String(askedStatus!.request)).toMatch(/^[a-z][a-z0-9-]*$/)
+    expect(askedStatus!.request).not.toBe(askedCreate!.request)
+    bridge.receive(JSON.stringify({ type: 'signing_state', request: askedCreate!.request, outcome: 'done', on: true, key: KEY }))
+    bridge.receive(JSON.stringify({ type: 'signing_state', request: askedStatus!.request, outcome: 'done', on: false }))
+    expect(await create).toEqual({
+      outcome: 'done',
+      on: true,
+      key: { fingerprint: KEY.fingerprint, short: KEY.short, created: KEY.created, userIds: KEY.user_ids, publicKey: KEY.public_key },
+    })
+    expect(await status).toEqual({ outcome: 'done', on: false })
+  })
+
+  it('passes a refusal on with its reason and words', async () => {
+    const { sink, posted } = fakeSink()
+    const bridge = new ShellBridge('computes', sink)
+    bridge.receive(welcome(['signing']))
+    const answer = bridge.signing({ type: 'signing_import' })
+    const request = posted.at(-1)!.request
+    bridge.receive(JSON.stringify({ type: 'signing_state', request, outcome: 'refused', problem: 'wrong_passphrase', message: 'The passphrase does not open this key.', on: false }))
+    expect(await answer).toEqual({ outcome: 'refused', problem: 'wrong_passphrase', message: 'The passphrase does not open this key.', on: false })
+  })
+
+  it('[must not break: E2.14] never sends a passphrase or a key file: the import request names nothing but itself', () => {
+    // The key risk of D2209 on the page's side: the page has no way to hand the shell a key or a passphrase.
+    const { sink, posted } = fakeSink()
+    const bridge = new ShellBridge('computes', sink)
+    bridge.receive(welcome(['signing']))
+    void bridge.signing({ type: 'signing_import' })
+    expect(Object.keys(posted.at(-1)!).sort()).toEqual(['request', 'type'])
+  })
+
+  it('refuses at once where the shell cannot sign, instead of waiting for an answer that never comes', async () => {
+    const { sink, posted } = fakeSink()
+    const bridge = new ShellBridge('computes', sink)
+    const before = posted.length
+    await expect(bridge.signing({ type: 'signing_status' })).rejects.toThrow('signing needs the desktop app')
+    expect(posted.length).toBe(before)
+  })
+
+  it('ignores an answer nobody asked for, and a key that is not well formed', async () => {
+    const { sink, posted } = fakeSink()
+    const bridge = new ShellBridge('computes', sink)
+    bridge.receive(welcome(['signing']))
+    bridge.receive(JSON.stringify({ type: 'signing_state', request: 'nobody', outcome: 'done', on: true }))
+    const answer = bridge.signing({ type: 'signing_status' })
+    bridge.receive(JSON.stringify({ type: 'signing_state', request: posted.at(-1)!.request, outcome: 'done', on: true, key: { fingerprint: 42 } }))
+    expect(await answer).toEqual({ outcome: 'done', on: true })
   })
 })

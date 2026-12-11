@@ -3,6 +3,16 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [Unreleased]
+
+### Removed
+- The scan of every object of the process for its own handles on a file whose replacement was refused (CODE-34's
+  diagnostic from the Windows CI hunt; CODE-19, E3.15 S5): the last refusal is raised as it is.
+
+### Added
+- `download(url, max_bytes=, hosts=)`: with `hosts`, only those hosts are reached, a redirect included (a font source
+  names the hosts a server may reach for it, D1803).
+
 ## [0.1.0] - 2026-11-16
 
 The one way a Claudia server writes a file (CODE-34, D701). Before, seven modules in five packages did it each their

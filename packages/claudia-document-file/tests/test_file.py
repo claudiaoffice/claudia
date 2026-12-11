@@ -36,7 +36,7 @@ from claudia_document_file.file import (
     unlock_with_recovery,
 )
 from claudia_document_file.passwords import WeakPassword
-from claudia_document_file.slots import Domain, Role, new_recovery_key
+from claudia_document_file.slots import Part, Role, new_recovery_key
 
 CHEAP = KdfParams(iterations=1, memory_kib=64, lanes=1)
 OWNER_PW, ED_PW, VIEW_PW = "Correct-Horse-9", "Battery-Staple-7", "Purple-Monkey-5"
@@ -118,14 +118,14 @@ def test_the_owner_unlocks_everything(path, owner):
     assert unlocked is not None
     assert (unlocked.name, unlocked.role) == ("Annabelle", Role.OWNER)
     assert unlocked.keys == owner.keys
-    assert set(unlocked.keys) == set(Domain)
+    assert set(unlocked.keys) == set(Part)
 
 
 def test_a_viewer_unlocks_the_content_key_only(path, team):
     viewer = unlock(path, "Cornelia", VIEW_PW)
     assert viewer is not None
     assert viewer.role is Role.VIEWER
-    assert set(viewer.keys) == {Domain.CONTENT}
+    assert set(viewer.keys) == {Part.CONTENT}
 
 
 @pytest.mark.parametrize(
@@ -235,7 +235,7 @@ def test_an_editor_can_leave(path, team):
 
 def test_a_viewer_can_leave_too_though_they_hold_only_the_content_key(path, team):
     viewer = unlock(path, "Cornelia", VIEW_PW)
-    assert set(viewer.keys) == {Domain.CONTENT}
+    assert set(viewer.keys) == {Part.CONTENT}
     assert leave_document(path, "Cornelia", VIEW_PW) is True
     assert unlock(path, "Cornelia", VIEW_PW) is None
 
@@ -407,7 +407,7 @@ def test_a_cut_off_file_is_refused(path, owner):
 
 
 def test_a_document_of_a_newer_format_says_so(path, owner):
-    entries = [("format", b"claudia-document 3")] + [e for e in good_entries(path) if e[0] != "format"]
+    entries = [("format", b"claudia-document 4")] + [e for e in good_entries(path) if e[0] != "format"]
     path.write_bytes(zip_of(entries, zipfile.ZIP_STORED))
     with pytest.raises(UnsupportedFormat, match="newer"):
         read_manifest(path)
@@ -502,6 +502,35 @@ def test_the_original_of_an_import_is_kept_sealed_and_read_back_with_the_content
     assert read_original(path, viewer) == secret, "whoever may read the content may read the original"
     add_user(path, keys, "Ben", "Battery-Staple-8", Role.EDITOR)
     assert read_original(path, keys) == secret, "a change of the people carries it along"
+
+
+def test_a_copy_can_leave_the_original_out(tmp_path, path, team):
+    """The server's call for a file that carries a font that may only stay on it (D1059)."""
+    from claudia_document_file.file import read_original, write_original
+
+    keys = unlock(path, "Annabelle", OWNER_PW).keys
+    write_original(path, keys, b"PK\x03\x04 the imported file")
+    for original, kept in ((True, b"PK\x03\x04 the imported file"), (False, None)):
+        copy = tmp_path / f"copy-{original}.claudia"
+        copy.write_bytes(document_file.sealed_copy(path, "Annabelle", OWNER_PW, original=original))
+        assert read_original(copy, unlock(copy, "Annabelle", OWNER_PW).keys) == kept
+
+
+def test_reading_the_original_does_not_unpack_the_fonts_the_document_keeps(path, owner):
+    """PERF-17: an export reads the original, and reading it unpacked every entry of the file, the kept fonts too."""
+    import tracemalloc
+
+    from claudia_document_file.file import keep_fonts, read_original, write_original
+
+    write_original(path, owner.keys, os.urandom(1 << 20))
+    keep_fonts(path, owner.keys, [os.urandom(8 << 20) for _ in range(4)])
+    tracemalloc.start()
+    try:
+        assert read_original(path, owner.keys) is not None
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert peak < 8 << 20, f"reading a 1 MiB original took {peak >> 20} MiB"
 
 
 def test_an_original_sealed_for_another_document_does_not_open(tmp_path, path, owner):

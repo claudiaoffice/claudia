@@ -3,7 +3,7 @@
 The wire protocol is JSON text frames (``protocol.py``), so there is no binary upload channel: a client sends an
 image as base64 text, decoded here into the plain bytes :func:`claudia_core.decode_image` reads. This module has
 no app-specific knowledge; composes and computes register the same ``"image"`` kind on their own extended table,
-exactly as ``creates.py`` does (``table.kind("image")(image_bytes)``).
+exactly as ``apps/creates/methods.py`` does (``table.kind("image")(image_bytes)``).
 """
 
 from __future__ import annotations

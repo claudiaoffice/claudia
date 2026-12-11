@@ -21,8 +21,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import ClassVar
 
+from claudia_core import Refusal
+
 from .limits import MAX_COLS, MAX_ROWS
-from .refs import RangeRef, SheetId, column_index
+from .refs import RangeRef, SheetId, StructuralEdit, column_index
 from .values import REF, VALUE, FormulaError
 
 PURPOSES = ("input", "data", "calc", "result")
@@ -38,21 +40,26 @@ _CELL_LIKE = re.compile(r"([A-Za-z]{1,3})([0-9]+)")
 _RESERVED = frozenset({"TRUE", "FALSE"})
 
 
-def name_problem(text: str) -> str | None:
-    """Why ``text`` cannot be a name (or ``None`` when it can): a name is a word, and not a cell, since a formula
-    could not tell the two apart."""
+def name_problem(text: str) -> Refusal | None:
+    """Why ``text`` cannot be a name (the refusal, or ``None`` when it can): a name is a word, and not a cell, since a
+    formula could not tell the two apart."""
     if not text:
-        return "a name needs some text"
+        return Refusal("a name needs some text")
     if len(text) > MAX_NAME_LENGTH:
-        return f"a name has at most {MAX_NAME_LENGTH} characters"
+        return Refusal("a name has at most {limit} characters", limit=MAX_NAME_LENGTH)
     if _NAME.fullmatch(text) is None:
-        return "a name starts with a letter and has only letters, digits, _ and ."
+        return Refusal("a name starts with a letter and has only letters, digits, _ and .")
     if text.upper() in _RESERVED:
-        return f"{text} is a value, not a name"
+        return Refusal("{name} is a value, not a name", name=text)
     cell = _CELL_LIKE.fullmatch(text)
     if cell is not None and column_index(cell[1]) < MAX_COLS and 0 < int(cell[2]) <= MAX_ROWS:
-        return f"{text} is a cell, not a name"
+        return Refusal("{name} is a cell, not a name", name=text)
     return None
+
+
+def id_of(scope: SheetId | None, name: str) -> str:
+    """The id of a name that was given none, worked out from its scope and text: the same every time."""
+    return f"r{hashlib.sha1(f'{scope}|{name.casefold()}'.encode()).hexdigest()[:8]}"
 
 
 def key_of(scope: SheetId | None, name: str) -> NameKey:
@@ -67,9 +74,12 @@ class NamedRange:
     ``grows`` that the table takes in the row typed right below it, ``purpose`` is the table's and
     ``column_purposes`` the ones of single columns, as (offset from the first column, purpose).
 
-    ``id`` is what a tag in the chat points at (D552): it stays when the name is changed, and says nothing about the
-    text. A name a log wrote before ids has none; it gets one worked out from its scope and text, the same every time
-    the log is read."""
+    ``columns`` are the ids of the columns of a range, which stay with a column wherever it goes (D1873); a chart points
+    at a column of a table by them. ``next_column`` is the number the next new one gets, so that none is used twice.
+
+    ``id`` is what a reference in the chat points at (D552): it stays when the name is changed, and says nothing about
+    the text. A name a log wrote before ids has none; it gets one worked out from its scope and text, the same every
+    time the log is read."""
 
     kind: ClassVar[str] = "name"
     name: str
@@ -81,11 +91,12 @@ class NamedRange:
     column_purposes: tuple[tuple[int, str], ...] = ()
     anchor: Anchor | None = None
     id: str = ""
+    columns: tuple[str, ...] = ()
+    next_column: int = 1
 
     def __post_init__(self) -> None:
         if not self.id:
-            digest = hashlib.sha1(f"{self.scope}|{self.name.casefold()}".encode()).hexdigest()
-            object.__setattr__(self, "id", f"r{digest[:8]}")
+            object.__setattr__(self, "id", id_of(self.scope, self.name))
         if (self.range is None) == (self.anchor is None):
             raise ValueError("a name is either a range or a result, not both and not neither")
         if self.range is not None and self.range.sheet is None:
@@ -94,6 +105,12 @@ class NamedRange:
             raise ValueError(f"unknown purpose {self.purpose!r}")
         if any(purpose not in PURPOSES for _, purpose in self.column_purposes):
             raise ValueError("unknown purpose for a column")
+        if self.range is not None and len(self.columns) != width_of(self.range):
+            if self.columns:
+                raise ValueError("a name has an id for each of its columns")
+            ids, number = _new_ids(width_of(self.range), self.next_column)
+            object.__setattr__(self, "columns", ids)
+            object.__setattr__(self, "next_column", number)
 
     @property
     def key(self) -> NameKey:
@@ -118,8 +135,40 @@ class NamedRange:
         return dict(self.column_purposes).get(offset, self.purpose)
 
     def with_range(self, area: RangeRef) -> NamedRange:
-        """The same name on other cells (a table that grew, or moved)."""
-        return replace(self, range=area)
+        """The same name on other cells (a table that grew, or was given other ones). A column that is still on the same
+        column of the same sheet keeps its id and its purpose, the others are new; it is never found by its header."""
+        assert self.range is not None
+        first = self.range.first.col
+        same = self.range.sheet == area.sheet
+        places = [line - first if same else -1 for line in range(area.first.col, area.last.col + 1)]
+        return self._rearranged(area, places)
+
+    def moved(self, area: RangeRef, edit: StructuralEdit) -> NamedRange:
+        """The same name after ``edit`` moved its cells to ``area``: ids and purposes go with their columns."""
+        assert self.range is not None
+        if edit.axis == "row":
+            return replace(self, range=area)
+        first, last = self.range.first.col, self.range.last.col
+        before = {line: old - first for old in range(first, last + 1) if (line := edit.map_index(old)) is not None}
+        return self._rearranged(area, [before.get(line, -1) for line in range(area.first.col, area.last.col + 1)])
+
+    def taking_over(self, old: NamedRange) -> NamedRange:
+        """This definition of a name there is already, as ``old``: the same id, and the ids of the columns that stay."""
+        ids: tuple[str, ...] = ()
+        number = old.next_column
+        if self.range is not None and old.range is not None:
+            kept = old.with_range(self.range)
+            ids, number = kept.columns, kept.next_column
+        return replace(self, id=old.id, columns=ids, next_column=number)
+
+    def _rearranged(self, area: RangeRef, places: Sequence[int]) -> NamedRange:
+        """On ``area``, each of whose columns was at ``places`` before (a place there was none is a new column)."""
+        new, number = _new_ids(sum(not 0 <= place < len(self.columns) for place in places), self.next_column)
+        fresh = iter(new)
+        ids = tuple(self.columns[place] if 0 <= place < len(self.columns) else next(fresh) for place in places)
+        own = dict(self.column_purposes)
+        purposes = tuple((offset, own[place]) for offset, place in enumerate(places) if place in own)
+        return replace(self, range=area, columns=ids, next_column=number, column_purposes=purposes)
 
     def to_data(self) -> dict:
         """The name as plain data: what the log stores and clients are sent."""
@@ -134,6 +183,8 @@ class NamedRange:
         }
         if self.range is not None:
             data["range"] = self.range.to_dict()
+            data["columns"] = list(self.columns)
+        data["next_column"] = self.next_column
         if self.anchor is not None:
             data["anchor"] = list(self.anchor)
         return data
@@ -154,9 +205,22 @@ class NamedRange:
                 tuple((int(o), p) for o, p in data.get("column_purposes", ())),
                 None if anchor is None else (SheetId(anchor[0]), int(anchor[1]), int(anchor[2])),
                 str(data.get("id", "")),
+                tuple(str(column) for column in data.get("columns", ())),
+                int(data.get("next_column", 1)),
             )
         except (KeyError, TypeError, IndexError) as problem:
             raise ValueError(f"this is not a name: {problem}") from None
+
+
+def width_of(area: RangeRef) -> int:
+    """How many columns a range has."""
+    return area.last.col - area.first.col + 1
+
+
+def _new_ids(count: int, number: int) -> tuple[tuple[str, ...], int]:
+    """Ids for ``count`` new columns, from ``number`` on, and the number after them. They are no words a column of a
+    query would have, so that the id of a column never reads as the name of another one."""
+    return tuple(f"#{each}" for each in range(number, number + count)), number + count
 
 
 class Names:

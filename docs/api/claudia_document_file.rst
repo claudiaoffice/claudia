@@ -35,14 +35,14 @@ Key slots
 .. autoclass:: claudia_document_file.Role
    :members:
    :undoc-members:
-.. autoclass:: claudia_document_file.Domain
+.. autoclass:: claudia_document_file.Part
    :members:
    :undoc-members:
-.. autodata:: claudia_document_file.ROLE_DOMAINS
+.. autodata:: claudia_document_file.ROLE_PARTS
 .. autoclass:: claudia_document_file.KeySlot
    :members:
 .. autoclass:: claudia_document_file.Unlocked
-.. autofunction:: claudia_document_file.new_domain_keys
+.. autofunction:: claudia_document_file.new_part_keys
 .. autofunction:: claudia_document_file.make_slot
 .. autofunction:: claudia_document_file.open_slot
 
@@ -80,12 +80,12 @@ history and chat as blocks. Every change replaces the file atomically.
 .. autoexception:: claudia_document_file.ReaderLimitExceeded
 .. autoexception:: claudia_document_file.TamperedDocument
 
-Keys of people, renewal and the private domain
-----------------------------------------------
+Keys of people, renewal and private notes
+-----------------------------------------
 
 Every person has a key pair; keys she is not there to receive wait in a sealed inbox until her next login (D1274).
-Removing a person or lowering an editor renews the keys she held (D1263), in one atomic replacement of the file. The private
-domain of a person is a chain only her own key opens (D1265).
+Removing a person or lowering an editor renews the keys she held (D1263), in one atomic replacement of the file. A person's private
+notes are a chain only her own key opens (D1265).
 
 .. autoclass:: claudia_document_file.KeyPair
 .. autofunction:: claudia_document_file.new_key_pair
@@ -95,8 +95,8 @@ domain of a person is a chain only her own key opens (D1265).
 .. autofunction:: claudia_document_file.remove_person
 .. autoclass:: claudia_document_file.Renewed
 .. autoexception:: claudia_document_file.RenewalInterrupted
-.. autoclass:: claudia_document_file.PrivateDomain
-.. autofunction:: claudia_document_file.new_private_domain
+.. autoclass:: claudia_document_file.PrivateNotesKey
+.. autofunction:: claudia_document_file.new_private_notes_key
 .. autofunction:: claudia_document_file.read_private
 .. autofunction:: claudia_document_file.write_private
 
@@ -122,7 +122,7 @@ Every change of an open document is appended to a sealed journal before it is ac
 Blocks, head and snapshot
 -------------------------
 
-Packing folds the journal into blocks (a hash chain per domain), writes the head record and a snapshot, and replaces the
+Packing folds the journal into blocks (a hash chain per stream), writes the head record and a snapshot, and replaces the
 file first and the journal second.
 
 .. autofunction:: claudia_document_file.read_state
@@ -141,6 +141,7 @@ written as a plain zip that Claudia reads back (D1270, D1272).
 
 .. autoclass:: claudia_document_file.AuditRecord
    :members:
+.. autoclass:: claudia_document_file.ConsentRecord
 .. autofunction:: claudia_document_file.read_audit
 .. autofunction:: claudia_document_file.record_audit
 .. autofunction:: claudia_document_file.write_export
@@ -148,3 +149,55 @@ written as a plain zip that Claudia reads back (D1270, D1272).
 .. autofunction:: claudia_document_file.is_export
 .. autoclass:: claudia_document_file.ExportFile
 .. autoexception:: claudia_document_file.ExportRefused
+
+Kept fonts
+----------
+
+The font files a document keeps itself (E3.13, D1043): beside the history in the document file, so a download can
+leave out the fonts nobody asks for any more.
+
+.. autofunction:: claudia_document_file.keep_fonts
+.. autofunction:: claudia_document_file.read_fonts
+.. autofunction:: claudia_document_file.drop_fonts
+
+Signing keys
+------------
+
+The OpenPGP public key a person signs her steps with, kept with her in the list of people (E2.14, D2207). Only the
+framing is checked: a public key, and no secret key (D2201).
+
+.. autofunction:: claudia_document_file.set_signing_key
+.. autoexception:: claudia_document_file.SigningKeyTaken
+
+Further names
+-------------
+
+The rest of what ``claudia_document_file.__all__`` lists, by the module that defines it.
+
+.. rubric:: ``claudia_document_file``
+
+.. autodata:: claudia_document_file.AUDIT_KINDS
+.. autodata:: claudia_document_file.AUDIT_PARTS
+
+.. rubric:: ``claudia_document_file.export_file``
+
+.. autodata:: claudia_document_file.FORMAT_TEXT
+
+.. rubric:: ``claudia_document_file.file``
+
+.. autodata:: claudia_document_file.MAX_DESCRIPTION
+.. autodata:: claudia_document_file.MAX_TAG
+.. autodata:: claudia_document_file.MAX_TAGS
+.. autofunction:: claudia_document_file.is_uid
+.. autofunction:: claudia_document_file.journal_path
+.. autofunction:: claudia_document_file.forget_original
+.. autofunction:: claudia_document_file.leave_document
+.. autofunction:: claudia_document_file.new_uid
+.. autofunction:: claudia_document_file.read_consent
+.. autofunction:: claudia_document_file.read_original
+.. autofunction:: claudia_document_file.record_consent
+.. autofunction:: claudia_document_file.rewrite_journal
+.. autofunction:: claudia_document_file.set_details
+.. autofunction:: claudia_document_file.sealed_copy
+.. autofunction:: claudia_document_file.transfer_owner
+.. autofunction:: claudia_document_file.write_original

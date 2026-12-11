@@ -10,7 +10,7 @@ import zipfile
 
 import pytest
 
-from claudia_fonts import COLLECTION_FILE, Catalogue, Collection, CollectionRecord
+from claudia_fonts import COLLECTION_FILE, Catalogue, Collection, CollectionRecord, windows_family
 from claudia_fonts.adding import (
     MAX_FILES,
     AddRefused,
@@ -19,6 +19,7 @@ from claudia_fonts.adding import (
     remove_collection,
     rename_collection,
 )
+from claudia_fonts.starter import collection_folders
 from claudia_fonts.testing import make_font
 
 
@@ -290,3 +291,163 @@ def test_a_collection_that_cannot_be_written_leaves_nothing_behind(tmp_path, mon
             added="2026-11-16",
         )
     assert list(root.iterdir()) == []
+
+
+#: The notices of a font as Windows and Office have it (D1806): Microsoft's own, and those Monotype made for Windows.
+MICROSOFT = {"vendor": "MS  ", "copyright": "© 2014 Microsoft Corporation. All Rights Reserved."}
+MONOTYPE_FOR_WINDOWS = {
+    "vendor": "TMC ",
+    "copyright": "© 2017 The Monotype Corporation. All Rights Reserved.",
+    "trademark": "Arial is a trademark of The Monotype Corporation in the United States and/or other countries.",
+}
+
+
+def test_a_font_that_comes_with_windows_or_office_is_left_out_and_the_others_are_added(tmp_path):
+    files = [
+        font_bytes(tmp_path, "calibri.ttf", "Calibri", **MICROSOFT),
+        font_bytes(tmp_path, "Lato-Regular.ttf", "Lato"),
+    ]
+    checks = check_files(files, Catalogue.from_collections([]))
+    assert verdicts(checks) == [
+        ("calibri.ttf", "left-out", "comes-with-windows"),
+        ("Lato-Regular.ttf", "added", ""),
+    ]
+    assert (checks[0].family, checks[0].style) == ("Calibri", "Regular")
+
+
+def test_a_font_monotype_made_for_windows_is_left_out_too(tmp_path):
+    files = [font_bytes(tmp_path, "arial.ttf", "Arial", **MONOTYPE_FOR_WINDOWS)]
+    [check] = check_files(files, Catalogue.from_collections([]))
+    assert (check.verdict, check.code) == ("left-out", "comes-with-windows")
+
+
+def test_a_font_with_a_microsoft_familys_name_made_by_someone_else_may_go_to_the_server(tmp_path):
+    files = [font_bytes(tmp_path, "Arial-Clone.ttf", "Arial", vendor="OFLF", copyright="© 2026 A free foundry")]
+    [check] = check_files(files, Catalogue.from_collections([]))
+    assert (check.verdict, check.code) == ("added", "")
+
+
+def test_a_font_microsoft_made_that_windows_does_not_supply_is_not_refused(tmp_path):
+    # Selawik is Microsoft's own open font (OFL): its notices name Microsoft, but no Windows family is called that
+    files = [font_bytes(tmp_path, "selawk.ttf", "Selawik", **MICROSOFT)]
+    [check] = check_files(files, Catalogue.from_collections([]))
+    assert (check.verdict, check.code) == ("added", "")
+
+
+def test_a_collection_of_only_windows_fonts_is_not_added(tmp_path):
+    files = [font_bytes(tmp_path, "calibri.ttf", "Calibri", **MICROSOFT)]
+    with pytest.raises(AddRefused, match="Windows or Office"):
+        add_collection(
+            tmp_path / "added",
+            files,
+            Catalogue.from_collections([]),
+            name="Calibri",
+            licence="licence not stated",
+            redistributable=False,
+            added_by="admin",
+            added="2026-12-01",
+        )
+    assert not (tmp_path / "added").exists() or not any((tmp_path / "added").iterdir())
+
+
+def test_a_collection_got_from_a_font_source_is_added_with_its_source_and_names_no_person(tmp_path):
+    folder = add_collection(
+        tmp_path / "added",
+        [font_bytes(tmp_path, "Lato-Regular.ttf", family="Lato")],
+        Catalogue.from_collections([]),
+        name="Lato · Google Fonts",
+        licence="OFL-1.1",
+        redistributable=True,
+        added_by="",
+        added="2026-12-01",
+        source="https://github.com/google/fonts/tree/3be84ec/ofl/lato",
+        version="google/fonts@3be84ec",
+        got=True,
+    )
+    record = Collection.from_folder(folder).record
+    assert record == CollectionRecord(
+        name="Lato · Google Fonts",
+        licence="OFL-1.1",
+        redistributable=True,
+        source="https://github.com/google/fonts/tree/3be84ec/ofl/lato",
+        version="google/fonts@3be84ec",
+        added="2026-12-01",
+        got=True,
+    )
+    assert "added_by" not in json.loads((folder / COLLECTION_FILE).read_text(encoding="utf-8"))
+
+
+def test_renaming_a_got_collection_keeps_everything_else_in_its_record(tmp_path):
+    folder = add_collection(
+        tmp_path,
+        [font_bytes(tmp_path, "a.ttf")],
+        Catalogue.from_collections([]),
+        name="Lato · Google Fonts",
+        licence="OFL-1.1",
+        redistributable=True,
+        added_by="",
+        added="2026-12-01",
+        source="https://github.com/google/fonts",
+        version="google/fonts@3be84ec",
+        got=True,
+    )
+    rename_collection(folder, "Lato")
+    record = Collection.from_folder(folder).record
+    assert (record.name, record.got, record.version, record.source) == (
+        "Lato",
+        True,
+        "google/fonts@3be84ec",
+        "https://github.com/google/fonts",
+    )
+
+
+def test_a_got_collection_keeps_its_licence_file_beside_its_fonts(tmp_path):
+    """D1804: the licence file is got along with the fonts; it is no font, so no check leaves it out."""
+    folder = add_collection(
+        tmp_path / "added",
+        [font_bytes(tmp_path, "Lato-Regular.ttf", "Lato")],
+        Catalogue.from_collections([]),
+        name="Lato · Google Fonts",
+        licence="OFL-1.1",
+        redistributable=True,
+        added_by="",
+        added="2026-12-01",
+        got=True,
+        licence_file=("OFL.txt", b"SIL Open Font License, Version 1.1"),
+    )
+    assert sorted(p.name for p in folder.iterdir()) == ["Lato-Regular.ttf", "OFL.txt", COLLECTION_FILE]
+    assert (folder / "OFL.txt").read_bytes() == b"SIL Open Font License, Version 1.1"
+
+
+@pytest.mark.parametrize("name", ["../OFL.txt", "collection.json", ".hidden", "a/b.txt", "Lato-Regular.ttf"])
+def test_a_licence_file_that_could_leave_its_place_or_overwrite_one_is_refused(tmp_path, name):
+    with pytest.raises(AddRefused, match="licence file"):
+        add_collection(
+            tmp_path / "added",
+            [font_bytes(tmp_path, "Lato-Regular.ttf", "Lato")],
+            Catalogue.from_collections([]),
+            name="Lato",
+            licence="OFL-1.1",
+            redistributable=True,
+            added_by="",
+            added="2026-12-01",
+            licence_file=(name, b"licence"),
+        )
+    assert not (tmp_path / "added").exists() or not any((tmp_path / "added").iterdir())
+
+
+@pytest.mark.parametrize(
+    ("family", "listed"),
+    [("Calibri", True), ("Segoe UI Semibold", True), ("calibri light", True), ("Lato", False), ("Arialish", False)],
+)
+def test_a_family_windows_or_office_supplies_is_known_by_its_name(family, listed):
+    assert windows_family(family) is listed
+
+
+def test_a_folder_left_half_written_by_an_add_is_never_read_as_a_collection(tmp_path):
+    """D1802: an add writes its collection in a hidden folder and moves it into place whole; a server stopped before
+    the move leaves that folder behind, which is not a collection."""
+    left = tmp_path / ".lato-google-fonts-x1y2"
+    left.mkdir()
+    (left / COLLECTION_FILE).write_text(json.dumps({"format": 1, "name": "Lato", "licence": "OFL-1.1"}))
+    assert collection_folders(tmp_path) == []

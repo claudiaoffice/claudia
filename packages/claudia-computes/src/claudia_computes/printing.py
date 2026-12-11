@@ -3,9 +3,8 @@
 The *page* — paper, margins, page numbers — is the kernel's :class:`~claudia_core.PageSetup`, the one composes and
 creates print on, and belongs to the whole workbook. What belongs to a *sheet* is :class:`SheetPrintSetup`: how the
 page lies, how big the cells are drawn, in which order the pages run, which rows and columns repeat on every page,
-and what is printed besides the cells. A chart tab has one too, of which only the orientation counts (the chart is
-scaled to the page). A sheet without a setup of its own prints with :data:`DEFAULT_SHEET_PRINT`, so the workbook
-stores only the sheets that differ.
+and what is printed besides the cells. A sheet without a setup of its own prints with :data:`DEFAULT_SHEET_PRINT`, so
+the workbook stores only the sheets that differ.
 
 Pages are laid out in the client, by the layout library (D901); the document only says how, so that everybody's
 preview and PDF are the same.
@@ -17,6 +16,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Self
 
+from claudia_core import N_, Refusal
+
 ORIENTATIONS: tuple[str, ...] = ("portrait", "landscape")
 SCALE_KINDS: tuple[str, ...] = ("fit-width", "fit-page", "percent")
 ORDERS: tuple[str, ...] = ("down-then-across", "across-then-down")
@@ -26,7 +27,7 @@ _FLAGS: tuple[str, ...] = ("gridlines", "headings", "purposes", "footer_name", "
 _LINES = 16384 * 64  # more than any sheet has rows or columns: a limit against absurd numbers only
 
 
-class PrintSetupError(ValueError):
+class PrintSetupError(Refusal):
     """A print setup that cannot be used; the message says which part."""
 
 
@@ -67,7 +68,11 @@ class SheetPrintSetup:
         if self.scale not in SCALE_KINDS:
             raise PrintSetupError(f"unknown scale {self.scale!r}: one of {', '.join(SCALE_KINDS)}")
         if type(self.percent) is not int or not MIN_PERCENT <= self.percent <= MAX_PERCENT:
-            raise PrintSetupError(f"the scale is between {MIN_PERCENT} % and {MAX_PERCENT} %")
+            raise PrintSetupError(
+                N_("the scale is between {min_percent} % and {max_percent} %"),
+                min_percent=MIN_PERCENT,
+                max_percent=MAX_PERCENT,
+            )
         if self.order not in ORDERS:
             raise PrintSetupError(f"unknown page order {self.order!r}: one of {', '.join(ORDERS)}")
         _lines(self.repeat_rows, "repeat_rows")
@@ -130,5 +135,5 @@ DEFAULT_SHEET_PRINT = SheetPrintSetup()
 
 
 def sheet_print_to_data(setups: Mapping[str, SheetPrintSetup]) -> dict[str, dict]:
-    """The sheets and chart tabs (by id) that differ from the default, as plain data (none is stored for the others)."""
+    """The sheets (by id) that differ from the default, as plain data (none is stored for the others)."""
     return {str(key): setup.to_data() for key, setup in setups.items() if setup != DEFAULT_SHEET_PRINT}

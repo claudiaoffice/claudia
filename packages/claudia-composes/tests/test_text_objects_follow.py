@@ -98,6 +98,16 @@ def test_undo_and_redo_of_a_split_that_keeps_leave_the_object_where_it_was():
     assert anchor(d) == ("b1", 5), "redo must not carry the object into the new paragraph"
 
 
+def test_joining_two_paragraphs_keeps_the_order_of_their_objects():
+    d = text_with_a_box()
+    d.execute(SplitParagraph("b1", 6, "b2", "body"), author="ann")
+    o2 = ObjectBody("o2", "text", 200, 80, "plain-box", paragraph_for("o2", "body", "a second note"))
+    d.model.insert_object(VisualObject(o2, ParagraphAnchor("b1", 0)))
+    assert d.model.stacks.stack_of(d.model.layer_of("b1")) == ("o2", "o1"), "o2 came later: in front"
+    d.execute(JoinParagraphs("b2", "b1", 6), author="ann")
+    assert [o.id for o in d.model.objects_on("b1")] == ["o2", "o1"], "the joined paragraph's o1 stays behind o2"
+
+
 def test_undoing_the_join_of_a_paragraph_without_objects_does_not_carry_the_others_away():
     d = text_with_a_box("Hello", offset=5)
     d.execute(SplitParagraph("b1", 5, "b2", "body", keep=True), author="ann")

@@ -20,3 +20,5 @@ superseded-by: []
 **Partly superseded** by D379 (2026-11-13): importing a spreadsheet makes provisional styles of its cells' direct formats instead of listing them as unmapped. The rule of no direct formatting stands.
 
 **Wording, 2026-11-21:** "container" here means any part of a document that takes a style, which the glossary now calls a **slot**: every slot has one style. A **container** in the glossary is something else, an object whose content software outside claudia draws (LaTeX, Mermaid). A number format is not direct formatting (D1410).
+
+**Superseded in part, 2026-12-11, by D2241:** marks are now **word styles**, a fourth style kind; small caps and raised/lowered join the properties a word style may set, slant and weight may be relative, and a character has at most one word style. Gone: the name "mark" and "opt-in per slot" (every composes paragraph may hold word styles, with a warning instead). Stands: no direct formatting, no "this word only", word styles made only in All styles, none in text boxes, shape labels and cells.

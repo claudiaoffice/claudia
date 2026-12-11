@@ -1,7 +1,7 @@
 // The design tokens of claudia as a Penpot token library (sets and themes), plus a resolver for the shapes.
 //
 // Colours are not retyped here: they come out of web/app/assets/tokens.css (src/css-tokens.mjs). The scale (spacing,
-// radii, type sizes, ...) is what the front page's components actually use (web/app/components/OpenDialog.vue and
+// radii, type sizes, ...) is what the front page's components actually use (web/app/components/start/OpenDialog.vue and
 // assets/app.css); every entry says where it comes from, so a change in the code is a change here.
 import { APPS, cascade, evalColor, parseTokensCss, toHex, toRgbaText } from './css-tokens.mjs'
 
@@ -163,7 +163,7 @@ export const LATER = {
 /** Custom properties whose value depends on the colour scheme (they get a set per scheme), and on the app. */
 const SCHEME_COLORS = ['text', 'wordmark', 'muted', 'faint', 'line', 'line-field', 'surface', 'page', 'purpose-input', 'purpose-data', 'purpose-calc', 'purpose-result', 'tint-now', 'tint-since', 'app-text']
 const APP_COLORS = ['app', 'app-dark', 'app-soft']
-const NOT_COLORS = ['font-ui', 'font-display', 'font-mono', 'font-hand', 'radius', 'shadow']
+const NOT_COLORS = ['font-ui', 'font-display', 'font-mono', 'font-hand', 'radius', 'shadow', 'shadow-raised']
 
 const colorText = (rgba) => (rgba[3] < 1 ? toRgbaText(rgba) : toHex(rgba))
 

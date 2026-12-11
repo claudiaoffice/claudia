@@ -52,6 +52,35 @@ def test_extract_python_reports_a_call_it_cannot_read_as_one_plain_string(tmp_pa
         assert len(problems) == 1 and problems[0].line == 1, bad
 
 
+def test_extract_python_finds_a_refusal_with_its_parameters(tmp_path, monkeypatch):
+    """A model's refusal (CODE-78, D1510) is translated by the server, like its own ``msg``."""
+    monkeypatch.setattr(extract_i18n, "ROOT", tmp_path)
+    path = write(tmp_path, "a.py", 'raise Refusal("There is already a sheet called “{name}”", name=name)\n')
+    found, problems = extract_i18n.extract_python(path)
+    assert found == {"There is already a sheet called “{name}”": ["a.py:1"]}
+    assert problems == []
+
+
+def test_extract_python_reports_a_refusal_built_at_runtime(tmp_path, monkeypatch):
+    monkeypatch.setattr(extract_i18n, "ROOT", tmp_path)
+    for built in ('f"There is already a sheet called {name}"', '"There is " + what', "str(error)", "text.format(n=1)"):
+        path = write(tmp_path, "a.py", f"raise Refusal({built})\n")
+        found, problems = extract_i18n.extract_python(path)
+        assert found == {} and len(problems) == 1, built
+
+
+def test_extract_python_finds_a_template_kept_apart_from_its_refusal(tmp_path, monkeypatch):
+    monkeypatch.setattr(extract_i18n, "ROOT", tmp_path)
+    text = 'TAKEN = {"sheet": N_("There is already a sheet called “{name}”")}\nraise Refusal(TAKEN[kind], name=name)\n'
+    found, problems = extract_i18n.extract_python(write(tmp_path, "a.py", text))
+    assert found == {"There is already a sheet called “{name}”": ["a.py:1"]}
+    assert problems == []
+
+
+def test_the_core_is_searched_for_refusals():
+    assert "packages/claudia-core/src" in extract_i18n.PY_DIRS
+
+
 # ------------------------------------------------------------------------------------------------------------ web
 def test_extract_web_finds_single_and_double_quoted_calls(tmp_path, monkeypatch):
     monkeypatch.setattr(extract_i18n, "ROOT", tmp_path)
@@ -106,7 +135,7 @@ def test_extract_manifest_finds_a_menu_label_shared_by_every_app_only_once():
     """ "Edit" is one of D120's seven menus in composes, computes and creates alike; it must not be listed three
     times over just because it was built three times."""
     found = extract_i18n.extract_manifest()
-    assert found["Edit"] == ["clients/linux/src/claudia_shell_gtk/manifest.py"]
+    assert found["Edit"] == ["clients/contract/src/claudia_menus/manifest.py"]
 
 
 def test_extract_manifest_finds_submenu_labels_and_action_labels_and_tooltips():
@@ -136,7 +165,7 @@ def test_render_pot_is_sorted_and_deterministic():
     rendered = extract_i18n.render_pot(catalog)
     assert rendered == extract_i18n.render_pot(catalog)  # same input, same bytes
     assert rendered.index('msgid "Cancel"') < rendered.index('msgid "Save"')  # sorted by msgid
-    assert "#: a.py:1 a.py:3" in rendered  # occurrences sorted too
+    assert "#: a.py\n" in rendered  # the files, once each and sorted (not the lines: PROC-31)
     assert rendered.startswith(extract_i18n.HEADER)
 
 
@@ -222,3 +251,13 @@ def test_extract_python_finds_the_servers_msg_calls_with_their_parameters(tmp_pa
     found, problems = extract_i18n.extract_python(source)
     assert set(found) == {"{what}: at most {limit} cells", "plain"}
     assert [(p.line, "msg(...)" in p.reason) for p in problems] == [(2, True)]
+
+
+# ------------------------------------------------------------------------------------------------- the template
+def test_moving_a_translated_text_to_another_line_leaves_the_template_as_it_was():
+    """PROC-31: every merge that moved a line of a file with translated texts changed ``po/claudia.pot`` (only its
+    ``#:`` places), and the i18n check failed on it. The template names the files a text is in, not the lines."""
+    before = extract_i18n.render_pot({"Save": ["web/a.vue:12", "web/a.vue:40", "web/b.ts:3"]})
+    after = extract_i18n.render_pot({"Save": ["web/a.vue:15", "web/a.vue:41", "web/b.ts:9"]})
+    assert before == after
+    assert '\n#: web/a.vue web/b.ts\nmsgid "Save"\n' in after

@@ -5,9 +5,122 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Added
+- `values.TIMEOUT` (`#TIMEOUT!`, PERF-26): the answer of a heavy formula that ran past its time limit and was given up
+  until a cell it reads changes.
+- What-if outcomes too large to compute with an edit can be computed off the document (E3.15 S6, #616, D1967):
+  `Outcomes.defer_above` (unset: everything is computed with the edit, as before), `Outcomes.deferred`,
+  `Outcomes.job()`, `Outcomes.job_inputs()`, `Outcomes.land()`, `Outcomes.components()`, `Outcomes.component_of()`,
+  `Outcomes.compute()`, `Outcomes.table_of()`, `outcomes.INLINE_WORK`, `outcomes.SLOW_AFTER`, and the module
+  `claudia_computes.outcome_jobs` (`outcome_job()`, `outcome_inputs()`, `compute_outcomes()`,
+  `compute_outcome_table()`, `OutcomeJob`, `OutcomeInputs`). A deferred component keeps its last summaries until the
+  answer lands; a component that once took longer than 50 ms with an edit is deferred from then on.
+- A heavy formula is computed whole off the document (E3.15 S5, D1884): `claudia_computes.heavy` (`heavy_job()`,
+  `heavy_inputs()`, `compute_heavy()`, `HeavyFormula`, `HeavyInputs`, `FrozenSheet`), `Calculator.heavy_job()`,
+  `Calculator.heavy_inputs()`, `Calculator.landed_answer()`, `Calculator.landed`, `Bound.inline()`,
+  `FunctionRegistry.of()`, `Compiler.compile_bound()`, `formula.compiler.evaluate_formula()`. A heavy call inside a larger
+  formula (`=HEAVY(A1:A5)+1`) is resolved too; the formula's inputs are frozen by value, and its answer lands only while
+  they are unchanged. A landed answer is kept and used again while the inputs are equal.
+- Pie, histogram, box and heatmap charts in the catalogue (E6.33 #607, D1940 to D1944): `chart_kinds.PIE`,
+  `HISTOGRAM`, `BOX`, `HEATMAP`. An option may be a number (`type="number"`, `None` worked out by the kind) or one of its
+  `choices` (`OptionValue`); a channel may take at most so many columns (`ChannelDef.most`, `too_many`); a kind may not
+  be split (`ChartKind.splits`) and says which formats want its picture (`pictures`); a column of categories carries the
+  name cell of each row (`Column.cells`, `Bound.category_cells`) for the colours of slices and groups.
+  `chart_kinds.histogram.bins` works the bins out once for every format.
+- Series colours from name cells (E6.33 slice C, D1878, D1879, D1928): a series takes the background of the header
+  cell that names it when that cell's style is its own (not built in, shared by no other series name); the others get
+  the eight colours, the first no name cell takes. `chart_colours.colouring` works the looks out (`SeriesLook`: colour,
+  mark, outline), `Bound.looks` carries them, `Column.name_cell` and `BoundSeries.name_cell` say where they come from,
+  `ChartKind.same_colour` is what the panel says of a repeated colour. A repeated colour is hatched (bar, area), dashed
+  (line) or drawn in another shape (scatter); one hard to see on white has a dark outline. `chart_colours.series_fill`
+  and `SeriesFill` are gone. `WorkbookModel.style_named_at`: the style a cell's text names (D1927).
+- `chart_steps.to_sheet`, "Move to Sheet": a chart on a slide goes beside the cells it reads, where it can be seen, in one
+  step; a slide left empty goes with it (UX-119, D1867 to D1869). `limits.SHOWN_ROWS` and `SHOWN_COLS` are how much of a
+  sheet the web client shows.
+- The catalogue of chart kinds (`claudia_computes.chart_kinds`, D1860) and `WorkbookModel.draft_drawing` (D1863).
+- Channels of charts (E6.33 slice A, D1870 to D1877): one reader (`chart_reader`, `WorkbookModel.chart_columns`) makes typed
+  columns of a source, one binder (`chart_kinds.bind`) fills the channels, splits and says what is missing;
+  `WorkbookModel.chart_drawing` gives a figure with what was read for it, for a `charts.Reader` (her dates and language).
+  `Subplot.channels`; `chart_steps.changed`; `numformats.symbols_of`; `CellStyles.styles_in`.
+- `NamedRange.columns`, ids that stay with the columns of a range (D1873), and `names.id_of`.
+- `RestoreCharts`, the undo of what a structural edit did to charts (D1874); `WorkbookModel.restructure` answers with a
+  `Restructured`.
+- Line, area and scatter charts in the catalogue (E6.33 slice B, D1920 to D1925): `chart_kinds.LINE`, `AREA`, `SCATTER`
+  and what they share (`chart_kinds.along`). A leading channel lies `along` steps, time or values (`ChannelDef.along`;
+  `Bound.places`), may take over another kind's channel (`ChannelDef.same_as`), and an option may be automatic
+  (`OptionDef.automatic`, `ChartKind.effective`, `Drawing.options`); a kind may say something of how it drew
+  (`Traces.problems`).
+
+### Changed
+- Chart format 3 (D1875), without an upgrade: a source names a name by its id (`named`) or is `gone`, an axis title may be
+  `None` (automatic), and channels may be chosen. Automatic values leave out columns of texts and of dates, a bar chart shows
+  dates as the sheet does, and a chart of a pivot table reads its last header row without its totals. A chart follows
+  inserted and deleted rows and columns. Gone: `read_series`, `ChartSource.name` and `scope`, `WorkbookModel.draft_figure`
+  and `chart_cells`.
+
+### Fixed
+- `RemoveSheet.shifted_by` (Taiga #826, E1.4): undoing an added sheet is refused once a colleague typed into it, styled
+  it, resized its lines, set its print setup, put an object on it, or renamed or described it; the engine's
+  `ApplyCalculated` does not count. Before, the undo removed the sheet with the colleague's work.
+- An axis title that came from a header follows it (UX-118). Purposes of columns go with their columns when others are
+  inserted or deleted. Removing a sheet that charts read names the charts (UX-120).
+- Removing a sheet takes the pivots on it along, and undo brings them back; their definitions stayed behind, shown nowhere,
+  and kept their names taken (CODE-178). New: `WorkbookModel.pivots_on()`.
+
+### Security
+- `ApplyCalculated` is a change only the server makes (`sender = "server"`, SEC-25, D2007): a heavy formula's result
+  comes from the server's own worker, so a person cannot send one through `apply`.
+
+### Changed
+- `ApplyCalculated.value` may be a `Matrix` (a heavy formula that spills, D1884); the log writes it as
+  `{"t": "matrix", "v": [[...], ...]}` and still reads what it wrote before.
+- Undoing a step that would put a chart back on a slide that is gone says so in words (D1869).
+- **Breaking** — a `ChartSpec` is a title, a legend and a list of subplots (`Subplot`, `ChartSource`; format 2, state schema
+  20; E6.33, D1861). A document with charts of format 1 does not open, without an upgrade (pre-release).
+- **Breaking** — `SheetObject.to_data_for` and `ObjectsChanged.to_data_for` are gone with claudia-core's per-person mask of a picture's
+  path (SEC-27): `to_data()` is what everyone is sent.
+- `WorkbookModel.calculate_loaded()` is public (it was `_calculate_loaded`): the importers fill a model's contents
+  directly and then calculate it, and they and their tests called it by a private name (CODE-106).
+
+## [0.13.0] - 2026-11-25
+
+### Changed
+- `WorkbookModel.setup_commands(language, *, translate=None)` (UX-87): a new workbook's first sheet is
+  called by the word "Sheet" said by `translate` ("Blatt1" for a German person), no longer "Sheet1" for everybody.
+
+### Fixed
+- Calculating a chain of formulas is linear again: a formula done no longer shifts the rest of its column's list of
+  waiting formulas (PERF-13).
+
+## [0.12.0] - 2026-11-24
+
 Heavy functions in worker processes (E4.4, D37, D1314).
 
 ### Added
+- `WorkbookModel.sheet_ids_used`: the id of every sheet the workbook has had, removed ones too, kept in the
+  snapshot as `sheet_ids_used` (an older snapshot reads it as the sheets there are); a new sheet never takes one of them
+  (CODE-56).
+- A chart becomes a slide (E6.31 step 3, D1475): `chart_steps` makes a chart with a definition of its own in one step
+  of the history, as a slide of its own right after a tab (`as_new_slide`), on a slide (`on_slide`, half the frame in
+  its middle) or floating on a sheet (`on_sheet`), from a `NewChart`; `to_new_slide` is "Move to Slide" (a new slide
+  after the chart's sheet, the chart filling it); `removal` takes objects away with every definition nothing else shows
+  and every slide left empty. The undo of `AddSlide` is `TakeBackSlide`, which does nothing while the slide holds an
+  object. A workbook's objects may change holder between a sheet and a slide
+  (`WorkbookModel.may_change_holder`).
+- Slides in a workbook (E6.31 step 2, D1470, D1471): `WorkbookModel.slides` (the core's `Slides`) and `tabs`, the one
+  order of the sheets and slides (`Tab(kind, id)`); `AddSlide`/`RemoveSlide`; objects on a slide with the core's
+  `SlideAnchor` (the model is an `ObjectModel[CellAnchor | SlideAnchor]`). A slide is named and described like a
+  sheet. **Breaking:** the event `SheetsChanged` (`sheets`) is `TabsChanged` (`tabs`), sent when a sheet or a slide
+  comes, goes or is renamed; `AddSheet`'s `index` counts the slides too; the state (schema 17) stores `tabs` and
+  `slides`, and an older state is not read.
+- Search looks at the words of a workbook's slides (UX-72): `workbook_texts` gives, in tab order, a sheet's cells and
+  a slide's text boxes and shape labels (places `{slide, object, source}`, `object_at`, `place_of`), and
+  `replace_command(model, made, author)` makes one step of the cells and the words. **Breaking:** `scan_workbook`
+  and `plan_replacement` take `tabs=` instead of `sheets=`, and the function that tells who holds a place gets the
+  place, a cell or an object's words, instead of `(sheet, row, col)`. `tab_index` refuses with "there is no sheet or
+  slide".
+- The refusals a person can meet are `Refusal`s (CODE-78, D1510): `PivotError`, `ChartError` and `PrintSetupError`
+  are refusals; `WorkbookModel.name_taken` adds sheets, slides and named ranges.
 - `requirements()` of a workbook: the fonts its styles ask for by name (`Requirements.fonts`), for the font report a
   server makes when it is opened (E1.9, D1306).
 - A sheet, a chart tab and a named range can be described (E1.13, D1317, D1318): `WorkbookModel.thing_descriptions`, `thing_description`, `set_thing_description`, and `rename_command`, which renames a named range with `RenameName`. State schema 16: `descriptions` is new (absent: none).
@@ -18,13 +131,23 @@ Heavy functions in worker processes (E4.4, D37, D1314).
   than N present cells. A call past that threshold is deferred instead of run inline, with its arguments frozen as a
   copy at that moment, and the cell keeps showing what it showed before.
 
+### Removed
+- **Breaking** — the chart tab (E6.31 step 3, D1475): `Chart`, `AddChart`, `RemoveChart`, `WorkbookModel.charts`
+  and the event `ChartsChanged` (`charts`); a chart is an object on a sheet or a slide. The state (schema 18) has no
+  `charts`, and a state or a log with chart tabs is not read (no upgrade, D1475). `SetSheetPrint` is for sheets only.
+
 ### Changed
+- **Breaking** — the chart names of E1.18 (D1476): a chart is an object of the kind `chart`, its definitions are
+  `WorkbookModel.charts`, stored under `charts` (state schema 19); `chart_from_data` and `blank_chart` replace
+  `diagram_from_data` and `blank_diagram`. `ChartSpec` keeps its name. A state with the old names is not read.
+- **Breaking** — `names.name_problem(text)` returns the `Refusal` (or `None`), not a string. A taken name is "a
+  named range" (was "a range"); a row or column size out of range says "a row is … high" or "a column is … wide".
 - **Breaking** — the glossary's holder (D1430, see `claudia-core`): `CellAnchor.holder` (was `container`),
   `WorkbookModel.holders()`, `max_objects_per_holder`; an anchor's data says `holder`.
 - **Breaking** — `DefineDiagram`, `UpdateDiagram`, `ForgetDiagram`, `DefineImage`, `ForgetImage`, `DefineShape`,
   `ForgetShape`, `DiagramsChanged`, `ImagesChanged` and `ShapesChanged` are no longer re-exported: claudia-core's
   `DefineAsset`, `UpdateAsset`, `ForgetAsset` and `AssetsChanged` replace them (D1431). `WorkbookModel.users_of(kind,
-  asset_id)` replaces `users_of_diagram` and counts a chart tab as a user of its definition.
+  asset_id)` replaces `users_of_diagram`.
 - An object body has one `ref` instead of a field per kind (see `claudia-core`); state schema 15.
 
 Describing objects (BITV 1.1.1); named number formats (D378). State schema 8 → 10 (9: an object's description, 10:

@@ -1,29 +1,33 @@
-"""The text model: named paragraphs, who wrote each stretch, and the AI's open suggestions (E9.1, D62, D63).
+"""The text model: named paragraphs, who wrote each stretch, and the ai's open proposals (E9.1, D62, D63).
 
 A document is a list of paragraphs. Each has an id that is never reused, a style (by name: you mark text by what it is
-for, D62), its text and the runs that say who wrote what. Suggestions are proposals anchored to a stretch of text; they
-are state of the document like the paragraphs, but they change no text until somebody accepts them.
+for, D62), its text and the runs that say who wrote what. Proposals are changes the ai offers, anchored to a stretch of
+text; they are state of the document like the paragraphs, but they change no text until somebody accepts them.
 """
 
 from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, replace
 from typing import ClassVar, Self
 
 from claudia_core import (
     FILLER,
     MAX_THING_NAME,
+    N_,
     SLOTS,
     Command,
     CommandRegistry,
     Context,
     DocumentModel,
     Field,
+    FieldResolver,
+    FontPins,
     FontRequirement,
     Generated,
+    InsertText,
     Label,
     ListBook,
     ListItem,
@@ -33,6 +37,7 @@ from claudia_core import (
     Palette,
     Paragraph,
     Placed,
+    Refusal,
     Region,
     Requirements,
     Run,
@@ -43,6 +48,7 @@ from claudia_core import (
     TableDef,
     TableLook,
     TableRegion,
+    TakenNames,
     TextStructure,
     ThingRenamed,
     VisualObject,
@@ -58,9 +64,12 @@ from claudia_core import (
     parse_entry_id,
     slice_runs,
 )
+from claudia_core.paragraphs import with_language
 
 from .anchors import ParagraphAnchor
-from .events import FieldsPut, ItemChanged, ParagraphGenerated, SuggestionsChanged, TextChanged
+from .bibliography import Bibliography
+from .citations import DEFAULT_CITATION_STYLE, citation_style
+from .events import FieldsPut, ItemChanged, LanguagesChanged, ParagraphGenerated, ProposalsChanged, TextChanged
 from .page import PageSetup
 from .region import TextRange
 from .spans import TextCommand
@@ -393,10 +402,10 @@ def next_style(styles: StyleBook, style_id: str) -> str:
 
 
 @dataclass(frozen=True)
-class Suggestion:
+class Proposal:
     """A proposal: replace ``original`` (the text at ``anchor`` when it was made) by ``replacement``.
 
-    ``replacement`` is ``None`` for a remark, which suggests no change. ``state`` is ``open``, ``accepted``,
+    ``replacement`` is ``None`` for a remark, which proposes no change. ``state`` is ``open``, ``accepted``,
     ``rejected``, ``dismissed`` (a remark) or ``withdrawn`` (the proposal was undone and does not exist any more)."""
 
     id: str
@@ -412,12 +421,21 @@ class Suggestion:
 type TextObject = VisualObject[ParagraphAnchor]
 
 
+#: The key of the text's one object stack (D1754). An id begins with a letter, so it is never a paragraph's.
+TEXT_LAYER = "*text"
+
+
 class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
-    """The paragraphs of a document, its suggestions and the objects floating over it."""
+    """The paragraphs of a document, its proposals and the objects floating over it."""
 
     app: ClassVar[str] = "composes"
     body_text_style: ClassVar[str] = DEFAULT_STYLE
-    objects_change_holder: ClassVar[bool] = True  # an object can be dragged to another paragraph (D1351)
+    name_taken: ClassVar[Mapping[str, str]] = {
+        **ObjectModel.name_taken,
+        "heading": N_("There is already a heading called “{name}”"),
+        "item": N_("There is already a list item called “{name}”"),
+        "paragraph": N_("There is already a paragraph called “{name}”"),
+    }
     # 4: a text also carries objects, images and shapes (E10.16)
     # 5: the text carries its own colour palette (D200)
     # 6: the text says which page it is printed on (D904)
@@ -429,7 +447,9 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
     # 14: a paragraph may be generated (a table of contents, E9.31)
     # 15: the text holds tables, shown by objects of the kind table (D1201); an object body has one ``ref`` (see core)
     # 16: paragraphs may have descriptions, by their id (D1317, D1318)
-    state_schema: ClassVar[int] = 16
+    # 17: the text's objects are stored front first, in its one stack (D1740, D1754)
+    # 18: a paragraph and a run may state their language (E17.7, D1843)
+    state_schema: ClassVar[int] = 18
     registry: ClassVar[CommandRegistry] = new_registry()
 
     def __init__(
@@ -458,7 +478,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         self.lists: ListBook = lists if lists is not None else ListBook()
         #: How the lists are drawn (E9.22), part of the document; the built-in schemes to start with.
         self.schemes: SchemeBook = schemes if schemes is not None else SchemeBook()
-        self.suggestions: dict[str, Suggestion] = {}
+        self.proposals: dict[str, Proposal] = {}
         #: The names of paragraphs, by id (D554). A paragraph id is never given twice, so a name stays with its
         #: paragraph through every edit; one whose paragraph was joined away is kept, unused, until undo brings the
         #: paragraph back.
@@ -469,9 +489,15 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         #: What was written about a paragraph, by id (see D1317 and D1318). It has the same pattern as the description
         #: of an object, a plain string beside the name. Kept like a name when the paragraph is joined away, for undo.
         self.paragraph_descriptions: dict[str, str] = {}
+        #: The BibTeX entries of the text, in the order they were added (E9.15, D2183).
+        self.bibliography: Bibliography = Bibliography()
+        #: The citation style of the text, which says what its citations read as (E9.16, D2186).
+        self.citation_style: str = DEFAULT_CITATION_STYLE
         #: ``name_key`` of every stored name of a paragraph that is in the text, worked out when first needed and kept
         #: up as paragraphs are made: a paste of two thousand lines would otherwise read every name for each.
         self._stored_keys: set[str] | None = None
+        #: Where each paragraph was, by id, when last looked (``_position``).
+        self._places: dict[str, int] = {}
         self._last = {"b": _highest(b.id for b in self.paragraphs), "s": 0}
         for paragraph in self.paragraphs:
             self.open_holder(paragraph.id)
@@ -488,7 +514,9 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         return cls()
 
     @classmethod
-    def setup_commands(cls, language: str | None) -> tuple[Command, ...]:
+    def setup_commands(
+        cls, language: str | None, *, translate: Callable[[str], str] | None = None
+    ) -> tuple[Command, ...]:
         """A new text starts in the language of its maker's interface (D915), set by the server when it creates
         the document rather than by her client as her own first step (UX-33)."""
         return () if language is None else (SetLanguage(language),)
@@ -503,12 +531,15 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             "paragraphs": [b.to_data() for b in self.paragraphs],
             "styles": self.styles.to_data(),
             "palette": self.palette.to_data(),
+            **self.font_pins.state(),  # only when it has any (D1042)
+            **self.bibliography.state(),  # only when it has entries (D2183)
+            **({"citation_style": self.citation_style} if self.citation_style != DEFAULT_CITATION_STYLE else {}),
             "page": self.page.to_data(),
             "language": self.language,
             "lists": self.lists.to_data(),
             "schemes": self.schemes.to_data(),
-            "suggestions": [self.suggestion_data(s, with_state=True) for s in self.suggestions.values()],
-            **self.assets_to_data(),  # images, shapes, diagrams, containers, tables (D1431)
+            "proposals": [self.proposal_data(s, with_state=True) for s in self.proposals.values()],
+            **self.assets_to_data(),  # images, shapes, charts, containers, tables (D1431)
             "objects": self.objects_to_data(),
             "names": dict(self.paragraph_names),
             "descriptions": dict(self.paragraph_descriptions),
@@ -532,19 +563,22 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         schemes = SchemeBook.from_data(state.get("schemes"))  # schema 12 and earlier: the built-in ones
         # schema 6 and earlier: no language
         model = cls(paragraphs, styles, palette, page, state.get("language"), lists, schemes)
-        for item in state.get("suggestions", []):
-            model.suggestions[item["id"]] = _suggestion_from_data(item)
+        for item in state.get("proposals", []):
+            model.proposals[item["id"]] = _proposal_from_data(item)
         model.restore_objects(state.get("objects", ()), state)  # schema 3 and earlier had no objects
         model.paragraph_names = dict(state.get("names", {}))  # schema 10 and earlier: no paragraph had a name
         model.paragraph_descriptions = dict(state.get("descriptions", {}))  # schema 15 and earlier: nothing was written
         model._last = dict(state.get("last", model._last))
+        model.font_pins = FontPins.from_state(state)  # none before D1042
+        model.bibliography = Bibliography.from_state(state)  # none before D2183
+        model.citation_style = str(state.get("citation_style", DEFAULT_CITATION_STYLE))  # none before D2186
         model.structure = TextStructure(model)  # with the objects in: the clients learn the labels with the document
         return model
 
     def blank(self, parts: frozenset[str] | None) -> None:
         """Blank the paragraphs and objects named in ``parts`` (all of them for ``None``), for redacting an import
         (D723): every character becomes :data:`~claudia_core.FILLER`, so lengths, places and who wrote what stay; what
-        was written about a paragraph goes; the suggestions on a blanked paragraph lose their words and reasons.
+        was written about a paragraph goes; the proposals on a blanked paragraph lose their words and reasons.
         ``ValueError`` for a name that is neither."""
         paragraphs = {paragraph.id for paragraph in self.paragraphs}
         if parts is not None and (unknown := sorted(parts - paragraphs - set(self.objects))):
@@ -555,12 +589,12 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             paragraph.with_text(FILLER * len(paragraph.text), paragraph.runs) if paragraph.id in chosen else paragraph
             for paragraph in self.paragraphs
         ]
-        for key, suggestion in self.suggestions.items():
-            if suggestion.anchor.paragraph in chosen:
-                self.suggestions[key] = replace(
-                    suggestion,
-                    original=FILLER * len(suggestion.original),
-                    replacement=None if suggestion.replacement is None else FILLER * len(suggestion.replacement),
+        for key, proposal in self.proposals.items():
+            if proposal.anchor.paragraph in chosen:
+                self.proposals[key] = replace(
+                    proposal,
+                    original=FILLER * len(proposal.original),
+                    replacement=None if proposal.replacement is None else FILLER * len(proposal.replacement),
                     reason="",
                 )
         self.blank_objects(None if parts is None else parts & set(self.objects))
@@ -585,6 +619,11 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         """The paragraphs objects may hang from, in order."""
         return [paragraph.id for paragraph in self.paragraphs]
 
+    def layer_of(self, holder: str) -> str:  # noqa: ARG002 - every paragraph shares the one layer
+        """The text has one object stack for all its paragraphs (D1754); a paragraph is only what an object hangs
+        from."""
+        return TEXT_LAYER
+
     def anchor_from_data(self, data: dict) -> ParagraphAnchor:
         """Read a paragraph anchor; ``ValueError`` if the data is not one."""
         return ParagraphAnchor.from_data(data)
@@ -602,6 +641,10 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         across = page.height if page.orientation == "landscape" else page.width
         return int((across - page.margin_left - page.margin_right) / 1000 * 4 / 3)
 
+    def may_change_holder(self, obj: TextObject, new: ParagraphAnchor) -> bool:  # noqa: ARG002 - any object, anywhere
+        """An object can be dragged to another paragraph (D1351)."""
+        return True
+
     def check_anchor(self, anchor: ParagraphAnchor, body: ObjectBody) -> None:
         """An object hangs from a character of its paragraph, so the offset must lie inside that paragraph.
 
@@ -612,22 +655,26 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         anchor.check_floating()
         anchor.check_wrap()
 
+    @staticmethod
+    def _typed_after(command: TextCommand, obj: TextObject) -> bool:
+        """Were the words typed at the very place ``obj`` floats from, to go on after it (D2018)? A table does not
+        float: it stays behind the words of its paragraph (D1781)."""
+        return (
+            isinstance(command, InsertText)
+            and command.keep
+            and obj.body.kind != "table"
+            and (obj.anchor.paragraph, obj.anchor.offset) == (command.paragraph, command.offset)
+        )
+
     def move_objects(self, command: TextCommand) -> list[dict]:
         """Let the objects follow ``command`` (see ``claudia_composes.anchors``); returns the ones that moved,
         as sent to clients. A paragraph that was joined away takes its objects with it to the surviving one."""
         moved: list[dict] = []
         for obj in list(self.objects.values()):
             span = command.follow(obj.anchor.span)
-            if span == obj.anchor.span:
+            if span == obj.anchor.span or self._typed_after(command, obj):
                 continue
-            placed = obj.anchor.followed(span)
-            was, now = obj.holder, placed.holder
-            self.objects[obj.id] = replace(obj, anchor=placed)
-            if was != now:  # the paragraph went away, or the anchor crossed into another one
-                self._stack.setdefault(now, []).append(obj.id)
-                if obj.id in self._stack.get(was, []):
-                    self._stack[was].remove(obj.id)
-                self.paragraph_order += 1
+            self.carry_object(replace(obj, anchor=obj.anchor.followed(span)))
             moved.append(self.objects[obj.id].to_data())
         return moved
 
@@ -675,11 +722,9 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
                 titled.append((paragraph.id, title))
             elif stored := self.paragraph_names.get(paragraph.id):
                 names[paragraph.id] = stored
-        taken = [name for _kind, _id, name in super().named_things()]
-        taken.extend(names.values())
+        taken = TakenNames([*(name for _kind, _id, name in super().named_things()), *names.values()])
         for paragraph_id, title in titled:
-            names[paragraph_id] = distinct_name(title, taken)
-            taken.append(names[paragraph_id])
+            names[paragraph_id] = taken.take(title)
         return names
 
     def named_things(self):
@@ -704,7 +749,23 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             yield self.paragraph_kind(paragraph), paragraph.id
 
     def _has_paragraph(self, paragraph_id: str) -> bool:
-        return any(paragraph.id == paragraph_id for paragraph in self.paragraphs)
+        return self._position(paragraph_id) is not None
+
+    def _position(self, paragraph_id: str) -> int | None:
+        """Where the paragraph with this id is, ``None`` if there is none. Paragraphs are looked up by id all the time,
+        so where each one is is kept (PERF-21). Anyone may change ``paragraphs`` in place, so a place found is checked
+        against it; when it is wrong, or the id is not known (as an object's is not), the paragraphs are read as before,
+        and the places again only if it is found."""
+        at = self._places.get(paragraph_id)
+        if at is not None and at < len(self.paragraphs) and self.paragraphs[at].id == paragraph_id:
+            return at
+        for found, paragraph in enumerate(self.paragraphs):
+            if paragraph.id == paragraph_id:
+                self._places = {}
+                for place, each in enumerate(self.paragraphs):
+                    self._places.setdefault(each.id, place)  # the first, as the reading finds it
+                return found
+        return None
 
     def has_thing(self, thing_id: str) -> bool:
         """Is there an object or a paragraph with this id, named or not?"""
@@ -770,15 +831,14 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
     # -- reading -----------------------------------------------------------------
     def paragraph(self, paragraph_id: str) -> Paragraph:
         """The paragraph with this id; ``KeyError`` if there is none."""
-        for paragraph in self.paragraphs:
-            if paragraph.id == paragraph_id:
-                return paragraph
-        raise KeyError(f"no paragraph {paragraph_id!r}")
+        return self.paragraphs[self.index_of(paragraph_id)]
 
     def index_of(self, paragraph_id: str) -> int:
         """The place of the paragraph in the document; ``KeyError`` if there is none."""
-        self.paragraph(paragraph_id)
-        return next(i for i, b in enumerate(self.paragraphs) if b.id == paragraph_id)
+        at = self._position(paragraph_id)
+        if at is None:
+            raise KeyError(f"no paragraph {paragraph_id!r}")
+        return at
 
     def fresh_ids(self, count: int) -> list[str]:
         """``count`` ids for new paragraphs. Ids are never used twice, not even after a join, so undo can bring one
@@ -905,13 +965,13 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         return (TextRange(paragraph_id, start, end),)
 
     def text_moved(self, command: TextCommand) -> tuple[object, ...]:
-        """Let the open suggestions and the floating objects follow a text command (see
+        """Let the open proposals and the floating objects follow a text command (see
         :mod:`claudia_composes.anchors` for why an object's anchor follows the text here, where a sheet's is
         deliberately frozen); the events for those that moved."""
         events: list[object] = []
-        moved = self.move_suggestions(command)
+        moved = self.move_proposals(command)
         if moved:
-            events.append(SuggestionsChanged(tuple(moved)))
+            events.append(ProposalsChanged(tuple(moved)))
         holders = dict.fromkeys(obj["anchor"]["holder"] for obj in self.move_objects(command))
         events.extend(self.objects_changed(c, changed=tuple(self.objects_on(c))) for c in holders)
         return tuple(events)
@@ -960,6 +1020,11 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         (:class:`claudia_core.TextStructure`). Shared with the structure, so callers must not change it."""
         return self.structure.labels()
 
+    def field_resolver(self) -> FieldResolver:
+        """What the citations of the text read as, for one reading of all its fields (E9.16, D2186): the text's
+        citation style, given the whole bibliography."""
+        return citation_style(self.citation_style).resolver(self.bibliography)
+
     def settle(self, ctx: Context) -> None:
         """Tell the clients which labels changed: the numbering of a list is derived, so a command that only set
         one item may have renumbered a hundred others. And which headings are called by other words now (D1311): a
@@ -987,47 +1052,47 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         """How many paragraphs have each style that is in use."""
         return dict(Counter(b.style for b in self.paragraphs))
 
-    def fresh_suggestion_id(self) -> str:
-        """An id for a new suggestion."""
+    def fresh_proposal_id(self) -> str:
+        """An id for a new proposal."""
         return f"s{self._last['s'] + 1}"
 
-    def suggestion(self, suggestion_id: str) -> Suggestion:
-        """The suggestion with this id; ``KeyError`` if there is none."""
+    def proposal(self, proposal_id: str) -> Proposal:
+        """The proposal with this id; ``KeyError`` if there is none."""
         try:
-            return self.suggestions[suggestion_id]
+            return self.proposals[proposal_id]
         except KeyError:
-            raise KeyError(f"no suggestion {suggestion_id!r}") from None
+            raise KeyError(f"no proposal {proposal_id!r}") from None
 
-    def is_outdated(self, suggestion: Suggestion) -> bool:
-        """Has the text under a suggestion changed since it was made? It then cannot be accepted any more."""
-        a = suggestion.anchor
+    def is_outdated(self, proposal: Proposal) -> bool:
+        """Has the text under a proposal changed since it was made? It then cannot be accepted any more."""
+        a = proposal.anchor
         try:
             current = self.paragraph(a.paragraph).text[a.start : a.end]
         except KeyError:
             return True
-        return current != suggestion.original
+        return current != proposal.original
 
-    def suggestion_data(self, suggestion: Suggestion, *, with_state: bool = False) -> dict:
-        """A suggestion as sent to clients (``with_state`` also keeps the ones that are over, for snapshots)."""
-        a = suggestion.anchor
+    def proposal_data(self, proposal: Proposal, *, with_state: bool = False) -> dict:
+        """A proposal as sent to clients (``with_state`` also keeps the ones that are over, for snapshots)."""
+        a = proposal.anchor
         data = {
-            "id": suggestion.id,
-            "author": suggestion.author,
+            "id": proposal.id,
+            "author": proposal.author,
             "paragraph": a.paragraph,
             "start": a.start,
             "end": a.end,
-            "original": suggestion.original,
-            "replacement": suggestion.replacement,
-            "reason": suggestion.reason,
-            "state": suggestion.state,
+            "original": proposal.original,
+            "replacement": proposal.replacement,
+            "reason": proposal.reason,
+            "state": proposal.state,
         }
         if not with_state:
-            data["outdated"] = self.is_outdated(suggestion)
+            data["outdated"] = self.is_outdated(proposal)
         return data
 
-    def visible_suggestions(self) -> list[dict]:
-        """The suggestions people may still act on, in the order they were made."""
-        return [self.suggestion_data(s) for s in self.suggestions.values() if s.state == "open"]
+    def visible_proposals(self) -> list[dict]:
+        """The proposals people may still act on, in the order they were made."""
+        return [self.proposal_data(s) for s in self.proposals.values() if s.state == "open"]
 
     # -- changing text (used by the commands) ------------------------------------
     def restyle(self, paragraph_id: str, style: str) -> None:
@@ -1054,7 +1119,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         """Put ``text`` into a paragraph at ``offset``; ``runs`` say who wrote it, ``fields`` are its U+FFFC's."""
         paragraph = self.paragraph(paragraph_id)
         if paragraph.generated is not None:
-            raise ValueError("a table of contents takes no typing: its entries come from the headings")
+            raise Refusal("a table of contents takes no typing: its entries come from the headings")
         self._put(paragraph.typed(offset, text, runs, fields))
 
     def remove(self, paragraph_id: str, start: int, end: int) -> tuple[str, list[Run], tuple[Field, ...]]:
@@ -1087,6 +1152,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             tuple(slice_runs(paragraph.runs, offset, len(paragraph.text))),
             paragraph.item,
             fields=paragraph.fields[at:],
+            language=paragraph.language,  # a new paragraph starts in the language of the one it came from (E17.7)
         )
         self._put(
             replace(
@@ -1112,12 +1178,12 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         if self.index_of(paragraph_id) != self.index_of(into) + 1:
             raise ValueError("a paragraph can only be joined to the one right before it")
         if second.generated is not None:
-            raise ValueError("a table of contents cannot be joined to a paragraph; remove it instead")
+            raise Refusal("a table of contents cannot be joined to a paragraph; remove it instead")
         if first.generated is not None and second.text:
-            raise ValueError("text cannot be joined into a table of contents")
+            raise Refusal("text cannot be joined into a table of contents")
         if len(first.text) != at:
             raise ValueError("the paragraph before it is not as long as the command says")
-        joined = first.with_text(first.text + second.text, insert_runs(first.runs, at, second.runs))
+        joined = first.with_text(first.text + second.text, insert_runs(first.runs, at, self._as_stated(second, first)))
         self._put(replace(joined, fields=first.fields + second.fields))
         self.carry_objects(paragraph_id, into, shift=at)
         self.paragraphs.remove(second)
@@ -1126,17 +1192,67 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         self._stored_keys = None
         return second
 
+    def _as_stated(self, second: Paragraph, first: Paragraph) -> list[Run]:
+        """``second``'s runs as they read in ``first``: words not stated themselves get the language ``second`` had,
+        where it is not ``first``'s, so that joining changes no word's language (E17.7)."""
+        theirs, ours = second.language or self.language, first.language or self.language
+        if theirs is None or theirs == ours:
+            return list(second.runs)
+        return [run if run.language is not None else replace(run, language=theirs) for run in second.runs]
+
+    # ---------------------------------------------------------------------------------- stated languages (E17.7)
+    def set_paragraph_language(self, paragraph_id: str, language: str | None) -> LanguagesChanged:
+        """State the paragraph's language (``None``: the document's); the event that tells the clients."""
+        changed = self.paragraph(paragraph_id).with_language(language)
+        self._put(changed)
+        return LanguagesChanged(paragraph_id, changed.language, changed.runs)
+
+    def set_words_language(
+        self, paragraph_id: str, start: int, languages: tuple[tuple[int, str | None], ...]
+    ) -> LanguagesChanged:
+        """State the words from ``start`` on, one ``(length, language)`` after the other; the event."""
+        paragraph = self.paragraph(paragraph_id)
+        if not 0 <= start <= start + sum(n for n, _ in languages) <= len(paragraph.text):
+            raise IndexError("the words are outside the paragraph")
+        changed = paragraph.with_text(paragraph.text, with_language(paragraph.runs, start, languages))
+        self._put(changed)
+        return LanguagesChanged(paragraph_id, changed.language, changed.runs)
+
+    def language_for_typing(self, paragraph_id: str, offset: int) -> str | None:
+        """The language stated for words a person types at ``offset`` of a paragraph of the text: that of the words
+        she types into (E17.7). Nothing for an object's words or a table's box, which state no language yet."""
+        if paragraph_id in self.objects or self.is_entry(paragraph_id):
+            return None
+        return self.paragraph(paragraph_id).language_at(offset)
+
+    def move(self, first: str, last: str, before: str | None) -> str | None:
+        """Put the paragraphs from ``first`` to ``last`` right before ``before``, or at the end when it is ``None``
+        (E9.12). They keep their ids, so what hangs from them, names, objects, proposals and zones, goes along.
+
+        Returns the paragraph that followed ``last`` before the move (``None``: the end), where an undo puts them
+        back. Refuses a range that runs backwards and a place inside the range or where it stands already."""
+        start, end = self.index_of(first), self.index_of(last)
+        if start > end:
+            raise Refusal("The first paragraph to move comes after the last one")
+        target = len(self.paragraphs) if before is None else self.index_of(before)
+        if start <= target <= end + 1:
+            raise Refusal("The paragraphs would land where they are, or inside themselves")
+        follower = self.paragraphs[end + 1].id if end + 1 < len(self.paragraphs) else None
+        moved = self.paragraphs[start : end + 1]
+        del self.paragraphs[start : end + 1]
+        at = len(self.paragraphs) if before is None else self.index_of(before)
+        self.paragraphs[at:at] = moved
+        self._structure += 1
+        return follower
+
     def carry_objects(self, source: str, target: str, *, shift: int) -> None:
         """Move every object of the paragraph ``source`` to ``target``, ``shift`` characters further along.
 
         Used by :meth:`join`: a paragraph that is joined into the one before it takes its objects with it rather
         than leaving them anchored to something that no longer exists."""
-        for object_id in list(self._stack.get(source, ())):
+        for object_id in self.stack_of(source):
             obj = self.objects[object_id]
-            self.objects[object_id] = replace(obj, anchor=obj.anchor.carried_to(target, shift))
-            self._stack.setdefault(target, []).append(object_id)
-            self._stack[source].remove(object_id)
-            self.paragraph_order += 1
+            self.carry_object(replace(obj, anchor=obj.anchor.carried_to(target, shift)))
 
     def check_style(self, style: str) -> None:
         """``ValueError`` unless the document has a style with this id that fits a paragraph: a composes paragraph
@@ -1145,34 +1261,34 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             raise ValueError(f"no style {style!r}")
         found = self.styles.get(style)
         if not fits(found.kind, SLOTS.slot("paragraph", "paragraph")):
-            raise ValueError(f"“{found.name}” is a {found.kind} style and cannot be put on a paragraph")
+            raise Refusal("“{name}” is a style of another kind and cannot be put on a paragraph", name=found.name)
 
-    # -- suggestions (used by the commands) --------------------------------------
-    def add_suggestion(self, suggestion: Suggestion) -> None:
-        """Add a new suggestion."""
-        if suggestion.id in self.suggestions:
-            raise ValueError(f"the suggestion {suggestion.id!r} exists already")
-        a = suggestion.anchor
+    # -- proposals (used by the commands) --------------------------------------
+    def add_proposal(self, proposal: Proposal) -> None:
+        """Add a new proposal."""
+        if proposal.id in self.proposals:
+            raise ValueError(f"the proposal {proposal.id!r} exists already")
+        a = proposal.anchor
         if not 0 <= a.start <= a.end <= len(self.paragraph(a.paragraph).text):
-            raise IndexError("a suggestion must lie inside the text")
-        self.suggestions[suggestion.id] = suggestion
-        self._note_id(suggestion.id)
+            raise IndexError("a proposal must lie inside the text")
+        self.proposals[proposal.id] = proposal
+        self._note_id(proposal.id)
 
-    def put_suggestion(self, suggestion: Suggestion) -> None:
-        """Replace a suggestion by a changed version of it."""
-        self.suggestions[suggestion.id] = suggestion
+    def put_proposal(self, proposal: Proposal) -> None:
+        """Replace a proposal by a changed version of it."""
+        self.proposals[proposal.id] = proposal
 
-    def move_suggestions(self, command: TextCommand) -> list[dict]:
-        """Let the open suggestions follow ``command``; returns the ones that moved, as sent to clients."""
+    def move_proposals(self, command: TextCommand) -> list[dict]:
+        """Let the open proposals follow ``command``; returns the ones that moved, as sent to clients."""
         moved = []
-        for suggestion in list(self.suggestions.values()):
-            if suggestion.state != "open":
+        for proposal in list(self.proposals.values()):
+            if proposal.state != "open":
                 continue
-            span = command.follow(suggestion.anchor.span)
-            if span != suggestion.anchor.span:
-                updated = replace(suggestion, anchor=TextRange(*span))
-                self.suggestions[suggestion.id] = updated
-                moved.append(self.suggestion_data(updated))
+            span = command.follow(proposal.anchor.span)
+            if span != proposal.anchor.span:
+                updated = replace(proposal, anchor=TextRange(*span))
+                self.proposals[proposal.id] = updated
+                moved.append(self.proposal_data(updated))
         return moved
 
     def _note_id(self, ident: str) -> None:
@@ -1186,8 +1302,8 @@ def _highest(ids) -> int:
     return max((int(m.group(1)) for i in ids if i.startswith("b") and (m := _NUMBERED.fullmatch(i))), default=0)
 
 
-def _suggestion_from_data(item: dict) -> Suggestion:
+def _proposal_from_data(item: dict) -> Proposal:
     anchor = TextRange(item["paragraph"], item["start"], item["end"])
-    return Suggestion(
+    return Proposal(
         item["id"], item["author"], anchor, item["original"], item["replacement"], item["reason"], item["state"]
     )

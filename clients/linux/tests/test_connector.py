@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from test_connection import serve, suite
 
 from claudia_shell_gtk import settings
 from claudia_shell_gtk.connection import NeedsTrust, Reached, Refused
@@ -297,3 +298,26 @@ def test_a_check_that_breaks_is_reported_as_unreachable_not_lost(tmp_path: Path)
     )
     connector.connect(SERVER)
     assert [code for code, _ in failed] == ["unreachable"]
+
+
+@pytest.mark.must_not_break("E3.12")
+def test_a_person_moves_from_her_private_place_to_the_shared_place_and_back(tmp_path: Path) -> None:
+    """The key risk of E3.12 in a window (CODE-108): "Private on this computer" and "Shared on this computer" are
+    servers of all three apps; each is shown, also the first again after the other."""
+    path = tmp_path / "shell.json"
+    shown: list[str] = []
+    failed: list[tuple[str, str]] = []
+    connector = Connector(
+        "composes",
+        book=ServerBook("composes", local_origin=None, local_label="Private on this computer", path=path),
+        trust=TrustStore(path),
+        switch=shown.append,
+        fail=lambda code, message: failed.append((code, message)),
+        work=lambda job, done: done(job()),
+    )
+    everything = ["composes", "computes", "creates"]
+    with serve(suite(everything)) as private_place, serve(suite(everything)) as shared_place:
+        for place in (private_place, shared_place, private_place):
+            connector.connect(place)
+    assert failed == []
+    assert shown == [private_place, shared_place, private_place]

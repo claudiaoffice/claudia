@@ -29,11 +29,11 @@ Nuxt dev server on :3000, say) must be named with ``--allow-origin``. Documents 
 a folder: there every document is a sealed (encrypted) file that only its people can open. ``--plain-dir`` keeps the
 old unencrypted store of the early demos; it has to be asked for by name.
 
-The AI user answers with a language model that runs on this machine, with OpenVINO (``pip install openvino-genai``).
+The ai answers with a language model that runs on this machine, with OpenVINO (``pip install openvino-genai``).
 Give it the folder of a model converted for OpenVINO; it is loaded before the server starts listening, so a wrong
 folder, a missing library or a device that is not there stops the server with a message that says what to do:
 
-    python3 -m claudia_server --dir ./documents --ai ~/models/qwen2.5-7b-instruct-int4-ov --ai-device GPU
+    python3 -m claudia_server --dir ./documents --ai-model-dir ~/models/qwen2.5-7b-instruct-int4-ov --ai-device GPU
 
 Who may configure the server once it is running, rather than choosing everything up front, is a different question
 (``admin.py``): the first administrator is named on the settings pages with the setup code this server says in its
@@ -41,12 +41,12 @@ start banner (``admin_start.py``, SEC-12), or at start with ``--admin NAME`` and
 administrators manage it (and each other) from there, at ``/api/admin/*``. ``--reset-administrators`` forgets them
 all, for whoever can start the server, and keeps every setting. What they
 set is saved under the server's own state (``--state-dir``, next to its TLS certificate) and applies at every later
-start. ``--max-documents``, ``--access-secret-file``/``CLAUDIA_ACCESS_SECRET`` and ``--ai``/``--ai-device`` remain
-useful without ever touching the settings pages (a container that must start the same way every time, say): given on
-the command line or in the environment, each is an *operator override* for that run only — used exactly as given,
-never written back to what the settings pages hold, so the next run without it goes back to whatever was saved
-there. Leave all three out, and a freshly started server behaves exactly as one that has never been configured at
-all: the built-in defaults, open to whoever can reach it.
+start. ``--max-documents``, ``--access-secret-file``/``CLAUDIA_ACCESS_SECRET`` and
+``--ai-model-dir``/``--ai-device`` remain useful without ever touching the settings pages (a container that must
+start the same way every time, say): given on the command line or in the environment, each is an *operator override*
+for that run only — used exactly as given, never written back to what the settings pages hold, so the next run
+without it goes back to whatever was saved there. Leave all three out, and a freshly started server behaves
+exactly as one that has never been configured at all: the built-in defaults, open to whoever can reach it.
 """
 
 from __future__ import annotations
@@ -54,30 +54,36 @@ from __future__ import annotations
 import argparse
 import importlib
 import os
+import shutil
 import sys
-from collections.abc import Callable
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
-from claudia_ai import DEFAULT_DEVICE, ModelError, ModelRunner, OpenVinoModel
+from claudia_ai import DEFAULT_DEVICE, ModelError
 from claudia_core import DocumentModel
 from claudia_core.clock import utc_now
 from claudia_creates import ShapeLibrary
 from claudia_fonts import builtin_folder
+from claudia_language import load_detectors
 from claudia_render import RenderService, ToolRegistry, builtin_registry
 
 from . import __version__, redirect
 from .admin import AdminDirectory
-from .admin_api import AdminContext, AiRuntime, any_lens, assistants_for
+from .admin_api import AdminContext, AiRuntime, ai_factories_for, any_lens
 from .admin_sessions import AdminSessions
 from .admin_start import AdminOptions, AdminStart, prepare_administrators
+from .ai import Ai
+from .ai_desk import ProviderDesk, Runner
 from .app import DEFAULT_MAX_WAITING, DEFAULT_MAX_WAITING_PER_ADDRESS, MIN_ACCESS_SECRET, create_app
-from .apps import methods_for
-from .assistant import Assistant
+from .apps.registry import methods_for
 from .auth import ScryptDirectory, UserDirectory
 from .certs import Certificate, CertificateError, ensure_certificate
-from .containers import RenderDesk
+from .containers import RenderDesk, RenderRecipe
+from .document_host import DocumentProcesses, ProcessHost
+from .document_plan import PLAIN, SEALED, DocumentPlan, RenderPlan, model_spec
+from .document_process import describe as describe_start
 from .filestore import FileDirectory, FileProvider
 from .folder_lock import FolderLock, FolderLocked
 from .fonts import FontService
@@ -86,12 +92,26 @@ from .hub import DEFAULT_MAX_DOCUMENTS, DocumentProvider, Hub, MemoryProvider
 from .hyphenation import HyphenationService
 from .idle import IdleWatch
 from .kdf_policy import KdfPolicy
+from .languages import LanguageService
+from .owner_proof import load_key
 from .protocol import Limits
 from .rasterise import svg_rasteriser
 from .sealed import SealedDocuments
-from .server_settings import ServerSettings, load_admins, load_settings
+from .server_settings import (
+    CLAUDE,
+    LOCAL,
+    STAND_IN,
+    AiSettings,
+    JobSettings,
+    ProcessSettings,
+    ServerSettings,
+    load_admins,
+    load_settings,
+)
 from .state import default_state_dir
 from .suite import APP_MODELS, Module, Suite
+from .supervisor import Supervisor
+from .template_library import TemplateLibrary
 
 
 class UsageError(Exception):
@@ -122,6 +142,67 @@ class Plan:
             close()
 
 
+def _add_document_process_options(parser: argparse.ArgumentParser) -> None:
+    """``--document-processes`` and ``--in-process-documents`` (D1888). Neither: document processes for a server that
+    keeps its documents in a folder, since the supervisor restarts one that dies (D1891, S4 of #708)."""
+    documents = parser.add_mutually_exclusive_group()
+    documents.add_argument(
+        "--document-processes",
+        dest="document_processes",
+        action="store_true",
+        default=None,
+        help="run every open document in a process of its own, so that one that crashes takes no other with it "
+        "(D1880; needs --dir or --plain-dir; the default with either of them)",
+    )
+    documents.add_argument(
+        "--in-process-documents",
+        dest="document_processes",
+        action="store_false",
+        help="run every document in the server's own process (the default for documents kept in memory, and the "
+        "desktop apps' choice, D1888)",
+    )
+    parser.add_argument(
+        "--most-open-documents",
+        type=int,
+        default=None,
+        metavar="N",
+        help="with --document-processes, the most documents open at once; past it the idle one unused longest is "
+        "unloaded first (default: 50, or whatever an administrator last set on the settings pages)",
+    )
+    parser.add_argument(
+        "--heavy-jobs",
+        type=int,
+        default=None,
+        metavar="N",
+        help="the most heavy jobs (an export, an import, a heavy formula) that run at once on the server, each in the "
+        "worker of its document (default: one for each CPU, at least 2, or whatever an administrator last set)",
+    )
+    parser.add_argument(
+        "--watchdog-log",
+        type=float,
+        default=None,
+        metavar="SECONDS",
+        help="with --document-processes, log a document whose loop has not answered for SECONDS, with where it is "
+        "stuck (default: 5, or whatever an administrator last set)",
+    )
+    parser.add_argument(
+        "--watchdog-kill",
+        type=float,
+        default=None,
+        metavar="SECONDS",
+        help="with --document-processes, stop the process of a document whose loop has not answered for SECONDS; it "
+        "starts again when its windows come back (default: 120, or whatever an administrator last set)",
+    )
+    parser.add_argument(
+        "--document-memory",
+        type=int,
+        default=None,
+        metavar="MIB",
+        help="with --document-processes, the most memory (address space) a document process may take, in MiB; 0 for "
+        "no limit; Linux only (default: 4096, or whatever an administrator last set)",
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     """The options of the command line."""
     parser = argparse.ArgumentParser(prog="python3 -m claudia_server", description="Run a Claudia server.")
@@ -149,12 +230,19 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="DIR",
         help="keep documents and users in DIR as plain files, NOT encrypted (the store of the early demos)",
     )
+    _add_document_process_options(parser)
     parser.add_argument(
         "--exit-when-idle",
         type=float,
         metavar="SECONDS",
         help="stop once nothing has used the server for SECONDS: no open socket, no request (the desktop apps' "
         "local server)",
+    )
+    parser.add_argument(
+        "--owner-key-file",
+        metavar="FILE",
+        help="a person's private server: prove to her own apps that it is hers, with the key in FILE (64 hex digits; "
+        "the desktop apps make it, E8.5)",
     )
     parser.add_argument("--web", metavar="DIR", help="serve the built web app from DIR")
     parser.add_argument(
@@ -165,6 +253,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="presentations: offer the shapes (JSON files) in DIR besides the built-in ones; can be repeated",
     )
     parser.add_argument("--no-list", action="store_true", help="do not serve the list of documents (/api/docs)")
+    parser.add_argument(
+        "--api-docs",
+        action="store_true",
+        help="serve the interactive API description at /api/swagger (its page loads a script from a CDN)",
+    )
     parser.add_argument(
         "--fonts",
         action="append",
@@ -182,19 +275,33 @@ def build_parser() -> argparse.ArgumentParser:
         "STATE_DIR/hyphenation. Fill it with python -m claudia_server.hyphenation fetch DIR",
     )
     parser.add_argument(
-        "--no-assistant", action="store_true", help="do not give workbooks the scripted stand-in for the AI"
+        "--languages",
+        metavar="DIR",
+        default=None,
+        help="the folder of language packages for the writing tools, one subfolder per language (de, en), checked at "
+        "start and read when first asked (D1852, D1855). Default: $CLAUDIA_LANGUAGES_DIR, which an installer sets to "
+        "the packages it brings, else STATE_DIR/languages",
     )
-    ai = parser.add_argument_group("AI assistant")
-    ai.add_argument(
-        "--ai",
+    parser.add_argument("--no-ai", action="store_true", help="do not give workbooks the scripted stand-in for the ai")
+    ai_group = parser.add_argument_group("ai")
+    ai_group.add_argument(
+        "--ai-model-dir",
         metavar="MODEL_DIR",
-        help="the AI user answers with the language model in MODEL_DIR (converted for OpenVINO), not the stand-in",
+        help="the ai answers with the language model in MODEL_DIR (converted for OpenVINO), not the stand-in",
     )
-    ai.add_argument(
+    ai_group.add_argument(
+        "--anthropic-key-file",
+        metavar="FILE",
+        help="the file that holds the key for Claude (without it the environment variable ANTHROPIC_API_KEY is used if "
+        "it is set); it wins over a key saved in the server settings",
+    )
+    # for tests: never a field of a page
+    ai_group.add_argument("--anthropic-base-url", default=None, help=argparse.SUPPRESS)
+    ai_group.add_argument(
         "--ai-device", default=DEFAULT_DEVICE, metavar="DEVICE", help="where the model runs: CPU, GPU, NPU or AUTO"
     )
-    ai.add_argument("--ai-max-tokens", type=int, default=512, metavar="N", help="longest answer, in tokens")
-    ai.add_argument(
+    ai_group.add_argument("--ai-max-tokens", type=int, default=512, metavar="N", help="longest answer, in tokens")
+    ai_group.add_argument(
         "--ai-timeout", type=float, default=180.0, metavar="SECONDS", help="longest time one answer may take"
     )
     parser.add_argument("--allow-origin", action="append", default=[], metavar="ORIGIN")
@@ -366,6 +473,17 @@ def _operator_access_secret(args: argparse.Namespace) -> str | None:
     return secret
 
 
+def owner_key_of(args: argparse.Namespace) -> bytes | None:
+    """The key of ``--owner-key-file`` (``owner_proof.load_key``), or none without the option; a file that cannot be
+    read or holds no key stops the server with a word (E8.5, D1620)."""
+    if not args.owner_key_file:
+        return None
+    try:
+        return load_key(Path(args.owner_key_file).expanduser())
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        raise UsageError(f"--owner-key-file: {exc}") from exc
+
+
 def _access_secret(args: argparse.Namespace, settings: ServerSettings) -> str | None:
     """The secret that lets people make documents, for this run: the operator's own (``--access-secret-file`` or
     ``CLAUDIA_ACCESS_SECRET``) if given, else whatever was last saved through the settings pages.
@@ -429,6 +547,12 @@ def _program_of(entry: object) -> str | None:
     return entry.get("path") if isinstance(entry, dict) else entry  # type: ignore[return-value]
 
 
+def _forget_kept_pictures(work: Path) -> None:
+    """Remove the pictures of containers kept under ``work``: the service's and each plugin's ``results`` folder."""
+    for folder in [work / "results", *work.glob("plugins/*/results")]:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 def _tool_table(settings: ServerSettings) -> dict[str, object]:
     """The tools of the settings *as they are now*: the LaTeX programs of ``typeset`` and the ``render`` tools. Asked
     for again on every use, so what an administrator changes in Server settings takes effect without a restart."""
@@ -437,16 +561,21 @@ def _tool_table(settings: ServerSettings) -> dict[str, object]:
     return {name: path for name, path in tools.items() if path is not None}
 
 
-def _renderings(settings: ServerSettings, state_dir: Path, fonts: FontService) -> tuple[RenderDesk, list[str]]:
+def _renderings(
+    settings: ServerSettings, state_dir: Path, fonts: FontService, *, sealed: bool = False
+) -> tuple[RenderDesk, list[str]]:
     """What makes containers (D395): the built-in types, the manifests of the plugins folder and the tools the
     administrator registered (the LaTeX programs are those of the typeset settings). The lines are for the start-up
-    report: what is offered, and each manifest that could not be taken, with the reason."""
+    report: what is offered, and each manifest that could not be taken, with the reason. A server whose documents are
+    ``sealed`` keeps none of their pictures on disk, and lets go of those an earlier version kept (SEC-42)."""
     work = state_dir / "render"
+    if sealed:
+        _forget_kept_pictures(work)
     registry = builtin_registry(lambda: fonts.catalogue, work / "plugins")
     folder = Path(settings.render.plugins_dir) if settings.render.plugins_dir else state_dir / "plugins"
     reports = registry.load_directory(folder, work / "plugins")
     tools = _tool_table(settings)
-    service = RenderService(registry, ToolRegistry(lambda: _tool_table(settings)), work)
+    service = RenderService(registry, ToolRegistry(lambda: _tool_table(settings)), work, keep_results=not sealed)
     lines = ["containers: " + ", ".join(plugin.manifest.type for plugin in registry.plugins())]
     lines += [f"  not used, {folder.name}/{r.file}: {r.error}" for r in reports if r.error]
     draw = svg_rasteriser(_program_of(tools.get("rsvg_convert")))
@@ -455,7 +584,11 @@ def _renderings(settings: ServerSettings, state_dir: Path, fonts: FontService) -
         if draw
         else "office files get containers as SVG only (no rsvg-convert; help topic render.configure-tools)"
     )
-    return RenderDesk(service, draw), lines
+
+    def recipe() -> RenderRecipe:  # how the document's worker makes the pictures (D1968): the tools as they are now
+        return RenderRecipe(state_dir, folder, _tool_table(settings), fonts.catalogue, keep_results=not sealed)
+
+    return RenderDesk(service, draw, recipe=recipe), lines
 
 
 def _hyphenation(args: argparse.Namespace, state_dir: Path) -> HyphenationService:
@@ -466,64 +599,133 @@ def _hyphenation(args: argparse.Namespace, state_dir: Path) -> HyphenationServic
     return HyphenationService.from_folder(Path(args.hyphenation) if args.hyphenation else state_dir / "hyphenation")
 
 
-def _what_is_loaded(library: ShapeLibrary | None, runner: ModelRunner | None) -> list[str]:
-    """The lines of the start-up report about the shapes (and the files skipped) and the AI model."""
+def _languages(
+    args: argparse.Namespace, state_dir: Path, hyphenation: HyphenationService, settings: ServerSettings
+) -> LanguageService:
+    """The language packages of the writing tools: from ``--languages``, else ``$CLAUDIA_LANGUAGES_DIR`` (where an
+    installer put the packages it brings, D1855), else ``STATE_DIR/languages``. ``UsageError`` for a folder given on
+    the command line or in the environment that does not exist."""
+    if args.languages:
+        given, origin = args.languages, "--languages"
+    else:
+        given, origin = os.environ.get("CLAUDIA_LANGUAGES_DIR", ""), "CLAUDIA_LANGUAGES_DIR"
+    if given and not Path(given).expanduser().is_dir():
+        raise UsageError(f"{origin}: {given} is not a folder")
+    folder = Path(given).expanduser() if given else state_dir / "languages"
+    detectors, left_out = load_detectors(state_dir / "detectors")  # D1856: loaded at start, trusted as the server
+    return LanguageService.from_folder(
+        folder,
+        hyphenation,
+        detectors=detectors,
+        left_out=left_out,
+        settings=lambda: settings.writing,
+        detectors_folder=state_dir / "detectors",
+    )
+
+
+def _what_is_loaded(library: ShapeLibrary | None, desk: ProviderDesk) -> list[str]:
+    """The lines of the start-up report about the shapes (and the files skipped) and the AI providers."""
     lines: list[str] = []
     if library is not None:
         lines.append("shapes: " + ", ".join(shape.id for shape in library))
         lines += [f"  not used, {name}: {message}" for name, message in library.problems]
-    if runner is not None:
-        lines.append(f'AI assistant: user "ai", model {runner.name}')
+    if desk.local is not None:
+        lines.append(f'ai: user "ai", model {desk.local.name}')
+    if desk.claude is not None:
+        lines.append(f'ai: user "ai", {desk.claude.name} where the document owners allow it')
     return lines
 
 
-def _load_runner(model_dir: str, device: str, max_tokens: int, timeout: float) -> ModelRunner:
-    """Load the model of ``model_dir`` onto ``device``. ``UsageError`` if it cannot be loaded."""
+def _load_runner(ai_runtime: AiRuntime, model_dir: str, device: str, max_tokens: int, timeout: float) -> Runner:
+    """Load the model of ``model_dir`` onto ``device``, in an AI server of its own when documents run in processes
+    (D1970). ``UsageError`` if it cannot be loaded."""
     print(f"loading the AI model from {model_dir} on {device} (this can take a while) ...", flush=True)
     try:
-        return ModelRunner(OpenVinoModel(model_dir, device), max_new_tokens=max_tokens, timeout=timeout)
+        return ai_runtime.local_runner(model_dir, device, max_tokens, timeout)
     except ModelError as exc:
-        raise UsageError(f"--ai: {exc}") from exc
+        raise UsageError(f"--ai-model-dir: {exc}") from exc
 
 
-def _build_assistant(
+def _operator_anthropic_key(args: argparse.Namespace) -> str | None:
+    """The provider key given on the command line or in the environment (``--anthropic-key-file``, else
+    ``ANTHROPIC_API_KEY``), or none. Like the access secret: asked for but empty stops the server, and it is never
+    written back to the saved settings (D154)."""
+    if args.anthropic_key_file:
+        try:
+            key = Path(args.anthropic_key_file).expanduser().read_text(encoding="utf-8").strip()
+        except (OSError, UnicodeDecodeError) as exc:
+            raise UsageError(f"--anthropic-key-file: cannot read {args.anthropic_key_file}: {exc}") from exc
+    elif "ANTHROPIC_API_KEY" in os.environ:
+        key = os.environ["ANTHROPIC_API_KEY"].strip()
+    else:
+        return None
+    if not key:
+        raise UsageError("the Anthropic key is empty")
+    return key
+
+
+def _build_ai(
     args: argparse.Namespace, models: list[type[DocumentModel]], settings: ServerSettings
-) -> tuple[dict[str, Callable[[], Assistant] | None], AiRuntime]:
-    """The assistant factory of each app to start with, by app, and the ``AiRuntime`` the admin API changes them
-    through afterwards. One language model serves every app that has a lens for it (D432).
+) -> tuple[dict[str, Callable[[], Ai] | None], AiRuntime]:
+    """The ai factory of each app to start with, by app, and the ``AiRuntime`` the admin API changes them
+    through afterwards. Every document's ai asks the runtime's ``ProviderDesk`` for each question who answers:
+    the scripted stand-in, the one language model of the server (D432) or Claude (E7.11).
 
-    ``--ai`` is an operator override (see the module docstring on precedence): given, it is used exactly as before
-    this existed, and the saved AI settings are not even consulted. Without it, the settings last saved through the
-    settings pages are used instead (if any), so that a model chosen there survives a restart; with neither, a
-    document gets the scripted stand-in, unless ``--no-assistant`` says it gets nothing — an operator's own
+    ``--ai-model-dir`` is an operator override (see the module docstring on precedence): given, it is used exactly as
+    before this existed, and the saved AI settings are not even consulted. Without it, the settings last saved through
+    the settings pages are used instead (if any), so that a provider chosen there survives a restart; with neither, a
+    document gets the scripted stand-in, unless ``--no-ai`` says it gets nothing — an operator's own
     decision that the settings pages must not be able to undo (``AiRuntime.enabled``)."""
-    enabled = not args.no_assistant
-    if args.ai:
-        if args.no_assistant:
-            raise UsageError("--ai and --no-assistant contradict each other")
+    enabled = not args.no_ai
+    ai_runtime = AiRuntime(
+        models=tuple(models),
+        enabled=enabled,
+        anthropic_key=_operator_anthropic_key(args),
+        anthropic_url=args.anthropic_base_url,
+        ai_server=bool(getattr(args, "document_processes", False)),
+    )
+    if args.ai_model_dir:
+        if args.no_ai:
+            raise UsageError("--ai-model-dir and --no-ai contradict each other")
         if args.ai_max_tokens < 1 or args.ai_timeout <= 0:
             raise UsageError("--ai-max-tokens and --ai-timeout must be positive")
-        runner = _load_runner(args.ai, args.ai_device, args.ai_max_tokens, args.ai_timeout)
-        if not any_lens(models, runner):
+        runner = _load_runner(ai_runtime, args.ai_model_dir, args.ai_device, args.ai_max_tokens, args.ai_timeout)
+        if not any_lens(models):
             runner.close()
-            raise UsageError("--ai: the AI assistant does not know documents of this kind yet")
-        return assistants_for(models, runner), AiRuntime(models=tuple(models), enabled=enabled, runner=runner)
-    model_dir = settings.ai.model_dir
-    if enabled and model_dir:
-        ai = settings.ai
+            raise UsageError("--ai-model-dir: the ai does not know documents of this kind yet")
+        ai_runtime.desk.install(provider=LOCAL, local=runner)
+    elif enabled:
+        _start_saved_provider(ai_runtime, settings.ai)
+    factories = ai_factories_for(models, ai_runtime.desk) if enabled else dict.fromkeys((m.app for m in models), None)
+    return factories, ai_runtime
+
+
+def _start_saved_provider(ai_runtime: AiRuntime, saved: AiSettings) -> None:
+    """Start with the providers last saved through the settings pages. What cannot be started is said on stderr and
+    the stand-in answers until the administrator fixes it; the server itself always starts."""
+    if saved.provider == STAND_IN:
+        return
+    local = None
+    if saved.model_dir:
         try:
-            runner = _load_runner(model_dir, ai.device, ai.max_tokens, ai.timeout)
+            local = _load_runner(ai_runtime, saved.model_dir, saved.device, saved.max_tokens, saved.timeout)
         except UsageError as exc:
             print(f"warning: the AI model saved in the server settings could not be loaded: {exc}", file=sys.stderr)
             print("starting without it; open the server settings to fix or change it", file=sys.stderr)
         else:
-            if any_lens(models, runner):
-                return assistants_for(models, runner), AiRuntime(models=tuple(models), enabled=enabled, runner=runner)
-            runner.close()  # the saved model_dir does not match this server's document models any more
-    stand_ins: dict[str, Callable[[], Assistant] | None] = (
-        assistants_for(models, None) if enabled else dict.fromkeys((model.app for model in models), None)
+            # the saved model_dir does not match this server's document models any more
+            if not any_lens(ai_runtime.models):
+                local.close()
+                local = None
+    claude = None
+    if saved.provider == CLAUDE:
+        try:
+            claude = ai_runtime.claude_runner(saved)
+        except ValueError as exc:
+            print(f"warning: Claude, saved in the server settings, cannot be used: {exc}", file=sys.stderr)
+    ai_runtime.desk.install(
+        provider=saved.provider, local=local, claude=claude, approved=saved.claude.confirmed is not None
     )
-    return stand_ins, AiRuntime(models=tuple(models), enabled=enabled)
 
 
 def _storage(
@@ -645,12 +847,28 @@ def _tls_banner_lines(certificate: Certificate | None, *, behind_proxy: bool) ->
     return [f"connections are encrypted (TLS), certificate {origin}", f"  fingerprint {certificate.fingerprint}"]
 
 
+REQUIRE_DOCUMENT_PROCESSES = "CLAUDIA_REQUIRE_DOCUMENT_PROCESSES"
+"""Set to ``1``, a server that would keep its documents in its own process does not start (D1965): ``./run-e2e.sh`` sets
+it, so that the browser tests prove the path the products run."""
+
+
 def _check_places(args: argparse.Namespace) -> None:
     """The folders and files the options name must fit together and exist."""
     if args.web and not (Path(args.web) / "index.html").is_file():
         raise UsageError(f"{args.web} does not contain a built web app (index.html); run `npm run build` in web/")
     if args.dir and args.plain_dir:
         raise UsageError("--dir (sealed documents) and --plain-dir (plain files) cannot be used together")
+    if args.document_processes is None:
+        args.document_processes = bool(args.dir or args.plain_dir)
+    if args.document_processes and not (args.dir or args.plain_dir):
+        # a server whose documents are in memory loses them all with any crash: it keeps one process (Q1 of #707)
+        raise UsageError("--document-processes needs --dir or --plain-dir: documents in memory stay in one process")
+    if os.environ.get(REQUIRE_DOCUMENT_PROCESSES) == "1" and not args.document_processes:
+        # the browser tests prove the path the products run (D1965): ./run-e2e.sh sets it for every server it starts
+        raise UsageError(
+            f"{REQUIRE_DOCUMENT_PROCESSES}=1: this server must run its documents in processes of their own (D1965); "
+            "give it --dir or --plain-dir, and not --in-process-documents"
+        )
 
 
 def _suite(
@@ -659,18 +877,125 @@ def _suite(
     one_app: bool,
     *,
     library: ShapeLibrary | None,
-    assistants: dict[str, Callable[[], Assistant] | None],
+    ai_factory_by_app: dict[str, Callable[[], Ai] | None],
     hub_options: dict[str, Any],
     kdf: KdfPolicy | None = None,
+    processes: _ProcessOptions | None = None,
+    jobs: JobSettings | None = None,
 ) -> Suite:
-    """The server's apps (D430): for each document model its store, its methods, its assistant and its hub."""
-    modules = []
+    """The server's apps (D430): for each document model its store, its methods, its ai and its hub; with
+    ``processes``, a host that runs each open document in a process of its own instead (E3.15 S3)."""
+    modules: list[Module] = []
     for model in models:
         provider, directory = _storage(args, model, one_app, kdf)
         methods = methods_for(model, shapes=library)
-        hub = Hub(provider, methods=methods, assistant=assistants[model.app], **hub_options)
-        modules.append(Module(hub, directory))
-    return Suite(modules, max_documents=hub_options["max_documents"])
+        if processes is None:
+            hub = Hub(provider, methods=methods, ai_factory=ai_factory_by_app[model.app], **hub_options)
+            modules.append(Module(hub, directory))
+            continue
+        store = Hub(provider, methods=methods, **hub_options)  # what is stored; it opens no document
+        host = ProcessHost(
+            store,
+            directory,
+            processes=processes.processes,
+            plan=_document_plan(args, model, one_app, library, hub_options, processes.render),
+            kdf=kdf.current if kdf is not None else lambda: None,
+            desk=processes.desk,
+            tools=processes.tools,
+        )
+        host.use_ai(ai_factory_by_app[model.app])
+        modules.append(host)
+    suite = Suite(modules, max_documents=hub_options["max_documents"])
+    if jobs is not None:
+        suite.use_jobs(jobs)
+    return suite
+
+
+@dataclass(frozen=True)
+class _ProcessOptions:
+    """What the hosts of a server with document processes share: the processes, how containers are made, the AI's
+    providers and the tools registered now."""
+
+    processes: DocumentProcesses
+    render: RenderPlan
+    desk: ProviderDesk
+    tools: Callable[[], dict[str, object]]
+
+
+def _process_options(
+    args: argparse.Namespace,
+    models: list[type[DocumentModel]],
+    settings: ServerSettings,
+    state_dir: Path,
+    desk: ProviderDesk,
+) -> _ProcessOptions | None:
+    """With ``--document-processes``, what :func:`_suite` needs for them; made before anything starts a process
+    (the forkserver's preload counts only then, ``document_process``)."""
+    if not args.document_processes:
+        return None
+    plugins = Path(settings.render.plugins_dir) if settings.render.plugins_dir else state_dir / "plugins"
+    most = args.most_open_documents if args.most_open_documents is not None else settings.most_open_documents
+    if most < 1:
+        raise UsageError("--most-open-documents must be at least 1")
+    return _ProcessOptions(
+        DocumentProcesses(
+            [model_spec(model) for model in models],
+            most_open=most,
+            supervisor=Supervisor(state_dir),
+            watch=_watch(args, settings),
+        ),
+        RenderPlan(state_dir, plugins),
+        desk,
+        lambda: _tool_table(settings),
+    )
+
+
+def _jobs(args: argparse.Namespace, settings: ServerSettings) -> JobSettings:
+    """How the heavy jobs of the documents run: the settings pages' choice, unless ``--heavy-jobs`` says otherwise."""
+    chosen = settings.jobs if args.heavy_jobs is None else replace(settings.jobs, heavy_jobs=args.heavy_jobs)
+    try:
+        return chosen.checked()
+    except ValueError as exc:
+        raise UsageError(str(exc)) from exc
+
+
+def _watch(args: argparse.Namespace, settings: ServerSettings) -> ProcessSettings:
+    """How the supervisor watches the document processes: the settings pages' choice, unless the command line says
+    otherwise (D1886)."""
+    chosen = settings.processes
+    watch = ProcessSettings(
+        chosen.stall_log_seconds if args.watchdog_log is None else args.watchdog_log,
+        chosen.stall_kill_seconds if args.watchdog_kill is None else args.watchdog_kill,
+        chosen.memory_mib if args.document_memory is None else args.document_memory,
+    )
+    try:
+        return watch.checked()
+    except ValueError as exc:
+        raise UsageError(str(exc)) from exc
+
+
+def _document_plan(
+    args: argparse.Namespace,
+    model: type[DocumentModel],
+    one_app: bool,
+    library: ShapeLibrary | None,
+    hub_options: dict[str, Any],
+    render: RenderPlan,
+) -> DocumentPlan:
+    """What a document process of ``model``'s app starts from (``document_plan``): its store as :func:`_storage`
+    makes it, the hub's options as the main process has them."""
+    root = Path(args.dir or args.plain_dir)
+    return DocumentPlan(
+        model.app,
+        model_spec(model),
+        SEALED if args.dir else PLAIN,
+        root if one_app else root / model.app,
+        limits=hub_options["limits"],
+        allow_create=hub_options["allow_create"],
+        max_connections=hub_options["max_connections"],
+        shapes=library,
+        render=render,
+    )
 
 
 def _kdf_policy(args: argparse.Namespace, settings: ServerSettings) -> KdfPolicy | None:
@@ -700,6 +1025,31 @@ def _storage_banner_line(args: argparse.Namespace, one_app: bool) -> str:
     return "documents are kept in memory and are gone when the server stops (use --dir DIR to keep them)"
 
 
+def _reach_banner_lines(
+    args: argparse.Namespace,
+    apps: Iterable[str],
+    certificate: Certificate | None,
+    names: Iterable[str],
+    secret: str | None,
+    administrators: Iterable[str],
+) -> list[str]:
+    """The lines of the start-up report that say where the server is reached, by whom, and its web app."""
+    scheme, ws_scheme = ("http", "ws") if certificate is None else ("https", "wss")
+    banner = [f"serving {', '.join(apps)} on {ws_scheme}://{args.host}:{args.port}/api/<app>/docs/<id>/ws"]
+    banner += _tls_banner_lines(certificate, behind_proxy=args.behind_proxy)
+    banner += _proxy_banner_lines(args)
+    banner.append(f"answers to {', '.join(names)} and IP addresses; more names with --allow-host NAME")
+    if secret:
+        banner.append("access secret set: making documents and reading the list need it")
+    banner += list(administrators)
+    banner.append(
+        f"web app: {scheme}://{args.host}:{args.port}/ (from {args.web})"
+        if args.web
+        else f"no web app: {scheme}://{args.host}:{args.port}/ explains how to build and serve it"
+    )
+    return banner
+
+
 def make_plan(argv: list[str] | None = None) -> Plan:
     """Read the command line and prepare the server; ``UsageError`` if it cannot be started as asked."""
     args = build_parser().parse_args(argv)
@@ -711,13 +1061,16 @@ def make_plan(argv: list[str] | None = None) -> Plan:
     hosts = _hosts(args)
     state_dir, settings, admins = _server_state(args)
     secret = _access_secret(args, settings)
+    owner_key = owner_key_of(args)
     _check_places(args)
     limits = Limits()
     library = _shapes(args, models)
     fonts = _fonts(args, state_dir)
+    templates = TemplateLibrary(state_dir / "templates")
     hyphenation = _hyphenation(args, state_dir)
-    assistants, ai = _build_assistant(args, models, settings)
-    renderings, rendering_lines = _renderings(settings, state_dir, fonts)
+    languages = _languages(args, state_dir, hyphenation, settings)
+    ai_factory_by_app, ai_runtime = _build_ai(args, models, settings)
+    renderings, rendering_lines = _renderings(settings, state_dir, fonts, sealed=bool(args.dir))
     lock = _lock_folder(args)  # before any store touches the folder
     administrators = _administrators(args, state_dir, admins, certificate)  # before anybody can reach the server
     hub_options = {
@@ -727,9 +1080,21 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         "max_connections": args.max_connections,
         "renderings": renderings,
         "font_catalogue": lambda: fonts.catalogue,
+        "template_library": lambda: templates,
     }
     kdf = _kdf_policy(args, settings)
-    suite = _suite(args, models, one_app, library=library, assistants=assistants, hub_options=hub_options, kdf=kdf)
+    processes = _process_options(args, models, settings, state_dir, ai_runtime.desk)
+    suite = _suite(
+        args,
+        models,
+        one_app,
+        library=library,
+        ai_factory_by_app=ai_factory_by_app,
+        hub_options=hub_options,
+        kdf=kdf,
+        processes=processes,
+        jobs=_jobs(args, settings),
+    )
     idle = IdleWatch(args.exit_when_idle) if args.exit_when_idle else None
     exposed = is_exposed(args.host, behind_proxy=args.behind_proxy)
     admin = AdminContext(
@@ -737,12 +1102,14 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         sessions=AdminSessions(),
         settings=settings,
         state_dir=state_dir,
-        ai=ai,
+        ai_runtime=ai_runtime,
         exposed=exposed,
         fonts=fonts,
+        templates=templates,
         kdf=kdf,
         setup_code=administrators.code,
         reset_note=administrators.reset,
+        languages=languages,
     )
     app = create_app(
         suite,
@@ -754,34 +1121,28 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         proxy_hops=_proxy_hops(args),
         web_dir=args.web,
         list_documents=not args.no_list,
+        api_docs=args.api_docs,
         admin=admin,
         fonts=fonts,
+        templates=templates,
         hyphenation=hyphenation,
+        languages=languages,
         idle=idle,
+        owner_key=owner_key,
     )
-    scheme, ws_scheme = ("http", "ws") if certificate is None else ("https", "wss")
-    banner = [
-        f"serving {', '.join(suite.apps)} on {ws_scheme}://{args.host}:{args.port}/api/<app>/docs/<id>/ws",
-    ]
-    banner += _tls_banner_lines(certificate, behind_proxy=args.behind_proxy)
-    banner += _proxy_banner_lines(args)
-    banner.append(f"answers to {', '.join(hosts.names)} and IP addresses; more names with --allow-host NAME")
-    if secret:
-        banner.append("access secret set: making documents and reading the list need it")
-    banner += administrators.banner
-    banner.append(
-        f"web app: {scheme}://{args.host}:{args.port}/ (from {args.web})"
-        if args.web
-        else f"no web app: {scheme}://{args.host}:{args.port}/ explains how to build and serve it"
-    )
+    banner = _reach_banner_lines(args, suite.apps, certificate, hosts.names, secret, administrators.banner)
     banner.append(_storage_banner_line(args, one_app))
+    banner += [] if processes is None else [describe_start(processes.processes.method)]
     banner += _kdf_banner_lines(kdf)
     banner.append(fonts.summary())
     banner += [f"  not used, {problem.path}: {problem.reason}" for problem in fonts.catalogue.problems]
     banner += rendering_lines
     banner.append(hyphenation.summary())
-    banner += [f"  not used, {problem}" for problem in hyphenation.problems if hyphenation.languages]
-    banner += _what_is_loaded(library, ai.runner)
+    banner += [
+        *(f"  not used, {problem}" for problem in hyphenation.problems if hyphenation.languages),
+        *languages.banner(),
+    ]
+    banner += _what_is_loaded(library, ai_runtime.desk)
     if idle is not None:
         banner.append(f"stops once nothing has used it for {args.exit_when_idle:g} seconds (--exit-when-idle)")
     options = {
@@ -792,14 +1153,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         **tls_options,
     }
 
-    # a closure, not ai.runner.close itself: the settings pages may swap it for another one while the server runs
-    # (AiRuntime.apply, which closes whatever it replaces), and it is the one running when the server stops that
-    # must be closed then, not the one that happened to be running at start-up.
-    def _close_ai() -> None:
-        if ai.runner is not None:
-            ai.runner.close()
-
-    closers = [_close_ai] if lock is None else [_close_ai, lock.release]
+    closers = [ai_runtime.desk.close] if lock is None else [ai_runtime.desk.close, lock.release]
     return Plan(app, options, banner, args.redirect_port, closers, idle, kdf)
 
 

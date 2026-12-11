@@ -28,7 +28,7 @@ from collections.abc import Callable, Hashable, Iterable, Iterator
 from dataclasses import dataclass
 from typing import NamedTuple, Protocol
 
-from .fields import Field, FieldsChanged, Shown, plain
+from .fields import Field, FieldResolver, FieldsChanged, RefField, Shown, plain
 from .generated import CONTENTS_STYLE, ContentsEntry, Generated, GeneratedChanged
 from .lists import Label, ListBook, numbering_labels
 from .paragraphs import MAX_LIST_LEVEL, ListItem, Paragraph
@@ -46,6 +46,21 @@ class Placed(NamedTuple):
     holder: str
     main: bool
     place: str | None
+
+
+class Section(NamedTuple):
+    """A heading of the main text with everything after it up to the next heading of the same or a higher level, its
+    lower headings included (E9.12): what the outline panel lists and moves, and a card of the corkboard (E16.4). The
+    title starts none."""
+
+    #: The id of the heading's paragraph.
+    heading: str
+    #: Its level, 1 or deeper.
+    level: int
+    #: The id of the section's last paragraph (the heading itself when nothing follows it).
+    last: str
+    #: How many paragraphs of the main text it holds, the heading included.
+    paragraphs: int
 
 
 class ParagraphHost(Protocol):
@@ -164,15 +179,46 @@ class TextStructure:
     def outline(self) -> list[tuple[Placed, int]]:
         """Every heading of the main text with its level (1 or deeper: the title, level 0, names the document and is
         never listed), in reading order; generated paragraphs are no headings."""
-        styles, found = self.host.styles, []
+        found = []
         for placed in self.reading_order():
-            paragraph = placed.paragraph
-            if not placed.main or paragraph.generated is not None or paragraph.style not in styles:
-                continue
-            level = styles.heading_level(paragraph.style)
-            if isinstance(level, int) and level >= 1:
+            level = self._heading_level(placed.paragraph) if placed.main else None
+            if level is not None and level >= 1:
                 found.append((placed, level))
         return found
+
+    def sections(self) -> list[Section]:
+        """Every section of the main text in reading order, a section before the sections inside it (E9.12). A
+        heading of any level, the title too, ends every open section of its level or deeper."""
+        found: list[Section] = []
+        open_: list[tuple[int, int]] = []  # (index in ``found``, index of the heading among the main paragraphs)
+        main = [placed.paragraph for placed in self.reading_order() if placed.main]
+        for index, paragraph in enumerate(main):
+            level = self._heading_level(paragraph)
+            if level is None:
+                continue
+            while open_ and found[open_[-1][0]].level >= level:
+                self._close(found, open_.pop(), main, index - 1)
+            if level >= 1:
+                found.append(Section(paragraph.id, level, paragraph.id, 1))
+                open_.append((len(found) - 1, index))
+        while open_:
+            self._close(found, open_.pop(), main, len(main) - 1)
+        return found
+
+    @staticmethod
+    def _close(found: list[Section], opened: tuple[int, int], main: list[Paragraph], end: int) -> None:
+        """Let the section ``opened`` end with the main paragraph at ``end``."""
+        at, start = opened
+        found[at] = found[at]._replace(last=main[end].id, paragraphs=end - start + 1)
+
+    def _heading_level(self, paragraph: Paragraph) -> int | None:
+        """A paragraph's heading level, 0 for the title; ``None`` for a paragraph, a generated one, or a style the
+        document lacks."""
+        styles = self.host.styles
+        if paragraph.generated is not None or paragraph.style not in styles:
+            return None
+        level = styles.heading_level(paragraph.style)
+        return level if isinstance(level, int) else None
 
     def all_entries(self) -> dict[str, tuple[ContentsEntry, ...]]:
         """The entries of every table of contents, by its paragraph id. A document without one costs nothing."""
@@ -210,7 +256,8 @@ class TextStructure:
         """What the fields of every paragraph that has any read as now, by paragraph id. A reference to a paragraph
         shows its number (the label's, or its words when it has none), its words, both, its place (a slide's number;
         a page is the layout's) or its name; a reference to anything else (a picture) shows its name. One whose
-        target is gone is ``broken``. A document without fields costs one look at each paragraph."""
+        target is gone is ``broken``. Any other field (a citation) reads as the model's ``field_resolver`` says, or
+        ``broken`` in a model without one. A document without fields costs one look at each paragraph."""
         placed_all = list(self.reading_order())
         holders = [placed for placed in placed_all if placed.paragraph.fields]
         if not holders:
@@ -220,9 +267,14 @@ class TextStructure:
         named = getattr(self.host, "named_things", None)
         names = {thing: name for _kind, thing, name in named()} if named is not None else {}
         exists = getattr(self.host, "has_thing", lambda _thing: False)
+        made = getattr(self.host, "field_resolver", None)
+        other: FieldResolver = made() if made is not None else _unknown
         return {
             placed.paragraph.id: tuple(
-                _resolve(field, by_id.get(field.target), labels, names, exists) for field in placed.paragraph.fields
+                _resolve(field, by_id.get(field.target), labels, names, exists)
+                if isinstance(field, RefField)
+                else other(field)
+                for field in placed.paragraph.fields
             )
             for placed in holders
         }
@@ -272,8 +324,17 @@ class TextStructure:
         self._told_entries = now
 
 
+def _unknown(_field: Field) -> Shown:
+    """What a field reads as in a model that does not work out its kind: nothing that could be mistaken for words."""
+    return Shown("", "broken")
+
+
 def _resolve(
-    found: Field, target: Placed | None, labels: dict[str, Label], names: dict[str, str], exists: Callable[[str], bool]
+    found: RefField,
+    target: Placed | None,
+    labels: dict[str, Label],
+    names: dict[str, str],
+    exists: Callable[[str], bool],
 ) -> Shown:
     """What one field reads as (see :meth:`TextStructure.shown`)."""
     if target is None:

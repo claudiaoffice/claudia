@@ -9,11 +9,11 @@ import pytest
 from claudia_computes_io import cell_looks, xlsx_import_losses, xlsx_to_workbook
 from claudia_computes_io.cell_looks import colour_name, difference, difference_words
 from claudia_computes_io.xlsx_looks import read_looks, tinted
+from claudia_office_io import Loss
 from test_xlsx_real_world import X, package, rows
 
 from claudia_computes import SheetId
 from claudia_computes.limits import MAX_COLS, MAX_ROWS
-from claudia_odf_io import Loss
 
 FONTS = (
     '<font><sz val="10"/><name val="Arial"/></font>'
@@ -235,8 +235,7 @@ def styled_workbook():
 
     model = WorkbookModel()
     sheet = Sheet(SheetId("s1"), "Plan")
-    model.sheets[sheet.id] = sheet
-    model.open_holder("s1")
+    model.add_sheet(sheet, None)
     for (row, col), value in {(0, 0): "Year", (0, 1): "Heat", (1, 0): 2026, (1, 1): 1200.5}.items():
         sheet.cells[(row, col)] = {"t": "text" if isinstance(value, str) else type(value).__name__, "v": value}
     model.number_formats.add(NumberFormat("mwh", "MWh", '#,##0.0 "MWh"'))
@@ -247,7 +246,7 @@ def styled_workbook():
         sheet.cell_styles.replace(slot, "range", (0, 0, 0, 1), [((0, 0, 0, 1), "header")])
         sheet.cell_styles.replace(slot, "range", (1, 1, 1, 1), [((1, 1, 1, 1), "heat")])
         sheet.cell_styles.replace(slot, "column", (0, 3, MAX_ROWS - 1, 3), [((0, 3, MAX_ROWS - 1, 3), "input")])
-    model._calculate_loaded()
+    model.calculate_loaded()
     return model
 
 

@@ -10,7 +10,8 @@ import json
 
 import pytest
 
-from claudia_shell_gtk import contract, manifest
+from claudia_menus import manifest
+from claudia_shell_gtk import contract
 from claudia_shell_gtk.bridge import Bridge
 
 
@@ -20,13 +21,16 @@ class Recorder:
     def __init__(self) -> None:
         self.sent: list[dict] = []
         self.states: list[dict] = []
+        self.empty: list[dict] = []
         self.ready = 0
 
     def send(self, raw: str) -> None:
         self.sent.append(json.loads(raw))
 
-    def on_states(self, states: dict) -> None:
+    def on_states(self, states: dict, empty: dict | None = None) -> None:
         self.states.append(states)
+        if empty is not None:
+            self.empty.append(empty)
 
     def on_ready(self) -> None:
         self.ready += 1
@@ -136,17 +140,17 @@ def test_an_action_is_sent_to_the_page_once_it_has_said_hello(rig) -> None:
     bridge, recorder = rig
     bridge.receive(hello())
     recorder.sent.clear()
-    assert bridge.send_action("file.save") is True
+    assert bridge.send_action("file.save-as") is True
     assert bridge.send_action("view.page", target="on") is True
     assert recorder.sent == [
-        {"type": "action", "action": "file.save"},
+        {"type": "action", "action": "file.save-as"},
         {"type": "action", "action": "view.page", "target": "on"},
     ]
 
 
 def test_an_action_is_not_sent_before_the_page_is_there(rig) -> None:
     bridge, recorder = rig
-    assert bridge.send_action("file.save") is False
+    assert bridge.send_action("file.save-as") is False
     assert recorder.sent == []
 
 
@@ -162,6 +166,17 @@ def test_action_states_from_the_page_reach_the_window(rig) -> None:
     bridge.receive(hello())
     bridge.receive(json.dumps({"type": "action_state", "states": {"edit.undo": {"enabled": False}}}))
     assert recorder.states == [{"edit.undo": {"enabled": False}}]
+
+
+def test_the_menus_with_nothing_left_reach_the_window(rig) -> None:
+    """Slice 6 of the menu work (D1645): ``empty`` replaces what the window knew."""
+    bridge, recorder = rig
+    bridge.receive(hello())
+    why = "Nothing to insert: you can only look at this document."
+    states = {"edit.undo": {"enabled": False}}
+    bridge.receive(json.dumps({"type": "action_state", "states": states, "empty": {"insert": why}}))
+    assert recorder.states == [states]
+    assert recorder.empty == [{"insert": why}]
 
 
 def test_states_for_unknown_actions_are_reported_and_only_the_known_ones_applied(rig) -> None:
@@ -196,7 +211,7 @@ def test_reset_forgets_the_page(rig) -> None:
     bridge.receive(hello())
     bridge.reset()
     assert not bridge.ready
-    assert bridge.send_action("file.save") is False
+    assert bridge.send_action("file.save-as") is False
 
 
 def test_an_action_that_the_page_does_not_carry_out_is_never_sent_to_it(rig) -> None:
@@ -418,3 +433,49 @@ def test_what_became_of_a_file_goes_to_the_page_while_it_is_there(filing) -> Non
         {"type": "file_chunk", "request": "f1", "index": 0, "data": "YWJj"},
         {"type": "file_done", "request": "f1", "chunks": 1},
     ]
+
+
+# ------------------------------------------------------------------------------------------------ signing (E2.14)
+
+
+@pytest.fixture
+def signing() -> tuple[Bridge, Recorder, list[dict]]:
+    recorder, handled = Recorder(), list[dict]()
+    bridge = Bridge(manifest.composes(), recorder.send, shell_version="0.1.0", signing=handled.append)
+    return bridge, recorder, handled
+
+
+def test_signing_is_offered_only_when_the_shell_has_a_desk_for_it(rig, signing) -> None:
+    bridge, recorder, _handled = signing
+    bridge.receive(hello())
+    assert recorder.sent[0]["capabilities"] == ["native-menu", "actions", "signing"]
+    plain, plain_recorder = rig
+    plain.receive(hello())
+    plain.receive(json.dumps({"type": "signing_status", "request": "s1"}))
+    assert plain_recorder.sent[-1]["message"] == "this shell does not keep a signing key"
+
+
+def test_every_signing_request_of_the_page_goes_to_the_desk_checked_and_after_hello(signing) -> None:
+    bridge, recorder, handled = signing
+    bridge.receive(json.dumps({"type": "signing_status", "request": "s0"}))
+    assert recorder.sent[-1]["code"] == "bad_message" and handled == []
+    bridge.receive(hello())
+    for message in (
+        {"type": "signing_status", "request": "s1"},
+        {"type": "signing_import", "request": "s2"},
+        {"type": "signing_create", "request": "s3", "name": "Tobi", "email": "tobi@example.org"},
+        {"type": "signing_turn", "request": "s4", "on": True},
+    ):
+        bridge.receive(json.dumps(message))
+    assert [m["request"] for m in handled] == ["s1", "s2", "s3", "s4"]
+    bridge.receive(json.dumps({"type": "signing_create", "request": "s5", "name": "Tobi", "email": "nope"}))
+    assert recorder.sent[-1]["code"] == "bad_message" and len(handled) == 4
+
+
+def test_a_signing_answer_goes_to_the_page_while_it_is_there(signing) -> None:
+    bridge, recorder, _handled = signing
+    answer = contract.signing_state("s1", "done", on=False)
+    assert bridge.send_signing_state(answer) is False
+    bridge.receive(hello())
+    assert bridge.send_signing_state(answer) is True
+    assert recorder.sent[-1] == answer

@@ -13,7 +13,14 @@ Layout under the root folder::
 Every change is appended to the journal when it happens. **Packing** folds the journal into the blocks of the file,
 writes a fresh snapshot (a cache of the document's state, so that opening does not replay everything) and starts a new
 journal. It happens when a document is let go (``release``), when one is opened with unpacked work left over from a
-crash, and every ``pack_every`` changes while it is open. A failed packing loses nothing: the journal still has it.
+crash, before a sealed copy, and every ``pack_every`` changes while it is open. A failed packing loses nothing: the
+journal still has it.
+
+**Packing and the renewal of keys run in a thread, behind the queue of the document's writes** (D1969): as a turn of
+its journal queue (``JournalQueue.in_turn``), on a thread of the journal pool, after every change queued before them.
+Changes that come meanwhile wait in the queue and are sealed only when they are written, under the journal the turn
+left behind. The snapshot is taken on the loop, when the turn is asked for. Without a loop (a store used on its own,
+most tests) a turn runs where it is asked for, as before.
 
 **Keys live in memory only**, and only as long as they are needed:
 
@@ -31,6 +38,7 @@ Who is an owner and who an editor is enforced by the server, not by the keys: bo
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import json
 import logging
@@ -39,19 +47,24 @@ import re
 import threading
 import time
 import unicodedata
-from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+import weakref
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from concurrent.futures import Future
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
+from typing import Any
 
-from claudia_core import ChatRecord, CommandLog, Document, DocumentModel, Import, Snapshot
+from claudia_core import ChatRecord, CommandLog, Document, DocumentModel, Import, Scrapbook, Snapshot
 from claudia_document_file import (
     AuditRecord,
+    ConsentRecord,
     DocumentFileError,
-    Domain,
     JournalError,
     JournalWriter,
     KdfParams,
+    Part,
     RenewalInterrupted,
     Role,
     WeakPassword,
@@ -65,16 +78,21 @@ from claudia_document_file import (
     forget_original,
     format_recovery_key,
     journal_path,
+    keep_fonts,
     leave_document,
     new_recovery_key,
     pack_journal,
     parse_recovery_key,
     read_audit,
+    read_consent,
+    read_fonts,
     read_manifest,
     read_original,
     read_people,
+    read_private,
     read_state,
     record_audit,
+    record_consent,
     recover_access,
     remove_person,
     remove_user,
@@ -82,12 +100,16 @@ from claudia_document_file import (
     sealed_copy,
     set_details,
     set_recovery_key,
+    set_signing_key,
     transfer_owner,
     unlock,
     unlock_with_recovery,
     warm,
     write_original,
+    write_private,
 )
+from claudia_document_file.journal import MAX_RECORD_BYTES
+from claudia_document_file.slots import PrivateNotesKey, Unlocked
 
 from .auth import AI_USER, Account, AuthRefused, Credentials, is_reserved
 from .filestore import JournalStore, chat_items, history_items, replay
@@ -141,23 +163,37 @@ class SealedStore(JournalStore):
     else under the history key. It counts what the journal holds since the last packing. ``path`` is the document
     file; ``keys`` are the document's keys, which a redaction needs to seal the file anew."""
 
-    def __init__(self, path: Path, writer: JournalWriter, keys: Mapping[Domain, bytes]):
+    def __init__(self, path: Path, writer: JournalWriter, keys: Mapping[Part, bytes]):
         super().__init__(path)
         self.writer = writer
         self.keys = keys
         self.unpacked = 0
 
     def _write(self, kind: str, data) -> None:
-        self.writer.append(Domain.CHAT if kind == "chat" else Domain.HISTORY, _payload(kind, data))
+        payload = record_bytes(kind, data)
+        if len(payload) > MAX_RECORD_BYTES:  # refused here, with the change, and not by the thread that writes it
+            raise ValueError(f"the record is too large ({len(payload)} bytes, at most {MAX_RECORD_BYTES})")
+        part = Part.CHAT if kind == "chat" else Part.HISTORY
+        self.queue.submit(_Unsealed(part, payload), size=len(payload))
         self.unpacked += 1
+
+    def write_synced(self, frames: Sequence[Any]) -> None:  # the records this store queued: `_Unsealed`
+        """As ``JournalSink.write_synced``: seal the records with the writer of the journal as it is now (a turn or a
+        barrier may have swapped it, D1969) and write them. Sealed in this process: the keys stay in it (D2011)."""
+        self.writer.write_synced([self.writer.seal_record(record.part, record.payload) for record in frames])
+
+    def drop_unsynced(self) -> None:
+        """As ``JournalSink.drop_unsynced``."""
+        self.writer.drop_unsynced()
 
     def rewrite(self, log: CommandLog, chat: Sequence[ChatRecord]) -> None:
         """As ``DocumentStore.rewrite`` (D725, SEC-05): the blocks of the file are sealed anew from the redacted log and
         chat alone, without a snapshot, and the journal is replaced by an empty one, so no copy of the redacted
         content is left in either. The journal's records are part of what is written, so nothing waits to be packed.
         """
-        history = [_payload(kind, data) for kind, data in history_items(log)]
-        chat_payloads = [_payload(kind, data) for kind, data in chat_items(chat)]
+        history = [record_bytes(kind, data) for kind, data in history_items(log)]
+        chat_payloads = [record_bytes(kind, data) for kind, data in chat_items(chat)]
+        self.drain()  # nothing queued may land in the journal written anew
         try:
             self.writer = rewrite_journal(self.path, self.keys, self.writer, history=history, chat=chat_payloads)
         except BaseException:
@@ -175,7 +211,16 @@ class SealedStore(JournalStore):
         self.writer.close()
 
 
-def _payload(kind: str, data) -> bytes:
+@dataclass(frozen=True)
+class _Unsealed:
+    """A record queued for the journal, sealed when it is written (D1969)."""
+
+    part: Part
+    payload: bytes = field(repr=False)  # the document's content: never in a log line (SEC-23)
+
+
+def record_bytes(kind: str, data) -> bytes:
+    """A record of the history or the chat as the journal and the blocks hold it, before it is sealed."""
     return json.dumps({"t": kind, "d": data}, separators=(",", ":"), ensure_ascii=False).encode()
 
 
@@ -183,9 +228,10 @@ def _payload(kind: str, data) -> bytes:
 class _Held:
     """An open document: its keys, the store that writes its journal, and the document itself (for snapshots)."""
 
-    keys: dict[Domain, bytes]
+    keys: dict[Part, bytes] = field(repr=False)  # secrets: never in a log line or a traceback (SEC-23)
     store: SealedStore
     document: Document | None = None
+    fonts: dict[str, bytes] | None = field(default=None, repr=False)  # the kept fonts, once read (D1044)
 
 
 def _items(payloads: Iterable[bytes], what: str) -> list[tuple[str, object]]:
@@ -247,7 +293,11 @@ class SealedDocuments:
         self._clock = clock
         self._options = options
         self._lock = threading.RLock()  # logins run in threads
-        self._pending: dict[str, tuple[dict[Domain, bytes], float]] = {}
+        self._pending: dict[str, tuple[dict[Part, bytes], float]] = {}
+        # The keys to people's private notes, from a login to the window it opens (D2122), by document and name.
+        self._private: dict[tuple[str, str], tuple[PrivateNotesKey, float]] = {}
+        # One person's changes one after the other; a lock goes once no change holds it (PERF-29).
+        self._scrapbook_locks: weakref.WeakValueDictionary[str, threading.Lock] = weakref.WeakValueDictionary()
         self._open: dict[str, _Held] = {}
         self._transfers: dict[str, tuple[str, str, str, float]] = {}  # doc_id -> (old, old_pw, new, expires)
         private_dir(self.root / "docs")
@@ -279,7 +329,7 @@ class SealedDocuments:
             return False
 
     # -- the keys in memory -------------------------------------------------------------------
-    def _take_pending(self, doc_id: str) -> dict[Domain, bytes] | None:
+    def _take_pending(self, doc_id: str) -> dict[Part, bytes] | None:
         with self._lock:
             now = self._clock()
             for stale in [d for d, (_, expires) in self._pending.items() if expires <= now]:
@@ -287,11 +337,46 @@ class SealedDocuments:
             entry = self._pending.pop(doc_id, None)
             return entry[0] if entry else None
 
-    def _keep_pending(self, doc_id: str, keys: dict[Domain, bytes]) -> None:
+    def _keep_pending(self, doc_id: str, keys: dict[Part, bytes]) -> None:
         with self._lock:
             self._pending[doc_id] = (keys, self._clock() + self._key_ttl)
 
-    def _all_keys(self, doc_id: str) -> dict[Domain, bytes]:
+    def _admitted(self, doc_id: str, unlocked: Unlocked) -> None:
+        """Keep what a login unlocked for the window it opens: the document's keys if she holds them all, and the key
+        to her private notes unless she is a viewer, who has no scrapbook (D1118, D2122)."""
+        if set(unlocked.keys) == set(Part):
+            self._keep_pending(doc_id, unlocked.keys)
+        if unlocked.private is not None and unlocked.role is not Role.VIEWER:
+            with self._lock:
+                self._private[(doc_id, unlocked.name.casefold())] = (unlocked.private, self._clock() + self._key_ttl)
+
+    def take_private(self, doc_id: str, name: str) -> PrivateNotesKey | None:
+        """The key to ``name``'s private notes that her login just unlocked, given once to the window it opens; ``None``
+        if there is none, it was taken, or it waited too long (D2122)."""
+        with self._lock:
+            now = self._clock()
+            for stale in [k for k, (_, expires) in self._private.items() if expires <= now]:
+                del self._private[stale]
+            entry = self._private.pop((doc_id, name.casefold()), None)
+            return entry[0] if entry else None
+
+    def scrapbook(self, doc_id: str, private: PrivateNotesKey) -> Scrapbook:
+        """The scrapbook kept in these private notes (D2121). Slow: it reads the document file."""
+        return Scrapbook.from_payloads(read_private(self._file(doc_id), private))
+
+    def change_scrapbook(
+        self, doc_id: str, private: PrivateNotesKey, change: Callable[[Scrapbook], Scrapbook]
+    ) -> Scrapbook:
+        """Apply ``change`` to the scrapbook in these private notes and keep what it returns; one person's changes
+        are made one after the other, so that none is lost (D2122). Slow: it rewrites the document file."""
+        with self._lock:
+            lock = self._scrapbook_locks.setdefault(private.id, threading.Lock())
+        with lock:
+            changed = change(self.scrapbook(doc_id, private))
+            write_private(self._file(doc_id), private, changed.to_payloads())
+            return changed
+
+    def _all_keys(self, doc_id: str) -> dict[Part, bytes]:
         """The keys of an open document (or one that was just made), or ``ValueError`` if it is sealed."""
         with self._lock:
             held = self._open.get(doc_id)
@@ -310,7 +395,7 @@ class SealedDocuments:
         editor who gets in leaves the keys waiting for ``open``."""
         name, password = credentials.user, credentials.password
         if isinstance(name, str) and is_reserved(name):
-            raise AuthRefused(msg("The name “{name}” belongs to the AI assistant. Choose another name.", name=AI_USER))
+            raise AuthRefused(msg("The name “{name}” belongs to the ai. Choose another name.", name=AI_USER))
         if not (isinstance(name, str) and isinstance(password, str)):
             return None
         try:
@@ -328,8 +413,7 @@ class SealedDocuments:
             return None
         if unlocked is None:
             return None
-        if set(unlocked.keys) == set(Domain):
-            self._keep_pending(doc_id, unlocked.keys)
+        self._admitted(doc_id, unlocked)
         return Account(unlocked.name, unlocked.role.value)
 
     def warm(self, doc_id: str, name: str, password: str) -> None:
@@ -374,7 +458,7 @@ class SealedDocuments:
             password=password,
             kdf=self._new_kdf(),
         )
-        self._keep_pending(doc_id, unlocked.keys)
+        self._admitted(doc_id, unlocked)
         return Account(unlocked.name, "owner")
 
     def remove_user(self, doc_id: str, name: str) -> None:
@@ -405,7 +489,27 @@ class SealedDocuments:
         """Remove ``name`` from the open document and renew the keys she held."""
         return self._change_people(doc_id, name, None)
 
+    def set_role_in_turn(self, doc_id: str, name: str, role: str) -> tuple[Account, Future]:
+        """As :meth:`set_role`, checked here and at once; the renewal it may need runs in a thread behind the document's
+        writes (D1969), and the future says when it is done (or what went wrong)."""
+        if role not in (Role.EDITOR, Role.VIEWER):
+            raise ValueError("a person's role is editor or viewer; ownership is handed over")
+        return self._people_turn(doc_id, name, Role(role))
+
+    def remove_person_in_turn(self, doc_id: str, name: str) -> tuple[Account, Future]:
+        """As :meth:`remove_person`, checked here and at once; the renewal runs in a thread behind the document's
+        writes (D1969), and the future says when it is done (or what went wrong)."""
+        return self._people_turn(doc_id, name, None)
+
     def _change_people(self, doc_id: str, name: str, role: Role | None) -> Account:
+        account, turn = self._people_turn(doc_id, name, role)
+        turn.result()
+        return account
+
+    def _people_turn(self, doc_id: str, name: str, role: Role | None) -> tuple[Account, Future]:
+        """Check the change of the people and take the snapshot here; the renewal is a turn of the journal queue
+        (D1969): it reads the journal, rewrites the file and replaces the journal, after the changes queued before it.
+        """
         clean = _clean_name(name)
         path = self._file(doc_id)
         with self._lock:
@@ -413,29 +517,38 @@ class SealedDocuments:
             if held is None:
                 raise DocumentSealed(_SEALED)
             target = next((p for p in read_people(path, held.keys) if _same_name(p.name, clean)), None)
-            if target is None:
-                raise KeyError(name)
-            if target.role is Role.OWNER:
-                raise ValueError("an owner stays: ownership is handed over, not taken away")
-            snapshot = _snapshot_of(held)
+        if target is None:
+            raise KeyError(name)
+        if target.role is Role.OWNER:
+            raise ValueError("an owner stays: ownership is handed over, not taken away")
+        snapshot = _snapshot_of(held)
+        turn = held.store.queue.in_turn(partial(self._renew, path, held, target.name, role, snapshot))
+        return Account(target.name, (role or target.role).value), turn
+
+    def _renew(self, path: Path, held: _Held, name: str, role: Role | None, snapshot: bytes | None) -> None:
+        """In its turn: take ``name`` out, or give them ``role``, and renew the keys if that takes some away."""
+        with self._lock:  # every write of the document's file under the one lock (D1969)
             try:
                 if role is None:
-                    done = remove_person(path, held.keys, held.store.writer, target.name, snapshot=snapshot)
+                    done = remove_person(path, held.keys, held.store.writer, name, snapshot=snapshot)
                 else:
-                    done = change_role(path, held.keys, held.store.writer, target.name, role, snapshot=snapshot)
+                    done = change_role(path, held.keys, held.store.writer, name, role, snapshot=snapshot)
             except RenewalInterrupted as interrupted:
                 # the file has the new keys; go on with them, and start the journal again
                 held.keys = held.store.keys = interrupted.keys
                 held.store.writer = begin(path, interrupted.keys)
                 held.store.unpacked = 0
-                return Account(target.name, (role or target.role).value)
+                return
             if done.renewed:
                 held.keys = held.store.keys = done.keys
                 held.store.writer = done.writer
                 held.store.unpacked = 0
-        return Account(target.name, (role or target.role).value)
 
-    def _is_empty(self, doc_id: str, keys: Mapping[Domain, bytes]) -> bool:
+    def _is_empty(self, doc_id: str, keys: Mapping[Part, bytes]) -> bool:
+        with self._lock:
+            held = self._open.get(doc_id)
+        if held is not None:
+            held.store.drain()  # read what is queued too: never delete what might be somebody's work
         try:
             state = read_state(self._file(doc_id), keys)
         except (DocumentFileError, JournalError, OSError):
@@ -550,18 +663,65 @@ class SealedDocuments:
             set_details(path, unlocked.keys, description, tags)
         return True
 
-    def sealed_copy(self, doc_id: str, name: str, password: str) -> bytes | None:
+    def sealed_copy(
+        self, doc_id: str, name: str, password: str, *, fonts: Collection[str] | None = None, original: bool = True
+    ) -> bytes | None:
         """The document as a sealed file for ``name`` to keep (D110; see ``claudia_document_file.sealed_copy`` for what
         each role gets). An open document is packed first, so the file holds what has been said so far, and has a
-        fresh snapshot for a viewer's copy. ``None`` for a wrong name or password."""
+        fresh snapshot for a viewer's copy. ``fonts`` names the kept fonts the copy carries (``None``: all of them,
+        D1044); without ``original`` it leaves out the kept original (D1059). ``None`` for a wrong name or password."""
         with self._lock:
             held = self._open.get(doc_id)
         if held is not None:
             self._pack(doc_id, held)
+        return self._copy(doc_id, name, password, fonts, original)
+
+    async def sealed_copy_later(
+        self, doc_id: str, name: str, password: str, *, fonts: Collection[str] | None = None, original: bool = True
+    ) -> bytes | None:
+        """As :meth:`sealed_copy`, with the pack in a thread behind the document's writes (D1969) and the copy in a
+        thread of its own."""
+        with self._lock:
+            held = self._open.get(doc_id)
+        if held is not None:
+            await asyncio.wrap_future(self._pack_in_turn(doc_id, held))
+        return await asyncio.to_thread(self._copy, doc_id, name, password, fonts, original)
+
+    def _copy(
+        self, doc_id: str, name: str, password: str, fonts: Collection[str] | None, original: bool
+    ) -> bytes | None:
         try:
-            return sealed_copy(self._file(doc_id), name, password)
+            return sealed_copy(self._file(doc_id), name, password, fonts=fonts, original=original)
         except (DocumentFileError, OSError) as error:
             raise ValueError(f"the document cannot be copied: {error}") from error
+
+    # -- the fonts a document keeps (D1044) ------------------------------------------------------------------
+    def keep_fonts(self, doc_id: str, files: Iterable[bytes]) -> tuple[str, ...]:
+        """Seal font files into the open document's file and return their hashes. Limits are the caller's."""
+        with self._lock:
+            held = self._open.get(doc_id)
+            if held is None:
+                raise DocumentSealed(_SEALED)
+            given = list(files)
+            hashes = keep_fonts(self._file(doc_id), held.keys, given)
+            if held.fonts is not None:
+                held.fonts.update(zip(hashes, given, strict=True))
+            return hashes
+
+    def kept_fonts(self, doc_id: str) -> dict[str, bytes]:
+        """The fonts the open document keeps, by hash; none when it is not open. A file whose fonts do not open is
+        logged and keeps none: the document is shown with stand-ins rather than not at all."""
+        with self._lock:
+            held = self._open.get(doc_id)
+            if held is None:
+                return {}
+            if held.fonts is None:
+                try:
+                    held.fonts = read_fonts(self._file(doc_id), held.keys)
+                except DocumentFileError:
+                    log.exception("the kept fonts of %s do not open", doc_id)
+                    held.fonts = {}
+            return dict(held.fonts)
 
     # -- what left the document (D1271) -------------------------------------------------------
     def record_audit(self, doc_id: str, record: AuditRecord) -> None:
@@ -577,6 +737,26 @@ class SealedDocuments:
         keys = self._all_keys(doc_id)
         with self._lock:
             return read_audit(self._file(doc_id), keys)
+
+    # -- the owners' consent to a remote AI provider (E7.11, D264) ------------------------------
+    def consent_rows(self, doc_id: str) -> list[ConsentRecord]:
+        """Every decision of the owner about a remote AI provider, oldest first."""
+        keys = self._all_keys(doc_id)
+        with self._lock:
+            return read_consent(self._file(doc_id), keys)
+
+    def record_consent(self, doc_id: str, record: ConsentRecord) -> None:
+        """Add ``record`` to the document's consent, with the keys the open document holds."""
+        keys = self._all_keys(doc_id)
+        with self._lock:
+            record_consent(self._file(doc_id), keys, record)
+
+    def set_signing_key(self, doc_id: str, name: str, key: bytes) -> bool:
+        """Keep ``key`` as ``name``'s signing key, with the keys the open document holds (E2.14, D2207). The content
+        key is enough, so a viewer gives her own key too. See ``claudia_document_file.set_signing_key``."""
+        keys = self._all_keys(doc_id)
+        with self._lock:
+            return set_signing_key(self._file(doc_id), keys, name, key)
 
     def describe(self, doc_id: str, description: str, tags: Sequence[str]) -> None:
         """Give a document its maker has just made (whose keys are still held) a description and tags: the one
@@ -608,7 +788,7 @@ class SealedDocuments:
             raise DocumentSealed(_SEALED)
         return self._bring_up(doc_id, keys, fresh=False)
 
-    def _bring_up(self, doc_id: str, keys: dict[Domain, bytes], *, fresh: bool) -> Document:
+    def _bring_up(self, doc_id: str, keys: dict[Part, bytes], *, fresh: bool) -> Document:
         path = self._file(doc_id)
         log_: CommandLog = CommandLog()
         chat: list[ChatRecord] = []
@@ -656,15 +836,29 @@ class SealedDocuments:
             raise JournalError(str(error)) from error
 
     def _after_change(self, doc_id: str, held: _Held) -> None:
-        """Called after every command, chat message and the like: pack once the journal has grown enough."""
+        """Called after every command, chat message and the like: pack once the journal has grown enough, in a thread
+        (D1969); nothing here waits for it."""
         if held.store.unpacked >= self._pack_every:
-            self._pack(doc_id, held)
+            self._pack_in_turn(doc_id, held)
 
     def _pack(self, doc_id: str, held: _Held) -> None:
-        """Fold the journal of an open document into its file and leave a snapshot. A failure is logged and loses
-        nothing (the journal has it all); the next try comes after another ``pack_every`` changes."""
+        """Pack the document and return when it is done (see :meth:`_pack_in_turn`). ``NotSaved`` if what was queued
+        before it could not be written (D2013): then nothing is packed."""
+        self._pack_in_turn(doc_id, held).result()
+
+    def _pack_in_turn(self, doc_id: str, held: _Held) -> Future:
+        """Take the snapshot here and fold the journal into the file in its turn (D1969), after what is queued for the
+        journal (D2015). The changes that come meanwhile count towards the next pack: they go to the new journal."""
+        snapshot = _snapshot_of(held)
+        held.store.unpacked = 0
+        return held.store.queue.in_turn(partial(self._pack_now, doc_id, held, snapshot))
+
+    def _pack_now(self, doc_id: str, held: _Held, snapshot: bytes | None) -> None:
+        """In its turn: fold the journal of an open document into its file and leave a snapshot. A failure is logged
+        and loses nothing (the journal has it all); the next try comes after another ``pack_every`` changes."""
         try:
-            held.store.writer = pack_journal(self._file(doc_id), held.keys, held.store.writer, _snapshot_of(held))
+            with self._lock:  # every write of the document's file under the one lock (D1969)
+                held.store.writer = pack_journal(self._file(doc_id), held.keys, held.store.writer, snapshot)
         except Exception:
             log.exception("cannot pack %s; its changes are safe in the journal", doc_id)
             # `pack_journal` closes the old writer before it tries to put the new journal in its place (closed,
@@ -679,8 +873,6 @@ class SealedDocuments:
                 held.store.writer.close()
             with contextlib.suppress(Exception):
                 held.store.writer = begin(self._file(doc_id), held.keys)
-        finally:
-            held.store.unpacked = 0
 
     def release(self, doc_id: str) -> None:
         """Forget the keys of a document, pack what is in its journal into the file, and let go of the journal."""
@@ -690,7 +882,7 @@ class SealedDocuments:
         if held is None:
             return
         try:
-            if held.store.unpacked:
+            if held.store.unpacked:  # whatever was queued is counted here; packing writes it first (D2015)
                 self._pack(doc_id, held)
         finally:
             with contextlib.suppress(OSError):
@@ -774,6 +966,8 @@ class SealedDocuments:
         try:
             person = recover_access(path, key, clean, new_password)
             unlocked = unlock_with_recovery(path, key) if person is not None else None
+            # her own new slot, for the key to her new, empty private notes (D2122): the recovery slot has none
+            own = unlock(path, person.name, new_password) if unlocked is not None and person is not None else None
         except WeakPassword as problem:
             raise ValueError(explain(problem)) from problem
         except (DocumentFileError, OSError) as error:
@@ -781,8 +975,7 @@ class SealedDocuments:
             return None
         if person is None or unlocked is None:
             return None
-        if person.role is not Role.VIEWER:
-            self._keep_pending(doc_id, unlocked.keys)
+        self._admitted(doc_id, own or unlocked)
         return Account(person.name, person.role.value)
 
     def uid_of(self, doc_id: str) -> str | None:
@@ -796,6 +989,17 @@ class SealedDocuments:
         """The stored document of this app with exactly this uid, or ``None`` (D533). A scan of the manifests, which
         is cheap next to a password hash; the caller limits how often it may be asked."""
         return next((info for info in self.documents() if info.uid == uid), None)
+
+    def sizes(self) -> dict[str, int]:
+        """The bytes each document takes on disk, by id: its file and its journal (E3.15 S8)."""
+        found = {}
+        for path in (self.root / "docs").glob(f"*{SUFFIX}"):
+            with contextlib.suppress(OSError):
+                journal = journal_path(path)
+                found[path.name.removesuffix(SUFFIX)] = path.stat().st_size + (
+                    journal.stat().st_size if journal.exists() else 0
+                )
+        return found
 
     def documents(self) -> list[StoredInfo]:
         """Every document file that can be read, the most recently changed first."""

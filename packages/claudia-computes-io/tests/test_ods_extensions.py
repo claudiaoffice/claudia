@@ -3,10 +3,7 @@
 from __future__ import annotations
 
 import csv
-import shutil
-import subprocess
 
-import pytest
 from claudia_computes_io import (
     apply_edits_to_ods,
     ods_export_losses,
@@ -19,15 +16,15 @@ from test_ods import formula as ods_formula
 
 from claudia_computes import Sheet, SheetId, WorkbookModel
 from claudia_opc_io import read_parts, write_parts
+from claudia_test_documents.libreoffice import round_trip
 
 
 def model_of(cells: dict[tuple[int, int], dict]) -> WorkbookModel:
     model = WorkbookModel()
     sheet = Sheet(SheetId("s1"), "Pricing")
     sheet.cells.update(cells)
-    model.sheets[sheet.id] = sheet
-    model.open_holder("s1")
-    model._calculate_loaded()  # noqa: SLF001
+    model.add_sheet(sheet, None)
+    model.calculate_loaded()
     return model
 
 
@@ -137,7 +134,7 @@ def test_an_edited_import_writes_alternatives_and_draws_the_same_way():
     sheet = current.sheets[SheetId("s1")]
     sheet.cells[(0, 1)] = formula("=ALTERNATIVES(5,6,7)")
     sheet.cells[(0, 2)] = formula('=RANDOM("lognormal",0,0.5)')
-    current._calculate_loaded()  # noqa: SLF001
+    current.calculate_loaded()
     patched = apply_edits_to_ods(original, baseline, current)
     xml = content_xml(patched)
     assert "claudia alternatives: {5, 6, 7}" in xml and "LOGINV(RAND();0;0.5)" in xml
@@ -150,13 +147,12 @@ def test_changing_alternatives_back_to_a_number_takes_the_note_away():
     original = workbook_to_ods(model_of({(0, 0): formula("=ALTERNATIVES(5,6,7)")}))
     baseline, current = ods_to_workbook(original), ods_to_workbook(original)
     current.sheets[SheetId("s1")].cells[(0, 0)] = {"t": "int", "v": 9}
-    current._calculate_loaded()  # noqa: SLF001
+    current.calculate_loaded()
     patched = apply_edits_to_ods(original, baseline, current)
     assert "claudia alternatives" not in content_xml(patched)
     assert cells(ods_to_workbook(patched))[(0, 0)] == {"t": "int", "v": 9}
 
 
-@pytest.mark.skipif(shutil.which("soffice") is None, reason="LibreOffice is not installed")
 def test_libreoffice_calculates_what_we_write(tmp_path):
     lines = {
         "normal": ('=RANDOM("normal",1000,1)', 990, 1010),
@@ -167,14 +163,7 @@ def test_libreoffice_calculates_what_we_write(tmp_path):
         "alternatives": ("=ALTERNATIVES(800,1000,1300)", 800, 800),
     }
     model = model_of({(i, 0): formula(text) for i, (text, _, _) in enumerate(lines.values())})
-    path = tmp_path / "draws.ods"
-    path.write_bytes(workbook_to_ods(model))
-    subprocess.run(
-        ["soffice", "--headless", "--convert-to", "csv", "--outdir", str(tmp_path), str(path)],
-        check=True,
-        capture_output=True,
-        timeout=180,
-    )
-    shown = [row[0] for row in csv.reader((tmp_path / "draws.csv").open())]
+    table = round_trip(workbook_to_ods(model), "draws.ods", "csv", tmp_path).decode()
+    shown = [row[0] for row in csv.reader(table.splitlines())]
     for (name, (_, low, high)), text in zip(lines.items(), shown, strict=True):
         assert low <= float(text) <= high, f"{name}: {text}"

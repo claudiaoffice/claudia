@@ -1,35 +1,59 @@
 // What every app's session has in common: the connection with its reconnecting, who is here, the history, the chat,
 // checkpoints, undo/redo. The replica of the document itself belongs to the app (Session: cells, TextSession: text).
 // All changes go to the server as requests; nothing is believed until the server's events say it happened.
+import type { ScrapbookChange, ScrapbookView } from './scrapbook'
 import type { AuditRow } from './audit'
+import type { ConsentView, Via } from './ai-provider'
 import { reactive } from 'vue'
-import { DEFAULT_AI_MODE, readAiMode, safeStorage, storeAiMode, type AiMode, type ModeStorage } from './ai-mode'
+import { DEFAULT_AI_MODE, readAiMode, storeAiMode, type AiMode, type ModeStorage } from './ai-mode'
+import { safeStorage } from './storage'
 import type { PreviewAnswer, ReplaceAnswer, SearchAnswer, SearchLeave, SearchQuery } from './search'
 import { outcomesOf, toOutcome, type ContainerDef, type RenderOutcome, type RenderType } from './containers'
-import { closeMessage, ProtocolError, type BranchInfo, type LinkLike, type Region, type RestoreProposal, type RestoreResolution, type Welcome, type WireData } from './protocol'
+import { EFFECTS } from './protocol.generated'
+import { currentShell } from './shell-bridge'
+import { giveSigningKey, type Handover } from './signing-handover'
+import { closeMessage, HELD_CLOSE, NOT_SAVED_CLOSE, ProtocolError, RESTARTED_CLOSE, type BranchInfo, type Call, type EventArgs, type EventData, type EventName, type UntypedCall, type LinkLike, type Params, type Region, type RestoreProposal, type RestoreResolution, type Result, type Welcome, type WireData } from './protocol'
 
+import { lookOnlyWords, previewWords } from './fits/conditions'
 import { languageNow, onLanguageChange, translate as t } from './i18n'
 import { roleName } from './people'
-import type { Thing } from './tags'
-import type { FontReport } from './font-report'
-import type { ThingDetails } from './name-and-describe'
+import { nameKey, type Thing } from './chat-references'
+import type { FontFileCheck } from './add-font'
+import { fontGettingOf, NOTHING_CHECKED, type FontGetting, type FontsInDocument } from './fonts-in-document'
+import { DocumentFonts, WAIT_MS, type FontFileAnswer, type ShownRow } from './document-fonts'
+import { browserFaces } from './font-faces'
+import type { Refused, TakenNames, ThingDetails } from './name-and-describe'
 import type { SchemeInfo } from './numbering'
 import type { Toc } from './contents'
 import type { Deleted, DeleteHow, StyleDeletion } from './style-deletion'
-import { lookOnly, nearest, PastLink, PlannedLink, step as stepRow, timeline, type Filter, type Item } from './replay'
+import { lookOnly, PlannedLink, type Filter, type Item } from './replay'
+import { ReplayController } from './replay-controller'
+import { AccountApi } from './account-api'
 import { requestOf, type Picked, type RedactionPlan } from './redaction'
 import type { ImageAsset } from './images'
+import { outermost } from './groups'
 import { describeParams } from './descriptions'
 import type { ColourRole, ObjectBody, ObjectsEvent, PaletteEvent, VisualObject } from './objects'
 import type { CssCheck, CssEdit } from './style-css'
 export const LOG_LIMIT = 500
-const FINAL_CLOSES = new Set([4400, 4401, 4403, 4404, 4408, 1013])
+/** What a refused hello says that will change by itself: the window keeps trying (a document being started again after
+ *  its process died, D1886; a sealed one, D1262). */
+const STILL_COMING = new Set(['closed', 'sealed', 'restarted'])
+const FINAL_CLOSES = new Set([4400, 4401, 4403, 4404, 4408, 4426, 1013, HELD_CLOSE])
 
 /** One thing an export could not put into the file, as a code for the interface to put into words (E12.6). */
 export interface ExportLoss {
   kind: string
   detail: string
   count: number
+}
+
+/** What an export is asked for with beside its format: tracked changes and descriptions as comments (composes), and the
+ * pictures of charts a format has no chart for, `{object id: base64 PNG}` (computes, D1942). */
+export interface ExportOptions {
+  trackedChanges?: boolean
+  descriptionComments?: boolean
+  chartPictures?: Record<string, string>
 }
 
 /** What `export_office` answers: the file as base64, and for formats that can tell, what it could not hold. */
@@ -41,6 +65,13 @@ export interface ExportedFile {
 }
 
 /** File ▸ Export… ▸ Claudia, unencrypted (D1270): the zip, base64, and the parts it holds. */
+/** A person's private notes as one page to keep (D2123). */
+export interface PrivateNotesFile {
+  filename: string
+  content_type: string
+  data: string
+}
+
 export interface UnprotectedFile {
   format: 'claudia-unencrypted'
   filename: string
@@ -66,6 +97,16 @@ export interface Step {
   kind?: string
   /** Its content was taken away (D720). */
   redacted?: boolean
+  /** The import of an owner's export: the history and chat of the original, oldest first, as text (D2005). */
+  original?: OriginalLine[]
+}
+/** One line of the history of the original (D2005): a step as its history said it, or a message for everybody
+ *  (`said`). `who` is a name as text, not a person of this document. */
+export interface OriginalLine {
+  when: string
+  who: string | null
+  what: string
+  said: boolean
 }
 export interface ChatMessage {
   number: number
@@ -76,18 +117,23 @@ export interface ChatMessage {
   at: string | null
   /** Its words were taken away (D724). */
   redacted?: boolean
+  /** Who answered, for a message of the ai (E7.11). */
+  via?: Via
 }
-export interface CheckpointInfo {
-  number: number
-  label: string
-  author: string | null
-  marks: string
-  time?: string
-}
+/** A saved checkpoint, as `checkpoints` declares it (D2161): the revision it `marks`, and the `entry` of its label in
+ *  the log with its `time`, which one heard of in a `checkpoint` event does not have. */
+type DeclaredCheckpoint = Result<'checkpoints'>[number]
+export type CheckpointInfo = Omit<DeclaredCheckpoint, 'entry' | 'time'> & Partial<Pick<DeclaredCheckpoint, 'entry' | 'time'>>
 export interface Notice {
   id: number
   kind: 'info' | 'warning' | 'error'
   text: string
+  /** What the notice offers to do, as buttons ("Undo", D1750); the keyboard has its own ways to each. */
+  actions?: readonly NoticeAction[]
+}
+export interface NoticeAction {
+  label: string
+  run: () => void
 }
 /** A `help_search` result: everything but the body (E13.1, E13.3). */
 export interface HelpTopicSummary {
@@ -127,11 +173,13 @@ export interface ReplayState {
   changedMore: boolean
 }
 
-/** What a tag has just taken the view to (E5.20, D551): the thing, and the slide, sheet or paragraph it is on. The view
+/** What a reference has just taken the view to (E5.20, D551): the thing, and the slide, sheet or paragraph it is on. The view
  * marks the thing for a moment (`POINT_MS`); the way back (`WayBack`) lives longer. */
 export interface Pointed {
   id: string
   holder: string | null
+  /** Marked until the replay it is shown in ends, not for a moment: a deleted thing, in the last moment it was there. */
+  lasting?: boolean
 }
 export const POINT_MS = 3000
 
@@ -143,6 +191,20 @@ export interface WayBack {
   anchor: string | null
 }
 
+/** What the person is told when the server does not let the page in: the server's own words, except for a protocol
+ *  version it does not speak, where what helps is to reload the page (D2162). */
+function refusalMessage(error: ProtocolError): string {
+  return error.code === 'unsupported_protocol' ? closeMessage(4426) : error.message
+}
+
+/** The step a `command` event tells of, or `null` where it tells the revision alone: a viewer is told no more
+ *  (D1261), and there is no step to list. */
+function stepOf(data: EventData<'command'>): Step | null {
+  const { revision, author, origin, time, label, summary } = data
+  if (author === undefined || origin === undefined || time === undefined || label === undefined || summary === undefined) return null
+  return { revision, author, origin, time, label, summary }
+}
+
 /** A request to the view to scroll to a place it reported earlier; `nonce` changes with every request, so that asking
  * for the same place twice is seen twice. */
 export interface ScrollBack {
@@ -150,7 +212,7 @@ export interface ScrollBack {
   nonce: number
 }
 
-export const rowKey = (item: Item): string => (item.kind === 'change' ? `c:${item.revision}` : `m:${item.number}`)
+export { rowKey } from './replay-controller'
 
 /** What all three apps keep of the object layer, the styles, the palette and the language, the same way (D1432). An app's
  *  state narrows the types (its own anchor, its own style type). */
@@ -172,6 +234,24 @@ export interface ObjectLayerState {
   language: string | null | undefined
 }
 
+/** What a change says of a failure it has its own words for (`BaseSession.write`): the answer in its place (`false`: not changed, and said by the caller), or `undefined`
+ *  when the failure is nothing special and is told to the person as any other. */
+type Told = (error: unknown) => WireData | false | undefined
+
+/** A `Told` for a change the server refuses with a sentence that belongs where she made it (a dialog), not in a notice. */
+export const refusedInWords: Told = (error) => (error instanceof ProtocolError && error.code === 'command_error' ? { refused: error.message } : undefined)
+
+/** Where `add_image` puts a picture, in the app's own terms (a cell, a slide, a place in the text) and with its size:
+ *  its parameters without the picture's own. */
+type PictureWhere = Params<'add_image'> extends infer P ? (P extends unknown ? Omit<P, 'data' | 'alt' | 'source_name' | 'source_path' | 'decorative' | 'fit' | 'base'> : never) : never
+
+/** Why the server did not take a font: `unauthorized` (no administrator's sign-in it accepts), `command_error`, or
+ *  `failed` (told to the person already). */
+export interface ServerRefusal {
+  code: string
+  message: string
+}
+
 export interface BaseState extends ObjectLayerState {
   /** Which app the document belongs to (`computes`, `composes`): the server says so when it welcomes us. */
   app: string
@@ -180,7 +260,7 @@ export interface BaseState extends ObjectLayerState {
    *  the Open dialog can connect to a bookmarked server other than the one the page was loaded from). Blank only
    *  before the first connection has told us. */
   host: string
-  /** How the AI treats this person's requests in this document (D262): the person's own choice, kept in this browser. */
+  /** How the ai treats this person's requests in this document (D262): the person's own choice, kept in this browser. */
   aiMode: AiMode
   status: 'idle' | 'connecting' | 'open' | 'reconnecting' | 'waiting' | 'closed'
   error: string
@@ -196,6 +276,8 @@ export interface BaseState extends ObjectLayerState {
   chat: ChatMessage[]
   /** What has left the document (exports, prints, PDFs), oldest first; empty for a viewer, who is never sent it (D1271). */
   audit: AuditRow[]
+  /** What the owners decided about Claude here, and who answers `@ai` now (E7.11); `null` for a server that does not know. */
+  consent: ConsentView | null
   checkpoints: CheckpointInfo[]
   canUndo: boolean
   canRedo: boolean
@@ -204,17 +286,17 @@ export interface BaseState extends ObjectLayerState {
   notice: Notice | null
   /** Every branch of the document's history: the active one, and the ones a restore left behind (E3.8). */
   branches: BranchInfo[]
-  /** A restore/switch suggestion waiting for everybody's answer, if one is open right now (E3.7). */
-  proposal: RestoreProposal | null
-  /** How silence at a suggestion's deadline is read: `consensus` (must actively agree) or `veto` (must object). */
+  /** A restore/switch proposal waiting for everybody's answer, if one is open right now (E3.7). */
+  restoreProposal: RestoreProposal | null
+  /** How silence at a proposal's deadline is read: `consensus` (must actively agree) or `veto` (must object). */
   restorePolicy: 'consensus' | 'veto'
   /** The playhead, while the person looks at the document as it was; `null` in the present. */
   replay: ReplayState | null
   /** The redaction being previewed (D721): the token the views read its state with, and the places to mark. */
   preview: { plan: string; regions: Region[] } | null
-  /** The names things were given since the document was loaded (`thing_renamed`), by id: a tag shows the name now. */
+  /** The names things were given since the document was loaded (`thing_renamed`), by id: a reference shows the name now. */
   renamed: Record<string, string>
-  /** The thing a tag in the chat just took the view to, for the view to mark. */
+  /** The thing a reference in the chat just took the view to, for the view to mark. */
   pointed: Pointed | null
   /** The way back after a jump (D1312), `null` when there is none. */
   wayBack: WayBack | null
@@ -226,6 +308,13 @@ export interface BaseState extends ObjectLayerState {
   containers: Record<string, ContainerDef>
   /** What the server last said of making a container's picture, by id; gone when its text changes. */
   renderOutcomes: Record<string, RenderOutcome>
+  /** How often the fonts the editors draw with changed (E3.13 h): a print preview that is open lays out again. */
+  fontsDrawn: number
+  /** Counts the changes of the styles and of the font pins heard: what Fonts… says may have changed (E3.13 slice i). */
+  fontsChanged: number
+  /** How each Get of a font goes, by family, as the server tells every window (`fonts_getting`, D1802): heard while
+   *  Fonts… is closed too, so that it shows the Get when it opens again. */
+  fontsGetting: Record<string, FontGetting>
 }
 
 export interface SessionOptions {
@@ -244,6 +333,9 @@ function initialState(): BaseState {
     app: '',
     host: '',
     aiMode: DEFAULT_AI_MODE,
+    fontsDrawn: 0,
+    fontsChanged: 0,
+    fontsGetting: {},
     status: 'idle',
     error: '',
     me: { user: '', role: '', color: '' },
@@ -256,6 +348,7 @@ function initialState(): BaseState {
     entries: [],
     chat: [],
     audit: [],
+    consent: null,
     checkpoints: [],
     canUndo: false,
     canRedo: false,
@@ -263,7 +356,7 @@ function initialState(): BaseState {
     redoLabel: '',
     notice: null,
     branches: [],
-    proposal: null,
+    restoreProposal: null,
     restorePolicy: 'consensus',
     replay: null,
     preview: null,
@@ -286,8 +379,6 @@ function initialState(): BaseState {
 
 /** What `download_claudia` returns: the sealed Claudia file as base64, and what it holds (`content`, and for an owner
  * or an editor `history` and `chat`). */
-type UndoState = { can_undo: boolean; can_redo: boolean; undo_label: string; redo_label: string }
-
 export interface SealedFile {
   format: 'claudia'
   filename: string
@@ -304,6 +395,8 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
   imported: { name: string; format: string; kept: boolean; losses: { kind: string; count: number }[] } | null = null
 
   protected link: LinkLike | null = null
+  /** The font files the editors draw this document with (E3.13 h, D1045); `null` outside a browser. */
+  readonly fonts: DocumentFonts<unknown> | null
   private tasks = new Set<Promise<unknown>>()
   private noticeCount = 0
   private closing = false
@@ -311,12 +404,11 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
   private storage: ModeStorage
 
   private stopLanguage: (() => void) | null = null
-  private replayLink: PastLink | null = null
   private previewLink: PlannedLink | null = null
   /** A redaction was just heard of; the `rebuilt` that follows it is the same news. */
   private redactionHeard = false
-  private replayWanted: string | null = null
-  private replayPump: Promise<void> | null = null
+  /** The window's print preview is open: nothing she does changes the document (D1762). */
+  private printPreviewOpen = false
 
   /** `app` is the app's own part of the state (it becomes reactive together with the common part). */
   constructor(
@@ -327,12 +419,23 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
     this.retryDelays = options.retryDelays ?? [1000, 2000, 4000, 8000]
     this.storage = options.storage ?? safeStorage()
     this.state = reactive({ ...initialState(), ...app, host: options.host ?? '' }) as unknown as S
+    const faces = browserFaces()
+    this.fonts =
+      faces &&
+      new DocumentFonts(
+        {
+          rows: async () => (await this.need().request<{ fonts: ShownRow[] }>('fonts_in_document')).fonts,
+          file: (sha256) => this.need().request<FontFileAnswer>('font_file', { sha256 }),
+        },
+        faces,
+        { swapped: () => this.state.fontsDrawn++ },
+      )
   }
 
   /** Load what the app shows of the document (called with every (re)load, next to the common parts). */
   protected abstract loadApp(): Promise<void>
   /** Handle an event that only the app knows; `true` if it was one. */
-  protected abstract onAppEvent(name: string, data: WireData): boolean
+  protected abstract onAppEvent(name: EventName, data: WireData): boolean
 
   // ------------------------------------------------------------------------------ connecting
   async open(): Promise<void> {
@@ -348,8 +451,15 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
         this.track(this.reconnect())
         return
       }
+      if (error instanceof ProtocolError && error.code === 'restarted') {
+        // The document's process died while we came in (D1886): it starts again with the next hello.
+        this.state.status = 'reconnecting'
+        this.notice(closeMessage(RESTARTED_CLOSE), 'warning')
+        this.track(this.reconnect())
+        return
+      }
       this.state.status = 'closed'
-      this.state.error = error instanceof ProtocolError ? error.message : closeMessage(0)
+      this.state.error = error instanceof ProtocolError ? refusalMessage(error) : closeMessage(0)
       throw error
     }
   }
@@ -358,6 +468,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
     this.closing = true
     this.stopLanguage?.()
     this.stopLanguage = null
+    this.fonts?.close()
     this.link?.close()
     this.state.status = 'closed'
   }
@@ -369,7 +480,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
 
   private async start() {
     const link = this.makeLink()
-    link.onEvent((name, data) => this.onEvent(name, data))
+    link.onEvent((...event) => this.onEvent(...event))
     link.onClose((code, requested) => this.onClose(link, code, requested))
     const welcome = await link.connect()
     this.link = link
@@ -392,7 +503,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
     s.presence = {}
     for (const p of w.presence) s.presence[p.user] = { regions: this.adoptRegions(p.regions), locked: p.locked }
     s.typing = []
-    s.proposal = w.proposal
+    s.restoreProposal = w.proposal
     if (w.returned) this.notice(this.returnedText(w.returned))
     if (w.locale && w.locale !== languageNow()) void this.tellLanguage(languageNow()) // chosen since this link began
     this.onWelcome()
@@ -416,11 +527,11 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
       : t('While you were away, {by} switched to {label} (agreed: {agreed}).', vars)
   }
 
-  /** What became of the suggestion that was open, for the notice everybody sees once it resolves (E3.7). */
+  /** What became of the proposal that was open, for the notice everybody sees once it resolves (E3.7). */
   private resolvedText(p: RestoreProposal, outcome: string): string {
     if (outcome === 'agreed') return t('Everybody agreed: now at {label}.', { label: p.label })
-    if (outcome === 'declined') return t('The suggestion to go to {label} was declined.', { label: p.label })
-    return t('The suggestion to go to {label} was withdrawn.', { label: p.label })
+    if (outcome === 'declined') return t('The proposal to go to {label} was declined.', { label: p.label })
+    return t('The proposal to go to {label} was withdrawn.', { label: p.label })
   }
 
   /** Where the app counts differently from the server it converts the regions people send (default: as they are). */
@@ -442,6 +553,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
       this.state.error = closeMessage(code)
       return
     }
+    if (code === NOT_SAVED_CLOSE || code === RESTARTED_CLOSE) this.notice(closeMessage(code), 'warning')
     this.state.status = 'reconnecting'
     this.track(this.reconnect())
   }
@@ -454,9 +566,9 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
         await this.start()
         return
       } catch (error) {
-        if (error instanceof ProtocolError && error.code !== 'closed' && error.code !== 'sealed') {
+        if (error instanceof ProtocolError && !STILL_COMING.has(error.code)) {
           this.state.status = 'closed'
-          this.state.error = error.message
+          this.state.error = refusalMessage(error)
           return
         }
       }
@@ -478,32 +590,34 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
   // ------------------------------------------------------------------------------ loading
   /** Everything the screen shows: the common parts and the app's. */
   protected async reload() {
-    await this.stopReplay() // the present is what a reload is for
+    await this.replayer.stop() // the present is what a reload is for
     this.dropPreview()
     this.state.renamed = {}
+    this.state.fontsGetting = {} // a server that started again lost its Gets (D1802); one that runs tells again
     const link = this.need()
     const s = this.state
     // A viewer holds the content key only, and the server keeps the history and the chat from her (D1261).
     const reads = s.me.role !== 'viewer'
-    const [entries, chat, checkpoints, history, branches, restorePolicy, containerTypes, definitions, audit] = await Promise.all([
-      reads ? link.request<Step[]>('log', { limit: LOG_LIMIT }) : Promise.resolve<Step[]>([]),
-      reads ? link.request<ChatMessage[]>('chat_log', { limit: LOG_LIMIT }) : Promise.resolve<ChatMessage[]>([]),
-      reads ? link.request<CheckpointInfo[]>('checkpoints') : Promise.resolve<CheckpointInfo[]>([]),
-      reads
-        ? link.request<UndoState>('history')
-        : Promise.resolve<UndoState>({ can_undo: false, can_redo: false, undo_label: '', redo_label: '' }),
-      reads ? link.request<BranchInfo[]>('branches') : Promise.resolve<BranchInfo[]>([]),
+    const [entries, chat, checkpoints, history, branches, restorePolicy, containerTypes, definitions, audit, consent] = await Promise.all([
+      reads ? link.request('log', { limit: LOG_LIMIT }) : Promise.resolve([]),
+      reads ? link.request('chat_log', { limit: LOG_LIMIT }) : Promise.resolve([]),
+      reads ? link.request('checkpoints') : Promise.resolve([]),
+      reads ? link.request('history') : Promise.resolve({ can_undo: false, can_redo: false, undo_label: '', redo_label: '' }),
+      reads ? link.request('branches') : Promise.resolve([]),
       reads
         ? link.request<{ policy: 'consensus' | 'veto' }>('restore_policy')
         : Promise.resolve<{ policy: 'consensus' | 'veto' }>({ policy: 'consensus' }),
       this.optional<{ types: RenderType[] }>('container_types'),
       this.optional<ContainerDef[]>('containers'),
       reads ? this.optional<AuditRow[]>('audit_log') : Promise.resolve<AuditRow[] | null>(null),
+      this.optional<ConsentView>('ai_consent'),
       this.loadApp(),
-    ]).then(([e, c, k, h, l, p, rt, rd, au]) => [e, c, k, h, l, p, rt, rd, au] as const)
+      this.fonts?.update(WAIT_MS), // the first draw waits a moment for the document's fonts (E3.13 h)
+    ]).then(([e, c, k, h, l, p, rt, rd, au, co]) => [e, c, k, h, l, p, rt, rd, au, co] as const)
     s.entries = entries
     s.chat = chat
     s.audit = audit ?? []
+    s.consent = consent
     s.checkpoints = checkpoints
     s.canUndo = history.can_undo
     s.canRedo = history.can_redo
@@ -516,13 +630,24 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
     s.renderOutcomes = outcomesOf(definitions ?? [])
     const last = entries.at(-1)
     if (last) s.revision = last.revision
-    else if (!reads) s.revision = (await link.request<{ revision: string | null }>('ping')).revision ?? s.revision
+    else if (!reads) s.revision = (await link.request('ping')).revision ?? s.revision
+    void this.giveSigningKey() // E2.14: not waited for; a desktop app that is slow to answer never holds the document up
+  }
+
+  /** Give this document my public key if signing is on in the desktop app (E2.14, D2207); never throws. The document
+   *  keeps the first key it gets for me: the same again changes nothing, another is refused (`taken`, #916). */
+  async giveSigningKey(): Promise<Handover> {
+    const link = this.link // the live server, also while looking at the past or a preview (`need()` gives those)
+    if (!link) return 'off'
+    const handed = await giveSigningKey(currentShell(), (method, params) => link.request(method, params))
+    if (handed === 'taken') console.warn('[claudia signing] this document holds another signing key for you')
+    return handed
   }
 
   /** What a request answers, or `null` where this server does not know it (an older server, an app without it). */
-  private async optional<T>(method: string): Promise<T | null> {
+  private async optional<T>(...call: UntypedCall): Promise<T | null> {
     try {
-      return await this.need().request<T>(method)
+      return await this.need().request<T>(...call)
     } catch (error) {
       if (error instanceof ProtocolError && error.code !== 'closed') return null
       throw error
@@ -530,23 +655,32 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
   }
 
   // ------------------------------------------------------------------------------ events
-  private onEvent(name: string, data: WireData) {
+  private onEvent(...[name, data]: EventArgs) {
     const s = this.state
+    // a style may ask for another font, and a step may have pinned one: the editors draw with what it is shown with now
+    if (name === 'styles' || name === 'font_pins') this.heardFontsChange()
     // while looking at the past or at a preview, the present does not disturb the views
     if (!s.replay && !s.preview && (this.onObjectLayerEvent(name, data) || this.onAppEvent(name, data))) return
     switch (name) {
       case 'command':
+      {
         s.revision = data.revision
-        // A viewer is told the revision alone (D1261): there is no step to list.
-        if (s.me.role !== 'viewer' && !s.entries.some((e) => e.revision === data.revision)) {
+        const step = stepOf(data)
+        if (step && !s.entries.some((e) => e.revision === step.revision)) {
           if (s.replay) s.replay.newer++
-          s.entries.push(data)
+          s.entries.push(step)
           if (s.entries.length > LOG_LIMIT) s.entries.shift()
         }
         break
+      }
       case 'thing_renamed':
         s.renamed[data.id] = data.name
         break
+      case 'fonts_getting': {
+        const getting = fontGettingOf(data)
+        if (getting) s.fontsGetting[getting.family] = getting
+        break
+      }
       case 'container':
         this.onContainer(data.id, data.definition)
         break
@@ -575,11 +709,11 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
         this.onEphemeral(data)
         break
       case 'restore_proposed':
-        s.proposal = data
+        s.restoreProposal = data
         break
       case 'restore_resolved': {
-        const open = s.proposal
-        s.proposal = null
+        const open = s.restoreProposal
+        s.restoreProposal = null
         if (open) this.notice(this.resolvedText(open, data.outcome), data.outcome === 'declined' ? 'warning' : 'info')
         break
       }
@@ -626,6 +760,10 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
       s.typing = message.data.on ? [...others, who] : others
     } else if (message.kind === 'audit_recorded') {
       s.audit = [...s.audit, message.data as AuditRow]
+    } else if (message.kind === 'server_fonts_changed') {
+      this.heardFontsChange() // a collection added, got or removed, or getting switched: Fonts… and the notice ask again
+    } else if (message.kind === 'ai_consent_changed') {
+      this.track(this.readConsent()) // who answers now changes with it: ask, rather than work it out here
     } else if (message.kind === 'role_changed') {
       if (message.data.user === s.me.user) {
         this.notice(t('Your role in this document is now “{role}”.', { role: roleName(message.data.role) }))
@@ -652,108 +790,159 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
   }
 
   // ------------------------------------------------------------------------------ doing things
-  notice(text: string, kind: Notice['kind'] = 'info') {
-    this.state.notice = { id: ++this.noticeCount, kind, text }
+  notice(text: string, kind: Notice['kind'] = 'info', actions?: readonly NoticeAction[]) {
+    this.state.notice = { id: ++this.noticeCount, kind, text, ...(actions?.length ? { actions } : {}) }
+  }
+
+  /** Make a group by dropping one row of the Objects here list on another (D1750): `group` the one made, `joined` the
+   * group the other joined; null where the server said no (it says why). */
+  async dropObject(id: string, on: string): Promise<{ group: string | null; joined: string | null } | null> {
+    const done = await this.write('drop_object', { id, on })
+    return done === false ? null : { group: (done.group as string | null) ?? null, joined: (done.joined as string | null) ?? null }
+  }
+
+  /** Take a member out of its group (D1750): `gone` the group, where it had one object left and went. */
+  async takeOutObject(id: string): Promise<{ gone: string | null } | null> {
+    const done = await this.write('take_out_object', { id })
+    return done === false ? null : { gone: (done.gone as string | null) ?? null }
+  }
+
+  // ------------------------------------------------------------------------------ where I am, and holding what I work on
+  /** The place last shown to the others, in few characters, so that the same place is not sent twice. */
+  private shownWhere = ''
+  private holdingRegions = false
+
+  /** Show the others where I am; `where` says it in few characters so that the same place is not sent twice. */
+  protected async showRegions(where: string, regions: Region[]): Promise<void> {
+    if (where === this.shownWhere || this.state.status !== 'open') return
+    this.shownWhere = where
+    try {
+      await this.need().request('presence', { regions })
+    } catch {
+      this.shownWhere = '' // not important enough to bother the person; the next move tries again
+    }
+  }
+
+  /** Hold these regions so that nobody else changes them; false after telling the person why not. */
+  protected async holdRegions(regions: Region[]): Promise<boolean> {
+    // locked from the moment it is asked for: letting go before the answer still unlocks (requests keep their order)
+    this.holdingRegions = true
+    this.shownWhere = ''
+    if ((await this.attempt('lock', { regions })) !== false) return true
+    this.holdingRegions = false
+    return false
+  }
+
+  /** Let go of what I hold, if anything. */
+  protected async releaseRegions(): Promise<void> {
+    if (!this.holdingRegions) return
+    this.holdingRegions = false
+    this.shownWhere = ''
+    try {
+      await this.need().request('unlock')
+    } catch {
+      /* the lock runs out by itself */
+    }
+  }
+
+  /**
+   * Lock the object I select, in all three apps (D1223): the others see my colour round it and my name, and nobody
+   * else changes it until I let go. `null` unlocks, and the others see me where I rest (`restingRegions`). False when a
+   * colleague has it locked (the person was told why). Only looking, the selection is shown, not locked. `holder` is
+   * the slide, sheet or paragraph the object is on, for an object this session has not been told of yet.
+   */
+  async lockObject(id: string | null, holder?: string): Promise<boolean> {
+    return this.lockObjects(id === null ? [] : [id], holder)
+  }
+
+  /** Lock several objects as one hold (D1745): one region for the objects of each holder. `[]` lets go, as
+   * `lockObject(null)` does. False when a colleague holds one of them (the person was told why), and then none is
+   * held. */
+  async lockObjects(ids: readonly string[], holder?: string): Promise<boolean> {
+    if (ids.length === 0) {
+      await this.releaseRegions()
+      const resting = this.restingRegions()
+      await this.showRegions(JSON.stringify(resting), resting)
+      return true
+    }
+    const byHolder = new Map<string, string[]>()
+    // a member is held with its outermost group, which is held whole (D1749)
+    for (const id of new Set(ids.map((x) => outermost(this.state.objects, x)))) {
+      const on = holder ?? this.state.objects[id]?.anchor.holder
+      if (on === undefined) return false
+      byHolder.set(on, [...(byHolder.get(on) ?? []), id])
+    }
+    const regions: Region[] = [...byHolder].map(([on, held]) => ({ kind: 'objects', holder: on, ids: held }))
+    if (!this.readOnly) return this.holdRegions(regions)
+    await this.showRegions(`select ${ids.join(' ')}`, regions)
+    return true
+  }
+
+  /** Where the others see me when I lock no object: nowhere, unless the app has a place of its own (computes' cells). */
+  protected restingRegions(): Region[] {
+    return []
   }
 
   protected need(): LinkLike {
     if (!this.link) throw new ProtocolError('closed', 'not connected')
-    if (this.state.replay) return (this.replayLink ??= new PastLink(this.link, () => this.replayShown))
+    if (this.state.replay) return this.replayer.past(this.link)
     if (this.state.preview) return (this.previewLink ??= new PlannedLink(this.link, () => this.state.preview?.plan ?? ''))
     return this.link
   }
 
-  /** The step the views are being loaded for (the playhead's own moves on as soon as the person steps again). */
-  private replayShown = ''
 
   // ------------------------------------------------------------------------------ replaying (D551)
+  /** The history's playhead, and the views loaded for the step it is on (`lib/replay-controller.ts`). */
+  private readonly replayer = new ReplayController({
+    state: () => this.state,
+    link: () => this.need(),
+    loadApp: () => this.loadApp(),
+    track: (task) => this.track(task),
+    explain: (error) => this.explain(error),
+    asked: (...call) => this.asked(...call),
+    follow: (focus) => this.followReplay(focus),
+  })
+
   /** The rows of the history as the replay's filter shows them. */
   replayItems(): Item[] {
-    const s = this.state
-    return timeline(s.entries, s.chat, s.replay?.filter ?? 'all')
+    return this.replayer.items()
   }
-
   /** Which row the playhead is on, `-1` when it is on none. */
   replayIndex(): number {
-    const row = this.state.replay?.row
-    return this.replayItems().findIndex((i) => rowKey(i) === row)
+    return this.replayer.index()
   }
-
   /** Start looking at the document as it was, at `revision` or at its latest change. */
-  async startReplay(revision?: string): Promise<void> {
-    const s = this.state
-    if (s.replay || s.preview || s.status !== 'open' || s.entries.length === 0) return
-    const items = timeline(s.entries, s.chat, 'all')
-    const at = revision ? nearest(items, revision) : items.findLastIndex((i) => i.kind === 'change')
-    const latest = s.entries.at(-1)!.revision
-    s.replay = { filter: 'all', row: rowKey(items[at]!), revision: latest, follow: true, newer: 0, loading: false, focus: [], differences: false, changed: [], changedMore: false }
-    this.replayLink = null
-    this.replayShown = latest
-    await this.replayGo(at)
+  startReplay(revision?: string): Promise<void> {
+    return this.replayer.start(revision)
   }
-
   /** Move the playhead `by` rows (or, with `unit: 'author'`, runs of rows by one person). */
-  async replayStep(by: 1 | -1, unit: 'row' | 'author' = 'row'): Promise<void> {
-    if (!this.state.replay) return
-    const items = this.replayItems()
-    const here = this.replayIndex()
-    await this.replayGo(stepRow(items, here < 0 ? items.length - 1 : here, by, unit))
+  replayStep(by: 1 | -1, unit: 'row' | 'author' = 'row'): Promise<void> {
+    return this.replayer.step(by, unit)
   }
-
   /** Move the playhead to row `index`; the views catch up with the last place it was told to go to. */
-  async replayGo(index: number): Promise<void> {
-    const s = this.state
-    const items = this.replayItems()
-    if (!s.replay || items.length === 0) return
-    const item = items[Math.min(Math.max(index, 0), items.length - 1)]!
-    s.replay.row = rowKey(item)
-    this.replayWanted = item.state ?? s.entries[0]!.revision
-    await this.catchUp()
+  replayGo(index: number): Promise<void> {
+    return this.replayer.go(index)
   }
-
-  /** Visit only the changes, only the conversation, or both; the playhead stays where it is, or at the nearest change. */
+  /** Visit only the changes, only the conversation, or both. */
   setReplayFilter(filter: Filter): void {
-    const r = this.state.replay
-    if (!r) return
-    r.filter = filter
-    const items = this.replayItems()
-    if (items.some((i) => rowKey(i) === r.row)) return
-    const at = nearest(items, r.revision)
-    if (at >= 0) r.row = rowKey(items[at]!)
+    this.replayer.setFilter(filter)
   }
-
-  /** Should the views go to what each step touched? Turning it on goes to what this one touched. */
+  /** Should the views go to what each step touched? */
   setReplayFollow(follow: boolean): void {
-    const r = this.state.replay
-    if (!r) return
-    r.follow = follow
-    if (follow) this.followReplay(r.focus)
+    this.replayer.setFollow(follow)
   }
-
   /** Mark, besides what the step changed, every place that changed after it (D553), or stop doing so. */
-  async setReplayDifferences(on: boolean): Promise<void> {
-    const r = this.state.replay
-    if (!r) return
-    r.differences = on
-    r.changed = []
-    r.changedMore = false
-    if (on) await this.loadDifferences(r.revision)
+  setReplayDifferences(on: boolean): Promise<void> {
+    return this.replayer.setDifferences(on)
   }
-
-  /** Suggest going back to the document as it is at the step on show (D553): the same agreement as for a checkpoint,
-   * from everybody connected as an owner or editor; what came after stays on a side line. */
-  async proposeRestoreStep(): Promise<boolean> {
-    const r = this.state.replay
-    if (!r) return false
-    return (await this.attempt('propose_restore_step', { revision: r.revision })) !== false
+  /** Propose going back to the document as it is at the step on show (D553). */
+  proposeRestoreStep(): Promise<boolean> {
+    return this.replayer.proposeRestoreStep()
   }
-
-  /** Back to the present. */
+  /** Back to the present, where a deleted thing that a reference marked in the replay is not. */
   async endReplay(): Promise<void> {
-    if (!this.state.replay) return
-    await this.stopReplay()
-    this.state.renamed = {}
-    await this.track(this.loadApp())
+    await this.replayer.end()
+    if (this.state.pointed?.lasting) this.state.pointed = null
   }
 
   // ------------------------------------------------------------------------------ redacting (E3.14, D720–D728)
@@ -773,7 +962,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
    * not allowed, or changes nothing people see, shows the present. */
   async previewRedaction(plan: RedactionPlan): Promise<void> {
     const s = this.state
-    await this.stopReplay()
+    await this.replayer.stop()
     if (!plan.plan || !plan.changes_now) return this.endPreview()
     s.preview = { plan: plan.plan, regions: plan.regions ?? [] }
     this.previewLink = null
@@ -809,7 +998,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
     return true
   }
 
-  // ------------------------------------------------------------------------------ tags (E5.20, D551)
+  // ------------------------------------------------------------------------------ references in the chat (E5.20, D551)
   /** Everything with a name that this view knows of, from its own replica. An app that has none returns nothing and
    * answers `locate` and `inView` from the server. */
   protected things(): Thing[] {
@@ -839,7 +1028,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
   }
 
   /** The things a `#` in the chat may offer: those with a name, in sight. */
-  taggableThings(): Promise<Thing[]> {
+  thingsToReference(): Promise<Thing[]> {
     return this.inView()
   }
 
@@ -848,7 +1037,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
     return this.things().find((t) => t.id === id)?.name ?? this.state.renamed[id]
   }
 
-  /** The thing to write a tag for: named already, or named now if it had no name (the first tag to it names it). */
+  /** The thing to write a reference to: named already, or named now if it had no name (the first reference to it names it). */
   async thingToReference(id: string): Promise<Thing | null> {
     const find = () => this.things().find((t) => t.id === id) ?? null
     const known = find()
@@ -864,28 +1053,101 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
   /** Write the words of an object (a text box or a shape on a slide or in a text) as a person typed them (step G): the
    * server changes only what differs, so the words that stay keep who wrote them. One step in the history (D1232). */
   async writeWords(id: string, text: string): Promise<boolean> {
-    return (await this.write('write_words', { id, text })) !== false
+    return this.changed('write_words', { id, text })
   }
 
-  /** Is this thing known to be gone from the document as shown (a tag to it then says so)? */
+  /** Is this thing known to be gone from the document as shown (a reference to it then says so)? */
   isGone(id: string): boolean {
     return this.tracksThings() && this.nameOf(id) === undefined
   }
 
-  /** Give a thing (a sheet, a slide, a chart tab, an object) another name, as one step of the history. The server
-   * refuses a name somebody else has, a named range included, with a sentence that is shown here. */
+  /** Give a thing (a sheet, a slide, an object) another name, as one step of the history. The server refuses a name
+   * somebody else has, a named range included, with a sentence that is shown here. */
   async renameThing(id: string, name: string): Promise<boolean> {
-    return (await this.write('rename_thing', { id, name })) !== false
+    return this.changed('rename_thing', { id, name })
   }
 
-  /** The fonts this document asks for that the server does not have (D1306); an answer that says nothing when the server
-   * does not know the request (an older one) or fails, because a banner is no reason to bother anybody. */
-  async fontReport(): Promise<FontReport> {
+  /** The next free generic name for a thing of `kind` (an object kind or `slide`), in the language of this window:
+   * "Chart 2" when "Chart 1" is taken (D1475). `null` when the server says no (an older one does not know the request);
+   * a lost connection is not caught here. */
+  async freeName(kind: string): Promise<string | null> {
     try {
-      return (await this.need().request('font_report', {})) as unknown as FontReport
-    } catch {
-      return { checked: false, missing: [] }
+      return (await this.need().request<{ name: string }>('free_name', { kind })).name
+    } catch (error) {
+      if (error instanceof ProtocolError) return null
+      throw error
     }
+  }
+
+  /** The fonts this document asks for and what each is shown with here (Format ▸ Style ▸ Fonts…, the notice on
+   * opening; E3.13 slice i). An answer that says nothing when the server does not know the request (an older one) or
+   * fails: the dialog then lists nothing, and no notice is shown. */
+  async fontsInDocument(): Promise<FontsInDocument> {
+    try {
+      return await this.need().request<FontsInDocument>('fonts_in_document')
+    } catch {
+      return NOTHING_CHECKED
+    }
+  }
+
+  /** What Fonts… says may have changed (the styles, the pins, the server's fonts): it and the notice ask for their rows
+   *  again, and the editors draw with what each font is shown with now. */
+  private heardFontsChange(): void {
+    this.state.fontsChanged++
+    void this.fonts?.update()
+  }
+
+  /** Get and Get all in Fonts… (D1800, D1802): the server gets `families` from their font sources and pins them in one
+   *  step. Not queued behind the person's typing as a change is: it answers late (D1823), when every download is done
+   *  or has failed, and her other changes go on meanwhile. How each goes comes as `fonts_getting` (`fontsGetting`).
+   *  `false` after telling her why it was refused. */
+  async getFonts(families: string[]): Promise<boolean> {
+    if (this.refused()) return false
+    try {
+      await this.need().request('get_fonts', { families, base: this.state.revision })
+      return true
+    } catch (error) {
+      this.explain(error)
+      return false
+    }
+  }
+
+  /** Replace…: every style that sets `family` asks for `by` instead, as one step (D1052). */
+  async replaceFont(family: string, by: string): Promise<boolean> {
+    return this.changed('replace_font', { family, by })
+  }
+
+  /** Use this version: pin a family shown in another version to the files here, as a step (D1054). */
+  async useThisVersion(family: string): Promise<boolean> {
+    return this.changed('use_this_version', { family })
+  }
+
+  /** Also keep the fonts this server has, on or off: a step in the history (D1053). */
+  async keepServerFonts(on: boolean): Promise<boolean> {
+    return this.changed('keep_server_fonts', { on })
+  }
+
+  /** Add font…, first step (D1056): what one font file (`data`, base64) is and whether the document may keep it for
+   *  `family`. Changes nothing. `null` after telling the person why it could not be checked. */
+  async checkFontFile(family: string, name: string, data: string): Promise<FontFileCheck | null> {
+    const answer = await this.attempt('check_font_file', { family, name, data })
+    return answer === false ? null : (answer as unknown as FontFileCheck)
+  }
+
+  /** Add font… ▸ Only to this document: keep the checked files (`files`, their hashes) as a step (D1056). */
+  async addFont(family: string, files: string[]): Promise<boolean> {
+    return this.changed('add_font', { family, files })
+  }
+
+  /** Add font… ▸ Add to <server> (`files`, the checked files' hashes), or Add to server… on a kept font (no `files`),
+   *  with the administrator's sign-in `admin` (D1057, D1058). `null` when it worked; otherwise what the server said, in
+   *  words, for the dialog to show (`unauthorized`: the sign-in was not taken, and nothing changed). */
+  async addFontToServer(params: { family: string; admin: string; licence: string; files?: string[] }): Promise<ServerRefusal | null> {
+    const answer = await this.write('add_font_to_server', params, (error) =>
+      error instanceof ProtocolError && (error.code === 'unauthorized' || error.code === 'command_error') ? { refused: error.code, message: error.message } : undefined,
+    )
+    if (answer === false) return { code: 'failed', message: '' } // told already, as any other failure
+    return 'refused' in answer ? { code: String(answer.refused), message: String(answer.message) } : null
   }
 
   /** How many paragraphs have a description an export could write as a review comment (A4): none for an app that has no
@@ -904,9 +1166,16 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
   }
 
   /** The one dialog of Name & describe… (D1317): name and description together, one step in the history, so one Undo
-   * takes both back. The server refuses a name somebody else has with a sentence that is shown here. */
-  async nameAndDescribe(params: { id: string; name: string; description: string; decorative: boolean }): Promise<boolean> {
-    return (await this.write('name_and_describe', { ...params })) !== false
+   * takes both back. The server refuses a name somebody else has with a sentence, which the dialog shows. */
+  async nameAndDescribe(params: { id: string; name: string; description: string; decorative: boolean }): Promise<boolean | Refused> {
+    const done = await this.write('name_and_describe', { ...params }, refusedInWords)
+    return done === false ? false : 'refused' in done ? { refused: String(done.refused) } : true
+  }
+
+  /** The names in use in the document, as far as this view knows them (`things`): what Name & describe… refuses as
+   * she types (D550: one namespace, compared by `nameKey`). */
+  namesInUse(): TakenNames {
+    return new Map(this.things().filter((thing) => !thing.unnamed).map((thing) => [nameKey(thing.name), { kind: thing.kind, name: thing.name }]))
   }
 
   /** Name everything that has no name (a document from before names) in one step of the history; how many were named. */
@@ -915,7 +1184,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
     return done === false ? 0 : done.named
   }
 
-  /** What a click on a tag does: take the view to the thing and mark it. For a thing that is gone, a replay at the last
+  /** What a click on a reference does: take the view to the thing and mark it. For a thing that is gone, a replay at the last
    * moment it was there. */
   async goToThing(id: string, retry = true): Promise<void> {
     const s = this.state
@@ -965,76 +1234,25 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
       return
     }
     if (!seen.revision) return this.notice(t('There is nothing like that in this document.'), 'warning')
-    if (this.state.replay) await this.replayGo(nearest(this.replayItems(), seen.revision))
+    if (this.state.replay) await this.replayer.goNear(seen.revision)
     else await this.startReplay(seen.revision)
+    if (this.state.replay) this.state.pointed = { id, holder: this.holderOf(id), lasting: true }
     this.notice(t('That was deleted. This is the last moment it was there.'))
   }
 
   /** The views' own part of following a step: go to what it touched. */
   protected followReplay(_focus: Region[]): void {}
 
-  private async stopReplay(): Promise<void> {
-    const r = this.state.replay
-    if (!r) return
-    this.replayWanted = r.revision // the step being loaded is the last
-    await this.replayPump
-    this.state.replay = null
-    this.replayLink = null
-    this.replayWanted = null
-  }
-
-  private catchUp(): Promise<void> {
-    this.replayPump ??= this.loadWanted().finally(() => {
-      this.replayPump = null
-    })
-    return this.replayPump
-  }
-
-  private async loadWanted(): Promise<void> {
-    const s = this.state
-    while (s.replay && this.replayWanted !== null && this.replayWanted !== s.replay.revision) {
-      const revision = this.replayWanted
-      s.replay.loading = true
-      this.replayShown = revision
-      try {
-        const [looked] = await Promise.all([this.need().request<{ focus: Region[] }>('peek_revision', { revision, state: false }), this.loadApp()])
-        if (!s.replay) return
-        s.replay.revision = revision
-        s.replay.focus = looked.focus
-        if (s.replay.follow) this.followReplay(looked.focus)
-        if (s.replay.differences) await this.loadDifferences(revision)
-      } catch (error) {
-        if (s.replay) this.replayWanted = s.replay.revision // stay where the views are
-        this.explain(error)
-      }
-    }
-    if (s.replay) s.replay.loading = false
-  }
-
-  /** Ask where the document changed after `revision`, unless the playhead has moved on or the marking was turned off. */
-  private async loadDifferences(revision: string): Promise<void> {
-    const r = this.state.replay
-    if (!r) return
-    try {
-      const found = await this.need().request<{ regions: Region[]; truncated: boolean }>('changes_since', { revision })
-      if (this.state.replay !== r || !r.differences || r.revision !== revision) return
-      r.changed = found.regions
-      r.changedMore = found.truncated
-    } catch (error) {
-      if (this.state.replay === r) this.explain(error)
-    }
-  }
-
   /** The events every app takes in alike (D1432): the objects, their pictures and outlines, the styles, the palette and
    *  the language. `true` if it was one. */
-  private onObjectLayerEvent(name: string, data: WireData): boolean {
+  private onObjectLayerEvent(name: EventName, data: WireData): boolean {
     const s = this.state
     switch (name) {
       case 'objects': {
         const e = data as ObjectsEvent // typed, so a renamed field is a compile error and not a silent undefined
         for (const o of e.changed) s.objects[o.id] = o
         for (const id of e.removed) delete s.objects[id]
-        s.order[e.holder] = e.order
+        s.order[e.layer] = e.order
         this.objectsChanged(e)
         return true
       }
@@ -1087,7 +1305,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
    *  if the caller could get one (a plain web browser cannot) and `null` if not. */
   protected async putPicture(
     picture: { data: string; alt: string; sourceName: string; sourcePath: string | null; decorative?: boolean; fit?: boolean },
-    where: Record<string, unknown>,
+    where: PictureWhere,
   ): Promise<string | null> {
     const done = await this.write('add_image', {
       ...where,
@@ -1104,36 +1322,63 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
   /** Turn an object to `rotation` whole degrees clockwise about its centre (D1021): one step in the history. The server
    *  keeps it where it must be (on its slide or page, D1022) and refuses a turn that cannot fit, or a chart's. */
   async rotateObject(id: string, rotation: number): Promise<boolean> {
-    return (await this.write('rotate_object', { id, rotation })) !== false
+    return this.changed('rotate_object', { id, rotation })
+  }
+
+  /** Where an object lies in its stack: its `place` (0 is the front, D1740) among `of` objects; `null` for one this view
+   *  holds in no stack. */
+  stackPlace(id: string): { place: number; of: number } | null {
+    for (const stack of Object.values(this.state.order)) {
+      const place = stack.indexOf(id)
+      if (place >= 0) return { place, of: stack.length }
+    }
+    return null
   }
 
   /** Say what an object is to someone who cannot see it, or that it is only decoration (BITV 1.1.1); its own step in the
    *  history. A picture needs one or the other, which the server insists on. */
   async describeObject(id: string, description: string, decorative: boolean): Promise<boolean> {
-    return (await this.write('describe_object', { id, ...describeParams(description, decorative) })) !== false
+    return this.changed('describe_object', { id, ...describeParams(description, decorative) })
   }
 
   async removeObject(id: string): Promise<boolean> {
-    return (await this.write('remove_object', { id })) !== false
+    return this.changed('remove_object', { id })
+  }
+
+  /** Take several objects away as one step in the history (D1745); undo brings each back in its place. */
+  async removeObjects(ids: readonly string[]): Promise<boolean> {
+    return this.changed('remove_objects', { ids: [...ids] })
+  }
+
+  /** Bring objects to the front of their stack or send them to the back (E10.33, D1741), several in the order they
+   * lie in among themselves (D1745): one step, none when they lie there already. */
+  async restackObjects(ids: readonly string[], to: 'front' | 'back'): Promise<boolean> {
+    return this.changed('restack_objects', { ids: [...ids], to })
+  }
+
+  /** Put objects of one stack in this order, front first (the Objects here list, D1742): they take the places they have
+   * among themselves, and one a colleague holds keeps its own. One step, none when they lie so already. */
+  async reorderObjects(ids: readonly string[]): Promise<boolean> {
+    return this.changed('reorder_objects', { ids: [...ids] })
   }
 
   /** Change a style for everything that has it — and for the styles based on it, where they say nothing (D73). */
   async changeStyle(style: string, edit: CssEdit): Promise<boolean> {
-    return (await this.write('change_style', { style, ...edit })) !== false
+    return this.changed('change_style', { style, ...edit })
   }
 
   async renameStyle(style: string, name: string): Promise<boolean> {
-    return (await this.write('rename_style', { style, name })) !== false
+    return this.changed('rename_style', { style, name })
   }
 
   /** Give a colour role another colour: every style that meant it follows, and so does every object (D200). */
   async setRole(role: string, colour: string): Promise<boolean> {
-    return (await this.write('set_role', { role, colour })) !== false
+    return this.changed('set_role', { role, colour })
   }
 
   /** Put a whole palette in place of this document's — what "the colours it started with" does (D200). */
   async replacePalette(roles: ColourRole[]): Promise<boolean> {
-    return (await this.write('replace_palette', { roles })) !== false
+    return this.changed('replace_palette', { roles })
   }
 
   /** What the server makes of this CSS text, line by line. A read: viewers may ask it too. */
@@ -1147,7 +1392,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
 
   /** Say which language the document is written in (D915), or `null` for not known: one step, for everybody. */
   async setLanguage(language: string | null): Promise<boolean> {
-    return (await this.write('set_language', { language })) !== false
+    return this.changed('set_language', { language })
   }
 
   // ------------------------------------------------------------------------------ changing the document (D1432)
@@ -1156,10 +1401,36 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
     return lookOnly(this.state)
   }
 
+  /** The print preview of this window opened: from now on a change is refused before it is sent (D1762). */
+  openPrintPreview() {
+    this.printPreviewOpen = true
+  }
+
+  /** The print preview of this window closed: changes go out again. */
+  closePrintPreview() {
+    this.printPreviewOpen = false
+  }
+
+  /** Refuse, while the print preview is open, a request that would change the document and does not belong to
+   *  printing, and tell her so; `true` when refused. Nothing is sent. The method's effect says which (D1762, D2026):
+   *  a command and a move through the history are refused; a print change, the chat and everything else go out. */
+  private refusedInPreview(method: string): boolean {
+    if (!this.printPreviewOpen) return false
+    const effect = EFFECTS[method]
+    if (effect !== 'command' && effect !== 'history') return false
+    this.notice(previewWords(t), 'warning')
+    return true
+  }
+
+  /** Tell someone who tried a change that she may only look at this document (CODE-98: said here only). */
+  tellLookOnly() {
+    this.notice(lookOnlyWords(t), 'warning')
+  }
+
   /** Refuse a change for someone who may only look, and tell her so; `true` when refused. Nothing is sent. */
   protected refused(): boolean {
     if (!this.readOnly) return false
-    this.notice(t('You can only look at this document.'), 'warning')
+    this.tellLookOnly()
     return true
   }
 
@@ -1168,21 +1439,49 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
     return job()
   }
 
-  /** The one door every change of the document goes through (D1432): refused before anything is sent for someone who
-   *  may only look (CODE-75); otherwise sent through `run`, based on the revision she sees when it leaves. */
-  protected async write(method: string, params: Record<string, unknown> = {}): Promise<WireData | false> {
-    if (this.refused()) return false
-    return this.run(() => this.attempt(method, { ...params, base: this.state.revision }))
+  /** The one path of every request a session makes for the person (E11.7), and the one place its policy lives:
+   *  - a *change* of the document is refused, before anything is sent, for someone who may only look (CODE-75); it
+   *    waits its turn in `run` (composes: behind the words still being typed); and it is based on the revision she
+   *    sees when it leaves (D1432);
+   *  - anything else she asks for (undo, a lock, the chat, a proposal to restore) is sent as it is;
+   *  - a request that fails is told to her, once, here, and the answer is `false`.
+   *  Reads that a session makes for itself (`link.request`) carry no policy and say nothing when they fail. */
+  private async call([method, params = {}]: Call, change: boolean, told?: Told): Promise<WireData | false> {
+    if (this.refusedInPreview(method) || (change && this.refused())) return false
+    // (a change goes out with the revision it is based on: every method that changes the document takes `base`)
+    const sent = (change ? [method, { ...params, base: this.state.revision }] : [method, params]) as Call
+    const send = async (): Promise<WireData | false> => {
+      try {
+        return await this.need().request(...sent)
+      } catch (error) {
+        const answer = told?.(error)
+        if (answer !== undefined) return answer // the one failure the caller says in its own words
+        this.explain(error)
+        return false
+      }
+    }
+    return change ? this.run(send) : send()
   }
 
-  /** Run a request; `false` after telling the person why it did not work. */
-  protected async attempt(method: string, params: Record<string, unknown> = {}): Promise<WireData | false> {
-    try {
-      return await this.need().request(method, params)
-    } catch (error) {
-      this.explain(error)
-      return false
-    }
+  /** Change the document; the answer, or `false` after telling the person why it was not changed. A change that fails
+   *  in a way the caller has its own words for says so in `told`: what it returns (not `undefined`) is the answer. */
+  protected write(...[method, params, told]: [...Call, told?: Told]): Promise<WireData | false> {
+    return this.call([method, params] as Call, true, told)
+  }
+
+  /** Ask for something that is not a change of the document (no `base`, no waiting); `false` after telling why not. */
+  protected attempt(...call: Call): Promise<WireData | false> {
+    return this.call(call, false)
+  }
+
+  /** `write`, for a change whose answer nobody needs: did it happen? */
+  protected async changed(...call: Call): Promise<boolean> {
+    return (await this.write(...call)) !== false
+  }
+
+  /** `attempt`, for a request whose answer nobody needs: did it work? */
+  protected async asked(...call: Call): Promise<boolean> {
+    return (await this.attempt(...call)) !== false
   }
 
   protected explain(error: unknown) {
@@ -1195,7 +1494,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
         this.notice(t('Your change was not applied: the document changed under you. It was reloaded.'), 'warning')
         return void this.track(this.reload())
       case 'forbidden':
-        return this.notice(t('You can only look at this document.'), 'warning')
+        return this.tellLookOnly()
       case 'closed':
         return this.notice(t('Not connected to the server.'), 'error')
       default:
@@ -1244,7 +1543,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
   /** Changes the text of a container; a text that is the same as it is is not sent. `false` after saying why not. */
   async setContainerSource(id: string, source: string, params: Record<string, unknown> | null = null): Promise<boolean> {
     if (this.state.containers[id]?.source === source && !params) return true
-    return (await this.write('set_container_source', { id, source, params })) !== false
+    return this.changed('set_container_source', { id, source, params })
   }
 
   // ------------------------------------------------------------------------------ numbering (E9.21, E9.22)
@@ -1252,7 +1551,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
   // come back as `labels` events, the lists as `lists` and the schemes as `schemes`.
   /** Number every heading style (in creates: every slide title), or no longer. */
   async numberHeadings(on: boolean): Promise<boolean> {
-    return (await this.write('number_headings', { on })) !== false
+    return this.changed('number_headings', { on })
   }
 
   /** A new scheme drawn as `like` is, named `name`; its id, or `null` after saying why not. */
@@ -1263,28 +1562,28 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
 
   /** Give a scheme another definition (as the server sends it). */
   async changeScheme(scheme: SchemeInfo): Promise<boolean> {
-    return (await this.write('change_scheme', { scheme })) !== false
+    return this.changed('change_scheme', { scheme })
   }
 
   /** Draw a built-in scheme as it was built in again. */
   async resetScheme(scheme: string): Promise<boolean> {
-    return (await this.write('reset_scheme', { scheme })) !== false
+    return this.changed('reset_scheme', { scheme })
   }
 
   /** Take a scheme no list uses out of the document. */
   async removeScheme(scheme: string): Promise<boolean> {
-    return (await this.write('remove_scheme', { scheme })) !== false
+    return this.changed('remove_scheme', { scheme })
   }
 
   /** Number a heading style in a list (`"none"`: not numbered; `null`: as its parent). */
   async setStyleNumbering(style: string, numbering: string | null): Promise<boolean> {
-    return (await this.write('set_style_numbering', { style, numbering })) !== false
+    return this.changed('set_style_numbering', { style, numbering })
   }
 
   // ------------------------------------------------------------------------------ tables of contents (E9.31)
   /** Give a table of contents (in creates: an agenda) other options; the entries come back as a `generated` event. */
   async setContents(paragraph: string, options: Toc): Promise<boolean> {
-    return (await this.write('set_contents', { paragraph, options })) !== false
+    return this.changed('set_contents', { paragraph, options })
   }
 
   // ------------------------------------------------------------------------------ deleting and hiding styles (E1.10)
@@ -1302,22 +1601,16 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
    *  nothing has). A refusal that is about this very deletion comes back as its sentence; anything else is told as a
    *  notice, and is `false`. */
   async deleteStyle(style: string, how: DeleteHow, target: string | null): Promise<Deleted | false> {
-    if (this.refused()) return false
-    const params: Record<string, unknown> = { style, how, base: this.state.revision }
-    if (target) params.target = target
-    try {
-      const done = await this.need().request<{ stand_in: string | null }>('delete_style', params)
-      return { standIn: done.stand_in ?? null }
-    } catch (error) {
-      if (error instanceof ProtocolError && error.code === 'command_error') return { refused: error.message }
-      this.explain(error)
-      return false
-    }
+    const done = await this.write('delete_style', { style, how, ...(target ? { target } : {}) }, (error) =>
+      error instanceof ProtocolError && error.code === 'command_error' ? { refused: error.message } : undefined,
+    )
+    if (done === false) return false
+    return 'refused' in done ? { refused: done.refused } : { standIn: done.stand_in ?? null }
   }
 
   /** Hide a style from the menus a style is picked from, or show it again (D780). */
   async hideStyle(style: string, hidden: boolean): Promise<boolean> {
-    return (await this.write('hide_style', { style, hidden })) !== false
+    return this.changed('hide_style', { style, hidden })
   }
 
   async undo(): Promise<boolean> {
@@ -1341,32 +1634,38 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
     return done !== false && done.saved
   }
 
-  /** Says `text` in the chat, with how the person wants the AI to treat it if it is for the AI (D262). Always sent:
+  /** Says `text` in the chat, with how the person wants the ai to treat it if it is for the ai (D262). Always sent:
    *  a message without a mode means a client without the switch, which the server answers as *act* (UNSAID_MODE). */
   async say(text: string): Promise<boolean> {
-    return (await this.attempt('chat', { text, ai_mode: this.state.aiMode })) !== false
+    return this.asked('chat', { text, ai_mode: this.state.aiMode })
   }
 
-  /** The person's choice of how the AI treats their requests in this document; kept for next time. */
+  /** Owners: allow Claude to be sent this document's content when somebody asks `@ai` (`true`), or withdraw it. What the
+   *  server answers is the state; every window of the document hears of the change as it happens (E7.11, D264). */
+  async setAiConsent(allowed: boolean): Promise<boolean> {
+    const view = await this.attempt('set_ai_consent', { allowed })
+    if (view === false) return false
+    this.state.consent = view as ConsentView
+    return true
+  }
+
+  private async readConsent(): Promise<void> {
+    const view = await this.optional<ConsentView>('ai_consent')
+    if (view) this.state.consent = view
+  }
+
+  /** The person's choice of how the ai treats their requests in this document; kept for next time. */
   setAiMode(mode: AiMode): void {
     this.state.aiMode = mode
     storeAiMode(this.state.host, this.state.doc, mode, this.storage)
   }
 
-  async addUser(name: string, password: string, role: 'editor' | 'viewer'): Promise<boolean> {
-    return (await this.attempt('add_user', { name, password, role })) !== false
-  }
-
-  /** Owners: give `name` the role `editor` or `viewer`. Lowering an editor renews the document's history and chat keys
-   *  (`renewed`). `false` after telling the person why not. */
-  async changeRole(name: string, role: 'editor' | 'viewer'): Promise<{ user: string; role: string; renewed: boolean } | false> {
-    return await this.attempt('change_role', { name, role })
-  }
-
-  /** Owners: take `name` out of the document and renew the keys she held. `false` after telling the person why not. */
-  async removePerson(name: string): Promise<boolean> {
-    return (await this.attempt('remove_person', { name })) !== false
-  }
+  /** Sharing, roles, the roster, one's own password, leaving and handing over (`lib/account-api.ts`). */
+  readonly account = new AccountApi({
+    attempt: (...call) => this.attempt(...call),
+    link: () => this.need(),
+    reconnect: () => this.reconnectNow(),
+  })
 
   /** Reopen the connection with the same name and password, so a role the server just changed takes effect. */
   async reconnectNow(): Promise<void> {
@@ -1375,49 +1674,28 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
     await this.open()
   }
 
-  /** Everybody who may log in to this document, not just who is connected now, in the order they were added. */
-  async roster(): Promise<{ user: string; role: string }[] | false> {
-    return await this.attempt('roster')
+  /** Your private notes as one HTML page to keep (D2123), `data` base64; `false` after saying why not. Owners and
+   * editors only. It is not an export of the document, and the server does not record it. */
+  async exportPrivateNotes(): Promise<PrivateNotesFile | false> {
+    return (await this.attempt('scrapbook_export')) as PrivateNotesFile | false
   }
 
-  /** Remove yourself, confirming it with your own current password. `false` after telling the person why not
-   * (a wrong password, or being the document's only owner). */
-  /** Choose a new password for this document, confirming it with the current one (D448). Only your own: everybody
-   * else keeps theirs. `true`, or what went wrong in words fit for the dialog that asked (it says it there, not in a
-   * notice behind it). */
-  async changePassword(oldPassword: string, newPassword: string): Promise<true | string> {
-    try {
-      await this.need().request('change_password', { old_password: oldPassword, new_password: newPassword })
-      return true
-    } catch (error) {
-      return error instanceof ProtocolError ? error.message : t('Something went wrong.')
-    }
+  /** Your scrapbook as it is (E16.7, D2122): its notes and folders, a picture by its id only; `false` after saying why
+   * not. Owners and editors only, each her own; nothing of it reaches anybody else or the history. */
+  async scrapbook(): Promise<ScrapbookView | false> {
+    return (await this.attempt('scrapbook')) as ScrapbookView | false
   }
 
-  async leave(password: string): Promise<boolean> {
-    return (await this.attempt('leave', { password })) !== false
+  /** One change to your scrapbook; it answers the scrapbook as it now is, or `false` after saying why not. */
+  async changeScrapbook(change: ScrapbookChange, params: Record<string, unknown>): Promise<ScrapbookView | false> {
+    // each change takes its own parameters, which the scrapbook's panel puts together: the server checks them (E3.2)
+    return (await this.attempt(...([change, params] as Call))) as ScrapbookView | false
   }
 
-  /** Owners: ask `name` (who must already be an editor) to become the owner instead, confirming it with your own
-   * current password. They accept with `acceptOwner`. */
-  async proposeOwner(name: string, password: string): Promise<boolean> {
-    return (await this.attempt('propose_owner', { name, password })) !== false
-  }
-
-  /** Accept an ownership proposed to you, confirming it with your own current password. Reconnects on success, so
-   * the server recognises you as the owner for the rest of this session. */
-  async acceptOwner(password: string): Promise<boolean> {
-    const done = await this.attempt('accept_owner', { password })
-    if (done !== false) await this.reconnectNow()
-    return done !== false
-  }
-
-  /** Remove this document from the server for good, confirming it with your own current password. There is no
-   * way back from this. */
-  async deleteDocument(password: string): Promise<boolean> {
-    const done = await this.attempt('delete_document', { password })
-    if (done !== false) this.close()
-    return done !== false
+  /** The picture of one of your notes, base64; `false` after saying why not. */
+  async scrapbookImage(image: string): Promise<string | false> {
+    const answer = (await this.attempt('scrapbook_image', { image })) as { data: string } | false
+    return answer === false ? false : answer.data
   }
 
   /** The document's current content as Claudia's own format (not Word, Excel or PowerPoint, and not the history
@@ -1436,13 +1714,18 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
   /** The document's current content as bytes of a Word, Excel, PowerPoint or OpenDocument file (`format` is one of
    * what the app supports: "docx", "odt", "xlsx", "ods", "pptx" or "odp"), as `{format, content_type, data}` with
    * `data` base64 — no history, no chat; just the document as it stands now. With `trackedChanges` the text app also writes its
-   * open suggestions as tracked changes, dated and signed (D411); the parameter is only sent when asked for, because
-   * the other apps do not know it. An OpenDocument answer also has `losses`: what the file could not hold, as
-   * `{kind, detail, count}` codes (nothing shows them yet: the screen for that is designed first). */
-  async exportOffice(format: string, options: { trackedChanges?: boolean; descriptionComments?: boolean } = {}): Promise<ExportedFile | false> {
-    const params: Record<string, unknown> = { format }
-    if (options.trackedChanges) params.tracked_changes = true
-    if (options.descriptionComments) params.description_comments = true
+   * open proposals as tracked changes, dated and signed (D411); the parameter is only sent when asked for, because
+   * the other apps do not know it. The answer of a format that reports them also has `losses`: what the file could not
+   * hold, as `{kind, detail, count}` codes, which the Export dialog says in words (UX-70, `lib/export-losses.ts`). */
+  async exportOffice(format: string, options: ExportOptions = {}): Promise<ExportedFile | false> {
+    // (each option only where it is asked for: the apps that do not know it refuse it)
+    const params = {
+      format,
+      ...(options.trackedChanges ? { tracked_changes: true } : {}),
+      ...(options.descriptionComments ? { description_comments: true } : {}),
+      ...(options.chartPictures && Object.keys(options.chartPictures).length ? { chart_pictures: options.chartPictures } : {}),
+    }
+    await this.flush() // the file shows what she typed before she asked (CODE-150); typing on does not wait for it
     return await this.recorded(await this.attempt('export_office', params))
   }
 
@@ -1464,7 +1747,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
   /** `answer` of something that leaves the document, passed on: the server has recorded it, and the other windows are
    * told (D1271) but this one, whose own request it was, is not, so it reads the record again. Owners and editors only:
    * a viewer is never sent the record (D1261). */
-  private async recorded<T>(answer: T | false): Promise<T | false> {
+  protected async recorded<T>(answer: T | false): Promise<T | false> {
     if (answer !== false && this.state.me.role !== 'viewer') {
       const audit = await this.optional<AuditRow[]>('audit_log')
       if (audit) this.state.audit = audit
@@ -1485,33 +1768,33 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
   }
 
   // ------------------------------------------------------------------------------ branches, and restoring with consent (E3.7, E3.8)
-  /** A read-only look at any line (active or hidden), without switching to it: for previewing before suggesting. */
+  /** A read-only look at any line (active or hidden), without switching to it: for previewing before proposing. */
   async peekBranch(branch: string): Promise<{ branch: string; revision: string | null; app: string; state_schema: string; state: unknown } | false> {
     return await this.attempt('peek_branch', { branch })
   }
 
   /**
-   * Suggest going back to a checkpoint. Carried out at once if you are the only owner or editor connected right
-   * now; otherwise everybody in that group must agree (`state.proposal`, `answerRestore`) — unless somebody
+   * Propose going back to a checkpoint. Carried out at once if you are the only owner or editor connected right
+   * now; otherwise everybody in that group must agree (`state.restoreProposal`, `answerRestore`) — unless somebody
    * declines, which ends it right away.
    */
   async proposeRestore(checkpoint: number): Promise<boolean> {
-    return (await this.attempt('propose_restore', { checkpoint })) !== false
+    return this.asked('propose_restore', { checkpoint })
   }
 
-  /** Suggest making another line active again (the way back after a restore). Same consent as `proposeRestore`. */
+  /** Propose making another line active again (the way back after a restore). Same consent as `proposeRestore`. */
   async proposeSwitch(branch: string): Promise<boolean> {
-    return (await this.attempt('propose_switch', { branch })) !== false
+    return this.asked('propose_switch', { branch })
   }
 
-  /** Agree or decline the open suggestion (`state.proposal`). */
+  /** Agree or decline the open proposal (`state.restoreProposal`). */
   async answerRestore(agree: boolean): Promise<boolean> {
-    return (await this.attempt('answer_restore', { agree })) !== false
+    return this.asked('answer_restore', { agree })
   }
 
-  /** Take back the open suggestion: only the person who made it, or an owner. */
+  /** Take back the open proposal: only the person who made it, or an owner. */
   async withdrawRestore(): Promise<boolean> {
-    return (await this.attempt('withdraw_restore')) !== false
+    return this.asked('withdraw_restore')
   }
 
   /** Owners only: permanently forget every hidden line (everything a restore ever left behind). */
@@ -1521,7 +1804,7 @@ export abstract class BaseSession<S extends BaseState = BaseState> {
     return done !== false
   }
 
-  /** Owners only: choose how silence at a suggestion's deadline is read (`state.restorePolicy`). */
+  /** Owners only: choose how silence at a proposal's deadline is read (`state.restorePolicy`). */
   async setRestorePolicy(policy: 'consensus' | 'veto'): Promise<boolean> {
     const done = await this.attempt('set_restore_policy', { policy })
     if (done !== false) this.state.restorePolicy = done.policy

@@ -41,6 +41,7 @@ from claudia_file_writer import write_atomically
 
 from .auth import Account, ScryptDirectory
 from .hub import StoredInfo
+from .journal_queue import JournalQueue
 from .state import private_dir, write_private
 
 _ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
@@ -59,17 +60,53 @@ class JournalStore:
     def __init__(self, path: Path):
         self.path = path
         self._handle: BinaryIO | None = None
+        self._durable_end = 0
+        self._closed_for_good = False  # by the provider's release: a write is refused (CODE-140)
+        self.queue = JournalQueue(self)
+        """Where the lines go to be written, off the event loop when the store is hosted (PERF-02)."""
 
     def _write(self, kind: str, data) -> None:
+        self._refuse_if_closed()
+        self.queue.submit(_line(kind, data))
+
+    def _refuse_if_closed(self) -> None:
+        """Refuse a change once the provider let go of the document, with the change and not later in the thread that
+        writes it: a ``Document`` still held somewhere must not write behind the provider's back (CODE-140)."""
+        if self._closed_for_good:
+            raise ValueError(f"the document {self.path.parent.name} was let go of: nothing more is written to it")
+
+    def drain(self) -> None:
+        """A barrier (D2015): return when every record queued so far is on disk; ``NotSaved`` if a sync failed."""
+        self.queue.drain()
+
+    def _file(self) -> BinaryIO:
         handle = self._handle
         if handle is None or handle.closed:
             handle = self._handle = self.path.open("ab")
-        handle.write(_line(kind, data))
+            self._durable_end = handle.tell()
+        return handle
+
+    def write_synced(self, frames: Sequence[bytes]) -> None:
+        """As ``JournalSink.write_synced``: append the lines, one ``fsync``."""
+        handle = self._file()
+        handle.write(b"".join(frames))
         handle.flush()
         os.fsync(handle.fileno())  # the change did not happen unless it is on disk
+        self._durable_end = handle.tell()
+
+    def drop_unsynced(self) -> None:
+        """As ``JournalSink.drop_unsynced``."""
+        handle = self._file()
+        handle.truncate(self._durable_end)
+        handle.flush()
+        os.fsync(handle.fileno())
 
     def close(self) -> None:
-        """Let go of the file."""
+        """Let go of the file, for good: a later write is refused."""
+        self._closed_for_good = True
+        self._close_file()
+
+    def _close_file(self) -> None:
         if self._handle is not None:
             self._handle.close()
 
@@ -80,7 +117,9 @@ class JournalStore:
     def rewrite(self, log: CommandLog, chat: Sequence[ChatRecord]) -> None:
         """As ``DocumentStore.rewrite``: the journal is written anew from the redacted log and chat and put in place of
         the old one all at once, so a crash leaves the old journal or the new one, never a mixture."""
-        self.close()
+        self._refuse_if_closed()
+        self.drain()  # nothing queued may land in the journal written anew
+        self._close_file()  # the next write opens the journal written anew
         lines = [_line(kind, data) for kind, data in [*history_items(log), *chat_items(chat)]]
         write_atomically(self.path, b"".join(lines), durable=True)
 
@@ -263,10 +302,24 @@ class FileProvider:
         return store
 
     def release(self, doc_id: str) -> None:
-        """The hub unloaded the document: let go of its file."""
+        """The hub unloaded the document: let go of its file, once what is queued for it is written (D2015)."""
         store = self._stores.pop(doc_id, None)
-        if store is not None:
+        if store is None:
+            return
+        try:
+            store.drain()
+        finally:
             store.close()
+
+    def sizes(self) -> dict[str, int]:
+        """The bytes each stored document takes on disk, by id: everything in its folder (E3.15 S8)."""
+        found = {}
+        for folder in (self.root / "docs").iterdir():
+            if folder.is_dir() and _ID.fullmatch(folder.name):
+                found[folder.name] = sum(
+                    path.stat().st_size for path in folder.rglob("*") if path.is_file() and not path.is_symlink()
+                )
+        return found
 
     def documents(self) -> list[StoredInfo]:
         """Every stored document, the most recently changed first."""

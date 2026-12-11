@@ -9,9 +9,9 @@ import pytest
 from claudia_composes import TextModel
 from claudia_core import Document, MemoryStore
 from claudia_creates import ShapeLibrary
-from claudia_server.apps import methods_for
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.registry import methods_for
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
 from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")
@@ -156,7 +156,7 @@ def test_a_text_box_starts_with_its_words_in_the_body_style(paper):
     [
         {"kind": "image"},
         {"kind": "container"},
-        {"kind": "diagram"},
+        {"kind": "chart"},
         {"kind": "shape"},
         {"kind": "shape", "shape": "no-such-shape"},
         {"kind": "triangle"},

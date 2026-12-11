@@ -6,47 +6,43 @@
  * A slide is 1600 × 900 CSS pixels (its objects and their CSS are measured so), drawn once at 1200 × 675 pt and
  * placed on each page through a group's transform, scaled to fit its place and centred there. On the `slide` paper
  * with no margins the page is the slide itself, edge to edge; anywhere else a thin frame shows where the slide ends.
- * The objects are drawn exactly as composes draws its floating objects ({@link drawObject}).
+ * The objects are drawn exactly as composes draws its floating objects, and a slide as computes prints one among its
+ * sheets (`./slides`).
  *
  * @module
  */
-import { type DisplayItem, type DisplayList, type DisplayPage, type GroupItem, type Rect, rectPath, walk } from '../display/list'
+import { type DisplayItem, type DisplayList, type DisplayPage, type Rect, walk } from '../display/list'
 import { contentBox, type PageGeometry, pageGeometry } from '../flow/paper'
 import type { FontSet } from '../fonts/fontset'
 import type { FontResolver } from '../fonts/resolve'
 import { DEFAULT_STYLE } from '../styles.generated'
 import type { Hyphenator } from '../text/hyphenate'
 import { LAYOUT_VERSION } from '../version'
+import { drawSlide, fittedSlide, placedSlide, slideFrame, type SlideObject } from './slides'
+
+export { SLIDE, type SlideObject } from './slides'
 import {
+  assetsOf,
+  type ContainerInfo,
   cssOf,
-  drawObject,
   type ImageInfo,
   type Note,
   objectFonts,
+  type ObjectContext,
   PAGE_NUMBER_BAND,
   type PageSetupData,
   pageNumberItems,
-  px,
   type ShapeOutline,
   styleFont,
   Styles,
   type TextStyle,
-  type VisualObject,
 } from './objects'
 
-/** A slide's size in CSS pixels, and in mpt. */
-export const SLIDE = { w: 1600, h: 900 } as const
-const SLIDE_W = px(SLIDE.w)
-const SLIDE_H = px(SLIDE.h)
 
 /** The print layouts, in the order a preview offers them. */
 export const SLIDE_LAYOUTS = ['slides', 'handouts-2', 'handouts-3', 'handouts-4', 'handouts-6', 'handouts-9'] as const
 export type SlideLayout = (typeof SLIDE_LAYOUTS)[number]
 
-/** An object on a slide as the server sends it: the shared body and where on its slide it sits (CSS pixels). */
-export interface SlideObject extends VisualObject {
-  anchor: { kind: 'slide'; holder: string; x: number; y: number }
-}
 /** The `print_setup` answer of a creates server (D917). */
 export interface PrintSetupData {
   layout: SlideLayout
@@ -58,6 +54,8 @@ export interface SlideDocument {
   styles: readonly TextStyle[]
   shapes?: readonly ShapeOutline[]
   images?: readonly ImageInfo[]
+  /** the containers the objects point at, with the picture last drawn of each (D390, D1701) */
+  containers?: readonly ContainerInfo[]
   print: PrintSetupData
   /** BCP 47 language of the presentation (D915, D917), for shaping and hyphenation */
   language?: string | null
@@ -83,7 +81,6 @@ const BODY = DEFAULT_STYLE.creates
 /** The space between the slides of a handout, and between the lines for notes. */
 const GAP = 22677 // 8 mm
 const LINE_GAP = 22677
-const FRAME = { r: 160, g: 160, b: 160, a: 255 }
 const RULE = { r: 190, g: 190, b: 190, a: 255 }
 
 /** The SHA-256 of every font file laying out `doc` needs, as `resolver` picks them. */
@@ -92,7 +89,7 @@ export function slideFontsNeeded(doc: SlideDocument, resolver: FontResolver): st
   const out = objectFonts(
     doc.slides.flatMap((s) => s.objects),
     styles,
-    doc.images ?? [],
+    assetsOf(doc),
     resolver,
     BODY,
   )
@@ -124,10 +121,8 @@ export function layoutSlides(doc: SlideDocument, fonts: FontSet, resolver: FontR
   const notes: Note[] = []
   const sheet = new Styles(doc.styles, fonts, resolver, doc.language, BODY, notes)
   const hyphenator = options.hyphenator ?? null
-  const shapes = new Map((doc.shapes ?? []).map((s) => [s.id, s]))
-  const images = new Map((doc.images ?? []).map((i) => [i.id, i]))
   const embedded = new Map<string, Uint8Array>()
-  const context = { fonts, resolver, styles: sheet, shapes, images, notes, embedded, paragraphOptions: { hyphenator }, diagramNote: 'charts cannot be printed from a presentation yet' }
+  const context: ObjectContext = { ...assetsOf(doc), fonts, resolver, styles: sheet, notes, embedded, paragraphOptions: { hyphenator }, chartNote: 'charts cannot be printed from a presentation yet' }
 
   // the content box, with room kept for page numbers when the bottom margin has none
   const area: Rect = contentBox(geometry)
@@ -135,20 +130,14 @@ export function layoutSlides(doc: SlideDocument, fonts: FontSet, resolver: FontR
   if (numbers) area.h -= numbers.margin.bottom - geometry.margin.bottom
 
   // every slide drawn once, in its own coordinates (0, 0 to 1200 × 675 pt), cut at its edge
-  let wantsHyphens = false
-  const drawn = doc.slides.map((slide) => {
-    const items: DisplayItem[] = []
-    for (const o of slide.objects) {
-      if (o.paragraph?.text && sheet.paragraph(o.paragraph.style).style.hyphens === 'auto') wantsHyphens = true
-      const g = drawObject(o, { x: px(o.anchor.x), y: px(o.anchor.y), w: px(o.w), h: px(o.h) }, context)
-      if (g) items.push(g)
-    }
-    return items
-  })
+  const wantsHyphens = doc.slides.some((slide) => slide.objects.some((o) => o.paragraph?.text && sheet.paragraph(o.paragraph.style).style.hyphens === 'auto'))
+  // an image with no picture is the place of one (a layout's placeholder, or a slide's box not filled yet, D1543): it
+  // shows only while a person edits, so a printed slide has nothing there and nothing to say about it
+  const drawn = doc.slides.map((slide) => drawSlide(slide.objects.filter((o) => o.kind !== 'image' || o.ref), context))
   if (wantsHyphens && !hyphenator) {
     notes.push({
       kind: 'hyphenation',
-      reason: doc.language ? `there are no hyphenation patterns for ${doc.language}, so words are not hyphenated` : 'the presentation has no language set, so words are not hyphenated',
+      ...(doc.language ? { reason: 'there are no hyphenation patterns for {language}', values: { language: doc.language } } : { reason: 'the presentation has no language set' }),
     })
   }
 
@@ -171,16 +160,8 @@ export function layoutSlides(doc: SlideDocument, fonts: FontSet, resolver: FontR
     const h = Math.floor((cell.h - gap) * 0.5)
     return { slide: { ...cell, h }, lines: { x: cell.x, y: cell.y + h + gap, w: cell.w, h: cell.h - h - gap } }
   }
-  /** a slide fitted into `r`, centred, keeping its 16:9 */
-  const fitted = (r: Rect): { scale: number; rect: Rect } => {
-    // scale in millionths, so the transform is exact; the slide's size on the page follows from it
-    const scale = Math.max(1, Math.min(Math.floor((r.w * 1_000_000) / SLIDE_W), Math.floor((r.h * 1_000_000) / SLIDE_H)))
-    const w = Math.round((SLIDE_W * scale) / 1_000_000)
-    const h = Math.round((SLIDE_H * scale) / 1_000_000)
-    return { scale, rect: { x: r.x + Math.floor((r.w - w) / 2), y: r.y + Math.floor((r.h - h) / 2), w, h } }
-  }
   // the page is the slide itself when it is slide-sized with no margins: no frame then
-  const whole = fitted(area).rect
+  const whole = fittedSlide(area).rect
   const edgeToEdge = perPage === 1 && area.x === 0 && area.y === 0 && whole.w >= geometry.width - 1 && whole.h >= geometry.height - 1
 
   const pages: DisplayPage[] = []
@@ -191,18 +172,9 @@ export function layoutSlides(doc: SlideDocument, fonts: FontSet, resolver: FontR
       const index = n * perPage + k
       if (index >= drawn.length) break
       const { slide, lines } = place(k)
-      const { scale, rect } = fitted(slide)
-      const group: GroupItem = {
-        kind: 'group',
-        clip: null,
-        rotation: 0,
-        origin: { x: 0, y: 0 },
-        matrix: [scale, 0, 0, scale, rect.x, rect.y],
-        clipPath: { ops: rectPath({ x: 0, y: 0, w: SLIDE_W, h: SLIDE_H }) },
-        items: drawn[index]!,
-      }
-      items.push(group)
-      if (!edgeToEdge) items.push({ kind: 'path', ops: rectPath(rect), fill: null, stroke: FRAME, lineWidth: 500 })
+      const placed = placedSlide(drawn[index]!, slide)
+      items.push(placed.group)
+      if (!edgeToEdge) items.push(slideFrame(placed.rect))
       if (lines) {
         for (let y = lines.y + LINE_GAP; y <= lines.y + lines.h; y += LINE_GAP) {
           items.push({ kind: 'path', ops: [['M', lines.x, y], ['L', lines.x + lines.w, y]], fill: null, stroke: RULE, lineWidth: 400 })

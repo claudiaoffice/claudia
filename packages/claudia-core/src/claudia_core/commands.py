@@ -20,15 +20,18 @@ import re
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, ClassVar, Literal
 
-from .errors import MissingUpcaster, SchemaTooNew, UnknownCommand
+from .errors import MissingUpcaster, RetiredSchema, SchemaTooNew, UnknownCommand
 from .revision import Revision
 
 if TYPE_CHECKING:
     from .context import Context
     from .model import DocumentModel
     from .region import Region
+
+#: Who may send a command kind, as :attr:`Command.sender` says it (D2007).
+Sender = Literal["person", "server"]
 
 _KIND = re.compile(r"[a-z][a-z0-9_]*\.[A-Za-z][A-Za-z0-9_.]*")
 
@@ -44,6 +47,10 @@ class Command(ABC):
     schema: ClassVar[int] = 1
     undoable = True  # False for commands that are nobody's undo step (chat-like, checkpoints, ...)
     meta: ClassVar[bool] = False  # True: changes no model state, only the log (checkpoint, redaction)
+    #: Who may make this command (D2007). ``"person"``, the default: an app's method makes it for a person;
+    #: ``"server"``: only the server's own methods make it, after their checks. No method takes one from
+    #: outside (D2016).
+    sender: ClassVar[Sender] = "person"
 
     @property
     def label(self) -> str:
@@ -92,6 +99,11 @@ class Command(ABC):
         this command meaningless or would make it undo someone else's work: the undo is then refused (E1.4)."""
         return self
 
+    def moved_asset(self, kind: str, data: dict) -> dict | None:
+        """The definition ``data`` of an asset of ``kind`` as it must read after this command moved what it points at
+        (the cells a chart reads, when rows are inserted); ``None`` when that cannot be said. Default: unchanged."""
+        return data
+
     def ends_paragraph(self, paragraph_id: str) -> bool:
         """Does this command make the paragraph ``paragraph_id`` part of another one, or take it away? A command that
         names a paragraph by id (one that makes it a list item) cannot be undone past one that does. Default: no."""
@@ -108,7 +120,7 @@ class Command(ABC):
         return tombstone(self)
 
     def redacted_in(self, model: type[DocumentModel]) -> Command:
-        """:meth:`redacted` for a command whose content only the app can blank (an import, a diagram): ``model`` is
+        """:meth:`redacted` for a command whose content only the app can blank (an import, a chart): ``model`` is
         the class of the document's model. Everything else ignores it."""
         return self.redacted()
 
@@ -135,6 +147,7 @@ class CommandRegistry:
     def __init__(self):
         self._classes: dict[str, type[Command]] = {}
         self._upcasters: dict[tuple[str, int], Callable[[dict], dict]] = {}
+        self._retired: dict[str, tuple[int, str]] = {}  # kind -> (the oldest schema still read, why)
 
     def register(self, cls: type[Command]) -> type[Command]:
         """Class decorator. Extensions (UserFunction/plugin commands) register the same way."""
@@ -154,6 +167,11 @@ class CommandRegistry:
             return fn
 
         return wrap
+
+    def retire(self, kind: str, below: int, reason: str) -> None:
+        """A command of ``kind`` written with a schema below ``below`` is not read any more, for ``reason``: decoding
+        it raises ``RetiredSchema`` (a document whose log holds one cannot be opened) instead of guessing."""
+        self._retired[kind] = (below, reason)
 
     def known(self, kind: str) -> bool:
         """Does the registry know this command kind?"""
@@ -176,6 +194,9 @@ class CommandRegistry:
         cls = self.class_of(kind)
         if schema > cls.schema:
             raise SchemaTooNew(kind, schema, cls.schema)
+        oldest, reason = self._retired.get(kind, (0, ""))
+        if schema < oldest:
+            raise RetiredSchema(kind, schema, reason)
         while schema < cls.schema:
             step = self._upcasters.get((kind, schema))
             if step is None:
@@ -189,6 +210,7 @@ class CommandRegistry:
         both = CommandRegistry()
         both._classes = {**self._classes, **other._classes}
         both._upcasters = {**self._upcasters, **other._upcasters}
+        both._retired = {**self._retired, **other._retired}
         return both
 
 
@@ -258,12 +280,43 @@ class Batch(Command):
 
 @core_commands.register
 @dataclass(frozen=True)
+class FollowUp(Batch):
+    """What the server does as a consequence of a person's step, for that step (UX-129): a container's picture, drawn
+    after its text was written. It is one undo step with the step it follows, when that is the person's last one and
+    concerns ``of`` (the id of the thing it follows); else it is a step of its own, as a plain batch is. It is in the
+    history as itself."""
+
+    kind: ClassVar[str] = "core.FollowUp"
+    sender: ClassVar[Sender] = "server"  # what a person's step brought about: no window sends one
+    of: str = ""
+
+    def to_data(self) -> dict:
+        return {**super().to_data(), "of": self.of}
+
+    @classmethod
+    def from_data(cls, data: dict, registry: CommandRegistry) -> FollowUp:
+        return cls(tuple(registry.decode(item) for item in data["items"]), data.get("name"), data.get("of", ""))
+
+    def shifted_by(self, other: Command) -> Command | None:
+        shifted = super().shifted_by(other)
+        return None if shifted is None else FollowUp(shifted.commands, self.name, self.of)  # type: ignore[attr-defined]
+
+    def redacted(self) -> Command:
+        return FollowUp(tuple(c.redacted() for c in self.commands), self.name, self.of)
+
+    def redacted_in(self, model: type[DocumentModel]) -> Command:
+        return FollowUp(tuple(c.redacted_in(model) for c in self.commands), self.name, self.of)
+
+
+@core_commands.register
+@dataclass(frozen=True)
 class Setup(Batch):
     """What a new document starts with, made by the server when it creates the document (UX-33): the commands of
     ``DocumentModel.setup_commands`` as one entry. It is in the history, under its maker's name, but it is nobody's undo
     step: a person's first Ctrl+Z must not take away the first sheet of a workbook or the language of a text."""
 
     kind: ClassVar[str] = "core.Setup"
+    sender: ClassVar[Sender] = "server"
 
     @property
     def label(self) -> str:
@@ -280,6 +333,27 @@ class Setup(Batch):
         return Setup(tuple(c.redacted_in(model) for c in self.commands), self.name)
 
 
+@dataclass(frozen=True)
+class OriginalLine:
+    """One line of the history of the document an export was made of (D2005): ``when`` it happened, ``who`` did it (a
+    name as text, ``None``: unknown) and ``what``: the step as that document's history said it, or the words of a
+    message for everybody in its chat (``said``). Text only: nobody named here is given anything."""
+
+    when: str
+    who: str | None
+    what: str
+    said: bool = False
+
+    def to_data(self) -> dict:
+        """The plain-data form: ``{when, who, what, said}``."""
+        return {"when": self.when, "who": self.who, "what": self.what, "said": self.said}
+
+    @classmethod
+    def from_data(cls, data: dict) -> OriginalLine:
+        """Inverse of :meth:`to_data`."""
+        return cls(data["when"], data["who"], data["what"], bool(data.get("said", False)))
+
+
 @core_commands.register
 @dataclass(frozen=True)
 class Import(Command):
@@ -289,15 +363,21 @@ class Import(Command):
 
     It is in the history, under the name of who imported it, but nobody's undo step. It is redacted by blanking the
     state it carries, in full or in parts, with the model's own :meth:`~claudia_core.DocumentModel.blank`, which keeps
-    every id and length so that the later entries, all changes of that state, still apply (D723)."""
+    every id and length so that the later entries, all changes of that state, still apply (D723).
+
+    An owner's export brings the history and chat of the document it was made of: they come in as ``original``, one
+    read-only note of this step, oldest line first (D2005). It is part of the import, so it is nobody's undo step
+    either."""
 
     kind: ClassVar[str] = "core.Import"
+    sender: ClassVar[Sender] = "server"
     undoable = False
     name: str  # the file's name, as the person's computer called it
     fmt: str  # "docx", "odt", "xlsx", "ods", "pptx" or "odp"
     state: dict = field(repr=False)
     sha256: str | None = None  # of the original file's bytes
     kept: bool = False  # is the original file kept in the document?
+    original: tuple[OriginalLine, ...] = ()  # the history of the original, when the file is an owner's export
 
     @property
     def label(self) -> str:
@@ -309,11 +389,21 @@ class Import(Command):
         return Import(self.name, self.fmt, before)
 
     def to_data(self) -> dict:
-        return {"name": self.name, "fmt": self.fmt, "state": self.state, "sha256": self.sha256, "kept": self.kept}
+        data: dict = {"name": self.name, "fmt": self.fmt, "state": self.state, "sha256": self.sha256, "kept": self.kept}
+        if self.original:
+            data["original"] = [line.to_data() for line in self.original]
+        return data
 
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> Import:
-        return cls(data["name"], data["fmt"], data["state"], data.get("sha256"), bool(data.get("kept", False)))
+        return cls(
+            data["name"],
+            data["fmt"],
+            data["state"],
+            data.get("sha256"),
+            bool(data.get("kept", False)),
+            tuple(OriginalLine.from_data(line) for line in data.get("original", ())),
+        )
 
     def redacted(self) -> Command:
         """Only the app can blank an import: see :meth:`redacted_in`. Without the model nothing is taken away."""
@@ -325,11 +415,14 @@ class Import(Command):
     def blanked(self, model: type[DocumentModel], parts: frozenset[str] | None = None) -> Import:
         """The import with its content blanked by ``model`` (D723): all of it, or only the things in ``parts`` (ids
         the app knows: paragraphs, sheets and cell ranges, slides, objects). The file goes in either case: its
-        digest and the kept original say what the file held. A full blanking also forgets the file's name, which can
-        say as much as what was in it; blanking in parts keeps it, since the person chose what to take away."""
+        digest and the kept original say what the file held. A full blanking also forgets the file's name and the
+        history of the original (D2005), which can say as much as what was in it; blanking in parts keeps both, since
+        the person chose what to take away."""
         state = model.restore(self.state)
         state.blank(parts)
-        return Import(self.name if parts is not None else "", self.fmt, state.serialize(), None, False)
+        if parts is None:
+            return Import("", self.fmt, state.serialize(), None, False)
+        return Import(self.name, self.fmt, state.serialize(), None, False, self.original)
 
 
 @core_commands.register
@@ -338,6 +431,7 @@ class Redacted(Command):
     """What a command becomes when it is redacted: kind and ids stay, the content is gone. Applies as a no-op."""
 
     kind: ClassVar[str] = "core.Redacted"
+    sender: ClassVar[Sender] = "server"
     undoable = False
     meta: ClassVar[bool] = False  # not meta: its place in the order still counts as a state revision
     original_kind: str
@@ -368,6 +462,7 @@ class Checkpoint(Command):
     """A label on a revision (File > Save). Changes no state; ``marks`` is the state revision it labels."""
 
     kind: ClassVar[str] = "core.Checkpoint"
+    sender: ClassVar[Sender] = "server"
     undoable = False
     meta: ClassVar[bool] = True
     label_text: str
@@ -400,6 +495,7 @@ class Redaction(Command):
     none, and one that names none is written without it, so the older form reads and writes the same."""
 
     kind: ClassVar[str] = "core.Redaction"
+    sender: ClassVar[Sender] = "server"
     undoable = False
     meta: ClassVar[bool] = True
     targets: tuple[Revision, ...]
@@ -439,6 +535,7 @@ class Restore(Command):
     """First entry of the line a checkpoint restore starts: who went back to which state, and from which line."""
 
     kind: ClassVar[str] = "core.Restore"
+    sender: ClassVar[Sender] = "server"
     undoable = False
     meta: ClassVar[bool] = True
     label_text: str
@@ -469,6 +566,7 @@ class Switch(Command):
     """First entry after the document moved to an existing line (the way back after a restore): who, and from where."""
 
     kind: ClassVar[str] = "core.Switch"
+    sender: ClassVar[Sender] = "server"
     undoable = False
     meta: ClassVar[bool] = True
     from_branch: str

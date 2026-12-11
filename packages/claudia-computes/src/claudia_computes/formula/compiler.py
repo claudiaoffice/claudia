@@ -9,15 +9,17 @@ references are *forms* (``forms``); every other function comes from the registry
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
+from ..functions.base import Deferred
 from ..functions.range import Range
 from ..functions.registry import FunctionRegistry
 from ..names import Anchor, NamedRange, Names, Rect, select
 from ..refs import SheetId
 from ..spill import Matrix
-from ..values import NAME, REF, ErrorValue, FormulaError
+from ..values import NAME, REF, SYNTAX, ErrorValue, FormulaError, Value
 from . import operators
 from .nodes import (
     Area,
@@ -39,6 +41,11 @@ from .nodes import (
 )
 from .scope import Scope
 
+if TYPE_CHECKING:
+    from .syntax import Formula
+
+log = logging.getLogger("claudia_computes.calc")
+
 Evaluator = Callable[[Scope], Any]
 
 
@@ -50,6 +57,30 @@ class Absent:
 
 
 MISSING = Absent()
+
+
+def evaluate_formula(evaluate: Evaluator | None, formula: Formula, scope: Scope) -> Value:
+    """What the whole ``formula`` gives where ``scope`` stands, ``evaluate`` being it compiled (``None``: it could not
+    be): a value, or a ``Matrix`` of several cells; never a ``Range`` (a range is the one value it stands for here).
+    A formula that ends in an error gives the error value; only a heavy call's :class:`Deferred` goes through."""
+    if evaluate is None:
+        return formula.error or ErrorValue(SYNTAX, "this is not a formula")
+    try:
+        value = evaluate(scope)
+        if value.__class__ is Range:
+            value = operators.single(value)
+        elif value.__class__ is Matrix and value.height * value.width == 1:
+            value = value.value_at(0, 0)  # (one cell is a value, not a result that fills cells)
+    except Deferred:  # a heavy call, past its threshold: let it through, not an error (see calc.Round._calculate)
+        raise
+    except FormulaError as problem:
+        return problem.value()
+    except RecursionError:
+        return ErrorValue(SYNTAX, "this formula is nested too deeply")
+    except Exception:  # a bug in a function must not stop the document from being edited
+        log.exception("calculating %s failed", formula.source)
+        return ErrorValue(SYNTAX, "this formula failed: see the server's log")
+    return 0 if value is None else value
 
 
 def constant(value: object) -> Evaluator:
@@ -81,7 +112,9 @@ class Binding:
     means the row of the formula). ``headers`` gives the text of the header cell of each column of a table.
     Compiling fills ``rects`` (the cells the names stood for, which the formula must be calculated after and again
     when they change), ``anchors`` (the ``SQL()`` cells whose results it reads) and ``mentions`` (every name text
-    it uses, found or not: the formula is compiled again when what one of them means changes)."""
+    it uses, found or not: the formula is compiled again when what one of them means changes). ``header_texts`` keeps
+    the header texts compiling asked for, by table: compiled with them again, elsewhere, the formula means the same
+    (a formula computed off the document, D1884)."""
 
     def __init__(
         self,
@@ -93,10 +126,16 @@ class Binding:
         self.home = home
         self.row = row
         self.names = names
-        self.headers = headers
+        self._headers = headers
         self.rects: list[Rect] = []
         self.anchors: list[Anchor] = []
         self.mentions: set[str] = set()
+        self.header_texts: dict[Rect, tuple[str, ...]] = {}
+
+    def headers(self, region: Rect) -> tuple[str, ...]:
+        """The text of the header cell of each column of the table ``region``."""
+        texts = self.header_texts[region] = tuple(self._headers(region))
+        return texts
 
 
 class Compiler:
@@ -122,6 +161,16 @@ class Compiler:
             Binary: self.chain,
             Call: lambda node: self.call(node.name, node.args),
         }
+
+    def compile_bound(self, node: Node, binding: Binding) -> Evaluator:
+        """An evaluator for the whole formula ``node``, compiled for ``binding`` (which compiling fills in)."""
+        self.binding = binding
+        self.top_args = node.args if isinstance(node, Call) else None
+        try:
+            return self.compile(node)
+        finally:
+            self.binding = None
+            self.top_args = None
 
     # -- the nodes
     def compile(self, node: Node) -> Evaluator:

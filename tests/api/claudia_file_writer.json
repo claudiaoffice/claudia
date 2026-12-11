@@ -31,7 +31,7 @@
   "function": "(path: 'str | os.PathLike', *, mode: 'int' = 384, durable: 'bool' = False, replacer: 'Move | None' = None) -> 'Iterator[BinaryIO]'"
  },
  "download": {
-  "function": "(url: 'str', *, max_bytes: 'int', timeout: 'float' = 60) -> 'bytes'"
+  "function": "(url: 'str', *, max_bytes: 'int', timeout: 'float' = 60, hosts: 'Collection[str] | None' = None) -> 'bytes'"
  },
  "fetch_pinned": {
   "function": "(files: 'Iterable[PinnedFile]', folder: 'str | Path', *, download: 'Callable[[str], bytes]', report: 'Callable[[str], None]' = <function <lambda>>, label: 'str' = 'pinned files') -> 'list[Path]'"

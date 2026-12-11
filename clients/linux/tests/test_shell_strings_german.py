@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 
 from claudia_shell_gtk import __main__ as main_module
-from claudia_shell_gtk import cli, i18n, identity, launch, manifest
+from claudia_shell_gtk import cli, i18n, identity, launch
 from claudia_shell_gtk.i18n import install_translation
 from claudia_shell_gtk.server import LocalServer, ServerStartError
 
@@ -33,15 +33,6 @@ def test_a_refused_address_on_the_command_line_is_german(capsys: pytest.CaptureF
     with pytest.raises(SystemExit):
         cli.parse("computes", ["--server", "http://example.org"])
     assert "Verwenden Sie https://" in capsys.readouterr().err
-
-
-def test_the_about_links_are_labelled_in_german_when_asked_to() -> None:
-    labels = [label for label, _url in manifest.about_links(i18n.translate)]
-    assert labels == ["Website", "Problem melden", "Rechtliches"]
-
-
-def test_the_about_links_stay_english_without_a_translator() -> None:
-    assert [label for label, _url in manifest.about_links()] == ["Website", "Report an Issue", "Legal"]
 
 
 def test_a_missing_python_is_explained_in_german(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -92,22 +83,18 @@ def test_the_install_hint_is_german() -> None:
     assert "sudo apt install python3-gi" in hint
 
 
-def test_the_language_is_installed_before_the_command_line_is_read(monkeypatch: pytest.MonkeyPatch) -> None:
-    """`--help` and a refused `--server` are the first things a person reads: they must already speak the language."""
-    order: list[str] = []
+def test_the_language_is_installed_before_the_command_line_is_read(
+    monkeypatch: pytest.MonkeyPatch, tmp_path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`--help` and a refused `--server` are the first things a person reads: they must already speak the language
+    chosen in Preferences ▸ App Language (CODE-106: it was checked by replacing the private `_resolve_locale`)."""
+    from claudia_shell_gtk.settings import save_shell_locale
 
-    def resolve_locale() -> str:
-        order.append("locale")
-        return "de"
-
-    monkeypatch.setattr(main_module, "_resolve_locale", resolve_locale)
-    monkeypatch.setattr(main_module, "install_translation", lambda locale: order.append(f"install {locale}"))
-
-    def parse(app, argv):
-        order.append("parse")
-        raise SystemExit(0)
-
-    monkeypatch.setattr(main_module.cli, "parse", parse)
-    with pytest.raises(SystemExit):
-        main_module.run("computes", ["--help"])
-    assert order == ["locale", "install de", "parse"]
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    save_shell_locale("de")
+    try:
+        with pytest.raises(SystemExit):
+            main_module.run("computes", ["--help"])
+    finally:
+        main_module.install_translation("en")  # the language is the process's: the next test starts in English
+    assert "Weitere Argumente werden an GTK weitergereicht." in capsys.readouterr().out

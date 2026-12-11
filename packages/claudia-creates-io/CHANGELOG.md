@@ -6,6 +6,38 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- Objects added to and removed from a kept pptx are patched into it (CODE-166): `apply_edits_to_pptx` no longer
+  raises `UnsupportedEdit` for them, so the export no longer writes the file anew (`not-patched`) and what claudia does
+  not show of it (custom parts, layouts and masters, a table) stays. An added text box, shape, picture or container is
+  written as a new file writes it, where the model stacks it (in a group too), with a new picture's part, its
+  relationship and its content type; `PPTX` draws an added container's SVG with the export's rasteriser. A removed
+  object is taken out with the relationship of a picture nothing else on the slide shows; a link that went with its
+  words is said (`removed-link`). Adding, removing or reordering a slide is still refused.
+
+### Changed
+- Words typed into a text box of a kept pptx keep the runs and paragraphs the file gave them, word by word; a look the
+  person gave the box is written over them all; words typed into an empty box take the size its end mark gives them
+  (CODE-134, D2023). A field (a slide number, a date) whose words are still there stays a field (CODE-163).
+
+### Added
+- A picture in a slide's picture box (E10.27) is written cut to fill its frame: cropped in a pptx, clipped
+  (`fo:clip`) in an odp (`picture_boxes`).
+- `PPTX` and `ODP`, the deck's formats as `claudia_office_io.OfficeFormat`s (`PptxFormat`, `OdpFormat`; E3.17,
+  D1820).
+- `apply_edits_to_pptx(..., losses=)`: what the patch could not keep (`turn`, `flip`); the place, size and turn of an
+  object are written only where the person changed them (D1720). `pptx_import_losses` says `flip` (D1722); an odp
+  reads a turned object as a pptx does, and `odp_import_losses` says `turn` (D1721).
+- The title, subtitle and body placeholders of a pptx come in (CODE-45): `pptx_to_slides` reads one with words as a
+  text box in the place and size its layout gives it, the title's words in the theme's heading font and a body's first
+  paragraph with the bullet of its master; `pptx_import_losses` no longer counts them as `object`, and an empty one
+  (it shows nothing) as nothing. `apply_edits_to_pptx` patches them in place, so they stay placeholders; a bullet taken
+  away is written as `buNone`, so the master's does not come back. A footer, a date or a slide number stays in the
+  file (`object`), as before.
+- What people call the slides and the objects goes out and comes back (CODE-25, D550): `slides_to_pptx` and
+  `apply_edits_to_pptx` write `p:cNvPr/@name` and `p:cSld/@name`, `slides_to_odp` and `apply_edits_to_odp` the
+  `draw:name` of a page and of an object; `pptx_to_slides` and `odp_to_slides` read them, two things a file calls the
+  same told apart as `Name (2)`. A page a program called by its number (`page1`) has no name. A picture keeps where
+  it came from (`source_name`) apart from its name.
 - A style property no presentation file can hold is a loss (CODE-58): `pptx_export_losses`, `odp_export_losses` and
   both `*_unwritten_changes` report `style-property`, with the property as detail (`line-height`, `letter-spacing`,
   `border-left`, `padding-left`...) and how many objects it touches. Before, `styles` counted as written and the export
@@ -21,7 +53,13 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   (`text:continue-list`), with a list style of the scheme, and reads it back. Patching a kept pptx writes the
   markers that changed; a kept odp whose lists changed is written anew.
 
+### Changed
+- odp and pptx take a box's elements, outlines, graphic styles and DrawingML marks from `claudia_odf_io` and
+  `claudia_opc_io` (CODE-84, D1480). An odp shape's line width is written in points.
+- The loss of a chart on a slide is `chart` (was `diagram`, D1476).
+
 ### Fixed
+- `PPTX.read` and `ODP.read` read the file once for the model and its losses (PERF-18, D2021).
 - Everything in a file that anybody may have written is read through `claudia_opc_io.parse_xml` (no entity is expanded, none fetched) and unpacked only after `claudia_opc_io.check_package` has judged its size (SEC-15); the pptx reader's presentation, slide and theme parts, and the unpacking of a kept pptx, now use them.
 - `pptx_to_slides` and `odp_to_slides` read the fonts of the deck (E3.13, bug 2): Body text takes the deck's body font
   (the theme's minor font of a pptx, the default style of drawn things of an odp), and the words of a text box or

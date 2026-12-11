@@ -12,7 +12,7 @@ from test_server_import import app_hub, hello, request, upload
 from claudia_computes import WorkbookModel
 from claudia_document_file import KdfParams
 from claudia_server import create_app
-from claudia_server.formats import file_details
+from claudia_server.formats import file_details, zip_of
 from claudia_server.sealed import SealedDocuments
 from claudia_server.suite import Module, Suite
 
@@ -49,7 +49,7 @@ def office(fmt: str, body: str) -> bytes:
 @pytest.mark.parametrize("fmt", ["xlsx", "docx", "pptx"])
 def test_an_ooxml_file_offers_its_description_and_keywords(fmt):
     data = office(fmt, "<dc:description>Q3 forecast</dc:description><cp:keywords>Finance, q3; draft</cp:keywords>")
-    assert file_details(fmt, data) == ("Q3 forecast", ("finance", "q3", "draft"))
+    assert file_details(fmt, zip_of(data)) == ("Q3 forecast", ("finance", "q3", "draft"))
 
 
 @pytest.mark.parametrize("fmt", ["ods", "odt", "odp"])
@@ -59,23 +59,23 @@ def test_an_opendocument_file_offers_its_description_and_keywords(fmt):
         "<dc:description>Q3 forecast</dc:description>"
         "<meta:keyword>Finance</meta:keyword><meta:keyword>q3</meta:keyword>",
     )
-    assert file_details(fmt, data) == ("Q3 forecast", ("finance", "q3"))
+    assert file_details(fmt, zip_of(data)) == ("Q3 forecast", ("finance", "q3"))
 
 
 def test_the_subject_stands_in_for_a_description_the_file_does_not_have():
     data = office("xlsx", "<dc:subject>Budget 2026</dc:subject>")
-    assert file_details("xlsx", data) == ("Budget 2026", ())
+    assert file_details("xlsx", zip_of(data)) == ("Budget 2026", ())
 
 
 @pytest.mark.parametrize("fmt", ["xlsx", "docx", "pptx", "ods", "odt", "odp"])
 def test_a_file_that_says_nothing_offers_nothing(fmt):
-    assert file_details(fmt, made(fmt)) == ("", ())
+    assert file_details(fmt, zip_of(made(fmt))) == ("", ())
 
 
 def test_what_does_not_fit_is_cut_down_and_never_refuses_the_file():
     words = ",".join(f"tag{i}" for i in range(40)) + ",this tag is much longer than thirty characters, fine"
     data = office("docx", f"<dc:description>{'x' * 5000}</dc:description><cp:keywords>{words}</cp:keywords>")
-    description, tags = file_details("docx", data)
+    description, tags = file_details("docx", zip_of(data))
     assert len(description) <= 2000 and len(tags) <= 10 and all(len(tag) <= 30 for tag in tags)
 
 
@@ -84,10 +84,10 @@ def test_a_hostile_properties_part_is_read_as_nothing():
         '<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a SYSTEM "file:///etc/passwd">]>'
         + CORE.format(body="<dc:description>&a;</dc:description>").split("?>", 1)[1]
     )
-    assert file_details("xlsx", with_part(made("xlsx"), "docProps/core.xml", bomb)) == ("", ())
+    assert file_details("xlsx", zip_of(with_part(made("xlsx"), "docProps/core.xml", bomb))) == ("", ())
     huge = CORE.format(body="<dc:description>" + "y" * 400_000 + "</dc:description>")
-    assert file_details("xlsx", with_part(made("xlsx"), "docProps/core.xml", huge)) == ("", ())
-    assert file_details("xlsx", with_part(made("xlsx"), "docProps/core.xml", "<<not xml")) == ("", ())
+    assert file_details("xlsx", zip_of(with_part(made("xlsx"), "docProps/core.xml", huge))) == ("", ())
+    assert file_details("xlsx", zip_of(with_part(made("xlsx"), "docProps/core.xml", "<<not xml"))) == ("", ())
 
 
 # --------------------------------------------------------------------------------------------- upload and import

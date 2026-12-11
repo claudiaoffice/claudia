@@ -1,8 +1,10 @@
 # Objects, styles and the palette behave alike in all three apps; a viewer is told at once that she can only look
-# (D1431, D1432, CODE-75). Draft for the owner's review, 2026-11-21.
+# (D1431, D1432, CODE-75). Reviewed by the owner 2026-11-22; the chart-tab scenario waits for the chart renames of E1.18.
 Feature: Objects, styles and the palette work the same in a text, a workbook and a presentation
 
   # -- a viewer --------------------------------------------------------------------------------------------
+  # UX-69: she is told when she opens a menu her editing entries were left out of, clicks a greyed entry, opens a
+  # dialog of styles or colours, or drags or deletes an object; a click that only selects an object stays quiet.
   @core @app:composes @app:computes @app:creates
   Scenario Outline: A viewer who tries to change something is told she can only look, and nothing is sent
     Given a <document> that I may only view
@@ -54,6 +56,25 @@ Feature: Objects, styles and the palette work the same in a text, a workbook and
       | workbook     | change a colour of the palette           |
       | presentation | change a colour of the palette           |
 
+  # Approved by the owner on 2026-11-25 (UX-84, D1223).
+  @core @two-users @app:composes @app:computes @app:creates
+  Scenario Outline: What I have selected, a colleague sees in my colour with my name, and cannot change
+    Given a <document> open by me and by a colleague
+    And a picture in it
+    When I select the picture
+    Then my colleague sees my colour round it and my name
+    When my colleague tries to move it
+    Then she is told that I am working on it
+    And it stays where it is for both of us
+    When I let go of it
+    Then my colleague no longer sees my name on it
+
+    Examples:
+      | document     |
+      | text         |
+      | workbook     |
+      | presentation |
+
   # -- what an object shows, kept in the document ------------------------------------------------------------
   @core @app:composes @app:computes @app:creates
   Scenario Outline: Undo and redo of inserting an object take what it shows with it
@@ -72,12 +93,5 @@ Feature: Objects, styles and the palette work the same in a text, a workbook and
       | text         | a container    |
       | workbook     | a container    |
       | presentation | a container    |
-      | workbook     | a chart        |
       | presentation | a shape        |
-
-  @extended @app:computes
-  Scenario: A chart shown on a chart tab and as an object stays when one of them goes
-    Given a workbook with a chart shown on a chart tab and as an object on a sheet
-    When I delete the object
-    Then the chart tab still shows the chart
-    And when I undo, the object shows it again
+      | workbook     | a chart        |

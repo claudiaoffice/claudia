@@ -36,6 +36,25 @@ class TextChanged:
 
 
 @dataclass(frozen=True)
+class LanguagesChanged:
+    """The languages stated in a paragraph changed (E17.7, D1843): its own (``None``: the document's), or those of its
+    words, which ``runs`` carry as they now are."""
+
+    paragraph: str
+    language: str | None
+    runs: tuple[Run, ...] = ()
+
+    def to_data(self) -> dict:
+        """The plain-data form of the event, as sent to clients."""
+        return {
+            "type": "languages",
+            "paragraph": self.paragraph,
+            "language": self.language,
+            "runs": runs_to_data(list(self.runs)),
+        }
+
+
+@dataclass(frozen=True)
 class ParagraphSplit:
     """The paragraph ``paragraph`` was cut at ``offset``; the rest is the new paragraph ``new_id``, right after it."""
 
@@ -66,6 +85,20 @@ class ParagraphsJoined:
     def to_data(self) -> dict:
         """The plain-data form of the event, as sent to clients."""
         return {"type": "join", "paragraph": self.paragraph, "into": self.into, "at": self.at}
+
+
+@dataclass(frozen=True)
+class ParagraphsMoved:
+    """The paragraphs from ``first`` to ``last`` now stand right before ``before``, or at the end of the text when it is
+    ``None`` (E9.12, a section moved). They keep their ids, words and everything that hangs from them."""
+
+    first: str
+    last: str
+    before: str | None
+
+    def to_data(self) -> dict:
+        """The plain-data form of the event, as sent to clients."""
+        return {"type": "move", "first": self.first, "last": self.last, "before": self.before}
 
 
 @dataclass(frozen=True)
@@ -120,14 +153,14 @@ class ParagraphGenerated:
 
 
 @dataclass(frozen=True)
-class SuggestionsChanged:
-    """These suggestions are new or changed (state, place); a client replaces what it holds under their ids."""
+class ProposalsChanged:
+    """These proposals are new or changed (state, place); a client replaces what it holds under their ids."""
 
     items: tuple[dict, ...]
 
     def to_data(self) -> dict:
         """The plain-data form of the event, as sent to clients."""
-        return {"type": "suggestions", "items": list(self.items)}
+        return {"type": "proposals", "items": list(self.items)}
 
 
 @dataclass(frozen=True)

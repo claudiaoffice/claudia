@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from functools import cache
 from zipfile import BadZipFile
 
+from claudia_office_io import Loss, LossLog
 from lxml import etree
 from openpyxl.formula.translate import Translator
 
@@ -35,7 +36,6 @@ from claudia_computes.limits import MAX_COLS, MAX_ROWS
 from claudia_computes.model import DEFAULT_COL_WIDTH, DEFAULT_ROW_HEIGHT
 from claudia_computes.names import NamedRange, name_problem
 from claudia_computes.refs import CellRef, RangeRef, RefParseError, SheetId, column_index, column_name, parse_range_ref
-from claudia_odf_io import Loss, LossLog
 from claudia_opc_io import read_parts
 
 from .excel_names import without_marks

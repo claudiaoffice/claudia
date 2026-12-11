@@ -24,14 +24,14 @@
     generated    Toc, ContentsEntry, SetGenerated: tables of contents and agendas, derived from the headings (E9.31)
     paragraphs   Paragraph and Run: styled text and who wrote which part, shared by all three apps (E10.17)
     writing      InsertText, DeleteText, TextCommand: typing into any paragraph, character by character (step G)
-    fields       RefField, SetField, FieldsChanged: references in the words, read from what they point at (step H)
+    fields       RefField, CiteField, SetField, FieldsChanged: references and citations in the words (step H, E9.16)
     object_texts the words and descriptions of objects as texts a search can look in and replace, for any app
     looks        colours and lengths of a resolved style as values a file format holds (D465)
     shapes       ShapeDefinition: one outline in a 100 by 100 box, the same format in all three apps (E10.7)
     asset_store  AssetStore, AssetKind, AssetsChanged: what objects show and the document keeps once, by id (D1431)
     asset_commands  DefineAsset, UpdateAsset, ForgetAsset: the same three commands for every kind of asset (D1431)
     objects      the shared object layer: ObjectBody, Anchor, VisualObject, ObjectModel and their commands
-                 (E10.16); DiagramDefinition is the same split applied to a diagram's own data (E6.6)
+                 (E10.16); ChartDefinition is the same split applied to a chart's own data (E6.6)
     file_boxes   the text boxes and shapes of an office file as the model holds them (D465)
     file_pictures  the pictures of an office file as image objects: what an app needs to hold one (D464)
     raster       Rasterise and the empty picture that stands in for an SVG nobody can draw (D394)
@@ -58,7 +58,9 @@ from .commands import (
     Checkpoint,
     Command,
     CommandRegistry,
+    FollowUp,
     Import,
+    OriginalLine,
     Redacted,
     Redaction,
     Restore,
@@ -84,18 +86,21 @@ from .css import (
 )
 from .document import Applied, BranchInfo, Changes, CheckpointInfo, Document, Look, RedactionPlan, environment_of
 from .errors import (
+    N_,
     KernelError,
     MissingUpcaster,
-    ProposalOutdated,
     RedactionError,
+    Refusal,
     RegionHeld,
     ReplayError,
+    RetiredSchema,
     RevisionMismatch,
     SchemaTooNew,
     StaleEdit,
     UndoConflict,
     UndoRefused,
     UnknownCommand,
+    WhatIfProposalOutdated,
 )
 from .events import (
     BranchSwitched,
@@ -126,10 +131,14 @@ from .facets import (
     fits,
 )
 from .fields import (
+    CITE_MODES,
     FIELD_CHAR,
     SHOWS,
+    CiteField,
+    CiteMode,
     Field,
     FieldHost,
+    FieldResolver,
     FieldsChanged,
     RefField,
     SetField,
@@ -141,6 +150,20 @@ from .fields import (
 )
 from .file_boxes import SHAPE_LABEL_STYLE, SHAPE_STYLE, TEXT_BOX_STYLE, box_body
 from .file_pictures import FILE_IMPORTER, IMAGE_STYLE, UNKNOWN_TIME, asset_of, keeps_proportions, picture_body
+from .font_pins import (
+    MAX_KEPT_FONT_BYTES,
+    MAX_KEPT_FONTS_BYTES,
+    FontPin,
+    FontPinner,
+    FontPins,
+    FontPinsChanged,
+    KeepFont,
+    KeepServerFonts,
+    PinFonts,
+    PinnedFile,
+    WithFontPins,
+    pins_wanted,
+)
 from .generated import (
     CONTENTS_STYLE,
     ContentsEntry,
@@ -153,6 +176,7 @@ from .generated import (
 )
 from .history import History, UndoUnit
 from .language import LanguageChanged, LanguageError, SetLanguage, normalize_language
+from .layouts import LAYOUT_ORIGINS, Layout, Layouts
 from .lists import (
     ChangeList,
     CreateList,
@@ -177,41 +201,60 @@ from .manifest import (
     Requirements,
     check,
 )
-from .messages import ChatRecord, Ephemeral, parse_chat
+from .messages import ChatRecord, Ephemeral, Via, parse_chat
 from .model import DocumentModel, Snapshot
-from .names import MAX_THING_NAME, clean_name, distinct_name, free_name, free_names, name_key, name_problem
-from .object_texts import ObjectText, edit_object_text, object_texts
-from .objects import (
-    ASPECT_TOLERANCE,
-    FILLER,
-    MAX_OBJECTS_PER_HOLDER,
-    MAX_SELECTION,
-    MIN_OBJECT_SIZE,
-    OBJECT_KINDS,
+from .names import (
+    MAX_THING_NAME,
+    TakenNames,
+    clean_name,
+    distinct_name,
+    free_name,
+    free_names,
+    name_key,
+    name_problem,
+)
+from .object_commands import (
     AddObject,
-    Anchor,
+    ChangeGroup,
     DescribeObject,
     DescribeThing,
-    DiagramDefinition,
+    GroupObjects,
     MoveObject,
-    ObjectBody,
-    ObjectModel,
-    ObjectsChanged,
-    ObjectSet,
     RemoveObject,
     RenameThing,
     ResizeObject,
+    RestackObject,
     RotateObject,
     SetObjectStyle,
     SetParagraph,
     SetParagraphStyle,
     SetSnap,
     SetText,
+    UngroupObject,
+)
+from .object_groups import GROUP, MAX_GROUP_DEPTH, GroupAnchor
+from .object_parts import (
+    ARRANGE_TO,
+    ASPECT_TOLERANCE,
+    MAX_OBJECTS_PER_HOLDER,
+    MAX_SELECTION,
+    MIN_OBJECT_SIZE,
+    OBJECT_KINDS,
+    Anchor,
+    ChartDefinition,
+    MemberPlace,
+    ObjectBody,
+    ObjectsChanged,
+    ObjectSet,
+    Refit,
     ThingDescribed,
     ThingRenamed,
     VisualObject,
     paragraph_for,
 )
+from .object_stacks import ObjectStacks
+from .object_texts import ObjectText, edit_object_text, object_texts
+from .objects import ObjectModel
 from .page import PAPERS, PageSetup, PageSetupError
 from .palette import (
     BUILTIN_ROLES,
@@ -261,10 +304,30 @@ from .schemes import (
     builtin_scheme,
     builtin_schemes,
 )
+from .scrapbook import (
+    MAX_NOTE_CHARS,
+    Folder,
+    Note,
+    Pin,
+    Scrapbook,
+    ScrapbookRefusal,
+    UnreadableScrapbook,
+    WornGlasses,
+)
 from .shapes import BOX, FORMAT, PRIMITIVES, ShapeDefinition, ShapeError, parse_shape, primitive
 from .sizing import BASE_FONT_PX, font_size_px, new_object_size
+from .slides import (
+    SLIDE_HEIGHT,
+    SLIDE_WIDTH,
+    Slide,
+    SlideAnchor,
+    Slides,
+    check_on_slide,
+    room_on_slide,
+    turned_on_slide,
+)
 from .store import DocumentStore, MemoryStore
-from .structure import Emitter, LabelsChanged, ParagraphHost, Placed, TextStructure
+from .structure import Emitter, LabelsChanged, ParagraphHost, Placed, Section, TextStructure
 from .styles import (
     DELETE_HOWS,
     MAX_HEADING_LEVEL,
@@ -272,6 +335,7 @@ from .styles import (
     ORIGINS,
     ChangeStyle,
     CreateStyle,
+    FontUse,
     HeadingLevel,
     RebaseStyle,
     RemoveStyle,
@@ -285,6 +349,7 @@ from .styles import (
     assign_changes_look,
     held_look,
     plan_delete_style,
+    plan_replace_font,
 )
 from .table_commands import (
     DefineTable,
@@ -303,6 +368,7 @@ from .table_commands import (
     entry_paragraph,
 )
 from .tables import (
+    FILLER,
     MAX_COLUMNS,
     MAX_ROWS,
     MAX_WIDTH,
@@ -321,11 +387,35 @@ from .tables import (
     parse_entry_id,
     parse_number,
 )
-from .turning import SINE_MILLIONTHS, nudge_into, turned_extent
-from .what_if import Proposal, WhatIf
+from .theme import Theme, theme_commands
+from .turning import SINE_MILLIONTHS, FrameChange, frame_changed, nudge_into, turned_extent
+from .what_if import WhatIf, WhatIfProposal
 from .writing import DeleteText, InsertText, Span, TextCommand, TypingHost, word_changes
 
 __all__ = [
+    "MAX_KEPT_FONTS_BYTES",
+    "MAX_KEPT_FONT_BYTES",
+    "FontPin",
+    "FontPinner",
+    "FontPins",
+    "FontPinsChanged",
+    "KeepFont",
+    "KeepServerFonts",
+    "PinFonts",
+    "PinnedFile",
+    "WithFontPins",
+    "pins_wanted",
+    "SLIDE_HEIGHT",
+    "SLIDE_WIDTH",
+    "Slide",
+    "SlideAnchor",
+    "Layout",
+    "Layouts",
+    "LAYOUT_ORIGINS",
+    "Slides",
+    "check_on_slide",
+    "room_on_slide",
+    "turned_on_slide",
     "ASSET_KINDS",
     "AssetKind",
     "AssetStore",
@@ -351,6 +441,14 @@ __all__ = [
     "ItemHost",
     "SetListItem",
     "Scheme",
+    "MAX_NOTE_CHARS",
+    "Folder",
+    "Note",
+    "Pin",
+    "Scrapbook",
+    "ScrapbookRefusal",
+    "UnreadableScrapbook",
+    "WornGlasses",
     "RemoveList",
     "ListsChanged",
     "ListItem",
@@ -375,7 +473,11 @@ __all__ = [
     "word_changes",
     "FIELD_CHAR",
     "SHOWS",
+    "CITE_MODES",
+    "CiteField",
+    "CiteMode",
     "Field",
+    "FieldResolver",
     "FieldHost",
     "FieldsChanged",
     "RefField",
@@ -410,6 +512,7 @@ __all__ = [
     "ChangeStyle",
     "ChatPosted",
     "ChatRecord",
+    "Via",
     "check",
     "check_kind",
     "Checkpoint",
@@ -440,7 +543,7 @@ __all__ = [
     "DescribeThing",
     "delete_runs",
     "edit_object_text",
-    "DiagramDefinition",
+    "ChartDefinition",
     "Document",
     "Look",
     "DocumentModel",
@@ -468,6 +571,7 @@ __all__ = [
     "Hold",
     "LanguageChanged",
     "LanguageError",
+    "Theme",
     "ImageAsset",
     "ImageError",
     "ImageImport",
@@ -489,25 +593,35 @@ __all__ = [
     "MAX_ROLES",
     "MAX_CONTAINER_SOURCE",
     "MAX_SELECTION",
+    "ARRANGE_TO",
+    "MemberPlace",
+    "Refit",
     "MAX_THING_NAME",
+    "TakenNames",
     "MemoryStore",
     "MIN_OBJECT_SIZE",
     "MissingUpcaster",
+    "RetiredSchema",
     "MoveObject",
+    "N_",
     "new_registry",
     "normalized",
     "assign_changes_look",
     "held_look",
     "nudge_into",
+    "frame_changed",
+    "FrameChange",
     "object_texts",
     "replace_spans",
     "normalize_language",
+    "theme_commands",
     "OBJECT_KINDS",
     "ObjectBody",
     "ObjectText",
     "ObjectModel",
     "ObjectsChanged",
     "ObjectSet",
+    "ObjectStacks",
     "OUTLINE_FACET",
     "PAIRINGS",
     "Palette",
@@ -518,6 +632,7 @@ __all__ = [
     "parse_chat",
     "parse_css",
     "plan_delete_style",
+    "plan_replace_font",
     "PRIMITIVES",
     "SHAPE_LABEL_STYLE",
     "SHAPE_STYLE",
@@ -535,6 +650,7 @@ __all__ = [
     "RedactedEvent",
     "Redaction",
     "RedactionError",
+    "Refusal",
     "RedactionPlan",
     "Region",
     "RegionHeld",
@@ -582,6 +698,13 @@ __all__ = [
     "RequirementReport",
     "Requirements",
     "ResizeObject",
+    "RestackObject",
+    "ChangeGroup",
+    "GroupObjects",
+    "UngroupObject",
+    "GroupAnchor",
+    "GROUP",
+    "MAX_GROUP_DEPTH",
     "resolve_css",
     "Restore",
     "ResultsStale",
@@ -601,7 +724,9 @@ __all__ = [
     "SetSnap",
     "SetLanguage",
     "Setup",
+    "FollowUp",
     "Import",
+    "OriginalLine",
     "SetText",
     "ShapeDefinition",
     "ShapeError",
@@ -613,12 +738,13 @@ __all__ = [
     "SLOTS",
     "SlotTable",
     "Snapshot",
-    "ProposalOutdated",
+    "WhatIfProposalOutdated",
     "StaleEdit",
-    "Proposal",
+    "WhatIfProposal",
     "WhatIf",
     "UndoUnit",
     "StyleBook",
+    "FontUse",
     "SetHeadingLevel",
     "SetStyleHidden",
     "SetStyleNumbering",
@@ -628,6 +754,7 @@ __all__ = [
     "LabelsChanged",
     "ParagraphHost",
     "Placed",
+    "Section",
     "TextStructure",
     "StyleDef",
     "StylesChanged",
