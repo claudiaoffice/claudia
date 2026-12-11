@@ -301,6 +301,7 @@ used.val  # python-docx: assigning `.val` of an ilvl or numId writes its ``w:val
 used.left_indent  # python-docx: assigning it writes the ``w:ind`` of a style (claudia_composes_io._docx_styles)
 used.right_indent  # python-docx: the same, for the right side
 used.line_spacing_rule  # python-docx: assigning it writes the ``w:spacing`` rule of a style
+used.superscript  # python-docx: assigning it writes the ``w:vertAlign`` of a run (tests/test_docx_word_styles.py)
 used._peek_revision  # registered as a protocol method by a decorator (server test_server_peek_revision.py)
 used.thing_last_seen  # registered as a protocol method by a decorator (server test_server_as_of.py)
 used.as_planned  # registered as a protocol method by a decorator (server test_server_as_of.py)

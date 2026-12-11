@@ -10,7 +10,7 @@ from claudia_office_io import Loss
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
-from docx.shared import Cm
+from docx.shared import Cm, RGBColor
 
 from claudia_composes import PageSetup, Paragraph, Proposal, TextModel, TextRange
 from claudia_core import ListBook, ListDef, ListItem
@@ -32,8 +32,8 @@ def test_a_plain_file_has_nothing_the_model_does_not_show():
 def test_what_the_model_does_not_show_is_listed_with_how_many():
     document = Document()
     document.add_paragraph("words", style="List Bullet")  # a list the model draws its own way
-    bold = document.add_paragraph().add_run("bold")
-    bold.bold = True
+    red = document.add_paragraph().add_run("red")
+    red.font.color.rgb = RGBColor(255, 0, 0)  # a colour of its own (bold would be the word style Strong, E9.35)
     document.add_table(rows=1, cols=2)  # a regular table: the text holds it (E9.32)
     assert docx_import_losses(saved(document)) == (  # "List Bullet" is a style of the document (CODE-138)
         Loss("list-look", "", 1),

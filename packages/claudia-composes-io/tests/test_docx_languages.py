@@ -12,6 +12,7 @@ from claudia_composes_io.docx import read_docx
 from claudia_office_io import Loss
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.shared import RGBColor
 
 from claudia_composes import Paragraph, Run, TextModel
 
@@ -130,7 +131,7 @@ def test_a_run_that_only_says_its_language_is_no_formatting_lost():
         _german_defaults(document)
         words = document.add_paragraph("Sie sagte: ")
         words.add_run("take care")._r.get_or_add_rPr().append(_lang(val="en-GB"))
-        words.add_run(" fett").bold = True
+        words.add_run(" rot").font.color.rgb = RGBColor(255, 0, 0)  # (bold is a word style now, E9.35)
 
     assert [loss for loss in docx_import_losses(_a_docx(build)) if loss.kind == "formatting"] == [
         Loss("formatting", "", 1)

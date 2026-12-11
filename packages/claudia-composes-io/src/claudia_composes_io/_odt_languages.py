@@ -23,6 +23,7 @@ from lxml import etree
 from claudia_odf_io import NS, decode_style_name, language_from_parts, parts_of_language, set_text, text_holders
 
 from ._languages import NO_LANGUAGE, ReadLanguages, script_of
+from ._odt_word_styles import SpanLook
 
 #: The attributes of ``style:text-properties`` that say a language, by the kind of script: language, script, country.
 _ATTRIBUTES = {
@@ -154,18 +155,26 @@ class LanguageStyles:
     """The automatic styles a new file needs to say the languages its paragraphs and words state."""
 
     new: list[bytes] = field(default_factory=list)
-    _names: dict[tuple[str, str | None, str, str], str] = field(default_factory=dict)
+    _names: dict[tuple[str, str | None, str | None, str, tuple[tuple[str, str], ...]], str] = field(
+        default_factory=dict
+    )
 
-    def name(self, family: str, parent: str | None, language: str, kind: str) -> str:
-        """The automatic style of ``family`` (based on ``parent``) that says ``language`` for words of ``kind``."""
-        key = (family, parent, language, kind)
+    def name(
+        self, family: str, parent: str | None, language: str | None, kind: str, fixed: tuple[tuple[str, str], ...] = ()
+    ) -> str:
+        """The automatic style of ``family`` (based on ``parent``) that says ``language`` for words of ``kind`` (none:
+        no language of their own), and ``fixed``, what words of a word style say of their own where they are (E9.35)."""
+        key = (family, parent, language, kind, fixed)
         if key not in self._names:
-            name = f"{'P' if family == 'paragraph' else 'T'}Lang{len(self._names) + 1}"
+            what = "Lang" if not fixed else "Word"
+            name = f"{'P' if family == 'paragraph' else 'T'}{what}{len(self._names) + 1}"
             self._names[key] = name
             based = f' style:parent-style-name="{parent}"' if parent else ""
+            parts = [_attributes(language, kind)] if language else []
+            said = " ".join([*parts, *(f'{k}="{v}"' for k, v in fixed)])
             self.new.append(
                 f'<style:style xmlns:style="{NS["style"]}" xmlns:fo="{NS["fo"]}" style:name="{name}"'
-                f' style:family="{family}"{based}><style:text-properties {_attributes(language, kind)}/>'
+                f' style:family="{family}"{based}><style:text-properties {said}/>'
                 "</style:style>".encode()
             )
         return self._names[key]
@@ -193,24 +202,29 @@ def write_stated(
     words: Sequence[str | None],
     own: str | None,
     styles: LanguageStyles,
+    looks: Sequence[SpanLook | None] = (),
 ) -> None:
     """Give ``paragraph`` (a new one, with no text yet) the words ``body``, those of a language of their own (``words``,
-    one per character; ``None`` where they state none) in spans that say it, and say its own language ``own`` in an
-    automatic style based on its style."""
+    one per character; ``None`` where they state none) and those in a word style (``looks``, E9.35) in spans that say
+    it, and say its own language ``own`` in an automatic style based on its style."""
     if own is not None:
         paragraph.set(_STYLE_NAME, styles.name("paragraph", paragraph.get(_STYLE_NAME), own, kind_of(body)))
-    stretches: list[tuple[int, int, str | None]] = []
+    stretches: list[tuple[int, int, tuple[str | None, SpanLook | None]]] = []
     for index in range(len(body)):
         language = words[index] if index < len(words) and words[index] != own else None
-        if stretches and stretches[-1][2] == language:
-            stretches[-1] = (stretches[-1][0], index + 1, language)
+        key = (language, looks[index] if index < len(looks) else None)
+        if stretches and stretches[-1][2] == key:
+            stretches[-1] = (stretches[-1][0], index + 1, key)
         else:
-            stretches.append((index, index + 1, language))
-    if not any(language for _, _, language in stretches):
+            stretches.append((index, index + 1, key))
+    if not any(language or look for _, _, (language, look) in stretches):
         set_text(paragraph, body)
         return
-    for start, end, language in stretches:
+    for start, end, (language, look) in stretches:
         span = etree.SubElement(paragraph, _SPAN, nsmap={"text": NS["text"]})
-        if language is not None:
-            span.set(_STYLE_NAME, styles.name("text", None, language, kind_of(body[start:end])))
+        if language is not None or (look is not None and look.fixed):
+            parent, fixed = (look.name, look.fixed) if look is not None else (None, ())
+            span.set(_STYLE_NAME, styles.name("text", parent, language, kind_of(body[start:end]), fixed))
+        elif look is not None:
+            span.set(_STYLE_NAME, look.name)
         set_text(span, body[start:end])

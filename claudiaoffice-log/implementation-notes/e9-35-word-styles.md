@@ -230,3 +230,29 @@ paragraphs with Strong, Emphasis, Lowered and Link where the page had bold, ital
 said "Kept as word styles: Strong · Emphasis · Lowered · Link. Not kept: 2 colours, 2 sizes, 1 font, 1 highlight",
 and Paste as plain text took the paste back and put the words in plain. Copying Strong words wrote
 `<strong data-claudia-word-style="strong">` and the word style's definition.
+
+## Slice 6: ODF and docx (D2243)
+
+**docx** (`_docx_word_styles.py`). A word style the text uses is a character style under its own name (Emphasis,
+Strong and Hyperlink for the built-ins Word has), its look in `w:rPr`, and its words carry `w:rStyle`; in a kept file
+the character styles are added or rewritten and only the paragraphs whose word styles changed (which ones, in which
+order: `restyled`) are rewritten. Word's bold and italic in a character style are toggles, which is what one step
+bolder and the opposite slant mean, so they need no fixing per use. Reading, a character style is the built-in of
+its name, a word style of the same name, or a new word style of what it says that a word style may hold (a colour
+of its own stays behind, D2241; one that says nothing a word style holds leaves its words plain). A run's own bold,
+italic, monospace font and super- or subscript are the built-ins, and no longer a counted `formatting` loss.
+
+**odt** (`_odt_word_styles.py`). A word style is a text style of `styles.xml` (LibreOffice's Emphasis, Strong Emphasis,
+Source Text and Internet link for the built-ins it has), its words a span of it. OpenDocument has no toggle, so the
+named style says italic and bold, and where a paragraph is italic or bold already the span's style is an automatic one
+based on the word style that says upright, or 900 (D2243: fixed values at each use); with a language of their own the
+two are one automatic style. A kept odt whose word styles changed is written anew, as one whose languages did. Reading
+mirrors docx: a named text style (or an automatic one based on one) is a word style; an automatic style of a plain
+look is a built-in.
+
+**Tried** with LibreOffice (headless, files written by `text_to_docx` and `text_to_odt` converted to HTML): Emphasis
+came out as `<em>`, Strong `<strong>`, Code `<code>` (odt) or Courier New (docx), Lowered `<sub>`, and Key term bold
+in the accent colour.
+
+**Not in this slice.** Provisional word styles for a file's other direct formatting (E9.8, D2004); a docx's character
+style that sets only a colour or a size stays a counted loss.

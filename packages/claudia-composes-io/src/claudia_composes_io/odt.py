@@ -124,12 +124,14 @@ from ._odt_setup import (
 from ._odt_styles import BUILTIN_NAMES, StyleNames, style_xml, with_words_of
 from ._odt_tables import TableStyles, file_table, read_tables, styles_of, text_width_in
 from ._odt_tables import write_table as write_odt_table
+from ._odt_word_styles import OdtWordStyleReader, SpanLook, named_text_styles, span_looks, word_style_names
 from ._own_styles import OwnStyles
 from ._pictures import picture_losses, pictures_of
 from ._proposals import WhenMade, open_replacements, when_made
 from ._references import ReadReference, with_references
 from ._tables import put_tables, table_changes, tables_after
 from ._unwritten import ODT_WRITTEN, text_unwritten_changes
+from ._word_styles import restyled, used_word_styles, with_word_styles, word_styles_of_chars
 from ._wrap import WrapStyles
 from .docx import UnsupportedEdit
 
@@ -475,6 +477,7 @@ def _text_of(opened: _Opened) -> TextModel:
     referring: list[tuple[int, list[ReadReference]]] = []
     styles = builtin_styles()
     own = OwnStyles(styles, parents, _KNOWN.get, decode_style_name)
+    word_styles = OdtWordStyleReader(body.getroottree().getroot(), _styles_root(parts), styles)  # E9.35, D2243
     for number, odt_paragraph in enumerate(scan.paragraphs, start=1):
         while waiting is not None and waiting[0] < number:
             paragraphs.append(Paragraph(f"b{next(tables)}", DEFAULT_STYLE, generated=waiting[1]))
@@ -488,6 +491,7 @@ def _text_of(opened: _Opened) -> TextModel:
         if found:
             referring.append((len(paragraphs), found))
         language, runs = stated(opened.languages[odt_paragraph], text, setup.language)
+        runs = with_word_styles(runs, text, word_styles.read(odt_paragraph))
         own_name, base = _own_style(odt_paragraph, parents, opened.common)
         kept = own_name is not None and own.fits(own_name, base)
         style_id = own.of(own_name, base) if kept and own_name else _style_of(odt_paragraph, parents, None)
@@ -574,6 +578,7 @@ def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
     hidden: dict[str, int] = {}
     formatting = links = 0
     own = OwnStyles(builtin_styles(), parents, _KNOWN.get, decode_style_name)  # as the reading makes them
+    words = OdtWordStyleReader(body.getroottree().getroot(), _styles_root(parts), builtin_styles())
     for paragraph in scan.paragraphs:
         own_name, base = _own_style(paragraph, parents, opened.common)
         if own_name is None:  # the file's own styles come in (CODE-138)
@@ -584,7 +589,7 @@ def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
             losses.add("style", decode_style_name(own_name))
         for kind in hidden_content(paragraph):
             hidden[kind] = hidden.get(kind, 0) + 1
-        formatting += _formatted_spans(opened.reader, paragraph)
+        formatting += _formatted_spans(opened.reader, paragraph, words)
         links += sum(1 for _ in paragraph.iter(_q("text", "a")))
     graphics = graphic_styles(
         body.getroottree().getroot(), parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None
@@ -645,11 +650,11 @@ def _formatted_paragraphs(paragraphs: list[etree._Element], content: etree._Elem
     return sum(1 for paragraph in paragraphs if paragraph.get(_STYLE_NAME) in own_look)
 
 
-def _formatted_spans(reader: OdtLanguageReader, paragraph: etree._Element) -> int:
-    """How many spans of ``paragraph`` have a look of their own: a style that says more than the words' language,
-    which the text holds (E17.7)."""
+def _formatted_spans(reader: OdtLanguageReader, paragraph: etree._Element, words: OdtWordStyleReader) -> int:
+    """How many spans of ``paragraph`` have a look of their own: a style that says more than the words' language
+    (E17.7) or their word style (E9.35), which the text holds."""
     names = [span.get(_STYLE_NAME) for span in paragraph.iter(_q("text", "span"))]
-    return sum(1 for name in names if name and not language_only(reader, name))
+    return sum(1 for name in names if name and not language_only(reader, name) and not words.holds(name))
 
 
 def _style_languages(opened: _Opened) -> Counter[str]:
@@ -775,6 +780,7 @@ def _new_paragraph(
     when: WhenMade,
     names: StyleNames,
     stated: tuple[Paragraph, LanguageStyles] | None = None,
+    looks: Callable[[Paragraph, str], list[SpanLook | None]] | None = None,
 ) -> tuple[etree._Element, list[etree._Element]]:
     """The file's element of a paragraph, and the tracked-change regions of its proposals; with ``stated`` (the
     paragraph of the text, and the automatic styles of the file), with the languages it states (E17.7)."""
@@ -785,9 +791,10 @@ def _new_paragraph(
     if level:
         paragraph.set(_OUTLINE, str(level))
     body, changes, _ = _plan(text, proposals, when)
-    if stated is not None and any(languages_of(stated[0])):
+    styled = stated is not None and looks is not None and any(run.word_style for run in stated[0].runs)
+    if stated is not None and (any(languages_of(stated[0])) or styled):
         own, words = stated[0].language, _body_languages(stated[0], proposals)
-        write_stated(paragraph, body, words, own, stated[1])
+        write_stated(paragraph, body, words, own, stated[1], looks(stated[0], body) if styled and looks else ())
     else:
         set_text(paragraph, body)
     return paragraph, _write_changes(paragraph, changes, ids, name)
@@ -829,9 +836,10 @@ def _style_definitions(model: TextModel, names: StyleNames) -> tuple[list[bytes]
     return found, unsaid
 
 
-def _styles_part(model: TextModel, names: StyleNames) -> bytes:
-    """``styles.xml`` of a new file: the styles of the text, the language of the text and its page."""
-    definitions = b"".join(_style_definitions(model, names)[0]).decode()
+def _styles_part(model: TextModel, names: StyleNames, word_names: dict[str, str] | None = None) -> bytes:
+    """``styles.xml`` of a new file: the styles of the text (its word styles as text styles, ``word_names``, E9.35), the
+    language of the text and its page."""
+    definitions = b"".join(_style_definitions(model, names)[0]).decode() + named_text_styles(model, word_names or {})
     footer = FOOTER_STYLE_XML if model.page.page_numbers else ""
     outline = outline_style(model.styles, model.lists, model.schemes).decode() if heading_list(model.styles) else ""
     styles = default_style_xml(model.language) + definitions + outline + footer
@@ -899,7 +907,8 @@ def text_to_odt(
     )
     tables = _TableWriter(model, flow, ids, when, styles)
     notes = annotations or Annotations()
-    language_styles = LanguageStyles()
+    # the automatic styles of stated languages (E17.7), and the text styles of the word styles (E9.35)
+    language_styles, word_names = LanguageStyles(), word_style_names(model, used_word_styles(model))
     for number, paragraph in enumerate(model.paragraphs, start=1):
         if paragraph.generated is not None:
             name = f"Table of Contents{number}"
@@ -914,6 +923,7 @@ def text_to_odt(
             when,
             styles,
             (paragraph, language_styles),
+            lambda paragraph, body: span_looks(model, paragraph, word_names, body),
         )
         _add_pictures(odt_paragraph, model, paragraph, by_paragraph.get(paragraph.id, []), pictures)
         _add_boxes(odt_paragraph, model, paragraph, by_paragraph.get(paragraph.id, []), boxes)
@@ -943,7 +953,7 @@ def text_to_odt(
     return new_package(
         "text",
         content.encode(),
-        _styles_part(model, styles),
+        _styles_part(model, styles, word_names),
         meta=new_meta(info or DocumentInfo()),
         extra={name: (data, pictures.media_types[name]) for name, data in pictures.parts.items()},
     )
@@ -1647,6 +1657,11 @@ def apply_edits_to_odt(
         for paragraph in current.paragraphs
     ):
         raise UnsupportedEdit("a text whose stated languages changed is written anew, not patched")
+    if any(
+        restyled(before[paragraph.id], paragraph) if paragraph.id in before else any(word_styles_of_chars(paragraph))
+        for paragraph in current.paragraphs
+    ):
+        raise UnsupportedEdit("a text whose word styles changed is written anew, not patched")
     when = when_made(change_times, info.modified if info else None)
     return _Patch(
         original_bytes,

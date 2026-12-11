@@ -63,7 +63,7 @@ from ._docx_boxes import BoxEdits, BoxWriter, FileBox, file_boxes, restyled_word
 from ._docx_comments import write_comment
 from ._docx_contents import body_order, write_contents
 from ._docx_fonts import own_fonts, style_fonts
-from ._docx_languages import LanguageReader, language_only, stated_looks
+from ._docx_languages import LanguageReader, language_only, language_only_tag, stated_looks
 from ._docx_links import Carried, carry_links
 from ._docx_lists import ListReading, ListWriter, numbering_in, read_lists
 from ._docx_names import patch_name_bookmarks
@@ -90,6 +90,7 @@ from ._docx_runs import add_runs, clear_runs, run_looks
 from ._docx_setup import Setup, forget_the_template, read_setup, write_language, write_page
 from ._docx_styles import WORD_NAMES, ParagraphStyles, WordNames, unsaid_of, write_styles
 from ._docx_tables import read_tables, write_table
+from ._docx_word_styles import WORD_STYLE_TAGS, WordStyleReader, styled_looks, write_word_styles
 from ._fonts import take_fonts
 from ._languages import ReadLanguages, languages_of, restated, stated
 from ._own_styles import OwnStyles
@@ -99,6 +100,7 @@ from ._references import ReadReference, with_references
 from ._style_look import look_for
 from ._tables import put_tables, table_changes, table_styles, tables_after
 from ._unwritten import DOCX_WRITTEN, text_unwritten_changes
+from ._word_styles import restyled, used_word_styles, with_word_styles, word_styles_of_chars
 
 #: Word's names of the built-in styles mapped back to them, for import: any other name (a custom style, or no style at
 #: all) becomes body text and is reported -- the same fallback ``text_to_docx`` uses on the way out.
@@ -137,6 +139,7 @@ def text_to_docx(
     forget_the_template(document)
     names = WordNames(model.styles, taken=_structural_styles(document))
     write_styles(document, model.styles, names, model.palette.colours())
+    word_ids = write_word_styles(document, model.styles, model.palette.colours(), used_word_styles(model))
     by_paragraph = open_replacements(model, track=track_proposals)
     change_ids, when = count(1), when_made(change_times)
     lists = ListWriter(document, model.lists, model.schemes)
@@ -166,7 +169,7 @@ def text_to_docx(
             change_ids,
             when,
             marks,
-            looks=_stated(paragraph),
+            looks=_stated(paragraph, word_ids),
         )
         if paragraph.fields:
             said = shown.get(paragraph.id, ())
@@ -305,8 +308,10 @@ class _ParagraphWriter:
         when: WhenMade,
         losses: LossLog | None,
         marks: Mapping[str, list[tuple[int, Any]]],
+        word_ids: Mapping[str, str] | None = None,
     ) -> None:
         self.document, self.names, self.lists = document, names, lists
+        self.word_ids = word_ids or {}  # the Word style id of each word style written (E9.35)
         self.marks = marks  # the pictures of each paragraph that are written with its words (by paragraph id)
         self.replacements, self.when, self.losses = replacements, when, losses
         self.change_ids = count(1)
@@ -332,7 +337,7 @@ class _ParagraphWriter:
             docx_paragraph.style = self.names.of(after.style)
         if before.item != after.item:
             self.lists.write(docx_paragraph, after.item)
-        looks = run_looks(docx_paragraph._p, before.text, after.text)
+        looks: list[Any] | None = run_looks(docx_paragraph._p, before.text, after.text)
         carried, dropped = carry_links(
             docx_paragraph._p,
             before.text,
@@ -343,6 +348,8 @@ class _ParagraphWriter:
             self.losses.add("removed-link", count=dropped)
         if restated(before, after):
             looks = stated_looks(after.text, languages_of(after), looks)  # the languages as the text states them now
+        if restyled(before, after):
+            looks = styled_looks(after.text, [self.word_ids.get(s or "") for s in word_styles_of_chars(after)], looks)
         clear_runs(docx_paragraph)
         self._fill(docx_paragraph, after, carried, looks)
         return docx_paragraph._p
@@ -362,15 +369,17 @@ class _ParagraphWriter:
             self.when,
             self.marks.get(paragraph.id, []),
             carried,
-            looks if looks is not None else _stated(paragraph),
+            looks if looks is not None else _stated(paragraph, self.word_ids),
         )
 
 
-def _stated(paragraph: Paragraph) -> list[Any] | None:
-    """The run properties of each character of a paragraph written anew: the languages it states (E17.7, D1844);
-    ``None`` when it states none, so that its words are written plain."""
+def _stated(paragraph: Paragraph, word_ids: Mapping[str, str]) -> list[Any] | None:
+    """The run properties of each character of a paragraph written anew: the languages it states (E17.7, D1844) and
+    the character styles of its word styles (``word_ids``: their Word style ids, E9.35); ``None`` when it states and
+    styles nothing, so that its words are written plain."""
     languages = languages_of(paragraph)
-    return stated_looks(paragraph.text, languages) if any(languages) else None
+    looks = stated_looks(paragraph.text, languages) if any(languages) else None
+    return styled_looks(paragraph.text, [word_ids.get(s or "") for s in word_styles_of_chars(paragraph)], looks)
 
 
 def _remove_paragraph(element: Any, losses: LossLog | None) -> None:
@@ -565,6 +574,7 @@ def _text_of(opened: _Opened) -> TextModel:
     referring: list[tuple[int, list[ReadReference]]] = []
     paragraph_styles = ParagraphStyles()
     own = OwnStyles(styles, _word_bases(document), _CLAUDIA_STYLE.get, str)
+    word_styles = WordStyleReader(document, styles)  # the file's character styles become word styles (E9.35, D2243)
     for at, toc in body_order(document):
         if toc is not None:
             paragraphs.append(Paragraph(f"b{next(tables)}", DEFAULT_STYLE, generated=toc))
@@ -583,6 +593,7 @@ def _text_of(opened: _Opened) -> TextModel:
         if found:
             referring.append((len(paragraphs), found))
         language, runs = stated(opened.languages[docx_paragraph._p], text, setup.language)
+        runs = with_word_styles(runs, text, word_styles.read(docx_paragraph))
         item = reading.items.get(docx_paragraph._p)
         if _style_numbers(docx_paragraph._p in reading.styled, styles, style_id, item, numbered):
             item = None  # the style numbers it: Word's numbered headings
@@ -738,11 +749,14 @@ def _frames(body: Any, held: list[FileBox]) -> int:  # noqa: ANN401
 
 def _formatted_runs(body: Any) -> int:  # noqa: ANN401
     """How many runs of ``body`` have a look of their own: a run's ``w:rPr``, not a paragraph mark's, which shows
-    nothing (CODE-105), nor one that says only the words' language, which the text holds (E17.7)."""
+    nothing (CODE-105), nor one that says only the words' language (E17.7) and word style (E9.35: a character style,
+    bold, italic, raised or lowered), which the text holds."""
     return sum(
         1
         for properties in body.iter(qn("w:rPr"))
-        if properties.getparent().tag == qn("w:r") and not language_only(properties)
+        if properties.getparent().tag == qn("w:r")
+        and not language_only(properties)
+        and not all(child.tag in WORD_STYLE_TAGS or language_only_tag(child) for child in properties)
     )
 
 
@@ -983,7 +997,10 @@ def apply_edits_to_docx(
     for paragraph in held:
         if paragraph.id not in current_ids:
             _remove_paragraph(paragraph_of[paragraph.id]._p, losses)
-    writer = _ParagraphWriter(document, names, lists, replacements, when_made(change_times), losses, pictures.marks)
+    word_ids = write_word_styles(document, current.styles, current.palette.colours(), used_word_styles(current))
+    writer = _ParagraphWriter(
+        document, names, lists, replacements, when_made(change_times), losses, pictures.marks, word_ids
+    )
     last: Any = None  # the element of the paragraph before the one at hand, in the text
     added: dict[str, Any] = {}
     for index, after in enumerate(current.paragraphs):
