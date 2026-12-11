@@ -1449,7 +1449,7 @@ msgstr ""
 msgid "Based on it: {count} styles ({names})"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "Basic"
 msgstr ""
 
@@ -7689,7 +7689,7 @@ msgstr ""
 msgid "Slides"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "Slides with nothing prepared: a layout without placeholders"
 msgstr ""
 
@@ -14033,7 +14033,7 @@ msgstr ""
 msgid "the basic layout stays"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "the basic template cannot be removed"
 msgstr ""
 
@@ -14477,7 +14477,7 @@ msgstr ""
 msgid "there is a table of contents here already"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "there is a template called {name} already"
 msgstr ""
 
@@ -14649,7 +14649,7 @@ msgstr ""
 msgid "this is not a file Claudia can open"
 msgstr ""
 
-#: packages/claudia-creates/src/claudia_creates/template.py packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-creates/src/claudia_creates/template.py packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "this is not a presentation"
 msgstr ""
 
@@ -14825,7 +14825,7 @@ msgstr ""
 msgid "this server's document model has no ai yet"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "this template was made by another version of Claudia"
 msgstr ""
 

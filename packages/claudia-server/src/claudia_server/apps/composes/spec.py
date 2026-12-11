@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from ..spec import AiRights, AppSpec
 
-#: The methods that change a table. The AI may call them: a table is read by ids, not by counting, so a model can work
+#: The methods that change a table. The ai may call them: a table is read by ids, not by counting, so a model can work
 #: in it; they are changes, so in *propose* mode it makes none of them (E9.32).
 TABLE_METHODS = (
     "add_table",

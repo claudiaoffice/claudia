@@ -111,6 +111,19 @@ def test_a_method_that_says_it_replaces_another_needs_one_to_replace():
         MethodTable().method("nothing_here", effect=Effect.READ, replaces=True)(lambda ctx: None)
 
 
+def test_a_table_includes_the_methods_of_another_once():
+    def mine(ctx):
+        """Mine."""
+
+    own = MethodTable()
+    own.method("mine", effect=Effect.READ)(mine)
+    table = core_methods.extended()
+    table.include(own)
+    assert table.describe(Limits())["methods"]["mine"]["doc"] == "Mine."
+    with pytest.raises(ValueError, match="mine"):
+        table.include(own)
+
+
 @pytest.mark.parametrize("table", [composes_methods, computes_methods, creates_methods])
 def test_every_app_exports_through_one_door(table, doc, ann):
     """``export_office`` is registered the same way for all three apps (AR-24): a late read that leaves the document

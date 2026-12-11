@@ -78,6 +78,7 @@ from .ai import Ai
 from .ai_desk import ProviderDesk, Runner
 from .app import DEFAULT_MAX_WAITING, DEFAULT_MAX_WAITING_PER_ADDRESS, MIN_ACCESS_SECRET, create_app
 from .apps import spec_of
+from .apps.creates.template_library import TemplateLibrary
 from .apps.registry import methods_for
 from .auth import ScryptDirectory, UserDirectory
 from .certs import Certificate, CertificateError, ensure_certificate
@@ -112,7 +113,6 @@ from .server_settings import (
 from .state import default_state_dir
 from .suite import APP_MODELS, Module, Suite
 from .supervisor import Supervisor
-from .template_library import TemplateLibrary
 
 
 class UsageError(Exception):

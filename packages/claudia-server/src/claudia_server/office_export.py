@@ -145,8 +145,8 @@ def export_method(table: MethodTable, formats: tuple[str, str], params: str = ""
                 raise RequestError("bad_request", refused)
             return fn(ctx, format=format, **rest)
 
-        spec = f"format:str {params}".strip()
-        table.method("export_office", spec, leaves="export", late=True, effect=Effect.READ)(checked)
+        signature = f"format:str {params}".strip()
+        table.method("export_office", signature, leaves="export", late=True, effect=Effect.READ)(checked)
         return fn
 
     return register

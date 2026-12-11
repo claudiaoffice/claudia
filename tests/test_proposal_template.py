@@ -7,7 +7,7 @@ from pathlib import Path
 
 from claudia_core.palette import PAIRINGS
 from claudia_creates.template import start_from_template
-from claudia_server.template_library import TemplateLibrary, offered_layouts, read_template_file
+from claudia_server.apps.creates.template_library import TemplateLibrary, offered_layouts, read_template_file
 
 ROOT = Path(__file__).parent.parent
 SPEC = importlib.util.spec_from_file_location("make_proposal_template", ROOT / "scripts" / "make_proposal_template.py")

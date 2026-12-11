@@ -389,7 +389,8 @@ class Context:
     render_outcomes: Callable[[], dict[str, dict]] = field(default=lambda: {})
     # The fonts this server has, as a ``claudia_fonts.Catalogue`` (anything that ``resolve``s a family), or ``None``.
     font_catalogue: Callable[[], Any] = field(default=lambda: None)
-    # The templates this server offers, as a ``claudia_server.template_library.TemplateLibrary``, or ``None``.
+    # The templates this server offers, as a ``claudia_server.apps.creates.template_library.TemplateLibrary``, or
+    # ``None``.
     template_library: Callable[[], Any] = field(default=lambda: None)
     # What the owners allowed a remote AI provider in this document (E7.11); ``None``: a context that keeps none.
     consent: ConsentBook | None = None
@@ -629,6 +630,15 @@ class MethodTable:
             return check
 
         return register
+
+    def include(self, other: MethodTable) -> None:
+        """Add the methods and parameter types of ``other``: an app's own methods, kept in a table of their own, into
+        the table its constructor builds (AR-24). A name this table has already fails, as a second registration does."""
+        taken = sorted(other._methods.keys() & self._methods.keys())
+        if taken:
+            raise ValueError(f"{', '.join(taken)} registered already: include no table that repeats a method")
+        self._methods.update(other._methods)
+        self._kinds.update(other._kinds)
 
     def extended(self) -> MethodTable:
         """A copy an app can add to without changing this table."""

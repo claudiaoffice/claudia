@@ -12,18 +12,20 @@ from claudia_composes import TextModel
 from claudia_computes import WorkbookModel
 from claudia_core.testing import ListModel
 from claudia_creates import ShapeLibrary, SlideModel
-from claudia_server.apps import APPS, spec_of
+from claudia_server.apps import APPS, AiRights, spec_of
 from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.composes.spec import TABLE_METHODS
 from claudia_server.apps.composes.standin import TextEngine
 from claudia_server.apps.computes.methods import computes_methods
 from claudia_server.apps.computes.standin import ScriptedEngine
 from claudia_server.apps.creates.methods import creates_methods
 from claudia_server.apps.creates.standin import NO_MODEL
 from claudia_server.apps.registry import methods_for, model_ai_for, stand_in_ai_for
+from claudia_server.apps.spec import load
 from claudia_server.cli import load_model
 from claudia_server.formats import FORMAT_APPS
 from claudia_server.hub import Hub, MemoryProvider
-from claudia_server.protocol import core_methods
+from claudia_server.protocol import Limits, core_methods
 from claudia_server.suite import APP_MODELS
 
 
@@ -101,6 +103,66 @@ def test_what_the_ai_may_ask_for_is_offered_by_its_app(name):
     assert set(spec.ai.not_told) <= set(spec.ai.writes)
 
 
+#: What the ai may write in each app's documents, as a server gives it (SEC-10): pinned here, so that a change to a
+#: spec's allow-list is a change of this test too, never a side effect.
+AS_DEPLOYED = {
+    "computes": AiRights(writes=("set_cells", "add_sheet", "structure", "resize_lines", "search_replace")),
+    "composes": AiRights(
+        writes=(
+            "propose",
+            "replace_text",
+            "set_style",
+            "propose_words",
+            "replace_words",
+            "add_paragraphs",
+            *TABLE_METHODS,
+        ),
+        proposes=("propose", "propose_words"),
+        not_told=("propose", "replace_text"),
+    ),
+    "creates": AiRights(
+        writes=(
+            "add_slide",
+            "set_slide_notes",
+            "add_object",
+            "set_text",
+            "set_paragraph_style",
+            "move_object",
+            "resize_object",
+            "remove_object",
+        ),
+    ),
+}
+
+
+def test_what_the_ai_may_write_in_each_app_is_as_deployed():
+    assert {name: spec.ai for name, spec in APPS.items()} == AS_DEPLOYED
+
+
+@pytest.mark.parametrize("name", APP_NAMES)
+def test_a_server_with_its_own_shapes_offers_the_same_methods_described_the_same_way(name, tmp_path):
+    """An app's table is built one way (AR-24): with a server's shape library it is the table with the built-in
+    shapes, method for method, word for word."""
+    (tmp_path / "bar.json").write_text(
+        '{"format": 1, "id": "bar", "name": "Bar", "path": "M0 0 L100 0 L100 100 L0 100 Z"}'
+    )
+    spec = APPS[name]
+    own = spec.method_table(ShapeLibrary.load([tmp_path]))
+    assert own is not spec.method_table()
+    assert own.describe(Limits()) == spec.method_table().describe(Limits())
+
+
+@pytest.mark.parametrize("name", APP_NAMES)
+def test_every_part_a_spec_names_is_there(name):
+    """A spec names its parts as text (so that reading it loads no app): a misspelt one would fail only when a
+    document first needed it."""
+    spec = APPS[name]
+    for ref in (spec.model, spec.methods, spec.methods_with, spec.lens, spec.stand_in, spec.heavy_dispatch):
+        if ref is not None:
+            assert load(ref) is not None, ref
+    assert spec.lens_of() is not None and spec.stand_in_engine() is not None
+
+
 def test_only_a_workbook_runs_heavy_formulas_and_only_a_text_wears_glasses():
     assert [name for name, spec in APPS.items() if spec.heavy_dispatch] == ["computes"]
     assert [name for name, spec in APPS.items() if spec.wears_glasses] == ["composes"]
@@ -119,12 +181,22 @@ def test_no_module_of_the_server_outside_the_apps_branches_on_or_keys_by_an_app_
     assert found == []
 
 
+#: The classes of the apps' document models, by the name a module imports them as.
+MODEL_CLASSES = {spec.model.partition(":")[2] for spec in APPS.values()}
+
+
 def _app_names_in(node: ast.AST) -> list[str]:
-    """The app names ``node`` compares with, or keys a dict literal by."""
+    """The apps ``node`` names: an app's name it compares with, matches or keys a dict literal by (alone or in a tuple,
+    list or set), or a particular app's model's ``app``."""
+    if isinstance(node, ast.Attribute) and node.attr == "app" and isinstance(node.value, ast.Name):
+        return [f"{node.value.id}.app"] if node.value.id in MODEL_CLASSES else []
     if isinstance(node, ast.Compare):
         parts = [node.left, *node.comparators]
     elif isinstance(node, ast.Dict):
         parts = [key for key in node.keys if key is not None]
+    elif isinstance(node, ast.MatchValue):
+        parts = [node.value]
     else:
         return []
+    parts += [element for part in parts if isinstance(part, (ast.Tuple, ast.List, ast.Set)) for element in part.elts]
     return [part.value for part in parts if isinstance(part, ast.Constant) and part.value in APP_NAMES]

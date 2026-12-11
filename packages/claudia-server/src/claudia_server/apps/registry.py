@@ -106,7 +106,11 @@ def routed_ai_for(
     )
 
 
-# Every document process needs its app's table, and the forkserver loads this module once for all of them
-# (``document_process.SERVER_MODULES``): so importing it builds every app's table. Reading the specs alone loads none.
-for _spec in APPS.values():
-    _spec.method_table()
+def _build_every_table() -> None:
+    """Every document process needs its app's table, and the forkserver loads this module once for all of them
+    (``document_process.SERVER_MODULES``): so importing it builds every app's table. Reading the specs loads none."""
+    for spec in APPS.values():
+        spec.method_table()
+
+
+_build_every_table()
