@@ -7,6 +7,9 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Added
+- `ObjectModel.members_resize_command(frames)` (E10.37, D2504): several members of groups resized, each to
+  `(x, y, w, h)` in its group's plane, as one step, their groups refitted once around them (the arrange bar's *Same
+  size*).
 - `errors.Templated` (UX-121): the base of `Refusal` and now of `UndoConflict`, an error that keeps its `template` and
   `params` so that the server says it in the reader's language; a refused undo or redo is one now, and a redo says
   "Redoing" and "can no longer be redone". `UndoConflict(template, **params)`; a plain text still works.
