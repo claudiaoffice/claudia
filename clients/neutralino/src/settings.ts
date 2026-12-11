@@ -57,6 +57,20 @@ export class Settings {
     }
   }
 
+  /** Whether the person turned signing on on this device (E2.14); off until she does, and off for anything else. The
+   * same `"signing": {"on": …}` as the Linux shell writes. */
+  loadSigningOn(): boolean {
+    const signing = this.read().signing
+    return typeof signing === 'object' && signing !== null && (signing as Record<string, unknown>).on === true
+  }
+
+  /** Remember whether signing is on. The key itself is not here: it is in the keychain (signing/key-store.ts). */
+  saveSigningOn(on: boolean): void {
+    this.update('whether signing is on', (data) => {
+      data.signing = { on }
+    })
+  }
+
   /** The servers that `app` remembers; only what `sanitize` accepts is returned. */
   loadServers(app: string): Entry[] {
     const servers = this.read().servers

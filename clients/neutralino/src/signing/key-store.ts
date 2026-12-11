@@ -91,7 +91,7 @@ function checked<T extends { code: number; stderr: string }>(answer: T): T {
 
 function defaultRun(program: string, args: string[], input?: string): ReturnType<Run> {
   return new Promise((resolve) => {
-    const child = execFile(program, args, { maxBuffer: 1024 * 1024 }, (problem, stdout, stderr) => {
+    const child = execFile(program, args, { maxBuffer: 1024 * 1024, windowsHide: true }, (problem, stdout, stderr) => {
       const code = problem ? (typeof (problem as { code?: unknown }).code === 'number' ? (problem as { code: number }).code : 1) : 0
       resolve({ code, stdout: String(stdout), stderr: String(stderr || (problem ? problem.message : '')) })
     })

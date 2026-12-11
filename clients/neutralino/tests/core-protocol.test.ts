@@ -33,3 +33,19 @@ describe('isCoreMessage', () => {
     }
   })
 })
+
+describe('signing (E2.14 #914)', () => {
+  it('takes a signing request with its own fields only, and never one that carries more', () => {
+    expect(isRequest({ kind: 'signing', message: { type: 'signing_status', request: 's1' } })).toBe(true)
+    expect(isRequest({ kind: 'signing', message: { type: 'signing_create', request: 'c1', name: 'A', email: 'a@b.c' } })).toBe(true)
+    expect(isRequest({ kind: 'signing', message: { type: 'signing_turn', request: 't1', on: true } })).toBe(true)
+    for (const message of [null, { type: 'signing_import', request: 'i1', passphrase: 'x' }, { type: 'signing_turn', request: 't1', on: 'yes' }, { type: 'signing_sign', request: 'x' }, { type: 'signing_status', request: 'x'.repeat(65) }]) {
+      expect(isRequest({ kind: 'signing', message })).toBe(false)
+    }
+  })
+
+  it('passes an answer to the page', () => {
+    expect(isCoreMessage({ kind: 'signing_state', answer: { request: 's1', outcome: 'done', on: false } })).toBe(true)
+    expect(isCoreMessage({ kind: 'signing_state', answer: { request: 's1', outcome: 'done' } })).toBe(false)
+  })
+})

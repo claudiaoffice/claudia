@@ -253,6 +253,10 @@ msgstr "[10,000 ôvér 10 yéàrs àt 5% à yéàr~~~~~~~~~~~~~]"
 msgid "13 Nov 2026 is a Friday"
 msgstr "[13 Nôv 2026 îs à Frîdày~~~~~~~~~]"
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "2 objects swapped"
+msgstr "[2 ôbjécts swàppéd~~~~~~~]"
+
 #: web/app/lib/print/setup.ts
 msgid "2 per page"
 msgstr "[2 pér pàgé~~~~]"
@@ -997,6 +1001,34 @@ msgstr "[Àgéndàs àré wrîttén às thé lînés théy shôw nôw~~~~~~~~~~~
 msgid "Agree"
 msgstr "[Àgréé~~]"
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Align bottoms"
+msgstr "[Àlîgn bôttôms~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Align centres"
+msgstr "[Àlîgn céntrés~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Align left edges"
+msgstr "[Àlîgn léft édgés~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Align middles"
+msgstr "[Àlîgn mîddlés~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Align relative to"
+msgstr "[Àlîgn rélàtîvé tô~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Align right edges"
+msgstr "[Àlîgn rîght édgés~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Align tops"
+msgstr "[Àlîgn tôps~~~~]"
+
 #: web/app/components/styles/StyleSpec.vue
 msgid "Alignment"
 msgstr "[Àlîgnmént~~~~]"
@@ -1120,6 +1152,10 @@ msgstr "[Àn ôbjéct ôn “{slide}”~~~~~~~~~]"
 #: web/app/components/admin/AddFontsDialog.vue
 msgid "An open licence. Handed to everyone who opens a document here."
 msgstr "[Àn ôpén lîcéncé. Hàndéd tô évéryôné whô ôpéns à dôcûmént héré.~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "Anchor"
+msgstr "[Ànchôr~~]"
 
 #: web/app/components/document/RotatePopover.vue
 msgid "Angle"
@@ -1249,7 +1285,7 @@ msgstr "[Àréà~~]"
 msgid "Around the object"
 msgstr "[Àrôûnd thé ôbjéct~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/slide/ArrangeBar.vue
 msgid "Arrange"
 msgstr "[Àrràngé~~~]"
 
@@ -2469,6 +2505,14 @@ msgstr "[Dîsmîss~~~]"
 msgid "Dismiss here"
 msgstr "[Dîsmîss héré~~~~~]"
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Distribute horizontally"
+msgstr "[Dîstrîbûté hôrîzôntàlly~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Distribute vertically"
+msgstr "[Dîstrîbûté vértîcàlly~~~~~~~~]"
+
 #: web/app/components/sheet/RandomDialog.vue
 msgid "Distribution"
 msgstr "[Dîstrîbûtîôn~~~~~]"
@@ -2480,6 +2524,14 @@ msgstr "[Dô nôt kéép thîs pàrt~~~~~~~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Do your last undone step again"
 msgstr "[Dô yôûr làst ûndôné stép àgàîn~~~~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Dock across to the anchor"
+msgstr "[Dôck àcrôss tô thé ànchôr~~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Dock down to the anchor"
+msgstr "[Dôck dôwn tô thé ànchôr~~~~~~~~~]"
 
 #: web/app/components/admin/AdminDocuments.vue web/app/components/start/OpenDialog.vue
 msgid "Document"
@@ -2869,6 +2921,14 @@ msgstr "[Fîlé sîzé~~~~]"
 msgid "Fill"
 msgstr "[Fîll~~]"
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Fill across up to the anchor"
+msgstr "[Fîll àcrôss ûp tô thé ànchôr~~~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Fill down up to the anchor"
+msgstr "[Fîll dôwn ûp tô thé ànchôr~~~~~~~~~~]"
+
 #: web/app/components/start/OpenDialog.vue
 msgid "Fill in the document, your name and your password."
 msgstr "[Fîll în thé dôcûmént, yôûr nàmé ànd yôûr pàsswôrd.~~~~~~~~~~~~~~~~~~~~]"
@@ -3200,6 +3260,10 @@ msgstr "[Gàmmà~~]"
 #: web/app/components/dialogs/NumberingDialog.vue
 msgid "Gap between items"
 msgstr "[Gàp bétwéén îtéms~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Gap in slide units"
+msgstr "[Gàp în slîdé ûnîts~~~~~~~]"
 
 #: web/app/components/text/TextObjectMenu.vue
 msgid "Gap…"
@@ -4449,6 +4513,14 @@ msgstr "[Màké thé téxt bôx ôr pîctûré yôû hàvé séléctéd ôn à l
 msgid "Make this cell and the one next to it one cell"
 msgstr "[Màké thîs céll ànd thé ôné néxt tô ît ôné céll~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "Make this the anchor"
+msgstr "[Màké thîs thé ànchôr~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "Make {name} the anchor"
+msgstr "[Màké {name} thé ànchôr~~~~~~~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Manage"
 msgstr "[Mànàgé~~]"
@@ -5201,6 +5273,10 @@ msgstr "[Nôthîng tô dô wîth thé fîlé: {why}~~~~~~~~~~~~~~]"
 msgid "Nothing to edit: {why}"
 msgstr "[Nôthîng tô édît: {why}~~~~~~~~~]"
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "Nothing to fill {axis}: the objects reach the anchor already or are turned"
+msgstr "[Nôthîng tô fîll {axis}: thé ôbjécts réàch thé ànchôr àlréàdy ôr àré tûrnéd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/menus/assemble.ts
 msgid "Nothing to format: {why}"
 msgstr "[Nôthîng tô fôrmàt: {why}~~~~~~~~~~]"
@@ -5228,6 +5304,10 @@ msgstr "[Nôthîng tô rédô~~~~~~]"
 #: web/app/lib/menus/assemble.ts
 msgid "Nothing to show: {why}"
 msgstr "[Nôthîng tô shôw: {why}~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "Nothing to stretch {axis}: the objects reach the anchor's far edge already or are turned"
+msgstr "[Nôthîng tô strétch {axis}: thé ôbjécts réàch thé ànchôr's fàr édgé àlréàdy ôr àré tûrnéd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/document/InsertBar.vue web/app/components/sheet/FormulaBar.vue
 msgid "Nothing to undo"
@@ -6905,6 +6985,18 @@ msgstr "[SQL…~~]"
 msgid "SVG (vector)"
 msgstr "[SVG (véctôr)~~~~~]"
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Same height"
+msgstr "[Sàmé héîght~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Same size"
+msgstr "[Sàmé sîzé~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Same width"
+msgstr "[Sàmé wîdth~~~~]"
+
 #: web/app/components/sheet/LineSizeDialog.vue
 msgid "Same {pct} applied to each column's own size:"
 msgstr "[Sàmé {pct} àpplîéd tô éàch côlûmn's ôwn sîzé:~~~~~~~~~~~~~~~~~~]"
@@ -7685,6 +7777,10 @@ msgstr "[Sôûrcé~~]"
 msgid "Source field"
 msgstr "[Sôûrcé fîéld~~~~~]"
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Spacing"
+msgstr "[Spàcîng~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Speaker Notes"
 msgstr "[Spéàkér Nôtés~~~~~]"
@@ -7724,6 +7820,14 @@ msgstr "[Splîttîng nééds ôné côlûmn fôr {channel}~~~~~~~~~~~~~~~~]"
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
 msgid "Splitting needs one column for “{channel}”"
 msgstr "[Splîttîng nééds ôné côlûmn fôr “{channel}”~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Stack across, in the order picked"
+msgstr "[Stàck àcrôss, în thé ôrdér pîckéd~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Stack down, in the order picked"
+msgstr "[Stàck dôwn, în thé ôrdér pîckéd~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py
 msgid "Stacked"
@@ -7837,6 +7941,14 @@ msgstr "[Stôp thîs ôbjéct fôllôwîng thé làyôût grîd~~~~~~~~~~~~~~~~~
 msgid "Stopped · starts with the next question"
 msgstr "[Stôppéd · stàrts wîth thé néxt qûéstîôn~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Stretch across to the anchor's far edge"
+msgstr "[Strétch àcrôss tô thé ànchôr's fàr édgé~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Stretch down to the anchor's far edge"
+msgstr "[Strétch dôwn tô thé ànchôr's fàr édgé~~~~~~~~~~~~~~~]"
+
 #: web/app/components/styles/StyleSpec.vue
 msgid "Strike through"
 msgstr "[Strîké thrôûgh~~~~~~]"
@@ -7896,6 +8008,14 @@ msgstr "[Sûm {value}~~~~]"
 #: web/app/components/sheet/PivotValueDialog.vue
 msgid "Summarize values by"
 msgstr "[Sûmmàrîzé vàlûés by~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue web/app/components/slide/SlideCanvas.vue
+msgid "Swap needs exactly two objects"
+msgstr "[Swàp nééds éxàctly twô ôbjécts~~~~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Swap the two objects"
+msgstr "[Swàp thé twô ôbjécts~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Swaps the rows and columns of a range."
@@ -8252,6 +8372,10 @@ msgstr "[Thé àî chàngéd thîs chàrt.~~~~~~~~~~]"
 #: web/app/lib/fits/conditions.ts
 msgid "The ai is not set up on this server."
 msgstr "[Thé àî îs nôt sét ûp ôn thîs sérvér.~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "The anchor: the others line up with it"
+msgstr "[Thé ànchôr: thé ôthérs lîné ûp wîth ît~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The angle in radians (from -pi/2 to pi/2) whose sine is the number, which must be from -1 to 1."
@@ -11253,6 +11377,10 @@ msgstr "[à côlûmn îs {lo} tô {hi} wîdé, nôt {size}~~~~~~~~~~~~~~~~]"
 msgid "a digit"
 msgstr "[à dîgît~~~]"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a distribution names a direction: {axes}"
+msgstr "[à dîstrîbûtîôn nàmés à dîréctîôn: {axes}~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/server_settings.py
 msgid "a document's worker must be kept for some time without work"
 msgstr "[à dôcûmént's wôrkér mûst bé képt fôr sômé tîmé wîthôût wôrk~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -11276,6 +11404,14 @@ msgstr "[à fôldér's nàmé hàs 1 tô {limit} chàràctérs~~~~~~~~~~~~~~~~~]
 #: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "a font file is no longer held; choose it again"
 msgstr "[à fônt fîlé îs nô lôngér héld; chôôsé ît àgàîn~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a frame names an object's id, its x and y, and its w and h"
+msgstr "[à fràmé nàmés àn ôbjéct's îd, îts x ànd y, ànd îts w ànd h~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a gap is zero or more"
+msgstr "[à gàp îs zérô ôr môré~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "a grid of random numbers (1 row, 1 column, from 0 to 1 and not whole numbers unless said otherwise). With whole TRUE the numbers are whole, from min to max."
@@ -11497,6 +11633,14 @@ msgstr "[à shéét hôlds àt môst {limit} stylé ràngés~~~~~~~~~~~~~~~~~]"
 msgid "a sheet needs a name"
 msgstr "[à shéét nééds à nàmé~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a size names a measure: {measures}"
+msgstr "[à sîzé nàmés à méàsûré: {measures}~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a size names an object's id and its w and h"
+msgstr "[à sîzé nàmés àn ôbjéct's îd ànd îts w ànd h~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/commands.py packages/claudia-computes/src/claudia_computes/model.py
 msgid "a slide needs a name"
 msgstr "[à slîdé nééds à nàmé~~~~~~~~]"
@@ -11509,9 +11653,17 @@ msgstr "[à slîdé stîll fôllôws thîs làyôût~~~~~~~~~~~~~]"
 msgid "a space"
 msgstr "[à spàcé~~~]"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a step names a direction: {axes}"
+msgstr "[à stép nàmés à dîréctîôn: {axes}~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "a summary (1 AVERAGE, 2 COUNT, 3 COUNTA, 4 MAX, 5 MIN, 6 PRODUCT, 7 STDEV, 8 STDEV.P, 9 SUM, 10 VAR, 11 VAR.P; add 100 to skip hidden rows) that leaves out other SUBTOTAL cells."
 msgstr "[à sûmmàry (1 ÀVÉRÀGÉ, 2 CÔÛNT, 3 CÔÛNTÀ, 4 MÀX, 5 MÎN, 6 PRÔDÛCT, 7 STDÉV, 8 STDÉV.P, 9 SÛM, 10 VÀR, 11 VÀR.P; àdd 100 tô skîp hîddén rôws) thàt léàvés ôût ôthér SÛBTÔTÀL célls.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a swap moves two objects"
+msgstr "[à swàp môvés twô ôbjécts~~~~~~~~~~]"
 
 #: web/app/components/start/ImportDialog.vue
 msgid "a table"
@@ -11601,6 +11753,10 @@ msgstr "[à tîtlé ôf à chàrt hàs àt môst {limit} chàràctérs~~~~~~~~~~
 msgid "a whole number from bottom to top, both included."
 msgstr "[à whôlé nûmbér frôm bôttôm tô tôp, bôth înclûdéd.~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a width and a height are whole numbers of one or more"
+msgstr "[à wîdth ànd à héîght àré whôlé nûmbérs ôf ôné ôr môré~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/document/SearchPanel.vue web/app/lib/search.ts
 msgid "a word"
 msgstr "[à wôrd~~]"
@@ -11620,6 +11776,10 @@ msgstr "[àbôût {size}~~~~~]"
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "access_secret must be a string or null"
 msgstr "[àccéss_sécrét mûst bé à strîng ôr nûll~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "across"
+msgstr "[àcrôss~~]"
 
 #: packages/claudia-server/src/claudia_server/shape_methods.py
 msgid "add_object: a chart is made in computes, not here"
@@ -11696,6 +11856,10 @@ msgstr "[àltérnàtîvés wîth nàmés, typéd às {nàmé1: vàlûé1, ...}.~
 #: web/app/lib/grid-a11y.ts
 msgid "alternatives: {list}"
 msgstr "[àltérnàtîvés: {list}~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "an alignment names an edge: {edges}"
+msgstr "[àn àlîgnmént nàmés àn édgé: {edges}~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/shape_methods.py
 msgid "an image carries no text"
@@ -11793,6 +11957,14 @@ msgstr "[àré éxàctly “{text}”~~~~~~~~]"
 msgid "are not exactly “{text}”"
 msgstr "[àré nôt éxàctly “{text}”~~~~~~~~~~]"
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "as the anchor"
+msgstr "[às thé ànchôr~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "as the largest"
+msgstr "[às thé làrgést~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/server_settings.py
 msgid "at least one heavy job must be able to run at once"
 msgstr "[àt léàst ôné héàvy jôb mûst bé àblé tô rûn àt ôncé~~~~~~~~~~~~~~~~~~~~]"
@@ -11853,6 +12025,10 @@ msgstr "[bôld~~]"
 msgid "border"
 msgstr "[bôrdér~~]"
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "bottom"
+msgstr "[bôttôm~~]"
+
 #: web/app/components/sheet/FooterBar.vue web/app/components/slide/SlideWorkspace.vue web/app/components/text/TextWorkspace.vue
 msgid "branch {branch}"
 msgstr "[brànch {branch}~~~~~~]"
@@ -11904,6 +12080,10 @@ msgstr "[célls: thé wîndôw mûst nôt énd béfôré ît stàrts~~~~~~~~~~~~
 #: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "cells: window too large (at most {limit} positions)"
 msgstr "[célls: wîndôw tôô làrgé (àt môst {limit} pôsîtîôns)~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "centre"
+msgstr "[céntré~~]"
 
 #: web/app/lib/export-losses.ts
 msgid "centred across cells"
@@ -12145,6 +12325,10 @@ msgstr "[dôcûménts àré képt în mémôry~~~~~~~~~~~]"
 msgid "double underlines"
 msgstr "[dôûblé ûndérlînés~~~~~~~]"
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "down"
+msgstr "[dôwn~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "e raised to a power."
 msgstr "[é ràîséd tô à pôwér.~~~~~~~~]"
@@ -12212,6 +12396,10 @@ msgstr "[érrôr {value}~~~~~]"
 #: web/app/lib/grid-a11y.ts
 msgid "error {value}: {why}"
 msgstr "[érrôr {value}: {why}~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue web/app/components/slide/SlideCanvas.vue
+msgid "evenly"
+msgstr "[événly~~]"
 
 #: packages/claudia-server/src/claudia_server/styles.py
 msgid "every role is an object with id, name, purpose and colour"
@@ -12296,6 +12484,10 @@ msgstr "[fîrst céll ôf thé pîvôt tàblé~~~~~~~~~~~~]"
 #: web/app/components/sheet/SqlEditor.vue
 msgid "first {length} shown"
 msgstr "[fîrst {length} shôwn~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "fixed gap"
+msgstr "[fîxéd gàp~~~~]"
 
 #: web/app/lib/style-deletion.ts
 msgid "font"
@@ -12416,6 +12608,10 @@ msgstr "[hîgh~~]"
 #: web/app/components/document/SidePanel.vue
 msgid "history and chat"
 msgstr "[hîstôry ànd chàt~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "horizontally"
+msgstr "[hôrîzôntàlly~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "how many areas the reference has. A reference is one area: claudia has no unions."
@@ -12633,6 +12829,10 @@ msgstr "[léàvé: màtch îs thé nûmbér ôf à màtch àt thàt plàcé, ôr
 msgid "leave: said is the text the match had when it was shown"
 msgstr "[léàvé: sàîd îs thé téxt thé màtch hàd whén ît wàs shôwn~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "left"
+msgstr "[léft~~]"
+
 #: web/app/components/text/TextEditor.vue
 msgid "level {n}"
 msgstr "[lévél {n}~~~~]"
@@ -12732,6 +12932,10 @@ msgstr "[méssàgé tôô làrgé~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "method must be a string"
 msgstr "[méthôd mûst bé à strîng~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "middle"
+msgstr "[mîddlé~~]"
 
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "missing or wrong credentials"
@@ -13496,6 +13700,10 @@ msgstr "[résîzé_lînés: sîzé mûst bé bétwéén {lo} ànd {hi}~~~~~~~~~~
 #: web/app/components/sheet/SqlEditor.vue
 msgid "result name"
 msgstr "[résûlt nàmé~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "right"
+msgstr "[rîght~~]"
 
 #: web/app/components/sheet/LineSizeDialog.vue
 msgid "row {n}"
@@ -14645,6 +14853,26 @@ msgstr "[tô nàmé~~~]"
 msgid "to pair them the inputs must have the same number of alternatives, not {counts}"
 msgstr "[tô pàîr thém thé înpûts mûst hàvé thé sàmé nûmbér ôf àltérnàtîvés, nôt {counts}~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "to the anchor"
+msgstr "[tô thé ànchôr~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "to the content area"
+msgstr "[tô thé côntént àréà~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "to the grid"
+msgstr "[tô thé grîd~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "to the selection"
+msgstr "[tô thé séléctîôn~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "to the slide"
+msgstr "[tô thé slîdé~~~~~]"
+
 #: web/app/components/admin/FirstAdminSetup.vue
 msgid "tobi"
 msgstr "[tôbî~~]"
@@ -14676,6 +14904,10 @@ msgstr "[tôô màny prévîéws àré ôpén: fînîsh ôr drôp ôné béfôr�
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "too many tries; try again in {seconds} s"
 msgstr "[tôô màny trîés; try àgàîn în {seconds} s~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "top"
+msgstr "[tôp~]"
 
 #: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "trace: reach must be one of {reaches}"
@@ -14768,6 +15000,10 @@ msgstr "[vàrîàblé · {n}~~~~~~]"
 #: web/app/components/admin/AdminWriting.vue
 msgid "version {version}"
 msgstr "[vérsîôn {version}~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "vertically"
+msgstr "[vértîcàlly~~~~]"
 
 #: packages/claudia-server/src/claudia_server/what_if.py
 msgid "via must be one of {allowed}"
@@ -14981,6 +15217,14 @@ msgstr "[yôû càn rédàct ônly yôûr ôwn chàngés ànd méssàgés; àsk 
 msgid "your edit was not saved: the server could not write it to its disk"
 msgstr "[yôûr édît wàs nôt sàvéd: thé sérvér côûld nôt wrîté ît tô îts dîsk~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "{action} {target}"
+msgstr "[{action} {target}~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "{action} {target}, {spacing}"
+msgstr "[{action} {target}, {spacing}~~~~~~~~~~~]"
+
 #: web/app/lib/server-bookmarks.ts
 msgid "{administrator}'s server"
 msgstr "[{administrator}'s sérvér~~~~~~~~~~]"
@@ -15121,13 +15365,85 @@ msgstr "[{count} màtchés în {cells} célls~~~~~~~~~~~~~]"
 msgid "{count} objects"
 msgstr "[{count} ôbjécts~~~~~~]"
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects aligned at {edge} on the grid"
+msgstr "[{count} ôbjécts àlîgnéd àt {edge} ôn thé grîd~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects aligned at {edge} {at}"
+msgstr "[{count} ôbjécts àlîgnéd àt {edge} {at}~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects are aligned at {edge} on the grid already"
+msgstr "[{count} ôbjécts àré àlîgnéd àt {edge} ôn thé grîd àlréàdy~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects are aligned at {edge} {at} already"
+msgstr "[{count} ôbjécts àré àlîgnéd àt {edge} {at} àlréàdy~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects are distributed {axis}, {spacing} already"
+msgstr "[{count} ôbjécts àré dîstrîbûtéd {axis}, {spacing} àlréàdy~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects are docked {axis} to the anchor already"
+msgstr "[{count} ôbjécts àré dôckéd {axis} tô thé ànchôr àlréàdy~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects are stacked {axis} already"
+msgstr "[{count} ôbjécts àré stàckéd {axis} àlréàdy~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects distributed {axis}, {spacing}"
+msgstr "[{count} ôbjécts dîstrîbûtéd {axis}, {spacing}~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects docked {axis} to the anchor"
+msgstr "[{count} ôbjécts dôckéd {axis} tô thé ànchôr~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects filled {axis} up to the anchor"
+msgstr "[{count} ôbjécts fîlléd {axis} ûp tô thé ànchôr~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects have the same height already"
+msgstr "[{count} ôbjécts hàvé thé sàmé héîght àlréàdy~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects have the same size already"
+msgstr "[{count} ôbjécts hàvé thé sàmé sîzé àlréàdy~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects have the same width already"
+msgstr "[{count} ôbjécts hàvé thé sàmé wîdth àlréàdy~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/document/ObjectsList.vue
 msgid "{count} objects here"
 msgstr "[{count} ôbjécts héré~~~~~~~~]"
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects made the same height"
+msgstr "[{count} ôbjécts màdé thé sàmé héîght~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects made the same size"
+msgstr "[{count} ôbjécts màdé thé sàmé sîzé~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects made the same width"
+msgstr "[{count} ôbjécts màdé thé sàmé wîdth~~~~~~~~~~~~~~]"
+
 #: web/app/components/document/ObjectsList.vue
 msgid "{count} objects on this slide"
 msgstr "[{count} ôbjécts ôn thîs slîdé~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects stacked {axis}"
+msgstr "[{count} ôbjécts stàckéd {axis}~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects stretched {axis} to the anchor's far edge"
+msgstr "[{count} ôbjécts strétchéd {axis} tô thé ànchôr's fàr édgé~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/dialogs/NameAndDescribeDialog.vue
 msgid "{count} of {max} characters"
@@ -15316,6 +15632,10 @@ msgstr "[{formula}  gîvés  {result}~~~~~~~~~~]"
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "{formula}  gives  {result}  (with {given})"
 msgstr "[{formula}  gîvés  {result}  (wîth {given})~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue web/app/components/slide/SlideCanvas.vue
+msgid "{gap} apart"
+msgstr "[{gap} àpàrt~~~~]"
 
 #: web/app/components/slide/SlideCanvas.vue
 msgid "{group} had one object left and is gone."
@@ -15569,6 +15889,10 @@ msgstr "[{name} îs àlréàdy în frônt~~~~~~~~~~]"
 msgid "{name} is held by {user} and is not selected."
 msgstr "[{name} îs héld by {user} ànd îs nôt séléctéd.~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{name} is held by {user}, so nothing was arranged."
+msgstr "[{name} îs héld by {user}, sô nôthîng wàs àrràngéd.~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/start/OpenDialog.vue
 msgid "{name} is here, and kept inside the document for Download."
 msgstr "[{name} îs héré, ànd képt însîdé thé dôcûmént fôr Dôwnlôàd.~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -15592,6 +15916,10 @@ msgstr "[{name} îs làrgér thàn {mb} MB.~~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} is not one of the methods this account may call"
 msgstr "[{name} îs nôt ôné ôf thé méthôds thîs àccôûnt mày càll~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{name} is the anchor"
+msgstr "[{name} îs thé ànchôr~~~~~~~~]"
 
 #: web/app/components/start/OpenDialog.vue
 msgid "{name} is too large to be dropped here."

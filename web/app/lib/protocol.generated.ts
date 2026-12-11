@@ -26,6 +26,7 @@ export const EFFECTS: Readonly<Record<string, Effect>> = {
   add_table: "command",
   add_user: "people",
   ai_consent: "read",
+  align_objects: "command",
   answer_restore: "history",
   apply_named_style: "command",
   apply_style: "command",
@@ -73,6 +74,8 @@ export const EFFECTS: Readonly<Record<string, Effect>> = {
   deviate_object_style: "command",
   deviate_style: "command",
   discard_side_history: "history",
+  distribute_objects: "command",
+  dock_objects: "command",
   download_claudia: "read",
   drop_object: "command",
   export_choices: "read",
@@ -80,6 +83,7 @@ export const EFFECTS: Readonly<Record<string, Effect>> = {
   export_content: "read",
   export_office: "read",
   fields: "read",
+  fill_objects: "command",
   font_file: "read",
   fonts_in_document: "read",
   forget_chart: "command",
@@ -251,6 +255,7 @@ export const EFFECTS: Readonly<Record<string, Effect>> = {
   set_wrap: "command",
   shapes: "view",
   sheets: "view",
+  size_objects: "command",
   sizes: "view",
   slide: "view",
   slides: "view",
@@ -258,11 +263,14 @@ export const EFFECTS: Readonly<Record<string, Effect>> = {
   sort_rows: "command",
   split_cell: "command",
   sql_preview: "read",
+  stack_objects: "command",
+  stretch_objects: "command",
   structure: "command",
   style_deletion: "read",
   style_model: "view",
   style_uses: "view",
   styles: "view",
+  swap_objects: "command",
   tables: "read",
   tabs: "view",
   take_out_object: "command",
@@ -301,6 +309,7 @@ export interface ComputesMethods {
   add_sheet: { name: string; base?: string | null }
   add_user: { name: string; password: string; role?: string }
   ai_consent: Record<string, never>
+  align_objects: { moves: readonly unknown[]; edge: string; base?: string | null }
   answer_restore: { agree: boolean }
   apply_named_style: { sheet: string; row: number; col: number; base?: string | null }
   apply_style: { targets: readonly unknown[]; style: string; slot?: string | null; base?: string | null }
@@ -338,11 +347,14 @@ export interface ComputesMethods {
   deviate: { parent: string; targets: readonly unknown[]; slot?: string | null; set?: object | null; text?: string | null; base?: string | null }
   deviate_object_style: { parent: string; objects: readonly unknown[]; set?: object | null; text?: string | null; base?: string | null }
   discard_side_history: Record<string, never>
+  distribute_objects: { moves: readonly unknown[]; axis: string; gap?: number | null; base?: string | null }
+  dock_objects: { moves: readonly unknown[]; axis: string; base?: string | null }
   download_claudia: { password: string }
   drop_object: { id: string; on: string; base?: string | null }
   export_claudia: { include_history?: boolean }
   export_content: Record<string, never>
   export_office: { format: string; chart_pictures?: object | null }
+  fill_objects: { frames: readonly unknown[]; axis: string; base?: string | null }
   font_file: { sha256: string }
   fonts_in_document: Record<string, never>
   forget_chart: { id: string; base?: string | null }
@@ -451,15 +463,19 @@ export interface ComputesMethods {
   set_text: { id: string; text: string; base?: string | null }
   shapes: Record<string, never>
   sheets: Record<string, never>
+  size_objects: { sizes: readonly unknown[]; measure: string; base?: string | null }
   sizes: { sheet: string }
   slide: { slide: string }
   snapshot: Record<string, never>
   sql_preview: { query: string; sheet: string; limit?: number }
+  stack_objects: { moves: readonly unknown[]; axis: string; base?: string | null }
+  stretch_objects: { frames: readonly unknown[]; axis: string; base?: string | null }
   structure: { sheet: string; axis: string; insert: boolean; at: number; count?: number; base?: string | null }
   style_deletion: { style: string }
   style_model: Record<string, never>
   style_uses: Record<string, never>
   styles: Record<string, never>
+  swap_objects: { moves: readonly unknown[]; base?: string | null }
   tabs: Record<string, never>
   take_out_object: { id: string; base?: string | null }
   thing_details: { id: string }
@@ -571,6 +587,7 @@ export interface ComposesMethods {
   add_table: { paragraph: string; offset: number; wrap?: string | null; gap?: number | null; rows?: number | null; cols?: number | null; cells?: readonly unknown[] | null; header_rows?: number; look?: string | null; w?: number | null; base?: string | null }
   add_user: { name: string; password: string; role?: string }
   ai_consent: Record<string, never>
+  align_objects: { moves: readonly unknown[]; edge: string; base?: string | null }
   answer_restore: { agree: boolean }
   apply_style: { targets: readonly unknown[]; style: string; slot?: string | null; base?: string | null }
   as_of: { revision: string; method: string; params?: object }
@@ -602,6 +619,8 @@ export interface ComposesMethods {
   deviate_object_style: { parent: string; objects: readonly unknown[]; set?: object | null; text?: string | null; base?: string | null }
   deviate_style: { parent: string; paragraphs: readonly unknown[]; set?: object | null; text?: string | null; base?: string | null }
   discard_side_history: Record<string, never>
+  distribute_objects: { moves: readonly unknown[]; axis: string; gap?: number | null; base?: string | null }
+  dock_objects: { moves: readonly unknown[]; axis: string; base?: string | null }
   download_claudia: { password: string }
   drop_object: { id: string; on: string; base?: string | null }
   export_choices: Record<string, never>
@@ -609,6 +628,7 @@ export interface ComposesMethods {
   export_content: Record<string, never>
   export_office: { format: string; tracked_changes?: boolean; description_comments?: boolean }
   fields: Record<string, never>
+  fill_objects: { frames: readonly unknown[]; axis: string; base?: string | null }
   font_file: { sha256: string }
   fonts_in_document: Record<string, never>
   free_name: { kind: string }
@@ -739,13 +759,17 @@ export interface ComposesMethods {
   set_words_language: { ranges: readonly unknown[]; language?: string | null; base?: string | null }
   set_wrap: { id: string; wrap: string; gap?: number | null; base?: string | null }
   shapes: Record<string, never>
+  size_objects: { sizes: readonly unknown[]; measure: string; base?: string | null }
   snapshot: Record<string, never>
   sort_rows: { table: string; column: string; descending?: boolean; base?: string | null }
   split_cell: { table: string; row: string; col: string; base?: string | null }
+  stack_objects: { moves: readonly unknown[]; axis: string; base?: string | null }
+  stretch_objects: { frames: readonly unknown[]; axis: string; base?: string | null }
   style_deletion: { style: string }
   style_model: Record<string, never>
   style_uses: Record<string, never>
   styles: Record<string, never>
+  swap_objects: { moves: readonly unknown[]; base?: string | null }
   tables: Record<string, never>
   take_out_object: { id: string; base?: string | null }
   thing_details: { id: string }
@@ -852,6 +876,7 @@ export interface CreatesMethods {
   add_slide: { base?: string | null }
   add_user: { name: string; password: string; role?: string }
   ai_consent: Record<string, never>
+  align_objects: { moves: readonly unknown[]; edge: string; base?: string | null }
   answer_restore: { agree: boolean }
   apply_style: { targets: readonly unknown[]; style: string; slot?: string | null; base?: string | null }
   as_of: { revision: string; method: string; params?: object }
@@ -882,12 +907,15 @@ export interface CreatesMethods {
   deviate: { parent: string; targets: readonly unknown[]; slot?: string | null; set?: object | null; text?: string | null; base?: string | null }
   deviate_object_style: { parent: string; objects: readonly unknown[]; set?: object | null; text?: string | null; base?: string | null }
   discard_side_history: Record<string, never>
+  distribute_objects: { moves: readonly unknown[]; axis: string; gap?: number | null; base?: string | null }
+  dock_objects: { moves: readonly unknown[]; axis: string; base?: string | null }
   download_claudia: { password: string }
   drop_object: { id: string; on: string; base?: string | null }
   export_claudia: { include_history?: boolean }
   export_content: Record<string, never>
   export_office: { format: string }
   fields: Record<string, never>
+  fill_objects: { frames: readonly unknown[]; axis: string; base?: string | null }
   font_file: { sha256: string }
   fonts_in_document: Record<string, never>
   free_name: { kind: string }
@@ -997,13 +1025,17 @@ export interface CreatesMethods {
   set_style_numbering: { style: string; numbering?: string | null; base?: string | null }
   set_text: { id: string; text: string; base?: string | null }
   shapes: Record<string, never>
+  size_objects: { sizes: readonly unknown[]; measure: string; base?: string | null }
   slide: { slide: string }
   slides: Record<string, never>
   snapshot: Record<string, never>
+  stack_objects: { moves: readonly unknown[]; axis: string; base?: string | null }
+  stretch_objects: { frames: readonly unknown[]; axis: string; base?: string | null }
   style_deletion: { style: string }
   style_model: Record<string, never>
   style_uses: Record<string, never>
   styles: Record<string, never>
+  swap_objects: { moves: readonly unknown[]; base?: string | null }
   take_out_object: { id: string; base?: string | null }
   template: Record<string, never>
   template_change_preview: { template: string }
