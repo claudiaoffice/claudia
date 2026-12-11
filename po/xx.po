@@ -15881,6 +15881,10 @@ msgstr "[{name} îs àlréàdy în frônt~~~~~~~~~~]"
 msgid "{name} is held by {user} and is not selected."
 msgstr "[{name} îs héld by {user} ànd îs nôt séléctéd.~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{name} is held by {user}, so nothing was arranged."
+msgstr "[{name} îs héld by {user}, sô nôthîng wàs àrràngéd.~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/start/OpenDialog.vue
 msgid "{name} is here, and kept inside the document for Download."
 msgstr "[{name} îs héré, ànd képt însîdé thé dôcûmént fôr Dôwnlôàd.~~~~~~~~~~~~~~~~~~~~~~~]"

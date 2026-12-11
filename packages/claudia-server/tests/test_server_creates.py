@@ -1056,10 +1056,18 @@ def test_stacked_docked_and_swapped_objects_are_one_step_each_named_for_it(deck)
     call(
         deck,
         "stack_objects",
-        {"moves": [{"id": solar, "x": 0, "y": 230}, {"id": heat, "x": 200, "y": 200}], "axis": "across"},
+        {
+            "moves": [
+                {"id": solar, "x": 0, "y": 230},
+                {"id": heat, "x": 200, "y": 200},
+                {"id": rail, "x": 400, "y": 260},
+            ],
+            "axis": "across",
+        },
     )
     assert [frame_of(deck, o)[0] for o in (heat, rail, solar)] == [200, 400, 0]
-    assert deck.history_for("ann").undo_label == "Stacked 2 objects across"
+    # the whole row is sent, the anchor staying where it is: the step is named for every object in it
+    assert deck.history_for("ann").undo_label == "Stacked 3 objects across"
     call(deck, "dock_objects", {"moves": [{"id": solar, "x": 400, "y": 110}], "axis": "down"})
     assert deck.history_for("ann").undo_label == "Docked 1 object down"
     call(deck, "swap_objects", {"moves": [{"id": heat, "x": 400, "y": 260}, {"id": rail, "x": 200, "y": 200}]})
@@ -1068,6 +1076,16 @@ def test_stacked_docked_and_swapped_objects_are_one_step_each_named_for_it(deck)
     for _ in range(3):
         deck.undo("ann")
     assert [frame_of(deck, o)[:2] for o in (heat, rail, solar)] == [(100, 200), (400, 260), (700, 230)]
+
+
+def test_a_stack_whose_staying_object_somebody_else_holds_is_refused_whole(deck):
+    heat, rail = add_text(deck, x=100, y=200), add_text(deck, x=400, y=260)
+    call(deck, "lock", {"regions": [{"kind": "objects", "holder": "s1", "ids": [rail]}]}, account=BEN)
+    row = [{"id": heat, "x": 200, "y": 200}, {"id": rail, "x": 400, "y": 260}]
+    with pytest.raises(RequestError) as caught:
+        call(deck, "stack_objects", {"moves": row, "axis": "across"})
+    assert caught.value.code == "locked"
+    assert frame_of(deck, heat)[:2] == (100, 200)
 
 
 def test_a_swap_names_two_objects(deck):

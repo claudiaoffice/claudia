@@ -15881,6 +15881,10 @@ msgstr "{name} liegt schon ganz vorn"
 msgid "{name} is held by {user} and is not selected."
 msgstr "{name} wird von {user} gehalten und ist nicht ausgewählt."
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{name} is held by {user}, so nothing was arranged."
+msgstr "{name} wird von {user} gehalten, darum wurde nichts angeordnet."
+
 #: web/app/components/start/OpenDialog.vue
 msgid "{name} is here, and kept inside the document for Download."
 msgstr "{name} ist da und für Herunterladen im Dokument aufbewahrt."
