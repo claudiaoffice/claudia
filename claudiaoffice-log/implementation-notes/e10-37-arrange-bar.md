@@ -68,6 +68,13 @@ spec `specs/creates/arrange-bar.feature` (a draft until the owner has reviewed i
   group scales from its new corner. The pins show while dock, fill or stretch is previewed, as those always take the
   anchor.
 
+* Holds (D2501): the bar sends only the objects that move, so the server alone would not see a colleague's hold on
+  one that stays, such as the anchor. `heldAmong` (in `arrange.ts`) finds every selected object a colleague holds;
+  `refusedAsHeld` in `SlideCanvas.vue` then arranges nothing and names the object and the holder. A stack is sent as
+  its whole row (`wholeRow`), the staying objects at their own place, so the server holds all of them for the step and
+  names it for the row ("Stacked 3 objects across"). Each step has its own method on the session (`stackMany`,
+  `dockMany`, `fillMany`, `stretchMany`), and `rowPlan`/`laidOut` replace a row helper that had a switch for stacking.
+
 ## Why the client works out the moves
 
 The preview of task 2 needs the same arithmetic before anything is sent, and the boxes of turned objects and members of

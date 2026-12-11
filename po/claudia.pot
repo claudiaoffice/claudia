@@ -15889,6 +15889,10 @@ msgstr ""
 msgid "{name} is held by {user} and is not selected."
 msgstr ""
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{name} is held by {user}, so nothing was arranged."
+msgstr ""
+
 #: web/app/components/start/OpenDialog.vue
 msgid "{name} is here, and kept inside the document for Download."
 msgstr ""
