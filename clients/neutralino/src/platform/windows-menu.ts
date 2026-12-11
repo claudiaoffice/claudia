@@ -37,6 +37,10 @@ const KEY_NAMES: Readonly<Record<string, string>> = {
   Page_Up: 'PageUp',
   Page_Down: 'PageDown',
   minus: '-',
+  period: '.',
+  comma: ',',
+  space: 'Space',
+  backslash: '\\',
   underscore: '_',
   question: '?',
 }

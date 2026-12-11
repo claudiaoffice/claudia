@@ -1206,7 +1206,7 @@
   "class": [
    "TextCommand"
   ],
-  "init": "(paragraph: 'str', offset: 'int', text: 'str', by: 'tuple[Run, ...]' = (), fields: 'tuple[Field, ...]' = (), keep: 'bool' = False) -> None",
+  "init": "(paragraph: 'str', offset: 'int', text: 'str', by: 'tuple[Run, ...]' = (), fields: 'tuple[Field, ...]' = (), keep: 'bool' = False, word_style: 'str | None' = None, styled: 'bool' = False) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "breaks": "(self, span: 'Span') -> 'bool'",

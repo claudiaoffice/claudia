@@ -593,6 +593,10 @@ msgstr "Ein Kreisdiagramm zeigt eine Spalte mit Werten: Wählen Sie {columns}"
 msgid "A placeholder needs a purpose label."
 msgstr "Ein Platzhalter braucht eine Zweckangabe."
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "A power, a footnote's figure"
+msgstr "Eine Potenz, die Ziffer einer Fußnote"
+
 #: packages/claudia-server/src/claudia_server/apps/creates/methods.py
 msgid "A presentation keeps at least one slide."
 msgstr "Eine Präsentation behält mindestens eine Folie."
@@ -784,6 +788,10 @@ msgstr "Zugang"
 #: web/app/components/admin/AdminAccessDocuments.vue
 msgid "Access secret"
 msgstr "Zugangsschlüssel"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Acronyms and names in small capitals"
+msgstr "Abkürzungen und Namen in Kapitälchen"
 
 #: web/app/components/document/SidePanel.vue
 msgid "Act at once"
@@ -1108,6 +1116,10 @@ msgstr "Eine leere Zelle zählt in einer gestapelten Fläche als 0"
 #: packages/claudia-composes/src/claudia_composes/bibtex.py
 msgid "An equals sign is missing after “{field}” on line {line}"
 msgstr "In Zeile {line} fehlt nach „{field}“ ein Gleichheitszeichen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "An index, a chemical formula"
+msgstr "Ein Index, eine chemische Formel"
 
 #: web/app/components/document/PrintPreview.vue
 msgid "An object cannot be printed: {reason}."
@@ -1937,6 +1949,10 @@ msgstr "Schließen · Esc"
 msgid "Cmd"
 msgstr "Cmd"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Code"
+msgstr "Code"
+
 #: web/app/lib/export-losses.ts
 msgid "Code in speaker notes"
 msgstr "Code in Referentennotizen"
@@ -2665,6 +2681,10 @@ msgstr "E-Mail"
 msgid "Embedded in {file}; licence not stated"
 msgstr "Eingebettet in {file}; Lizenz nicht angegeben"
 
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/text/TextWorkspace.vue
+msgid "Emphasis"
+msgstr "Betont"
+
 #: web/app/components/document/ScrapbookPanel.vue
 msgid "Empty"
 msgstr "Leer"
@@ -3125,6 +3145,10 @@ msgstr "Für {doc}, als {user}. Alle anderen behalten ihr eigenes Passwort."
 msgid "Forecast"
 msgstr "Prognose"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Foreign Word…"
+msgstr "Fremdwort …"
+
 #: web/app/components/document/SidePanel.vue
 msgid "Forget every hidden branch"
 msgstr "Alle ausgeblendeten Zweige vergessen"
@@ -3372,6 +3396,10 @@ msgstr "Kommt in den Lizenzeintrag der Sammlung, mit Ihrem Namen und dem heutige
 #: web/app/components/dialogs/RedactionDialog.vue
 msgid "Goes with it, because it needs what you picked"
 msgstr "Wird mit geschwärzt, weil es das Ausgewählte braucht"
+
+#: web/app/components/text/TextWorkspace.vue
+msgid "Got it"
+msgstr "Verstanden"
 
 #: web/app/lib/admin-fonts.ts
 msgid "Got on request, {date}."
@@ -4273,6 +4301,10 @@ msgstr "Linie"
 msgid "Lines"
 msgstr "Linien"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Link"
+msgstr "Link"
+
 #: web/app/lib/export-losses.ts
 msgid "Links in speaker notes"
 msgstr "Links in Referentennotizen"
@@ -4360,6 +4392,10 @@ msgstr "Aussehen"
 #: web/app/components/text/StyleBar.vue
 msgid "Look…"
 msgstr "Aussehen…"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Lowered"
+msgstr "Tiefgestellt"
 
 #: web/app/components/document/SearchPanel.vue
 msgid "Made by the builder. If you edit it here, the builder can no longer show it."
@@ -5029,7 +5065,7 @@ msgstr "Noch niemand bearbeitet dieses Dokument. Machen Sie zuerst jemanden zum 
 msgid "Non-breaking Hyphen"
 msgstr "Geschützter Bindestrich"
 
-#: web/app/components/document/SearchPanel.vue web/app/components/sheet/ChartPanel.vue web/app/lib/print/setup.ts web/app/lib/roles.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/document/SearchPanel.vue web/app/components/sheet/ChartPanel.vue web/app/components/text/StyleBar.vue web/app/lib/print/setup.ts web/app/lib/roles.ts
 msgid "None"
 msgstr "Keine"
 
@@ -6314,6 +6350,10 @@ msgid "Quotes in speaker notes"
 msgstr "Zitate in Referentennotizen"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Raised"
+msgstr "Hochgestellt"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Random Generator"
 msgstr "Zufallsgenerator"
 
@@ -7269,6 +7309,10 @@ msgstr "Breite festlegen"
 msgid "Setup code"
 msgstr "Einrichtungscode"
 
+#: web/app/components/text/StyleBar.vue
+msgid "Several"
+msgstr "Mehrere"
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
 msgid "Several rows share a category: a chart does not add them up, a pivot table does"
 msgstr "Mehrere Zeilen haben dieselbe Kategorie: Ein Diagramm zählt sie nicht zusammen, eine Pivot-Tabelle schon"
@@ -7605,6 +7649,10 @@ msgstr "Folien"
 msgid "Slides with nothing prepared: a layout without placeholders"
 msgstr "Folien ohne Vorbereitung: ein Layout ohne Platzhalter"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Small Caps"
+msgstr "Kapitälchen"
+
 #: web/app/components/document/PrintPreview.vue web/app/components/styles/StyleSizeField.vue
 msgid "Smaller"
 msgstr "Kleiner"
@@ -7652,6 +7700,10 @@ msgstr "Es wird etwas wiederholt, das nicht da ist."
 #: web/app/lib/export-losses.ts
 msgid "Something this format has no place for"
 msgstr "Etwas, wofür dieses Format keinen Platz hat"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Something typed, or read by a machine"
+msgstr "Etwas Getipptes, oder was eine Maschine liest"
 
 #: web/app/lib/account-api.ts web/app/lib/base-session.ts web/app/lib/session.ts
 msgid "Something went wrong."
@@ -7849,6 +7901,10 @@ msgstr "Durchgestrichen"
 msgid "Stroke"
 msgstr "Strich"
 
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/text/TextWorkspace.vue
+msgid "Strong"
+msgstr "Stark"
+
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/styles/StyleMenu.vue web/app/components/styles/StylePicker.vue
 msgid "Style"
 msgstr "Format"
@@ -8044,6 +8100,10 @@ msgstr "Das eigene Format der ausgewählten Zellen entfernen, zurück zu dem der
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Take the slide you are on away with everything on it; Undo brings it back"
 msgstr "Die Folie, auf der Sie sind, mit allem darauf entfernen; Rückgängig holt sie zurück"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Take the word styles off the words selected: they look like their paragraph"
+msgstr "Die Wortformate von den ausgewählten Wörtern nehmen: Sie sehen aus wie ihr Absatz"
 
 #: web/app/components/document/ScrapbookCard.vue
 msgid "Take this pin off"
@@ -9598,6 +9658,10 @@ msgid "The width of the column whose header you pressed"
 msgstr "Die Breite der Spalte, deren Kopf Sie gedrückt haben"
 
 #: web/app/components/text/TextWorkspace.vue
+msgid "The words in a table take no word style."
+msgstr "Die Wörter einer Tabelle nehmen kein Wortformat an."
+
+#: web/app/components/text/TextWorkspace.vue
 msgid "The words in a table take the language of the document."
 msgstr "Die Wörter einer Tabelle haben die Sprache des Dokuments."
 
@@ -9952,6 +10016,10 @@ msgstr "Dieses Dokument kann gerade nicht geöffnet werden; die Administratorin 
 #: web/app/components/dialogs/DeleteStyleDialog.vue
 msgid "This document cannot say what deleting the style would do."
 msgstr "Dieses Dokument kann nicht sagen, was das Löschen des Formats bewirken würde."
+
+#: web/app/components/text/TextWorkspace.vue
+msgid "This document does not offer that word style."
+msgstr "Dieses Dokument bietet dieses Wortformat nicht an."
 
 #: web/app/lib/fonts-in-document.ts
 msgid "This document has asked for {n} fonts at once. Get the others in a moment."
@@ -10317,6 +10385,10 @@ msgstr "Titel"
 msgid "Title (optional)"
 msgstr "Titel (optional)"
 
+#: web/app/components/text/TextWorkspace.vue
+msgid "To make words stand out, use Emphasis ({emphasis}) or Strong ({strong})."
+msgstr "Damit Wörter hervortreten, nehmen Sie Betont ({emphasis}) oder Stark ({strong})."
+
 #: web/app/components/dialogs/PaletteDialog.vue
 msgid "Too faint"
 msgstr "Zu blass"
@@ -10456,6 +10528,14 @@ msgstr "Darunter: {list}"
 #: web/app/components/styles/StyleSpec.vue
 msgid "Underline"
 msgstr "Unterstrichen"
+
+#: web/app/components/text/TextWorkspace.vue
+msgid "Underline is kept for links"
+msgstr "Unterstreichen bleibt Links vorbehalten"
+
+#: web/app/components/text/TextWorkspace.vue
+msgid "Underlined words look like something to click."
+msgstr "Unterstrichene Wörter sehen aus, als könnte man sie anklicken."
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/dialogs/StylesDialog.vue web/app/components/document/ScrapbookPanel.vue web/app/components/slide/LayoutOffer.vue web/app/components/slide/SlideCanvas.vue web/app/lib/menus/window-handlers.ts
 msgid "Undo"
@@ -10929,9 +11009,21 @@ msgstr "Ohne Schlüssel darf nur dieser Rechner Dokumente erstellen."
 msgid "Without what you picked, these steps no longer work, so they are blanked too."
 msgstr "Ohne das Ausgewählte funktionieren diese Schritte nicht mehr, deshalb werden sie mit geschwärzt."
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Word Style"
+msgstr "Wortformat"
+
 #: web/app/components/text/TextWorkspace.vue
 msgid "Word document (.docx)"
 msgstr "Word-Dokument (.docx)"
+
+#: web/app/components/text/StyleBar.vue
+msgid "Word style: some words get a purpose of their own"
+msgstr "Wortformat: Manche Wörter bekommen einen eigenen Zweck"
+
+#: web/app/components/text/StyleBar.vue
+msgid "Word styles"
+msgstr "Wortformate"
 
 #: web/app/lib/file-import.ts
 msgid "Word, Excel, PowerPoint, OpenDocument or Claudia, or drop one anywhere on this page."
@@ -10945,9 +11037,25 @@ msgstr "Word-, OpenDocument- oder Claudia-Texte, oder eine Datei irgendwo auf di
 msgid "Words"
 msgstr "Text"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Words in another language: asks which one"
+msgstr "Wörter in einer anderen Sprache: fragt, in welcher"
+
 #: web/app/components/slide/LayoutPanel.vue
 msgid "Words take the style"
 msgstr "Text hat das Format"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Words that lead somewhere"
+msgstr "Wörter, die irgendwohin führen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Words that matter most in their sentence"
+msgstr "Wörter, die in ihrem Satz am meisten zählen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Words that stand out from the words around them"
+msgstr "Wörter, die aus den Wörtern um sie herum hervortreten"
 
 #: web/app/lib/name-defining.ts
 msgid "Workbook"
@@ -14040,6 +14148,10 @@ msgstr "Das Objekt muss auf der Folie bleiben ({slide_width} mal {slide_height} 
 #: web/app/lib/print/note-reasons.ts
 msgid "the page references did not settle in three passes; some may be one page off"
 msgstr "die Seitenverweise standen nach drei Durchgängen nicht fest; manche können um eine Seite abweichen"
+
+#: web/app/components/text/StyleBar.vue
+msgid "the paragraph's own look"
+msgstr "das eigene Aussehen des Absatzes"
 
 #: web/app/components/dialogs/AiConsentDialog.vue
 msgid "the parts of this document the ai looks at to answer her"

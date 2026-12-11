@@ -49,6 +49,8 @@ const emit = defineEmits<{
   'object-menu': [at: { id: string; x: number; y: number }]
   /** The pointer rests on a glossed word: its gloss opens there (D1851). */
   gloss: [at: { id: string; x: number; y: number }]
+  /** Ctrl+U: it underlines nothing (underline is kept for links, D2242); the workspace may say so. */
+  underline: []
 }>()
 
 const state = props.session.state
@@ -633,8 +635,19 @@ function onBeforeInput(event: InputEvent) {
     case 'deleteWordForward':
       session.deleteForward(true)
       break
+    // a phone's or the browser's own B, I and U mean a purpose here (D2242): bold is Strong, italic Emphasis, and
+    // underline is kept for links
+    case 'formatBold':
+      void session.applyWordStyle('strong')
+      break
+    case 'formatItalic':
+      void session.applyWordStyle('emphasis')
+      break
+    case 'formatUnderline':
+      emit('underline')
+      break
     default:
-      break // paste and cut have their own events; undo and redo are the workspace's; formatting is not there yet
+      break // paste and cut have their own events; undo and redo are the workspace's
   }
 }
 
@@ -664,6 +677,11 @@ function keepsCaretInText(event: KeyboardEvent): boolean {
 
 function onKeydown(event: KeyboardEvent) {
   if (fromTable(event) || composing || leadsPastObjects(event) || keepsCaretInText(event)) return
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'u') {
+    event.preventDefault() // no underline of the browser's own, and no page source either
+    emit('underline')
+    return
+  }
   if (event.key !== 'Tab' || event.ctrlKey || event.altKey || event.metaKey) return
   adoptSelection()
   if (props.session.tab(event.shiftKey)) event.preventDefault()

@@ -107,6 +107,10 @@ class InsertText(TextCommand):
     fields: tuple[Field, ...] = ()
     #: Not written when false, so older logs read the same.
     keep: bool = False
+    #: The word style the typed words take when ``styled`` (``None``: none), chosen with nothing selected (D2242);
+    #: without it they take the word style of the character before them. Written only when ``styled``.
+    word_style: str | None = None
+    styled: bool = False
 
     @property
     def label(self) -> str:
@@ -136,6 +140,8 @@ class InsertText(TextCommand):
     def _styled_as(self, host: TypingHost) -> str | None:
         """The word style of the words she types: that of the character before them (E9.35, D2242). A host whose words
         take no word styles has no ``word_style_for_typing``."""
+        if self.styled:
+            return self.word_style
         found = getattr(host, "word_style_for_typing", None)
         return found(self.paragraph, self.offset) if found else None
 
@@ -147,13 +153,25 @@ class InsertText(TextCommand):
             data["fields"] = [f.to_data() for f in self.fields]
         if self.keep:
             data["keep"] = True
+        if self.styled:
+            data["word_style"] = self.word_style
         return data
 
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> InsertText:
         by = tuple(runs_from_data(data.get("by", [])))
         fields = tuple(field_from_data(f) for f in data.get("fields", ()))
-        return cls(data["paragraph"], data["offset"], data["text"], by, fields, data.get("keep", False))
+        styled = "word_style" in data
+        return cls(
+            data["paragraph"],
+            data["offset"],
+            data["text"],
+            by,
+            fields,
+            data.get("keep", False),
+            data.get("word_style") if styled else None,
+            styled,
+        )
 
     def regions(self, model: object) -> tuple[Region, ...]:
         host: TypingHost = model  # type: ignore[assignment]

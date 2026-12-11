@@ -1,0 +1,143 @@
+"""Word styles over the wire (E9.35, D2242): `apply_word_style` puts a word style on a selection, replacing what was
+there, and takes it off when it already covers all of it; typing takes the word style chosen with nothing selected
+(`replace_text`'s `styled`), or that of the character before."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+
+from claudia_composes import InsertText, SplitParagraph, TextModel
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.auth import Account
+from claudia_server.hub import Hub, MemoryProvider
+
+ANN = Account("ann", "editor")
+VERA = Account("vera", "viewer")
+
+
+class Client:
+    def __init__(self, hosted, account):
+        self.frames: list[dict] = []
+        self.connection = hosted.connect(account, lambda text: self.frames.append(json.loads(text)))
+        self._next = 0
+
+    async def ask(self, method, params=None):
+        self._next += 1
+        asked = self._next
+        self.connection.handle(json.dumps({"id": asked, "method": method, "params": params or {}}))
+        for _ in range(200):
+            answer = next((f for f in self.frames if f.get("id") == asked), None)
+            if answer is not None:
+                return answer
+            await asyncio.sleep(0.01)
+        raise AssertionError(f"{method} was not answered")
+
+
+async def _text():
+    hosted = await Hub(MemoryProvider(TextModel), methods=composes_methods).open("letter", create=True)
+    hosted.document.execute(InsertText("b1", 0, "a very warm night"), author="ann")
+    hosted.document.execute(SplitParagraph("b1", 17, "b2", "body"), author="ann")
+    hosted.document.execute(InsertText("b2", 0, "the heat island"), author="ann")
+    return hosted
+
+
+def styles(hosted, paragraph):
+    return [(r.length, r.word_style) for r in hosted.document.model.paragraph(paragraph).runs]
+
+
+def test_applying_replaces_what_was_there_and_applying_again_takes_it_off():
+    async def scenario():
+        hosted = await _text()
+        ann = Client(hosted, ANN)
+        await ann.ask("apply_word_style", {"ranges": [{"paragraph": "b1", "start": 2, "end": 6}], "style": "emphasis"})
+        assert styles(hosted, "b1") == [(2, None), (4, "emphasis"), (11, None)]
+        # Strong over "very warm night": Emphasis and plain words both become Strong
+        whole = [{"paragraph": "b1", "start": 2, "end": 17}]
+        await ann.ask("apply_word_style", {"ranges": whole, "style": "strong"})
+        assert styles(hosted, "b1") == [(2, None), (15, "strong")]
+        # Strong again over words all in Strong: it comes off
+        await ann.ask("apply_word_style", {"ranges": whole, "style": "strong"})
+        assert styles(hosted, "b1") == [(17, None)]
+        await ann.ask("undo")
+        assert styles(hosted, "b1") == [(2, None), (15, "strong")]
+
+    asyncio.run(scenario())
+
+
+def test_a_selection_over_two_paragraphs_is_one_step_and_none_takes_word_styles_off():
+    async def scenario():
+        hosted = await _text()
+        ann = Client(hosted, ANN)
+        ranges = [{"paragraph": "b1", "start": 7, "end": 17}, {"paragraph": "b2", "start": 0, "end": 3}]
+        await ann.ask("apply_word_style", {"ranges": ranges, "style": "code"})
+        assert styles(hosted, "b2") == [(3, "code"), (12, None)]
+        await ann.ask("apply_word_style", {"ranges": ranges, "style": None})
+        assert styles(hosted, "b1") == [(17, None)] and styles(hosted, "b2") == [(15, None)]
+        await ann.ask("undo")
+        await ann.ask("undo")
+        assert styles(hosted, "b1") == [(17, None)]
+
+    asyncio.run(scenario())
+
+
+def test_a_paragraph_style_is_refused_on_words_and_a_viewer_applies_nothing():
+    async def scenario():
+        hosted = await _text()
+        ann, vera = Client(hosted, ANN), Client(hosted, VERA)
+        refused = await ann.ask(
+            "apply_word_style", {"ranges": [{"paragraph": "b1", "start": 0, "end": 1}], "style": "body"}
+        )
+        assert refused["error"]["code"] == "command_error"
+        assert "not a word style" in refused["error"]["message"]
+        answer = await vera.ask(
+            "apply_word_style", {"ranges": [{"paragraph": "b1", "start": 0, "end": 1}], "style": "strong"}
+        )
+        assert "error" in answer
+        assert styles(hosted, "b1") == [(17, None)]
+
+    asyncio.run(scenario())
+
+
+def test_typing_takes_the_word_style_chosen_with_nothing_selected_or_the_one_before():
+    async def scenario():
+        hosted = await _text()
+        ann = Client(hosted, ANN)
+        await ann.ask("apply_word_style", {"ranges": [{"paragraph": "b2", "start": 4, "end": 15}], "style": "strong"})
+        # typing on after "island" continues Strong
+        at_end = {"paragraph": "b2", "start": 15, "end_paragraph": "b2", "end": 15}
+        await ann.ask("replace_text", {**at_end, "text": " effect"})
+        assert styles(hosted, "b2") == [(4, None), (18, "strong")]
+        # Strong switched off for what is typed next
+        await ann.ask(
+            "replace_text",
+            {"paragraph": "b2", "start": 22, "end_paragraph": "b2", "end": 22, "text": "!", "styled": True},
+        )
+        assert styles(hosted, "b2") == [(4, None), (18, "strong"), (1, None)]
+        # and Emphasis switched on at the start
+        await ann.ask(
+            "replace_text",
+            {
+                "paragraph": "b2",
+                "start": 0,
+                "end_paragraph": "b2",
+                "end": 0,
+                "text": "Oh ",
+                "word_style": "emphasis",
+                "styled": True,
+            },
+        )
+        assert styles(hosted, "b2")[0] == (3, "emphasis")
+        refused = await ann.ask("replace_text", {**at_end, "text": "x", "word_style": "body", "styled": True})
+        assert refused["error"]["code"] == "command_error"
+
+    asyncio.run(scenario())
+
+
+def test_a_typed_word_style_is_kept_in_the_log():
+    typed = InsertText("b1", 0, "x", word_style="code", styled=True)
+    assert typed.to_data()["word_style"] == "code"
+    assert InsertText.from_data(typed.to_data(), None) == typed
+    off = InsertText("b1", 0, "x", styled=True)
+    assert InsertText.from_data(off.to_data(), None) == off
+    assert "word_style" not in InsertText("b1", 0, "x").to_data()

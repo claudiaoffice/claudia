@@ -63,6 +63,15 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | Language ▸ This Paragraph… | Shift+Alt+L |  |
 | Format | Language ▸ These Words… | Alt+L |  |
 | Format | Language ▸ No Language | Ctrl+Alt+U |  |
+| Format | Word Style ▸ None | Ctrl+Space |  |
+| Format | Word Style ▸ Emphasis | Ctrl+I |  |
+| Format | Word Style ▸ Strong | Ctrl+B |  |
+| Format | Word Style ▸ Code | Alt+M |  |
+| Format | Word Style ▸ Foreign Word… | Alt+G |  |
+| Format | Word Style ▸ Small Caps | Alt+K |  |
+| Format | Word Style ▸ Raised | Ctrl+. |  |
+| Format | Word Style ▸ Lowered | Ctrl+, |  |
+| Format | Word Style ▸ Link | Ctrl+K |  |
 | View | Who Wrote What | Alt+W |  |
 | View | History & Chat | Ctrl+Alt+H |  |
 | View | Scrapbook | Alt+S |  |

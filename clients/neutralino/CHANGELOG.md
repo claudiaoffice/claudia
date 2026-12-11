@@ -5,6 +5,10 @@ two systems had a package each, `clients/macos` and `clients/windows`; their his
 
 ## [0.3.0] - unreleased
 
+### Added (E9.35, D2242): Format ▸ Word Style
+- `menu.composes.json` has Format ▸ Word Style ▸; the Windows menus show the keys `.`, `,`, Space and `\`
+  (`gtkAccelToWindowsShortcut`).
+
 ### Added (E2.14 #914, D2201, D2206): the signing key on this device
 - `src/signing/keys.ts`: import a private key (armored or binary, as GnuPG exports it) and check its passphrase and
   that it can sign, or create an Ed25519 key; hands out the public key as binary packets for a document and the

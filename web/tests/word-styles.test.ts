@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Paragraph } from '~/lib/paragraphs'
 import type { StyleView } from '~/lib/style-css'
-import { hiddenIn, hiddenWords, looksTheSame, wordDescription, wordStyleCss, wordTag } from '~/lib/word-styles'
+import { hiddenIn, hiddenWords, looksTheSame, wordDescription, wordStyleAction, wordStyleChoices, wordStyleCss, wordTag } from '~/lib/word-styles'
 
 const style = (id: string, kind: string, resolved: Record<string, string>, name = id): StyleView => ({
   id,
@@ -63,5 +63,27 @@ describe('a word style that would not show', () => {
     expect(hiddenIn('emphasis', paragraphs, STYLES)).toEqual([])
     expect(hiddenWords('heading', paragraphs, STYLES).map((s) => s.id)).toEqual(['strong'])
     expect(hiddenWords('body', paragraphs, STYLES)).toEqual([])
+  })
+})
+
+describe('what the Word style button offers', () => {
+  it('offers None first, then the word styles the server lists, the hidden ones left out, each in its look and with its key', () => {
+    const styles: Record<string, StyleView> = {
+      ...STYLES,
+      code: style('code', 'word', { 'font-family': 'monospace' }, 'Code'),
+      raised: style('raised', 'word', { 'font-variant-position': 'super' }, 'Raised'),
+      gone: { ...style('gone', 'word', {}, 'Gone'), hidden: true },
+    }
+    const choices = wordStyleChoices(styles, { name: 'None', purpose: 'the paragraph’s own look' })
+    expect(choices.map((c) => c.id)).toEqual([null, 'emphasis', 'strong', 'product', 'code', 'raised'])
+    expect(choices.find((c) => c.id === 'emphasis')).toMatchObject({ css: { 'font-style': 'italic' }, key: expect.stringMatching(/I$/) })
+    expect(choices[0]!.key).toBeDefined()
+    // a document's own word style has no key, and a raised one is not drawn smaller or higher in the list
+    expect(choices.find((c) => c.id === 'product')!.key).toBeUndefined()
+    expect(choices.find((c) => c.id === 'raised')!.css).toEqual({})
+  })
+
+  it('names the menu entry of each built-in and of None', () => {
+    expect([null, 'emphasis', 'foreign-word', 'product'].map(wordStyleAction)).toEqual(['format.word-style.none', 'format.word-style.emphasis', 'format.word-style.foreign-word', undefined])
   })
 })

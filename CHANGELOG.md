@@ -7,6 +7,8 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Added
+- `InsertText.word_style` and `InsertText.styled` (E9.35, D2242): typed words take the word style chosen with nothing
+  selected (`None`: none) instead of that of the character before them; written to the log only when `styled`.
 - Word styles (E9.35, D2241): a fourth style kind, `word`, which holds part of the text facet: `KINDS["word"]`, and
   `facets.WORD_PROPERTIES` says what a word style may set (no size, no spacing; a colour only from the palette, which
   `check_kind` checks when given the values). `CSS_VERSION` 5 adds `font-variant-caps` (small capitals) and

@@ -75,3 +75,37 @@ word style may set, after the relative ones are resolved.
 - A paragraph style's own small caps or raised letters are not drawn by the layout (only a word style's are).
 - No tagged PDF exists yet, so "a tagged PDF tags Emphasis and Strong" waits for one.
 - No journey: there is no way to style words in the app until the button and keys (next task).
+
+## Slice 3: the Word style button, Format ▸ Word Style and the keys
+
+**The server.** `apply_word_style` puts a word style on `ranges` (one per paragraph a selection touches) and replaces
+what was there; when the word style is already on every character of the ranges it comes off (`null`: none). The
+toggle is worked out on the server, from the runs it holds, so two people never disagree about what "again" means.
+Typing with a word style chosen at the caret goes with `replace_text`'s `styled` and `word_style`, which become
+`InsertText.styled`/`word_style` (written to the log only when `styled`); a table's box takes none.
+
+**The web session.** `TextSession.applyWordStyle(id)`: a selection goes to the server; with nothing selected it is a
+job (after the words typed so far are sent, so they keep theirs) that keeps `typingStyle` for the caret's place, which
+the next words typed there carry (`Unwritten.wordStyle`). After they are sent the words typed on take the word style
+of the character before them, on the server, as any typing does. `wordStyle()` reads what the button shows: the
+choice at the caret, the words being typed, the character before the caret, or the words selected (`undefined`:
+several).
+
+**The button.** `StyleBar.vue` has Word style ▾ beside Style: None, then the document's word styles in the server's
+order (hidden ones left out), each in its look but never its size or height (`wordStyleChoices`), with its purpose and
+key. A choice goes to `TextWorkspace.applyWordStyle`, which also takes the menu entries and keys; Foreign word then
+opens the language list of the words (Format ▸ Language ▸ These Words…).
+
+**Menus and keys.** Format ▸ Word Style ▸ in the menu definition and the owner's workbook (Menus rows 128–136):
+None Ctrl+Space (Cmd+\ on a Mac), Emphasis Ctrl+I, Strong Ctrl+B, Code Alt+M, Foreign Word… Alt+G, Small Caps Alt+K,
+Raised Ctrl+., Lowered Ctrl+, and Link Ctrl+K; proposed, for the owner to confirm. Only the built-ins are entries
+(their ids are fixed; a document's own word styles are on the button, as the manifest's rule for data-driven content
+says). A built-in the document hides is "not now". `generate_menus.py` and the Windows menus know Space and Backslash.
+
+**Ctrl+U.** The editor takes Ctrl+U (no underline, no page source) and the workspace shows, once in this browser, that
+underline is kept for links, with Emphasis, Strong and Got it. A phone's or the browser's own bold and italic
+(`formatBold`, `formatItalic`) are Strong and Emphasis; `formatUnderline` is Ctrl+U.
+
+**Not in this slice.** The words typed but not yet sent are drawn in the paragraph's look until they are sent. A
+document's own word styles have no menu entry (the button has them). Nothing was tried in a browser: a journey for
+the button, the keys and the hint is the next thing to run, with the owner's go-ahead.

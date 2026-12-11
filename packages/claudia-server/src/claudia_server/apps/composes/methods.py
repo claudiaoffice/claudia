@@ -64,6 +64,7 @@ from claudia_composes import (
     SetParagraphLanguage,
     SetStyle,
     SetWordsLanguage,
+    SetWordStyle,
     SplitParagraph,
     TextModel,
     TextRange,
@@ -82,6 +83,7 @@ from claudia_core import (
     plain,
     validate_css,
 )
+from claudia_core.paragraphs import word_styles_of
 from claudia_creates import ShapeLibrary
 
 from ...audience import HISTORY
@@ -363,18 +365,31 @@ def _named(text: str, lines: int) -> str:
 
 @composes_methods.method(
     "replace_text",
-    "paragraph:str start:int end_paragraph:str end:int text:text base:revision?",
+    "paragraph:str start:int end_paragraph:str end:int text:text word_style:str? styled:bool=false base:revision?",
     write=True,
     effect=Effect.COMMAND,
 )
-def _replace_text(ctx, *, paragraph, start, end_paragraph, end, text, base):
+def _replace_text(ctx, *, paragraph, start, end_paragraph, end, text, word_style, styled, base):
     """Replace the text from `paragraph`:`start` up to `end_paragraph`:`end` by `text` (offsets count characters). A
     line break in `text` starts a new paragraph; a range that spans paragraphs joins what is left of them. Typing is an
     empty range, deleting is empty text. One request is one step in the history. Returns the revision and where the
-    cursor ends up: `{revision, paragraph, offset}`. Refused with `locked` where a colleague holds the text."""
+    cursor ends up: `{revision, paragraph, offset}`. Refused with `locked` where a colleague holds the text.
+
+    The words put in take the word style of the character before them; with `styled` they take `word_style` instead
+    (`null`: none), the one chosen with nothing selected (E9.35, D2242). A table's box takes no word style."""
+    model = _text(ctx)
+    if styled and word_style is not None:
+        _word_style_or_refusal(model, word_style)
     commands, (cursor, offset) = edit_plan(
-        _text(ctx), paragraph, start, last=end_paragraph, end=end, text=text, label=paragraph_label(ctx)
+        model, paragraph, start, last=end_paragraph, end=end, text=text, label=paragraph_label(ctx)
     )
+    if styled:
+        commands = [
+            replace(c, word_style=word_style, styled=True)
+            if isinstance(c, InsertText) and "/" not in c.paragraph and not model.is_entry(c.paragraph)
+            else c
+            for c in commands
+        ]
     result = {"paragraph": cursor, "offset": offset}
     if not commands:
         return {"revision": current_revision(ctx), **result}
@@ -451,6 +466,42 @@ def _set_words_language(ctx, *, ranges, language, base):
     if not parts:
         raise RequestError("invalid", msg("name at least one word"))
     return done(ctx, parts[0] if len(parts) == 1 else Batch(tuple(parts)), base)
+
+
+# ------------------------------------------------------------------------------ word styles (E9.35, D2241, D2242)
+def _word_style_or_refusal(model: TextModel, style: str) -> None:
+    try:
+        model.check_word_style(style)
+    except ValueError as exc:
+        raise RequestError("command_error", message_of(exc)) from None
+
+
+@composes_methods.method("apply_word_style", "ranges:list style:str? base:revision?", write=True, effect=Effect.COMMAND)
+def _apply_word_style(ctx, *, ranges, style, base):
+    """Put the word style `style` on words: `ranges` are `{paragraph, start, end}`, one per paragraph a selection
+    touches (characters of the paragraph's text); `null` takes the word styles off. It replaces whatever word styles
+    the words had; a word style that is already on every one of them comes off instead (D2242). One step for
+    everybody. `command_error` for a style that is not a word style."""
+    people_only(ctx)
+    model = _text(ctx)
+    if style is not None:
+        _word_style_or_refusal(model, style)
+    try:
+        spans = [
+            (str(r["paragraph"]), int(r["start"]), int(r["end"])) for r in ranges if int(r["end"]) > int(r["start"])
+        ]
+        texts = [model.paragraph(p) for p, _, _ in spans]
+    except (KeyError, TypeError, ValueError):
+        raise RequestError("invalid", msg("each range is a paragraph with a start before its end")) from None
+    if not spans:
+        raise RequestError("invalid", msg("name at least one word"))
+    if style is not None and all(
+        all(s == style for _, s in word_styles_of(found.runs, start, end))
+        for found, (_, start, end) in zip(texts, spans, strict=True)
+    ):
+        style = None
+    parts = [SetWordStyle.of(p, start, end, style) for p, start, end in spans]
+    return done(ctx, parts[0] if len(parts) == 1 else Batch(tuple(parts), "Set word style"), base)
 
 
 # ------------------------------------------------------------------------------ the page (D904)

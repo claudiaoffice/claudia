@@ -29,6 +29,7 @@ export const EFFECTS: Readonly<Record<string, Effect>> = {
   answer_restore: "history",
   apply_named_style: "command",
   apply_style: "command",
+  apply_word_style: "command",
   as_of: "read",
   as_planned: "read",
   as_what_if: "read",
@@ -574,6 +575,7 @@ export interface ComposesMethods {
   ai_consent: Record<string, never>
   answer_restore: { agree: boolean }
   apply_style: { targets: readonly unknown[]; style: string; slot?: string | null; base?: string | null }
+  apply_word_style: { ranges: readonly unknown[]; style?: string | null; base?: string | null }
   as_of: { revision: string; method: string; params?: object }
   as_planned: { plan: string; method: string; params?: object }
   as_what_if: { token: string; method: string; params?: object }
@@ -687,7 +689,7 @@ export interface ComposesMethods {
   reorder_objects: { ids: readonly unknown[]; base?: string | null }
   replace_font: { family: string; by: string; base?: string | null }
   replace_palette: { roles: readonly unknown[]; base?: string | null }
-  replace_text: { paragraph: string; start: number; end_paragraph: string; end: number; text: string; base?: string | null }
+  replace_text: { paragraph: string; start: number; end_paragraph: string; end: number; text: string; word_style?: string | null; styled?: boolean; base?: string | null }
   replace_words: { paragraph: string; find: string; text: string; occurrence?: number; base?: string | null }
   report_output: { kind: string; format: string; pages: number }
   reset_scheme: { scheme: string; base?: string | null }

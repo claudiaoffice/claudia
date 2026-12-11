@@ -4,6 +4,11 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
 
 ## [0.1.0] - unreleased
 
+### Added (E9.35, D2242): Format ▸ Word Style
+- The menu definition has Format ▸ Word Style ▸ None, Emphasis, Strong, Code, Foreign Word…, Small Caps, Raised,
+  Lowered and Link in composes, with the keys proposed for the owner: Ctrl+Space (Cmd+\ on a Mac), Ctrl+I, Ctrl+B,
+  Alt+M, Alt+G, Alt+K, Ctrl+., Ctrl+, and Ctrl+K. `scripts/generate_menus.py` knows the keys Space and Backslash.
+
 ### Added (E2.14 #914, D2201): the signing key in the desktop's secret storage
 - **Shell contract** (v1, additive): the capability `signing` and the messages `signing_status`, `signing_import`,
   `signing_create`, `signing_turn` (page to shell) and `signing_state` (shell to page). The page sends no key file and

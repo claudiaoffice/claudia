@@ -4,6 +4,7 @@
 // so the editor and the printed page agree.
 import { LOWER_EM, RAISE_EM, SCRIPT_SCALE, wordCss } from '@claudia/layout'
 import type { Paragraph } from './paragraphs'
+import { hintOf } from './shortcuts'
 import { type Css, type StyleView, withDisplayInk } from './style-css'
 
 /** The built-in word styles drawn as what they mean (D2242); any other word style is a `span`. */
@@ -35,6 +36,41 @@ export function wordStyleCss(word: Css, paragraph: Css): Css {
     Object.assign(out, { 'font-size': `${Math.round(SCRIPT_SCALE * 1000) / 10}%`, 'vertical-align': `${Math.round(shift * 1000) / 1000}em`, 'line-height': '0' })
   }
   return withDisplayInk(out)
+}
+
+/** The built-in word styles, in the order they are offered: each has an entry under Format ▸ Word Style and a key. */
+export const BUILTIN_WORD_STYLES = ['emphasis', 'strong', 'code', 'foreign-word', 'small-caps', 'raised', 'lowered', 'link'] as const
+
+/** The menu entry of a word style (`null`: None), when it has one. */
+export const wordStyleAction = (id: string | null): string | undefined =>
+  id === null ? 'format.word-style.none' : (BUILTIN_WORD_STYLES as readonly string[]).includes(id) ? `format.word-style.${id}` : undefined
+
+/** One choice of the Word style button: a word style (`null`: None), drawn in its own look, never at its size (D300). */
+export interface WordStyleChoice {
+  id: string | null
+  name: string
+  purpose: string
+  css: Css
+  key?: string
+}
+
+/** A word style's look in a list: its slant, weight, family, decoration, colour and small caps, never its size or how
+ *  high it sits (a list entry is never drawn at a style's size, D300). */
+function listCss(resolved: Css): Css {
+  const out = wordStyleCss(resolved, {})
+  for (const p of ['font-size', 'vertical-align', 'line-height']) delete out[p]
+  return out
+}
+
+/** What the Word style button offers (D2242): None, then the document's word styles in the order the server lists
+ *  them, the hidden ones left out; each with its key, where it has one. */
+export function wordStyleChoices(styles: Readonly<Record<string, StyleView>>, none: { name: string; purpose: string }): WordStyleChoice[] {
+  const key = (id: string | null) => hintOf(wordStyleAction(id))
+  const own = Object.values(styles).filter((s) => s.kind === 'word' && !s.hidden)
+  return [
+    { id: null, ...none, css: {}, ...(key(null) ? { key: key(null) } : {}) },
+    ...own.map((s) => ({ id: s.id, name: s.name, purpose: s.purpose, css: listCss(s.resolved), ...(key(s.id) ? { key: key(s.id)! } : {}) })),
+  ]
 }
 
 /** What makes words look different from the words around them: the properties a word style may set. */

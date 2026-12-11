@@ -3,6 +3,16 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [Unreleased]
+
+### Added
+- **`apply_word_style`** (E9.35, D2242): put a word style on the words of `ranges` (`{paragraph, start, end}`, one per
+  paragraph), replacing the word styles they had; one already on every one of them comes off; `null` takes them off.
+  One step for everybody; `command_error` for a style that is not a word style. The event `word_styles` carries the
+  paragraph's runs, the word style fifth in each.
+- `replace_text` takes `word_style` and `styled`: the words put in take `word_style` (`null`: none), the one chosen
+  with nothing selected, instead of that of the character before them; a table's box takes none.
+
 ## [0.56.0] - 2026-12-10
 
 ### Added

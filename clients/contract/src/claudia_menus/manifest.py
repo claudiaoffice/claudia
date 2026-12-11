@@ -882,6 +882,47 @@ LANGUAGE = Submenu(
 )
 
 
+#: Word styles (E9.35, D2242): the built-ins, each a purpose for some words, applied to the words selected or switched
+#: on for what is typed next. Their ids are fixed, so they are entries; a document's own word styles are on the Word
+#: style button. Ctrl+I and Ctrl+B keep the keys everybody knows but mean a purpose; Raised and Lowered take Google
+#: Docs' Ctrl+. and Ctrl+, (Ctrl+= is the browser's zoom), None Word's Ctrl+Space (Cmd+\ on a Mac, as in Google
+#: Docs: Ctrl+Space switches the input source there), Link the Ctrl+K of every office suite. Code and Small caps are
+#: tools used often: Alt and a letter (D2141), M for monospace and K for Kapitälchen, since C, O, D and E, and S, A,
+#: L and P, are taken.
+def _word_style(name: str, label: str, tooltip: str, key: str, mac: str | None = None) -> Action:
+    return _page(f"format.word-style.{name}", label, tooltip, key=key, mac=mac, fits=TEXT)
+
+
+WORD_STYLE = Submenu(
+    "Word Style",
+    (
+        _word_style(
+            "none",
+            "None",
+            "Take the word styles off the words selected: they look like their paragraph",
+            "<Primary>space",
+            "<Primary>backslash",
+        ),
+        _word_style("emphasis", "Emphasis", "Words that stand out from the words around them", "<Primary>i"),
+        _word_style("strong", "Strong", "Words that matter most in their sentence", "<Primary>b"),
+        _word_style("code", "Code", "Something typed, or read by a machine", "<Alt>m", "<Primary><Control>m"),
+        _word_style(
+            "foreign-word",
+            "Foreign Word…",
+            "Words in another language: asks which one",
+            "<Alt>g",
+            "<Primary><Control>g",
+        ),
+        _word_style(
+            "small-caps", "Small Caps", "Acronyms and names in small capitals", "<Alt>k", "<Primary><Control>k"
+        ),
+        _word_style("raised", "Raised", "A power, a footnote's figure", "<Primary>period"),
+        _word_style("lowered", "Lowered", "An index, a chemical formula", "<Primary>comma"),
+        _word_style("link", "Link", "Words that lead somewhere", "<Primary>k"),
+    ),
+)
+
+
 def _format_menu(
     *,
     look: str,
@@ -1526,7 +1567,9 @@ def composes() -> Manifest:
         menus=(
             _edit_menu(native=True),
             insert,
-            _format_menu(look="Change how this kind of paragraph looks", headings=HEADINGS, language=(LANGUAGE,)),
+            _format_menu(
+                look="Change how this kind of paragraph looks", headings=HEADINGS, language=(LANGUAGE, WORD_STYLE)
+            ),
             view,
             tools,
         ),
