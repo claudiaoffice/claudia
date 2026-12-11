@@ -107,6 +107,14 @@ function server(link: FakeServer, objects: any[] = []) {
     remove_object: () => ({ revision: 'main:2' }),
     remove_objects: () => ({ revision: 'main:2' }),
     move_objects: () => ({ revision: 'main:2' }),
+    align_objects: () => ({ revision: 'main:2' }),
+    distribute_objects: () => ({ revision: 'main:2' }),
+    size_objects: () => ({ revision: 'main:2' }),
+    stack_objects: () => ({ revision: 'main:2' }),
+    dock_objects: () => ({ revision: 'main:2' }),
+    swap_objects: () => ({ revision: 'main:2' }),
+    fill_objects: () => ({ revision: 'main:2' }),
+    stretch_objects: () => ({ revision: 'main:2' }),
     group_objects: () => ({ group: 'g1', revision: 'main:2' }),
     ungroup_object: () => ({ revision: 'main:3' }),
     drop_object: (p: any) => (p.on === 'g1' ? { group: null, joined: 'g1', revision: 'main:2' } : { group: 'g2', joined: null, revision: 'main:2' }),
@@ -527,6 +535,38 @@ describe('several objects at once (E10.34, D1745)', () => {
     expect(link.last('remove_objects')).toEqual({ ids: ['a', 'b'], base: 'main:0' })
     expect(await session.restackObjects(['a', 'b'], 'back')).toBe(true)
     expect(link.last('restack_objects')).toEqual({ ids: ['a', 'b'], to: 'back', base: 'main:0' })
+  })
+  it('aligns the selection as one request that names the edge (E10.37)', async () => {
+    const { link, session } = await opened([text('a'), text('b')])
+    expect(await session.alignMany([{ id: 'a', x: 10, y: 20 }], 'top')).toBe(true)
+    expect(link.last('align_objects')).toEqual({ moves: [{ id: 'a', x: 10, y: 20 }], edge: 'top', base: 'main:0' })
+  })
+
+  it('distributes the selection as one request that names the direction, and the gap if it is fixed (E10.37)', async () => {
+    const { link, session } = await opened([text('a'), text('b')])
+    expect(await session.distributeMany([{ id: 'a', x: 10, y: 20 }], 'across', null)).toBe(true)
+    expect(link.last('distribute_objects')).toEqual({ moves: [{ id: 'a', x: 10, y: 20 }], axis: 'across', base: 'main:0' })
+    expect(await session.distributeMany([{ id: 'a', x: 10, y: 40 }], 'down', 20)).toBe(true)
+    expect(link.last('distribute_objects')).toEqual({ moves: [{ id: 'a', x: 10, y: 40 }], axis: 'down', gap: 20, base: 'main:0' })
+  })
+
+  it('makes the selection alike as one request that names the measure (E10.37)', async () => {
+    const { link, session } = await opened([text('a'), text('b')])
+    expect(await session.sizeMany([{ id: 'a', w: 100, h: 50 }], 'width')).toBe(true)
+    expect(link.last('size_objects')).toEqual({ sizes: [{ id: 'a', w: 100, h: 50 }], measure: 'width', base: 'main:0' })
+  })
+
+  it('stacks, docks, swaps, fills and stretches as one request each (E10.37, D2505–D2508)', async () => {
+    const { link, session } = await opened([text('a'), text('b')])
+    expect(await session.shiftMany('stack', [{ id: 'a', x: 1, y: 2 }], 'across')).toBe(true)
+    expect(link.last('stack_objects')).toEqual({ moves: [{ id: 'a', x: 1, y: 2 }], axis: 'across', base: 'main:0' })
+    expect(await session.shiftMany('dock', [{ id: 'a', x: 1, y: 2 }], 'down')).toBe(true)
+    expect(link.last('dock_objects')).toEqual({ moves: [{ id: 'a', x: 1, y: 2 }], axis: 'down', base: 'main:0' })
+    const swap = [{ id: 'a', x: 1, y: 2 }, { id: 'b', x: 3, y: 4 }]
+    expect(await session.swapMany(swap)).toBe(true)
+    expect(link.last('swap_objects')).toEqual({ moves: swap, base: 'main:0' })
+    expect(await session.reachMany('stretch', [{ id: 'a', x: 1, y: 2, w: 30, h: 40 }], 'across')).toBe(true)
+    expect(link.last('stretch_objects')).toEqual({ frames: [{ id: 'a', x: 1, y: 2, w: 30, h: 40 }], axis: 'across', base: 'main:0' })
   })
 })
 
@@ -977,6 +1017,17 @@ describe('what lies under a slide: the objects of its layout (E10.27, D1546)', (
     link.push('objects', { type: 'objects', holder: 'l1', layer: 'l1', changed: [title, onLayout('footer', { anchor: { kind: 'slide', holder: 'l1', x: 9, y: 780 } })], removed: ['logo'], order: ['title', 'footer'] })
     expect(session.underOf('s1').map((o) => o.id)).toEqual(['footer'])
     expect(session.underOf('s1')[0]!.anchor.x).toBe(9)
+  })
+
+  it('gives the content area of a slide: the box around its layout\'s placeholders, none for the basic layout (D2509)', async () => {
+    const { link, session } = await layered()
+    expect(session.contentAreaOf('s1')).toBeNull() // only a footer and a logo: no placeholder
+    const title = onLayout('title', { anchor: { kind: 'slide', holder: 'l1', x: 80, y: 40, purpose: 'Title' } })
+    const body = onLayout('body', { anchor: { kind: 'slide', holder: 'l1', x: 100, y: 200, purpose: 'Body' }, w: 1400, h: 600 })
+    link.push('objects', { type: 'objects', holder: 'l1', layer: 'l1', changed: [title, body], removed: [], order: ['title', 'body', 'footer', 'logo'] })
+    // the title is 400 by 120 at (80, 40); the body 1400 by 600 at (100, 200)
+    expect(session.contentAreaOf('s1')).toEqual({ x: 80, y: 40, w: 1420, h: 760 })
+    expect(session.contentAreaOf('s2')).toBeNull()
   })
 
   it('draws another layout under a slide that comes to follow it, asking for what it does not know yet', async () => {

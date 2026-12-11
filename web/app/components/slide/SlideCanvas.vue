@@ -21,6 +21,7 @@ import { childIn, drawnObjects, intoGroupPlane, outermost, pagePlace, turns } fr
 import { listRows, placeSaid, reordered, rowsHere } from '~/lib/objects-list'
 import type { ObjectsListRow } from '~/components/document/ObjectsList.vue'
 import { boxAround, canTurn, liesWithin, moveTurned, outlineBox } from '~/lib/turning'
+import { alignMoves, alignPreview, alignedAt, anchorOf, areaOf, barPlace, distributeMoves, dockMoves, gridAlignMoves, gridAlignPreview, movesPreview, reachFrames, reachPreview, referenceBox, sizePreview, sizeResizes, stackMoves, swapMoves, type AlignTo, type Arrangement, type Axis, type Edge, type Fitted, type Measure, type Move, type Placed, type Sized, type Step } from '~/lib/arrange'
 import { imageDataUrl } from '~/lib/images'
 import { cssOf as computedCss, fillsItsFrame, pointer, slideFrame, wordsCssOf, wordsOf, type ObjectBody, type SlideAnchor } from '~/lib/objects'
 import { joinedMenus, type ContextMenuOf } from '~/lib/menus/assemble'
@@ -388,6 +389,240 @@ function selectFree(ids: string[]): Promise<void> {
   }
   return session.selectMany(ids.filter((id) => !held.has(id)))
 }
+
+// ------------------------------------------------------------------------------ the arrange bar (E10.37)
+/** What the objects line up with, chosen in the bar; it stays while the window is open. */
+const alignTo = ref<AlignTo>('anchor')
+/** The object the pin was moved to; while it is selected it is the anchor, else the object picked last (D2502). */
+const pinned = ref<string | null>(null)
+/** What the last alignment came to, for a screen reader. */
+const alignSaid = ref('')
+const anchorId = computed(() => anchorOf(state.selection, pinned.value))
+/** The bar shows over a selection of several, in creates, to a person who may change the slide. */
+const arranging = computed(
+  () => !!session.alignMany && !!session.distributeMany && !!session.sizeMany && !!session.shiftMany && !!session.swapMany && !!session.reachMany && several.value.length > 1 && !readonly.value && !editing.value,
+)
+const arrangeAt = computed(() => (arranging.value ? selectionBox() : null))
+/** Whether distributing keeps a fixed gap, and the gap in slide units (D2503); else it spaces evenly. */
+const gapFixed = ref(false)
+const gapSize = ref(20)
+const arrangeBar = ref<{ $el: HTMLElement } | null>(null)
+/** The bar's size on screen, measured once it is drawn, so that it can be kept on the slide. */
+const barSize = ref({ w: 0, h: 0 })
+watch(
+  // measured again when the gap field comes or goes, which makes the bar wider or narrower, and when the slide's scale
+  // changes, which may wrap it onto more lines
+  () => [arrangeBar.value?.$el, gapFixed.value, scale.value] as const,
+  async ([el]) => {
+    await nextTick()
+    if (el) barSize.value = { w: el.offsetWidth, h: el.offsetHeight }
+  },
+)
+/** Room above the selection for the bar: the anchor's pin lies there too. */
+const BAR_GAP = 30
+const arrangeStyle = computed(() => {
+  const box = arrangeAt.value
+  if (!box) return {}
+  const s = scale.value
+  const at = barPlace({ x: box.x * s, y: box.y * s, w: box.w * s, h: box.h * s }, { w: SLIDE_W * s, h: SLIDE_H * s }, barSize.value, BAR_GAP)
+  return { left: `${at.left}px`, top: `${at.top}px`, maxWidth: `${SLIDE_W * s}px` }
+})
+const EDGE_SAID: Record<Edge, () => string> = {
+  left: () => t('left'),
+  centre: () => t('centre'),
+  right: () => t('right'),
+  top: () => t('top'),
+  middle: () => t('middle'),
+  bottom: () => t('bottom'),
+}
+/** The selection as sizing sees it: each object's own frame, its turn and the proportions it keeps (D2504). */
+function sizedObjects(): Sized[] {
+  return chosen.value.map((o) => ({ id: o.id, frame: slideFrame(o), rotation: o.rotation, aspect: aspectOf(o) }))
+}
+/** The selection as fill and stretch see it: sized, and the place each one's anchor holds (D2507). */
+function fittedObjects(): Fitted[] {
+  return chosen.value.map((o) => ({ id: o.id, frame: slideFrame(o), rotation: o.rotation, aspect: aspectOf(o), at: { x: o.anchor.x, y: o.anchor.y } }))
+}
+function placedObjects(): Placed[] {
+  return chosen.value.map((o) => ({ id: o.id, box: outlineBox(slideFrame(o), o.rotation), at: { x: o.anchor.x, y: o.anchor.y } }))
+}
+const SLIDE_BOX: Frame = { x: 0, y: 0, w: SLIDE_W, h: SLIDE_H }
+/** The content area of the slide shown (D2509): the box around its layout's placeholders; `null` without any. */
+const contentBox = computed(() => session.contentAreaOf?.(state.activeSlide) ?? null)
+/** The area the commands go by: the content area relative to it, else the slide. */
+const areaNow = () => areaOf(alignTo.value, SLIDE_BOX, contentBox.value)
+/** The content area, outlined while the objects line up with it, so that it is plain where it lies. */
+const contentShown = computed(() => (arranging.value && alignTo.value === 'content' ? contentBox.value : null))
+/** What the selection lines up with: the anchor's box, the box around it, the slide or the content area. */
+function referenceOf(placed: Placed[]): Frame {
+  return referenceBox(alignTo.value, placed, anchorId.value, areaNow())
+}
+
+/** The moves of stacking or docking along `axis` (D2505, D2506). */
+function shiftMovesOf(placed: Placed[], step: 'stack' | 'dock', axis: Axis): Move[] {
+  if (step === 'dock') return dockMoves(placed, axis, anchorId.value)
+  return stackMoves(placed, axis, alignTo.value, anchorId.value, areaNow())
+}
+
+function distributeMovesOf(placed: Placed[], axis: Axis): Move[] {
+  return distributeMoves(placed, axis, gapFixed.value ? gapSize.value : null, alignTo.value, anchorId.value, areaNow())
+}
+
+/** The button of the bar pointed at or focused; its result shows as ghosts until it is left. */
+const previewed = ref<Arrangement | null>(null)
+const arrangePreview = computed(() => {
+  const what = previewed.value
+  if (!arranging.value || !what) return null
+  const placed = placedObjects()
+  if ('edge' in what) {
+    if (alignTo.value === 'grid') return gridAlignPreview(placed, what.edge, GRID_SIZE, SLIDE_BOX)
+    return alignPreview(placed, what.edge, referenceOf(placed))
+  }
+  if ('measure' in what) {
+    const sized = sizedObjects()
+    return sizePreview(sized, sizeResizes(sized, what.measure, alignTo.value, anchorId.value))
+  }
+  if ('swap' in what) return movesPreview(placed, swapMoves(placed))
+  if ('step' in what) {
+    if (what.step === 'stack' || what.step === 'dock') return movesPreview(placed, shiftMovesOf(placed, what.step, what.axis))
+    const fitted = fittedObjects()
+    return reachPreview(fitted, reachFrames(fitted, what.step, what.axis, anchorId.value))
+  }
+  return movesPreview(placed, distributeMovesOf(placed, what.axis))
+})
+/** The pins show while the objects line up with the anchor, and while a step that always takes the anchor is
+ *  previewed (D2506, D2507), so that it is plain which object that is. */
+const showPins = computed(() => {
+  const what = previewed.value
+  return alignTo.value === 'anchor' || (!!what && 'step' in what && what.step !== 'stack')
+})
+watch(arrangeAt, (box) => {
+  if (!box) previewed.value = null
+})
+
+/** Line the selection up at `edge`: one step, or nothing at all if a colleague holds one of the objects (D2501). */
+async function alignSelection(edge: Edge) {
+  const placed = placedObjects()
+  if (alignTo.value === 'grid') return alignToGrid(placed, edge)
+  const reference = referenceOf(placed)
+  const moves = alignMoves(placed, edge, reference)
+  const vars = { count: placed.length, edge: EDGE_SAID[edge](), at: alignedAt(edge, reference) }
+  if (!moves.length) {
+    alignSaid.value = t('{count} objects are aligned at {edge} {at} already', vars)
+    return
+  }
+  alignSaid.value = (await session.alignMany!(moves, edge)) ? t('{count} objects aligned at {edge} {at}', vars) : ''
+}
+
+/** Line each object up at `edge` with the grid line nearest to it (D2510): one step, as `alignSelection`. */
+async function alignToGrid(placed: Placed[], edge: Edge) {
+  const moves = gridAlignMoves(placed, edge, GRID_SIZE, SLIDE_BOX)
+  const vars = { count: placed.length, edge: EDGE_SAID[edge]() }
+  if (!moves.length) {
+    alignSaid.value = t('{count} objects are aligned at {edge} on the grid already', vars)
+    return
+  }
+  alignSaid.value = (await session.alignMany!(moves, edge)) ? t('{count} objects aligned at {edge} on the grid', vars) : ''
+}
+
+/** What making the selection alike came to, for a screen reader: a sentence for each measure, as languages put the
+ *  measure in different places. */
+const SIZED_SAID: Record<Measure, { done: (count: number) => string; already: (count: number) => string }> = {
+  width: {
+    done: (count) => t('{count} objects made the same width', { count }),
+    already: (count) => t('{count} objects have the same width already', { count }),
+  },
+  height: {
+    done: (count) => t('{count} objects made the same height', { count }),
+    already: (count) => t('{count} objects have the same height already', { count }),
+  },
+  size: {
+    done: (count) => t('{count} objects made the same size', { count }),
+    already: (count) => t('{count} objects have the same size already', { count }),
+  },
+}
+/** Make the selection the same width, height or size (D2504): one step, or nothing if a colleague holds one (D2501). */
+async function sizeSelection(measure: Measure) {
+  const sized = sizedObjects()
+  const resizes = sizeResizes(sized, measure, alignTo.value, anchorId.value)
+  const said = SIZED_SAID[measure]
+  if (!resizes.length) {
+    alignSaid.value = said.already(sized.length)
+    return
+  }
+  alignSaid.value = (await session.sizeMany!(resizes, measure)) ? said.done(sized.length) : ''
+}
+
+const AXIS_SAID: Record<Axis, () => string> = {
+  across: () => t('horizontally'),
+  down: () => t('vertically'),
+}
+/** Space the selection out along `axis` (D2503): one step, or nothing at all if a colleague holds one (D2501). */
+async function distributeSelection(axis: Axis) {
+  const placed = placedObjects()
+  const moves = distributeMovesOf(placed, axis)
+  const gap = gapFixed.value ? gapSize.value : null
+  const vars = { count: placed.length, axis: AXIS_SAID[axis](), spacing: gap === null ? t('evenly') : t('{gap} apart', { gap }) }
+  if (!moves.length) {
+    alignSaid.value = t('{count} objects are distributed {axis}, {spacing} already', vars)
+    return
+  }
+  alignSaid.value = (await session.distributeMany!(moves, axis, gap)) ? t('{count} objects distributed {axis}, {spacing}', vars) : ''
+}
+/** What a step came to, for a screen reader: a sentence for each step, as languages put the direction in different
+ *  places. */
+const STEP_SAID: Record<Step, { done: (vars: Record<string, string | number>) => string; already: (vars: Record<string, string | number>) => string }> = {
+  stack: {
+    done: (vars) => t('{count} objects stacked {axis}', vars),
+    already: (vars) => t('{count} objects are stacked {axis} already', vars),
+  },
+  dock: {
+    done: (vars) => t('{count} objects docked {axis} to the anchor', vars),
+    already: (vars) => t('{count} objects are docked {axis} to the anchor already', vars),
+  },
+  fill: {
+    done: (vars) => t('{count} objects filled {axis} up to the anchor', vars),
+    already: (vars) => t('Nothing to fill {axis}: the objects reach the anchor already or are turned', vars),
+  },
+  stretch: {
+    done: (vars) => t('{count} objects stretched {axis} to the anchor\'s far edge', vars),
+    already: (vars) => t('Nothing to stretch {axis}: the objects reach the anchor\'s far edge already or are turned', vars),
+  },
+}
+const STEP_AXIS: Record<Axis, () => string> = {
+  across: () => t('across'),
+  down: () => t('down'),
+}
+/** Stack, dock, fill or stretch the selection along `axis` (D2505–D2507): one step, or nothing if a colleague holds
+ *  one of the objects (D2501). */
+async function stepSelection(step: Step, axis: Axis) {
+  const vars = { count: chosen.value.length, axis: STEP_AXIS[axis]() }
+  const said = STEP_SAID[step]
+  const placed = placedObjects()
+  const moves = step === 'stack' || step === 'dock' ? shiftMovesOf(placed, step, axis) : []
+  const frames = step === 'fill' || step === 'stretch' ? reachFrames(fittedObjects(), step, axis, anchorId.value) : []
+  if (!moves.length && !frames.length) {
+    alignSaid.value = said.already(vars)
+    return
+  }
+  const sent = step === 'stack' || step === 'dock' ? session.shiftMany!(step, moves, axis) : session.reachMany!(step, frames, axis)
+  alignSaid.value = (await sent) ? said.done(vars) : ''
+}
+/** Swap two objects (D2508); with more or fewer selected it only says that it needs two. */
+async function swapSelection() {
+  const moves = swapMoves(placedObjects())
+  if (!moves.length) {
+    alignSaid.value = t('Swap needs exactly two objects')
+    return
+  }
+  alignSaid.value = (await session.swapMany!(moves)) ? t('2 objects swapped') : ''
+}
+watch(
+  () => state.selection.length,
+  (count) => {
+    if (count === 0) pinned.value = null
+  },
+)
 function nameOf(id: string): string {
   const o = slideObject(id)
   return o ? o.name || label(o) : id
@@ -1113,6 +1348,74 @@ defineExpose({ selectAll, stepObject, objectsHere: objectsHereOfSelected, descri
       <div v-for="o in several" :key="`several:${o.id}`" class="mine several" data-testid="selected-frame" :style="boxStyle(o)">
         <ObjectFrame :handles="[]" :turnable="false" :turn="rotationOf(o)" :turning="false" :below="false" />
       </div>
+      <!-- the anchor's pin, named in words; a press on another object's pin makes that one the anchor (D2502) -->
+      <template v-if="arranging && showPins">
+        <button
+          v-for="o in several"
+          :key="`pin:${o.id}`"
+          type="button"
+          class="pin"
+          :class="{ anchor: o.id === anchorId }"
+          data-testid="anchor-pin"
+          :data-id="o.id"
+          :aria-pressed="o.id === anchorId"
+          :aria-label="o.id === anchorId ? t('{name} is the anchor', { name: nameOf(o.id) }) : t('Make {name} the anchor', { name: nameOf(o.id) })"
+          :title="o.id === anchorId ? t('The anchor: the others line up with it') : t('Make this the anchor')"
+          :style="{ left: px(outlineBox(slideFrame(o), o.rotation).x), top: px(outlineBox(slideFrame(o), o.rotation).y) }"
+          @pointerdown.stop
+          @click="pinned = o.id"
+        >
+          <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M6 1.5a2.5 2.5 0 0 1 1 4.8V10L6 11 5 10V6.3a2.5 2.5 0 0 1 1-4.8z" fill="currentColor" /></svg>
+          <span v-if="o.id === anchorId">{{ t('Anchor') }}</span>
+        </button>
+      </template>
+      <ArrangeBar
+        v-if="arrangeAt"
+        ref="arrangeBar"
+        :style="arrangeStyle"
+        :to="alignTo"
+        :fixed="gapFixed"
+        :gap="gapSize"
+        :said="alignSaid"
+        :count="chosen.length"
+        @to="(to) => (alignTo = to)"
+        @fixed="(fixed) => (gapFixed = fixed)"
+        @gap="(gap) => (gapSize = gap)"
+        @align="alignSelection"
+        @distribute="distributeSelection"
+        @size="sizeSelection"
+        @step="stepSelection"
+        @swap="swapSelection"
+        @preview="(what) => (previewed = what)"
+      />
+      <!-- the content area the objects line up with, while they do (D2509) -->
+      <div
+        v-if="contentShown"
+        class="content-area"
+        data-testid="content-area"
+        aria-hidden="true"
+        :style="{ left: px(contentShown.x), top: px(contentShown.y), width: px(contentShown.w), height: px(contentShown.h) }"
+      />
+      <!-- the preview: where the objects will go, dashed, and the line they meet at; nothing has moved yet (E10.37) -->
+      <template v-if="arrangePreview">
+        <div
+          v-for="g in arrangePreview.ghosts"
+          :key="`ghost:${g.id}`"
+          class="ghost"
+          data-testid="align-ghost"
+          :data-id="g.id"
+          aria-hidden="true"
+          :style="{ left: px(g.box.x), top: px(g.box.y), width: px(g.box.w), height: px(g.box.h) }"
+        />
+        <div
+          v-if="arrangePreview.line"
+          class="ghost-line"
+          :class="arrangePreview.line.across ? 'across' : 'down'"
+          data-testid="align-line"
+          aria-hidden="true"
+          :style="arrangePreview.line.across ? { top: px(arrangePreview.line.at) } : { left: px(arrangePreview.line.at) }"
+        />
+      </template>
       <!-- the object of the row pointed at in the Objects here list, drawn over what covers it (D1742) -->
       <div
         v-for="o in listOutlines"
@@ -1327,6 +1630,55 @@ defineExpose({ selectAll, stepObject, objectsHere: objectsHereOfSelected, descri
   z-index: 4;
   border: 2px dashed var(--iris); /* 5.9:1 on white (1.4.11) */
   pointer-events: none;
+}
+.pin {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-6px, calc(-100% - 4px));
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--iris);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--iris);
+  font: 600 11px var(--font-ui);
+  white-space: nowrap;
+}
+.ghost {
+  position: absolute;
+  z-index: 4;
+  border: 1.5px dashed var(--iris);
+  background: color-mix(in srgb, var(--iris) 6%, transparent);
+  pointer-events: none;
+}
+.content-area {
+  position: absolute;
+  z-index: 3;
+  outline: 1px dashed var(--iris);
+  pointer-events: none;
+}
+.ghost-line {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+}
+.ghost-line.across {
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--iris);
+}
+.ghost-line.down {
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--iris);
+}
+.pin.anchor {
+  background: var(--iris);
+  color: var(--paper); /* on --iris, 5.9:1 (1.4.3) */
 }
 .name-chip {
   position: absolute;

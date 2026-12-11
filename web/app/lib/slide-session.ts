@@ -7,9 +7,11 @@ import type { Thing } from './chat-references'
 import { BaseSession, type BaseState, type SessionOptions } from './base-session'
 import { translate as t } from './i18n'
 import type { Frame } from './geometry'
+import { contentArea, type Axis, type Edge, type Measure, type Move, type Reach, type Reframe, type Resize } from './arrange'
+import { outlineBox } from './turning'
 import type { ImageAsset } from './images'
 import type { ClippedTree } from './object-clipboard'
-import { othersOn, stackOrder, type ObjectsEvent, type SlideAnchor, type Other, type PaletteEvent, type StyleDef, type StyleModel, type StyleTarget } from './objects'
+import { othersOn, slideFrame, stackOrder, type ObjectsEvent, type SlideAnchor, type Other, type PaletteEvent, type StyleDef, type StyleModel, type StyleTarget } from './objects'
 import type { CssEdit } from './style-css'
 import type { PrintSetupData } from '@claudia/layout'
 import { pointOf, type Label } from './paragraphs'
@@ -237,6 +239,14 @@ export class SlideSession extends BaseSession<SlideState> implements SlideHost {
    *  this; the canvas draws the two apart, since only the slide's own objects are touched there. */
   paintedObjects(slide: string): SlideObject[] {
     return [...this.underOf(slide), ...this.slideObjects(slide)]
+  }
+
+  /** The content area of a slide (D2509): the box around the outlines of the placeholders of its layout, the margins
+   *  its template gives; `null` for a layout without any (the basic one). */
+  contentAreaOf(slide: string): Frame | null {
+    const layout = this.state.layoutOf[slide]
+    const placeholders = layout ? this.slideObjects(layout).filter((o) => o.anchor.purpose) : []
+    return contentArea(placeholders.map((o) => outlineBox(slideFrame(o), o.rotation)))
   }
 
   /** The placeholder of its layout an object of a slide fills (D1531), or `undefined` for a free one. */
@@ -808,6 +818,30 @@ export class SlideSession extends BaseSession<SlideState> implements SlideHost {
 
   moveMany(moves: readonly { id: string; x: number; y: number }[]): Promise<boolean> {
     return this.slide.moveMany(moves)
+  }
+
+  alignMany(moves: readonly Move[], edge: Edge): Promise<boolean> {
+    return this.slide.alignMany(moves, edge)
+  }
+
+  distributeMany(moves: readonly Move[], axis: Axis, gap: number | null): Promise<boolean> {
+    return this.slide.distributeMany(moves, axis, gap)
+  }
+
+  sizeMany(sizes: readonly Resize[], measure: Measure): Promise<boolean> {
+    return this.slide.sizeMany(sizes, measure)
+  }
+
+  shiftMany(step: 'stack' | 'dock', moves: readonly Move[], axis: Axis): Promise<boolean> {
+    return this.slide.shiftMany(step, moves, axis)
+  }
+
+  swapMany(moves: readonly Move[]): Promise<boolean> {
+    return this.slide.swapMany(moves)
+  }
+
+  reachMany(reach: Reach, frames: readonly Reframe[], axis: Axis): Promise<boolean> {
+    return this.slide.reachMany(reach, frames, axis)
   }
 
   group(ids: readonly string[]): Promise<string | null> {

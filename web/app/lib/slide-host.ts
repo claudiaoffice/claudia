@@ -7,6 +7,7 @@ import type { BaseSession, BaseState } from './base-session'
 import type { ChartFigures } from './charts'
 import type { ContentsEntry } from './contents'
 import type { Frame } from './geometry'
+import type { Axis, Edge, Measure, Move, Reach, Reframe, Resize } from './arrange'
 import type { Shown } from './references'
 import type { Call, WireData } from './protocol'
 import type { ClippedTree } from './object-clipboard'
@@ -92,6 +93,9 @@ export interface SlideHost
   fromLayout?(id: string): boolean
   /** The placeholder of its layout an object of a slide fills (creates, D1531): its words are the hint of an empty box. */
   placeholderOf?(id: string): SlideObject | undefined
+  /** The content area of a slide (creates, D2509): the box around the placeholders of its layout; `null` for a layout
+   *  without any. */
+  contentAreaOf?(slide: string): Frame | null
   /** The objects of a slide that colleagues have selected. */
   selectedByOthers(slide: string): Other[]
   /** Select an object on the slide on screen (`null`: nothing), shown to the others and held. */
@@ -115,6 +119,13 @@ export interface SlideHost
   applyStyle(targets: StyleTarget[], style: string, slot: string): Promise<boolean>
   deviateStyle(parent: string, targets: StyleTarget[], slot: string, edit: CssEdit): Promise<boolean>
   // creates only
+  /** Align several objects as one step named for `edge` (E10.37); refused whole if somebody else holds one (D2501). */
+  alignMany?(moves: readonly Move[], edge: Edge): Promise<boolean>
+  distributeMany?(moves: readonly Move[], axis: Axis, gap: number | null): Promise<boolean>
+  sizeMany?(sizes: readonly Resize[], measure: Measure): Promise<boolean>
+  shiftMany?(step: 'stack' | 'dock', moves: readonly Move[], axis: Axis): Promise<boolean>
+  swapMany?(moves: readonly Move[]): Promise<boolean>
+  reachMany?(reach: Reach, frames: readonly Reframe[], axis: Axis): Promise<boolean>
   markOf?(id: string): { marker: string; indent: number } | null
   agendaOf?(id: string): ContentsEntry[] | null
   setSnap?(id: string, snap: boolean): Promise<boolean>
@@ -226,6 +237,36 @@ export class SlideActions {
 
   async moveMany(moves: readonly { id: string; x: number; y: number }[]): Promise<boolean> {
     return this.port.changed('move_objects', { moves: moves.map(({ id, x, y }) => ({ id, x, y })) })
+  }
+
+  async alignMany(moves: readonly Move[], edge: Edge): Promise<boolean> {
+    return this.port.changed('align_objects', { moves: moves.map(({ id, x, y }) => ({ id, x, y })), edge })
+  }
+
+  async distributeMany(moves: readonly Move[], axis: Axis, gap: number | null): Promise<boolean> {
+    const spaced = moves.map(({ id, x, y }) => ({ id, x, y }))
+    return this.port.changed('distribute_objects', gap === null ? { moves: spaced, axis } : { moves: spaced, axis, gap })
+  }
+
+  async sizeMany(sizes: readonly Resize[], measure: Measure): Promise<boolean> {
+    return this.port.changed('size_objects', { sizes: sizes.map(({ id, w, h }) => ({ id, w, h })), measure })
+  }
+
+  /** Stack or dock the objects along `axis` (D2505, D2506). */
+  async shiftMany(step: 'stack' | 'dock', moves: readonly Move[], axis: Axis): Promise<boolean> {
+    const params = { moves: moves.map(({ id, x, y }) => ({ id, x, y })), axis }
+    return step === 'stack' ? this.port.changed('stack_objects', params) : this.port.changed('dock_objects', params)
+  }
+
+  /** Swap two objects (D2508). */
+  async swapMany(moves: readonly Move[]): Promise<boolean> {
+    return this.port.changed('swap_objects', { moves: moves.map(({ id, x, y }) => ({ id, x, y })) })
+  }
+
+  /** Fill or stretch the objects up to the anchor along `axis` (D2507). */
+  async reachMany(reach: Reach, frames: readonly Reframe[], axis: Axis): Promise<boolean> {
+    const params = { frames: frames.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })), axis }
+    return reach === 'fill' ? this.port.changed('fill_objects', params) : this.port.changed('stretch_objects', params)
   }
 
   async resize(id: string, frame: Frame): Promise<boolean> {

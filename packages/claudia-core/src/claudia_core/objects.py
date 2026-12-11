@@ -1254,6 +1254,14 @@ class ObjectModel[A: Anchor]:
         moved = {i: Frame(x, y, self.objects[i].body.w, self.objects[i].body.h) for i, (x, y) in places.items()}
         return self._move_command(next(iter(places)), self._refit(moved))
 
+    def members_resize_command(self, frames: Mapping[str, tuple[int, int, int, int]]) -> Command:
+        """The resize of several members of groups, each to ``(x, y, w, h)`` in its group's plane, as one step: the
+        groups around them are refitted once, around all of them (D1746; E10.37's *Same size*, D2504)."""
+        if not frames or any(not self.is_group(self.get_object(i).holder) for i in frames):
+            raise ValueError("only members of groups are placed in their groups' planes")
+        changed = {i: Frame(*at) for i, at in frames.items()}
+        return self._resize_command(next(iter(frames)), self._refit(changed))
+
     def scale_command(self, group_id: str, x: int, y: int, w: int, h: int) -> Command:
         """The resize of a group to ``w`` by ``h`` at ``(x, y)`` of its holder's plane: the frames and places of its
         members scale with it, not the size of their words or the width of their lines (D1746). A group that holds an
