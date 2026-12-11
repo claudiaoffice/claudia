@@ -24,7 +24,7 @@ lie: by their left edge across, by their top edge down. Only that direction chan
 * When the objects are wider than the room between the outer ones, the gaps come out negative and the objects overlap,
   as in PowerPoint: what is shown in the preview is what happens.
 
-**Notes.** Claude, 2026-12-10, while building task 3 (Taiga #930); for the owner's review with the spec. Evenly
+**Notes.** Claude, 2026-12-10, while building task 3 (Taiga #930); approved by the owner. Evenly
 follows PowerPoint's Distribute Horizontally and Vertically, including "Align to Slide". The anchor staying for a fixed
 gap follows D2502: the anchor is the object already in place. Rejected: ordering by centre (an object much wider than
 its neighbours would sort differently from what the eye reads as its place).

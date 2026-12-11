@@ -23,7 +23,7 @@ and the tallest height in the selection, each on its own.**
 * A group scales with its members, as when it is resized by hand (D1746); members of one group are resized in one go,
   and their group is refitted once around them.
 
-**Notes.** Claude, 2026-12-10, while building task 4 (Taiga #931); for the owner's review with the spec. The story
+**Notes.** Claude, 2026-12-10, while building task 4 (Taiga #931); approved by the owner. The story
 asks for "as large as the anchor (or the largest, relative to the selection)". Making the objects as large as the slide
 is *Stretch* and *Fill* (task 5), so relative to the slide these buttons do what they do relative to the selection
 rather than fill the slide. Rejected: taking the largest by area for *Same size* (an object both widest and tallest may

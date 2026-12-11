@@ -21,7 +21,7 @@ goes from edge to edge of it, a fixed gap and a stack are centred in it.**
 * While the objects line up with the content area, it is outlined, dashed, on the slide.
 * Same width, height or size, dock, fill, stretch and swap do as relative to the slide (D2504–D2508).
 
-**Notes.** Claude, 2026-12-11, while building task 6 (Taiga #933); for the owner's review with the spec. Rejected: a
+**Notes.** Claude, 2026-12-11, while building task 6 (Taiga #933); approved by the owner on 2026-12-11. Rejected: a
 margin stored with each layout or template (nothing holds one yet, and the pptx and odp files read in have none); the
 box around the placeholders of every layout of the deck (one margin for all slides, but the slide's own layout is
 what a person sees under it). A layout with only a title gives the title's box, which is narrow at the bottom; if that

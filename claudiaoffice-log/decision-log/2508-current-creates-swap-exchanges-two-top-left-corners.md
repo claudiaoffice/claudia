@@ -19,7 +19,7 @@ of the other's box lay. Their sizes and their stacking order stay.**
 * The box is the one around the outline, as for aligning, so a turned object swaps by what is seen.
 * "Relative to" makes no difference.
 
-**Notes.** Claude, 2026-12-11, while building task 5 (Taiga #932); for the owner's review with the spec. Efficient
+**Notes.** Claude, 2026-12-11, while building task 5 (Taiga #932); approved by the owner on 2026-12-11. Efficient
 Elements swaps by a chosen corner or edge and can swap the stacking order too. On slides objects sit in rows and
 columns that share their tops and left edges, which the top-left corner keeps. Rejected for now: choosing the corner
 or the centre, and swapping the stacking order (Format ▸ Arrange and its stack order are E10.33's).

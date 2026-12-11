@@ -22,6 +22,6 @@ superseded-by: []
 * Distributing, stacking and the size commands do as relative to the selection: the grid gives them nothing to go by.
   The distribute buttons are named "… to the selection" then, so their names say what they do.
 
-**Notes.** Claude, 2026-12-11, while building task 6 (Taiga #933); for the owner's review with the spec. Rejected:
+**Notes.** Claude, 2026-12-11, while building task 6 (Taiga #933); approved by the owner on 2026-12-11. Rejected:
 one line for all (the grid line nearest the anchor's edge), which is *align to the anchor* followed by a snap and
 moves objects far; spacing a distribution in whole grid steps, which would break *evenly* on most selections.

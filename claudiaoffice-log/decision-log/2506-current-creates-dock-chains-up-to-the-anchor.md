@@ -23,7 +23,7 @@ touching that one, in the order they lay.**
 * A line of docked objects that would run off the slide is refused whole, saying that objects stay on the slide: the
   anchor does not move to make room.
 
-**Notes.** Claude, 2026-12-11, while building task 5 (Taiga #932); for the owner's review with the spec. Efficient
+**Notes.** Claude, 2026-12-11, while building task 5 (Taiga #932); approved by the owner on 2026-12-11. Efficient
 Elements' Dock moves the objects "until touching the master". Docking each on its own would pile several on one side
 on top of each other; chaining them keeps all of them visible and in the order they lay. Rejected: four buttons, one
 for each side of the anchor (the side each object lies on already says where it goes, and the bar is wide enough).

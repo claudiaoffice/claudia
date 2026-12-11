@@ -23,7 +23,7 @@ relative to the selection the first picked stays; relative to the slide the row 
 * The gap is none, whatever the spacing chosen for distributing: a row with gaps is *Distribute* with a fixed gap
   (D2503), which keeps the order they lie in.
 
-**Notes.** Claude, 2026-12-11, while building task 5 (Taiga #932); for the owner's review with the spec. The note
+**Notes.** Claude, 2026-12-11, while building task 5 (Taiga #932); approved by the owner on 2026-12-11. The note
 `creates-slide-alignment.md` takes Stack from Efficient Elements: "touching, in selection order". Which object stays
 follows D2503's fixed gap, so the two read alike; stacking is that distribution with no gap, in the order picked
 instead of the order on the slide. Rejected: also lining the row up at the anchor's top (two steps in one button, and

@@ -23,7 +23,7 @@ edge, so that it spans the anchor too. The anchor does not change.**
   scales with its members (D1746).
 * Fill and stretch always reach the anchor, whatever "relative to" says; while one is previewed the pins show it.
 
-**Notes.** Claude, 2026-12-11, while building task 5 (Taiga #932); for the owner's review with the spec. From
+**Notes.** Claude, 2026-12-11, while building task 5 (Taiga #932); approved by the owner on 2026-12-11. From
 Efficient Elements: "Fill the gap up to the master", "Stretch to the master's far edge". Filling to the slide's
-edges is left to the content area and the grid of task 6, if the owner wants it. Rejected: four buttons each, one per
-side (the side each object lies on says where it grows).
+or the content area's edges was not added: relative to them, fill and stretch still reach the anchor (D2509, D2510).
+Rejected: four buttons each, one per side (the side each object lies on says where it grows).
