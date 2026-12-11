@@ -9,8 +9,8 @@ import pytest
 from claudia_composes import TextModel
 from claudia_core import CiteField, DefineAsset, Document, MemoryStore
 from claudia_opc_io import read_parts
+from claudia_server.apps import APPS
 from claudia_server.apps.composes.methods import composes_methods
-from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
 from claudia_server.protocol import Context, Limits, RequestError, answered, core_methods
 
@@ -18,7 +18,7 @@ ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
 VERA = Account("vera", "viewer")
 AI = Account.for_ai()
-AI_AS_DEPLOYED = Account.for_ai(MODEL_METHODS["composes"])  # what a server gives it (SEC-10, D640)
+AI_AS_DEPLOYED = Account.for_ai(APPS["composes"].ai.writes)  # what a server gives it (SEC-10, D640)
 
 
 @pytest.fixture

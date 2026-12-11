@@ -10,9 +10,9 @@ import pytest
 from claudia_composes import TextModel
 from claudia_core import Document, MemoryStore
 from claudia_creates import SlideModel
+from claudia_server.apps import APPS
 from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.apps.creates.methods import creates_methods
-from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
 from claudia_server.protocol import Context, Limits, RequestError
 
@@ -106,7 +106,7 @@ def test_a_viewer_may_read_the_palette_and_not_change_it(deck):
 
 def test_in_a_text_the_ai_as_deployed_may_read_the_palette_and_not_change_it(text):
     # Its allow-list (SEC-10) is the rule, as in the other apps (D640); composes' own guard is gone.
-    deployed = Account.for_ai(MODEL_METHODS["composes"])
+    deployed = Account.for_ai(APPS["composes"].ai.writes)
     assert call(text, "palette", account=deployed, methods=composes_methods)["roles"]
     with pytest.raises(RequestError, match="not one of the methods"):
         call(text, "set_role", {"role": "accent", "colour": "#008080"}, account=deployed, methods=composes_methods)

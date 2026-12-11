@@ -13,11 +13,11 @@ from test_server_model_engine import scenario as model_scenario
 from claudia_ai.testing import FakeModel
 from claudia_composes import TextModel
 from claudia_server.ai_mode import ACT, DEFAULT_MODE, PROPOSE, UNSAID_MODE, parse_mode
+from claudia_server.apps import APPS
 from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.composes.spec import TABLE_METHODS
 from claudia_server.apps.composes.standin import TextEngine
-from claudia_server.apps.registry import MODEL_METHODS, PROPOSE_METHODS
 from claudia_server.auth import Account
-from claudia_server.tables import TABLE_METHODS
 
 
 def sheet_with_a1(person):
@@ -146,15 +146,15 @@ def test_in_a_text_act_mode_writes_and_propose_mode_proposes():
         test,
         TextEngine(),
         methods=composes_methods,
-        allowed_methods=MODEL_METHODS["composes"],
+        allowed_methods=APPS["composes"].ai.writes,
         model=TextModel,
-        propose_methods=PROPOSE_METHODS["composes"],
+        propose_methods=APPS["composes"].ai.proposes,
     )
 
 
 def test_in_a_text_the_ai_writes_through_its_allow_list_like_in_the_other_apps():
-    assert set(PROPOSE_METHODS["composes"]) == {"propose", "propose_words"}
-    direct = set(MODEL_METHODS["composes"]) - set(PROPOSE_METHODS["composes"])
+    assert set(APPS["composes"].ai.proposes) == {"propose", "propose_words"}
+    direct = set(APPS["composes"].ai.writes) - set(APPS["composes"].ai.proposes)
     assert direct == {"replace_text", "set_style", "replace_words", "add_paragraphs", *TABLE_METHODS}, (
         "D640, D681, E9.32"
     )

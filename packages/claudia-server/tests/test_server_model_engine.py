@@ -268,10 +268,10 @@ def test_a_tool_that_the_table_does_not_have_is_a_mistake_at_start_up():
 
 
 def test_a_workbook_with_many_sheets_is_listed_in_part():
-    from claudia_server.apps.registry import workbook_context
+    from claudia_server.apps.computes.lens import WorkbookLens
 
     doc = Document(WorkbookModel(), store=MemoryStore())
     for n in range(60):
         doc.execute(AddSheet(f"s{n}", f"Sheet {n}"), author="ann")
-    text = workbook_context(doc)
+    text = WorkbookLens().orient(doc, can_write=True)
     assert "s0: Sheet 0" in text and "s59" not in text and "10 more" in text

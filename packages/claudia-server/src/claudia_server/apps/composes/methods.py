@@ -36,7 +36,7 @@
   D681).
 
 The ai writes a text as it writes a sheet or a slide (D640): in *act* through the methods its allow-list names
-(``apps.MODEL_METHODS``, SEC-10), in *propose* only through ``propose`` or ``propose_words``, and people accept. How
+(``AppSpec.ai``, SEC-10), in *propose* only through ``propose`` or ``propose_words``, and people accept. How
 the page is set up is people's, as in the other apps (:func:`claudia_server.printing.people_only`).
 """
 

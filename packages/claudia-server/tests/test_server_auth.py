@@ -66,7 +66,7 @@ def test_the_name_ai_belongs_to_the_ai(users):
 
 
 def test_the_account_of_the_ai_carries_an_optional_allow_list():
-    """SEC-10: production always gives it an explicit, small set (``apps.MODEL_METHODS`` of the document's app).
+    """SEC-10: production always gives it an explicit, small set (``AppSpec.ai`` of the document's app).
     ``None`` (no argument) is only for tests that are not about this boundary."""
     assert Account.for_ai().allowed_methods is None
     restricted = Account.for_ai(("set_cells", "add_sheet"))

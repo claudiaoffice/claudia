@@ -14,10 +14,10 @@ from claudia_computes import AddSheet, WorkbookModel
 from claudia_core import Document, MemoryStore, ResizeObject
 from claudia_creates import SlideModel
 from claudia_render import CliPlugin, PluginRegistry, Rendered, parse_manifest
+from claudia_server.apps import APPS
 from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.apps.computes.methods import computes_methods
 from claudia_server.apps.creates.methods import creates_methods
-from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
 from claudia_server.containers import RenderDesk
 from claudia_server.protocol import Context, Limits, RequestError, answered
@@ -197,7 +197,7 @@ def test_in_the_text_the_ai_as_deployed_does_not_place_containers(text, desk):
             composes_methods,
             "add_container",
             {"paragraph": "b1", "offset": 0, "w": 9, "h": 9, "type": "boxer", "source": "x"},
-            account=Account.for_ai(MODEL_METHODS["composes"]),
+            account=Account.for_ai(APPS["composes"].ai.writes),
             desk=desk,
         )
     assert refused.value.code == "forbidden"

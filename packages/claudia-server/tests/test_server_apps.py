@@ -1,21 +1,30 @@
 """Which method table and which stand-in ai a model gets."""
 
+import ast
 import asyncio
+from pathlib import Path
 
+import pytest
 from test_server_ai import ANN, Person
 
+import claudia_server
 from claudia_composes import TextModel
 from claudia_computes import WorkbookModel
 from claudia_core.testing import ListModel
 from claudia_creates import ShapeLibrary, SlideModel
+from claudia_server.apps import APPS, spec_of
 from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.apps.composes.standin import TextEngine
 from claudia_server.apps.computes.methods import computes_methods
 from claudia_server.apps.computes.standin import ScriptedEngine
 from claudia_server.apps.creates.methods import creates_methods
-from claudia_server.apps.registry import NO_MODEL, methods_for, model_ai_for, stand_in_ai_for
+from claudia_server.apps.creates.standin import NO_MODEL
+from claudia_server.apps.registry import methods_for, model_ai_for, stand_in_ai_for
+from claudia_server.cli import load_model
+from claudia_server.formats import FORMAT_APPS
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.protocol import core_methods
+from claudia_server.suite import APP_MODELS
 
 
 def test_each_app_gets_its_own_methods_and_unknown_apps_get_the_core():
@@ -54,3 +63,68 @@ def test_a_presentation_has_the_model_driven_ai_and_without_a_model_one_that_say
         return ann.said()
 
     assert asyncio.run(ask_without_a_model()) == [NO_MODEL]  # what it says, not which class says it
+
+
+# ---------------------------------------------------------------------------- one AppSpec per app (E11.13, AR-10)
+APP_NAMES = ("computes", "composes", "creates")
+
+
+def test_each_app_declares_one_spec_whose_model_belongs_to_it():
+    assert tuple(APPS) == APP_NAMES, "computes first: the old address makes a workbook (D431)"
+    for name, spec in APPS.items():
+        assert spec.name == name
+        assert load_model(spec.model).app == name
+
+
+def test_the_suite_hosts_the_apps_the_specs_declare():
+    assert {name: spec.model for name, spec in APPS.items()} == APP_MODELS
+
+
+def test_each_office_format_belongs_to_the_one_app_that_declares_it():
+    declared = [fmt for spec in APPS.values() for fmt in spec.formats]
+    assert len(declared) == len(set(declared)) == 6
+    assert {fmt: spec.name for spec in APPS.values() for fmt in spec.formats} == FORMAT_APPS
+
+
+def test_an_app_the_server_does_not_know_has_no_spec_and_gets_the_core():
+    assert spec_of(ListModel.app) is None
+    assert methods_for(ListModel) is core_methods
+
+
+@pytest.mark.parametrize("name", APP_NAMES)
+def test_what_the_ai_may_ask_for_is_offered_by_its_app(name):
+    """An allow-list naming a method the app does not have would promise a person something nobody checks."""
+    spec = APPS[name]
+    offered = methods_for(load_model(spec.model)).names()
+    assert set(spec.ai.writes) <= offered
+    assert set(spec.ai.proposes) <= set(spec.ai.writes)
+    assert set(spec.ai.not_told) <= set(spec.ai.writes)
+
+
+def test_only_a_workbook_runs_heavy_formulas_and_only_a_text_wears_glasses():
+    assert [name for name, spec in APPS.items() if spec.heavy_dispatch] == ["computes"]
+    assert [name for name, spec in APPS.items() if spec.wears_glasses] == ["composes"]
+
+
+def test_no_module_of_the_server_outside_the_apps_branches_on_or_keys_by_an_app_name():
+    """CODE-28: a fact of one app lives in its package; elsewhere the server asks the app's spec."""
+    package = Path(claudia_server.__file__).parent
+    found = []
+    for path in sorted(package.rglob("*.py")):
+        if "apps" in path.relative_to(package).parts:
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            named = _app_names_in(node)
+            found += [f"{path.relative_to(package)}:{node.lineno} {name}" for name in named]
+    assert found == []
+
+
+def _app_names_in(node: ast.AST) -> list[str]:
+    """The app names ``node`` compares with, or keys a dict literal by."""
+    if isinstance(node, ast.Compare):
+        parts = [node.left, *node.comparators]
+    elif isinstance(node, ast.Dict):
+        parts = [key for key in node.keys if key is not None]
+    else:
+        return []
+    return [part.value for part in parts if isinstance(part, ast.Constant) and part.value in APP_NAMES]

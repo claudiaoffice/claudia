@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from .app_host import Entered, Guards, Hello, admit_here, enter_here
+from .apps import APPS
 from .auth import Account, Credentials, UserDirectory
 from .hub import Hub, HubError, Room, StoredInfo
 from .i18n import msg
@@ -36,11 +37,7 @@ if TYPE_CHECKING:
 
 #: The apps of the suite and the document model of each (``module:Class``), in the order a server hosts them by
 #: default. The first is where the old address makes a document when nobody says which app (D431).
-APP_MODELS: dict[str, str] = {
-    "computes": "claudia_computes.model:WorkbookModel",
-    "composes": "claudia_composes:TextModel",
-    "creates": "claudia_creates:SlideModel",
-}
+APP_MODELS: dict[str, str] = {name: spec.model for name, spec in APPS.items()}
 
 
 @dataclass(frozen=True)
