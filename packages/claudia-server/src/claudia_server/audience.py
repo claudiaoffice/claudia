@@ -97,6 +97,7 @@ EVENT_RULES: dict[str, Rule] = {
             "text",
             "thing_described",
             "thing_renamed",
+            "word_styles",  # the word styles of some words (E9.35)
         ),
         _CONTENT,
     ),

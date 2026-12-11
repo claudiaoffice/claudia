@@ -166,6 +166,8 @@ used._move_section  # composes_methods.method("move_section") (E9.12)
 used._set_style  # composes_methods.method("set_style")
 used._set_paragraph_language  # composes_methods.method("set_paragraph_language"), E17.7
 used._set_words_language  # composes_methods.method("set_words_language"), E17.7
+used._apply_word_style  # composes_methods.method("apply_word_style"), E9.35
+used._create_word_style  # composes_methods.method("create_word_style"), E9.35
 used._set_page  # composes_methods.method("set_page")
 used._bibliography  # composes_methods.method("bibliography")
 used._add_bibliography_entry  # composes_methods.method("add_bibliography_entry")
@@ -299,6 +301,7 @@ used.val  # python-docx: assigning `.val` of an ilvl or numId writes its ``w:val
 used.left_indent  # python-docx: assigning it writes the ``w:ind`` of a style (claudia_composes_io._docx_styles)
 used.right_indent  # python-docx: the same, for the right side
 used.line_spacing_rule  # python-docx: assigning it writes the ``w:spacing`` rule of a style
+used.superscript  # python-docx: assigning it writes the ``w:vertAlign`` of a run (tests/test_docx_word_styles.py)
 used._peek_revision  # registered as a protocol method by a decorator (server test_server_peek_revision.py)
 used.thing_last_seen  # registered as a protocol method by a decorator (server test_server_as_of.py)
 used.as_planned  # registered as a protocol method by a decorator (server test_server_as_of.py)

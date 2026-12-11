@@ -39,7 +39,11 @@ def test_the_object_styles_have_the_kind_of_the_slot_they_are_for():
     assert set(styles.get("plain-shape").css) <= {"fill", "stroke", "stroke-width"}
     assert styles.get("plain-shape").based_on is None and styles.get("plain-image").based_on is None
     assert styles.get("shape-label").based_on == "body"
-    assert all(kind == "paragraph" for sid, kind in kinds.items() if not sid.startswith(("plain-",)))
+    words = {"emphasis", "strong", "code", "foreign-word", "small-caps", "raised", "lowered", "link"}  # E9.35
+    assert all(
+        kind == "paragraph" for sid, kind in kinds.items() if not sid.startswith(("plain-",)) and sid not in words
+    )
+    assert {kinds[sid] for sid in words} == {"word"}
 
 
 def test_the_look_of_every_built_in_paragraph_style_is_valid_css_with_a_size_and_a_font():

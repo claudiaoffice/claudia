@@ -4,6 +4,8 @@
 // Typing is the one thing that is not shown only after the answer: the characters of the word being typed wait in
 // `pending` (drawn at the caret, marked as not yet written) and go out as one request when the word ends, after a pause,
 // or before anything else the person does. So a word is one step in the history, and typing does not wait for the network.
+import { wordStyleUses } from './word-styles'
+import { copiedHtml, copyToken, hasLooks, pastedNote, toPoints, type PastedWords, type WordsWith } from './paste-words'
 import { parseFence } from './containers'
 import { dismissalOf, type Dismissal, type GlossFrame, type GlossView } from './glasses'
 import { BaseSession, type BaseState, type SessionOptions } from './base-session'
@@ -18,6 +20,9 @@ import {
   runsToUnits,
   unitOf,
   wordEnd,
+  stretchesOf,
+  wordAround,
+  wordStyleOf,
   wordStart,
   textBetween,
   type Paragraph,
@@ -62,6 +67,9 @@ export interface Selection {
 export interface Unwritten {
   at: Pos
   text: string
+  /** The word style chosen for these words with nothing selected (E9.35, D2242; `null`: none); absent, they take the
+   *  word style of the character before them. */
+  wordStyle?: string | null
 }
 export interface TextState extends BaseState {
   /** The document's styles, by id, in the order the server lists them (D1432). */
@@ -77,6 +85,8 @@ export interface TextState extends BaseState {
   pending: Unwritten | null
   /** On its way to the server. */
   sending: Unwritten | null
+  /** A word style switched on or off with nothing selected, for what is typed next at `at` (D2242). */
+  typingStyle: { at: Pos; style: string | null } | null
   /** The page the text is printed on (D904); `null` until loaded or for a server that does not know pages. */
   page: PageSetupData | null
   /** The bibliography of the text, in the order its entries were added (E9.15, D2183); empty for an older server. */
@@ -148,7 +158,7 @@ export class TextSession extends BaseSession<TextState> {
   private flushQueued = false
 
   constructor(makeLink: () => LinkLike, options: SessionOptions = {}) {
-    super(makeLink, options, { styleModel: null, paragraphs: [], lists: [], schemes: [], proposals: [], selection: null, pending: null, sending: null, page: null, bibliography: [], library: [], selectedObject: null, editingObject: null, tables: {}, box: null, glosses: {} })
+    super(makeLink, options, { styleModel: null, paragraphs: [], lists: [], schemes: [], proposals: [], selection: null, pending: null, sending: null, typingStyle: null, page: null, bibliography: [], library: [], selectedObject: null, editingObject: null, tables: {}, box: null, glosses: {} })
   }
 
   // ------------------------------------------------------------------------------ floating objects (D560)
@@ -552,6 +562,7 @@ export class TextSession extends BaseSession<TextState> {
       case 'generated':
       case 'paragraph_fields':
       case 'languages':
+      case 'word_styles':
       case 'fields': {
         // the words of a box of a table: not a paragraph of the text, so the tables are asked for again (E9.32)
         const at = (data.paragraph ?? data.paragraph) as string | undefined
@@ -560,6 +571,8 @@ export class TextSession extends BaseSession<TextState> {
           return true
         }
         const event = eventInUnits(s.paragraphs, data as TextEvent)
+        // a word style chosen for typing is for a place in the words as they were: a change there ends it (D2242)
+        if (s.typingStyle && 'paragraph' in event && event.paragraph === s.typingStyle.at.paragraph) s.typingStyle = null
         if (!applyEvent(s.paragraphs, event)) this.track(this.reload())
         else this.follow(event)
         return true
@@ -634,6 +647,7 @@ export class TextSession extends BaseSession<TextState> {
     if (now && same(now.anchor, anchor) && same(now.focus, focus)) return
     this.flushNow()
     s.selection = { anchor: { ...anchor }, focus: { ...focus } }
+    if (s.typingStyle && !(same(s.typingStyle.at, anchor) && same(s.typingStyle.at, focus))) s.typingStyle = null // chosen for one place only
     this.moved++
     this.place()
   }
@@ -708,7 +722,7 @@ export class TextSession extends BaseSession<TextState> {
     s.sending = unwritten
     // The caret goes behind the words only if it has not been moved since they were typed: a click that came before
     // the words went out (they wait for the word end, or for an earlier request) is where the person wants to be.
-    await this.replaceText(unwritten.at, unwritten.at, unwritten.text, this.typedAt)
+    await this.replaceText(unwritten.at, unwritten.at, unwritten.text, { version: this.typedAt, ...(unwritten.wordStyle !== undefined ? { word_style: unwritten.wordStyle ?? false } : {}) })
     s.sending = null
     const put = this.unsentSelection
     this.unsentSelection = null
@@ -757,7 +771,13 @@ export class TextSession extends BaseSession<TextState> {
 
   // ------------------------------------------------------------------------------ writing
   /** Replace the text between two positions; the caret ends up behind what was put in. Runs as a job (`run`). */
-  private async replaceText(from: Pos, to: Pos, text: string, version = this.moved): Promise<boolean> {
+  /** `with`: the version of the caret the answer may move it from (`version`), and what goes with the words: a word style
+   *  chosen with nothing selected (`word_style`, `false` for none, D2242), or a paste's word styles (`word_styles`,
+   *  `styles`, D2243), as `replace_text` takes them. */
+  /** The revision the last words this window sent made (a paste's note takes it back only while it is the last). */
+  private written: string | null = null
+
+  private async replaceText(from: Pos, to: Pos, text: string, { version = this.moved, ...words }: { version?: number } & WordsWith = {}): Promise<boolean> {
     const s = this.state
     const [a, b] = ordered(s.paragraphs, from, to)
     if (indexOf(s.paragraphs, a.paragraph) < 0 || indexOf(s.paragraphs, b.paragraph) < 0) return false
@@ -767,10 +787,12 @@ export class TextSession extends BaseSession<TextState> {
       end_paragraph: b.paragraph,
       end: pointOf(this.textOf(b.paragraph), b.offset),
       text,
+      ...words, // else the words take the word style of the character before them
       base: s.revision,
     }
     const done = await this.attempt('replace_text', params)
     if (done === false) return false
+    this.written = (done.revision as string | null) ?? null
     if (version === this.moved) s.selection = collapsed({ paragraph: done.paragraph, offset: unitOf(this.textOf(done.paragraph), done.offset) })
     return true
   }
@@ -817,7 +839,9 @@ export class TextSession extends BaseSession<TextState> {
     if (!caret) return
     if (s.pending) s.pending.text += text
     else {
-      s.pending = { at: { ...caret }, text }
+      const chosen = s.typingStyle && same(s.typingStyle.at, caret) ? s.typingStyle : null
+      s.pending = { at: { ...caret }, text, ...(chosen ? { wordStyle: chosen.style } : {}) }
+      s.typingStyle = null
       this.typedAt = this.moved
     }
     if (WORD_END.test(text)) void this.flushNow()
@@ -864,6 +888,54 @@ export class TextSession extends BaseSession<TextState> {
 
   paste(text: string) {
     void this.replaceSelection(plain(text.replace(/\r\n?/g, '\n'))) // pasted words make no reference (step H)
+  }
+
+  /**
+   * Paste words with the word styles a paste kept (E9.35, D2243), in one step, and say under it what was kept and what
+   * was not, with a way back and a way to the words alone. Words that had a reference in them go in plain.
+   */
+  pasteWords(words: PastedWords): Promise<boolean> | undefined {
+    const text = plain(words.text)
+    if (text !== words.text) return this.replaceSelection(text)
+    if (this.refused() || (text && this.onContents())) return undefined
+    const stretches = toPoints(text, words.stretches)
+    return this.run(async () => {
+      const r = this.range()
+      if (!r) return false
+      const done = await this.replaceText(r[0], r[1], text, { word_styles: stretches, ...(words.styles.length ? { styles: words.styles } : {}) })
+      if (done && hasLooks(words)) {
+        // the note's way back takes back the paste only while it is still the last step (D2243, ws-4)
+        const pasted = this.written
+        const back = (then?: () => void) => () => {
+          if (pasted === null || this.state.revision !== pasted) return this.notice(t('Something was done after the paste: take it back with Undo.'), 'warning')
+          void this.undo().then((undone) => undone && then?.())
+        }
+        this.notice(pastedNote(words, (id) => this.state.styles[id]?.name ?? id), 'info', [
+          { label: t('Undo paste'), run: back() },
+          { label: t('Paste as plain text'), run: back(() => this.paste(text)) },
+        ])
+      }
+      return done
+    })
+  }
+
+  /** The words selected with their word styles as HTML for the clipboard, for another claudia document or any
+   *  program (D2243). */
+  selectedHtml(): string {
+    const r = this.range()
+    if (!r) return ''
+    const text = textBetween(this.state.paragraphs, r[0], r[1])
+    const stretches: [number, string | null][] = []
+    this.selectedParagraphs().forEach((p, i) => {
+      if (i) stretches.push([1, null]) // the line break between two paragraphs
+      const start = p.id === r[0].paragraph ? r[0].offset : 0
+      const end = p.id === r[1].paragraph ? r[1].offset : p.text.length
+      for (const x of stretchesOf(p.runs, wordStyleOf)) {
+        const [lo, hi] = [Math.max(start, x.start), Math.min(end, x.end)]
+        if (lo < hi) stretches.push([hi - lo, x.value])
+      }
+    })
+    return stretches.reduce((n, [k]) => n + k, 0) === text.length ? copiedHtml(text, stretches, this.state.styles, copyToken()) : ''
   }
 
   /** The selected text, which is then taken out. */
@@ -1276,6 +1348,91 @@ export class TextSession extends BaseSession<TextState> {
     return found.size === 1 ? [...found][0]! : found.size === 0 ? null : undefined
   }
 
+  // -- word styles (E9.35, D2241, D2242): some words take a purpose of their own
+  /** The word style under the caret, or of all the words selected; `null` for none, `undefined` when the words selected
+   *  are in different ones. A caret reads what typing there would take: the one switched on or off there, else that of
+   *  the character before it (at the start of a paragraph, the one after it). */
+  wordStyle(): string | null | undefined {
+    const r = this.range()
+    if (!r) return null
+    const s = this.state
+    if (!same(r[0], r[1])) return this.wordsStyle()
+    if (s.typingStyle && same(s.typingStyle.at, r[0])) return s.typingStyle.style
+    // the words being typed, wherever the page has put the caret among them: the word style they will have
+    const typing = s.pending
+    if (typing && typing.at.paragraph === r[0].paragraph && r[0].offset >= typing.at.offset && r[0].offset <= typing.at.offset + typing.text.length) {
+      return typing.wordStyle !== undefined ? typing.wordStyle : this.typedInto(typing.at)
+    }
+    return this.typedInto(r[0])
+  }
+
+  /** The word style of the words selected, or of the words the caret is in, whatever is chosen for typing there:
+   *  what Look… changes (`null` for none, `undefined` for different ones). */
+  wordsStyle(): string | null | undefined {
+    const r = this.range()
+    if (!r) return null
+    if (same(r[0], r[1])) return this.typedInto(r[0])
+    const found = new Set(this.wordRanges(false).flatMap(({ paragraph, start, end }) => this.wordStylesIn(this.state.paragraphs.find((b) => b.id === paragraph)!, start, end)))
+    return found.size === 1 ? [...found][0]! : found.size === 0 ? null : undefined
+  }
+
+  /** The word style words typed at `at` take: that of the character before it (at the start of a paragraph, the one
+   *  after it), as the server gives them (`Paragraph.word_style_at`). */
+  private typedInto(at: Pos): string | null {
+    const p = this.state.paragraphs.find((b) => b.id === at.paragraph)
+    if (!p) return null
+    const offset = at.offset > 0 ? at.offset - 1 : 0
+    return this.wordStylesIn(p, offset, offset + 1)[0] ?? null
+  }
+
+  private wordStylesIn(paragraph: Paragraph, start: number, end: number): (string | null)[] {
+    return stretchesOf(paragraph.runs, wordStyleOf)
+      .filter((x) => x.start < end && x.end > start)
+      .map((x) => x.value)
+  }
+
+  /** With a caret in a word (or touching one), select that word: Foreign word asks for the language of the word the
+   *  caret is in (E17.7). `false` where no letters touch the caret, or there is a selection already. */
+  selectWordAtCaret(): boolean {
+    const r = this.range()
+    if (!r || !same(r[0], r[1])) return false
+    const word = wordAround(this.textOf(r[0].paragraph), r[0].offset)
+    if (!word) return false
+    this.setSelection({ paragraph: r[0].paragraph, offset: word[0] }, { paragraph: r[0].paragraph, offset: word[1] })
+    return true
+  }
+
+  /** Make a new word style (E9.35, D2242): its id, or `null` when the server refused (the person is told why). */
+  async createWordStyle(name: string, purpose: string): Promise<string | null> {
+    const done = await this.write('create_word_style', { name, purpose })
+    if (done === false) return null
+    return done.style as string // the styles event brings it
+  }
+
+  /**
+   * Put the word style `style` on the words selected (`null`: none), replacing whatever word styles they had; one that is
+   * already on all of them comes off (D2242). With nothing selected it is switched on or off for what is typed next.
+   */
+  applyWordStyle(style: string | null): Promise<boolean> {
+    if (this.refused()) return Promise.resolve(false)
+    if (this.isCollapsed()) {
+      // after the words typed so far are sent, so that they keep the word style they were typed in
+      return this.run(async () => {
+        const caret = this.state.selection?.focus
+        if (!caret) return false
+        const now = this.wordStyle()
+        this.state.typingStyle = { at: { ...caret }, style: style !== null && style === now ? null : style }
+        return true
+      })
+    }
+    const ranges = this.wordRanges(false).map(({ paragraph, start, end }) => {
+      const text = this.textOf(paragraph)
+      return { paragraph, start: pointOf(text, start), end: pointOf(text, end) }
+    })
+    if (!ranges.length) return Promise.resolve(false)
+    return this.changed('apply_word_style', { ranges, style })
+  }
+
   /** State the language of the selected paragraphs (`zxx`: no language; `null`: the document's again): one step. */
   setParagraphLanguage(language: string | null): Promise<boolean> {
     const paragraphs = this.selectedParagraphs().filter((b) => !b.generated).map((b) => b.id)
@@ -1374,7 +1531,8 @@ export class TextSession extends BaseSession<TextState> {
 
   /** How many paragraphs have each style. */
   uses(): Record<string, number> {
-    return styleUses(this.state.paragraphs)
+    // a paragraph is one use of its style, a stretch of styled words one use of its word style (E9.35)
+    return { ...styleUses(this.state.paragraphs), ...wordStyleUses(this.state.paragraphs) }
   }
 
   /**

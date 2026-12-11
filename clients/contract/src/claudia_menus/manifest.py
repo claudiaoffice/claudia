@@ -882,6 +882,47 @@ LANGUAGE = Submenu(
 )
 
 
+#: Word styles (E9.35, D2242): the built-ins, each a purpose for some words, applied to the words selected or switched
+#: on for what is typed next. Their ids are fixed, so they are entries; a document's own word styles are on the Word
+#: style button. Ctrl+I and Ctrl+B keep the keys everybody knows but mean a purpose; Raised and Lowered take Google
+#: Docs' Ctrl+. and Ctrl+, (Ctrl+= is the browser's zoom), None Word's Ctrl+Space (Cmd+\ on a Mac, as in Google
+#: Docs: Ctrl+Space switches the input source there), Link the Ctrl+K of every office suite. Code and Small caps are
+#: tools used often: Alt and a letter (D2141), M for monospace and K for Kapitälchen, since C, O, D and E, and S, A,
+#: L and P, are taken.
+def _word_style(name: str, label: str, tooltip: str, key: str, mac: str | None = None) -> Action:
+    return _page(f"format.word-style.{name}", label, tooltip, key=key, mac=mac, fits=TEXT)
+
+
+WORD_STYLE = Submenu(
+    "Apply Word Style",
+    (
+        _word_style(
+            "none",
+            "None",
+            "Take the word styles off the words selected: they look like their paragraph",
+            "<Primary>space",
+            "<Primary>backslash",
+        ),
+        _word_style("emphasis", "Emphasis", "Words that stand out from the words around them", "<Primary>i"),
+        _word_style("strong", "Strong", "Words that matter most in their sentence", "<Primary>b"),
+        _word_style("code", "Code", "Something typed, or read by a machine", "<Alt>m", "<Primary><Control>m"),
+        _word_style(
+            "foreign-word",
+            "Foreign Word…",
+            "Words in another language: asks which one",
+            "<Alt>g",
+            "<Primary><Control>g",
+        ),
+        _word_style(
+            "small-caps", "Small Caps", "Acronyms and names in small capitals", "<Alt>k", "<Primary><Control>k"
+        ),
+        _word_style("raised", "Raised", "A power, a footnote's figure", "<Primary>period"),
+        _word_style("lowered", "Lowered", "An index, a chemical formula", "<Primary>comma"),
+        _word_style("link", "Link", "Words that lead somewhere", "<Primary>k"),
+    ),
+)
+
+
 def _format_menu(
     *,
     look: str,
@@ -890,6 +931,7 @@ def _format_menu(
     arranging: tuple[MenuEntry, ...] = (),
     templates: tuple[MenuEntry, ...] = (),
     language: tuple[MenuEntry, ...] = (),
+    word_styles: tuple[MenuEntry, ...] = (),
 ) -> Menu:
     """Style ▸, List ▸ and Palette…, one shape in every app (D300). Style ▸ Fonts… lists the document's fonts for
     anyone who can open it (E3.13). Computes adds Style ▸ Clear. ``headings`` is what
@@ -897,7 +939,8 @@ def _format_menu(
     went to Edit, Rotate and Wrap Text to the object's context menu (D1602). ``arranging``: what the app has to put
     objects in order and in groups (creates: :data:`ARRANGING`, E10.33, E10.34). ``templates``: what the app has to
     give a document the look of a template or make one of it (creates: :data:`TEMPLATE`, E10.4). ``language``: how the
-    app states the language of words (composes: :data:`LANGUAGE`, E17.7)."""
+    app states the language of words (composes: :data:`LANGUAGE`, E17.7). ``word_styles``: how the app puts a purpose
+    on some words, right after Style (composes: :data:`WORD_STYLE`, E9.35)."""
     clear = (
         (
             _page(
@@ -1002,7 +1045,7 @@ def _format_menu(
         key="<Primary><Alt>k",
         fits=EDITORS,
     )
-    return Menu("Format", ((style, lists, palette, *language, *arranging, *templates),))
+    return Menu("Format", ((style, *word_styles, lists, palette, *language, *arranging, *templates),))
 
 
 HEADINGS = ("Number Headings", "Number every heading style: 1, 1.1, 1.2, 2 …", EDITORS)
@@ -1526,7 +1569,12 @@ def composes() -> Manifest:
         menus=(
             _edit_menu(native=True),
             insert,
-            _format_menu(look="Change how this kind of paragraph looks", headings=HEADINGS, language=(LANGUAGE,)),
+            _format_menu(
+                look="Change how this kind of paragraph looks",
+                headings=HEADINGS,
+                language=(LANGUAGE,),
+                word_styles=(WORD_STYLE,),
+            ),
             view,
             tools,
         ),

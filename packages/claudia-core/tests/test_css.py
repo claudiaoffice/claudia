@@ -7,8 +7,9 @@ from claudia_core import ALLOWED_CSS, CSS_VERSION, CssError, format_css, parse_c
 
 # ----------------------------------------------------------------------------- the list
 def test_the_list_is_versioned_and_has_what_the_style_menu_needs():
-    # 2: a colour may be a role of the palette (D200); 3: a cell's box (D307); 4: hyphens (D912)
-    assert CSS_VERSION == 4
+    # 2: a colour may be a role of the palette (D200); 3: a cell's box (D307); 4: hyphens (D912);
+    # 5: small caps, raised and lowered, the opposite slant (D2241)
+    assert CSS_VERSION == 5
     assert {
         "color",
         "background-color",

@@ -3,6 +3,23 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [Unreleased]
+
+### Added
+- **`apply_word_style`** (E9.35, D2242): put a word style on the words of `ranges` (`{paragraph, start, end}`, one per
+  paragraph), replacing the word styles they had; one already on every one of them comes off; `null` takes them off.
+  One step for everybody; `command_error` for a style that is not a word style. The event `word_styles` carries the
+  paragraph's runs, the word style fifth in each.
+- **`create_word_style`** (E9.35, D2242): make a word style from a name, a purpose and the CSS a word style may hold;
+  the only way a word style is made. `delete_style` takes `how` `none` for a word style (its words take none), and
+  `style_deletion` says `none` where that is on offer.
+- `replace_text` takes `word_style`: the words put in take it (`false`: none), the one chosen with nothing selected;
+  left out, that of the character before them. A table's box and an object's words take none.
+- `replace_text` takes `word_styles` and `styles` for a paste (E9.35, D2243): `[length, word style]` over the words
+  (`null`: none) are laid on them in the same step, and a word style of another claudia document (`{id, name,
+  purpose, css}`) that this one lacks is added to it; one with the same name is this document's own, and one that
+  says what no word style may is left out (its words plain). `invalid` for stretches that do not cover the words.
+
 ## [0.57.0] - 2026-12-11
 
 ### Added

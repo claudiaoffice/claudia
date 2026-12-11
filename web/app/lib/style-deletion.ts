@@ -9,9 +9,10 @@ import { translate as t } from './i18n'
 import { usesCount } from './noun-phrases'
 import type { Css, StyleView } from './style-css'
 
-/** The two ways to delete a style, in the order the dialog offers them (D785). */
-export type DeleteHow = 'assign' | 'rebase'
-export const DELETE_HOWS: readonly DeleteHow[] = ['assign', 'rebase']
+/** The ways to delete a style, in the order the dialog offers them (D785); `none`, a word style's only: its words take
+ *  no style at all (E9.35, D2242). */
+export type DeleteHow = 'assign' | 'rebase' | 'none'
+export const DELETE_HOWS: readonly DeleteHow[] = ['assign', 'rebase', 'none']
 
 /** A style that could take the deleted one's place. */
 export interface DeletionTarget {
@@ -38,6 +39,8 @@ export interface StyleDeletion {
   /** The plain style of its kind, which a dialog preselects: what "no style" means where everything has one. */
   suggested: { id: string; name: string } | null
   targets: DeletionTarget[]
+  /** A word style nothing is based on: its words may take no style at all, which the dialog then preselects. */
+  none?: boolean
 }
 
 /** What came of a deletion: the style (waiting for its name) that holds the look of what had the deleted one itself,
@@ -90,7 +93,8 @@ export class DeletionChoice {
 
   constructor(readonly deletion: StyleDeletion) {
     const suggested = deletion.suggested?.id
-    this.picked = { assign: deletion.targets.some((x) => x.id === suggested) ? (suggested ?? null) : null, rebase: null }
+    this.picked = { assign: deletion.targets.some((x) => x.id === suggested) ? (suggested ?? null) : null, rebase: null, none: null }
+    if (deletion.none) this.how = 'none'
   }
 
   /** Whether anything needs another style at all: a style nothing has and nothing is based on just goes. */
@@ -114,13 +118,24 @@ export class DeletionChoice {
     this.how = how
   }
 
-  /** Ready to go: with something to move, a style that takes its place has to be chosen. */
+  /** Ready to go: with something to move, a style that takes its place has to be chosen (or none, for words). */
   get ready(): boolean {
-    return !this.needsTarget || this.target() !== undefined
+    return !this.needsTarget || this.how === 'none' || this.target() !== undefined
+  }
+
+  /** For a word style: what its words take, `null` for none (assigning another word style otherwise). */
+  get wordsTake(): string | null {
+    return this.how === 'none' ? null : this.picked.assign
+  }
+
+  takeForWords(id: string | null) {
+    if (id === null) this.how = 'none'
+    else this.pick('assign', id)
   }
 
   /** What goes to the server. */
   get request(): { how: DeleteHow; target: string | null } {
+    if (this.how === 'none') return { how: 'none', target: null }
     return { how: this.how, target: this.needsTarget ? (this.target()?.id ?? null) : null }
   }
 
@@ -189,6 +204,7 @@ export function lookLostLine(from: StyleView | undefined, to: StyleView | undefi
 
 /** The announcement after a deletion (`style-delete-and-hide.svg`, D): what went, and where what had it is now. */
 export function deletedLine(name: string, how: DeleteHow, standIn: string | null, target: string | undefined): string {
+  if (how === 'none') return t('“{name}” deleted. Its words look like their paragraph again.', { name })
   if (how === 'rebase' && standIn) return t('“{name}” deleted. What had it now has “{standIn}”, built on “{target}”.', { name, standIn, target: target ?? '' })
   return target ? t('“{name}” deleted. What had it now has “{target}”.', { name, target }) : t('“{name}” deleted.', { name })
 }

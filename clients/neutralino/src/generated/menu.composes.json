@@ -1380,6 +1380,137 @@
             "items": [
               {
                 "accelerators": [
+                  "<Primary>space"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.word-style.none",
+                "key_macos": "<Primary>backslash",
+                "key_owner": "page",
+                "kind": "page",
+                "label": "None",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary>i"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.word-style.emphasis",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Emphasis",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary>b"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.word-style.strong",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Strong",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Alt>m"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.word-style.code",
+                "key_macos": "<Primary><Control>m",
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Code",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Alt>g"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.word-style.foreign-word",
+                "key_macos": "<Primary><Control>g",
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Foreign Word\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Alt>k"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.word-style.small-caps",
+                "key_macos": "<Primary><Control>k",
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Small Caps",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary>period"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.word-style.raised",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Raised",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary>comma"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.word-style.lowered",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Lowered",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary>k"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.word-style.link",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Link",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Apply Word Style"
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
                   "<Primary><Shift>8"
                 ],
                 "checkable": true,

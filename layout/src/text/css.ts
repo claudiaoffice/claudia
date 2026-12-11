@@ -10,7 +10,7 @@ import { weightOf } from '../fonts/resolve'
 import type { FontSet } from '../fonts/fontset'
 import { cssLengthToMpt, mulDivRound } from '../units'
 import { COLOR_NAMES } from './color-names'
-import { BLACK, type ParagraphStyle, type Rgba, type TextAlign } from './style'
+import { BLACK, type ParagraphStyle, type Rgba, scriptOf, type TextAlign, type WordLook } from './style'
 
 export type Css = Readonly<Record<string, string>>
 
@@ -171,5 +171,62 @@ export function paragraphStyleFromCss(css: Css, resolver: FontResolver, fonts: F
     decoration,
     font,
     verticalAlign: va === 'middle' ? 'middle' : va === 'bottom' ? 'bottom' : 'top',
+  }
+}
+
+/** CSS's `bolder` and `lighter` (CSS Fonts 4, §2.2): one step from the weight of the words around. */
+export function relativeWeight(value: string | undefined, around: number): number {
+  const v = (value ?? '').trim().toLowerCase()
+  if (v === 'bolder') return around < 350 ? 400 : around < 550 ? 700 : Math.max(900, around)
+  if (v === 'lighter') return around < 100 ? around : around < 550 ? 100 : around < 750 ? 400 : 700
+  return v ? weightOf(v) : around
+}
+
+/** Whether words in `css` slant, inside words that do (`around`): `opposite` is a word style's relative slant
+ *  (D2241), upright inside slanted words and slanted inside upright ones. */
+export function slants(css: Css, around: boolean): boolean {
+  const v = (css['font-style'] ?? '').trim().toLowerCase()
+  if (v === 'opposite') return !around
+  if (v === '') return around
+  return /^(italic|oblique)/.test(v)
+}
+
+/**
+ * The CSS a browser draws a word style in, inside a paragraph in `paragraph`: the relative slant and weight turned
+ * into what they come to there, as a palette role is resolved before CSS reaches a browser (D200). Only the
+ * properties the word style sets.
+ */
+export function wordCss(word: Css, paragraph: Css): Record<string, string> {
+  const out: Record<string, string> = { ...word }
+  if (word['font-style'] !== undefined) out['font-style'] = slants(word, slants(paragraph, false)) ? 'italic' : 'normal'
+  if (word['font-weight'] !== undefined) out['font-weight'] = String(relativeWeight(word['font-weight'], weightOf(paragraph['font-weight'])))
+  return out
+}
+
+/**
+ * How words in the word style `word` look in a paragraph in `paragraph` (both resolved CSS) whose words are
+ * `around`: the font through `resolver`, which the caller has added to its font set. `null` if the
+ * catalogue has no usable font.
+ */
+export function wordLookFromCss(word: Css, paragraph: Css, around: ParagraphStyle, resolver: FontResolver): { look: WordLook; font: Resolution } | null {
+  const css = { ...paragraph, ...wordCss(word, paragraph) }
+  // small caps and raised or lowered letters are the word style's own: a paragraph's are not drawn yet
+  const script = scriptOf(word['font-variant-position'])
+  const size = script ? Math.round(around.size * script.scale) : around.size
+  const font = resolver.resolve(css['font-family'] ?? 'sans-serif', weightOf(css['font-weight']), slants(css, false), size)
+  if (!font) return null
+  const deco = (word['text-decoration'] ?? '').toLowerCase()
+  return {
+    look: {
+      face: font.face,
+      size,
+      color: parseColor(word.color) ?? around.color,
+      underline: deco.includes('underline'),
+      strike: deco.includes('line-through'),
+      // rounded away from the line, up or down alike
+      rise: script ? Math.sign(script.rise) * Math.round(around.size * Math.abs(script.rise)) : 0,
+      smallCaps: (word['font-variant-caps'] ?? '').trim().toLowerCase() === 'small-caps',
+    },
+    font,
   }
 }

@@ -280,6 +280,23 @@ describe('stated languages (E17.7, D1843)', () => {
     expect(paragraphs[1]!.language).toBe('en')
   })
 
+  it('keep the word style of a run through slicing, joining and the word styles event (E9.35)', () => {
+    const runs: Run[] = [[3, 'ann', null], [4, 'ann', null, null, 'strong'], [2, 'ann', null, 'en', 'strong']]
+    expect(sliceRuns(runs, 2, 8)).toEqual([[1, 'ann', null], [4, 'ann', null, null, 'strong'], [1, 'ann', null, 'en', 'strong']])
+    // runs of one author in different word styles are not joined; in the same one they are
+    expect(normalizeRuns([[2, 'ann', null, null, 'strong'], [2, 'ann', null], [1, 'ann', null, null, 'strong'], [1, 'ann', null, null, 'strong']])).toEqual([
+      [2, 'ann', null, null, 'strong'],
+      [2, 'ann', null],
+      [2, 'ann', null, null, 'strong'],
+    ])
+    const paragraphs = [paragraph('b1', 'say take care')]
+    expect(applyEvent(paragraphs, { type: 'word_styles', paragraph: 'b1', runs: [[4, 'ann', null], [4, 'ann', null, null, 'emphasis'], [5, 'ann', null]] })).toBe(true)
+    expect(paragraphs[0]!.runs).toEqual([[4, 'ann', null], [4, 'ann', null, null, 'emphasis'], [5, 'ann', null]])
+    expect(applyEvent(paragraphs, { type: 'word_styles', paragraph: 'b1', runs: [[3, 'ann', null]] })).toBe(false)
+    expect(runsToUnits('😀ab', [[1, 'ann', null, null, 'code'], [2, 'ann', null]])).toEqual([[2, 'ann', null, null, 'code'], [2, 'ann', null]])
+    expect(runsToPoints('😀ab', [[2, 'ann', null, null, 'code'], [2, 'ann', null]])).toEqual([[1, 'ann', null, null, 'code'], [2, 'ann', null]])
+  })
+
   it('turn the server’s code points into units and back with their language', () => {
     expect(runsToUnits('😀ab', [[1, 'ann', null, 'en'], [2, 'ann', null]])).toEqual([[2, 'ann', null, 'en'], [2, 'ann', null]])
     expect(runsToPoints('😀ab', [[2, 'ann', null, 'en'], [2, 'ann', null]])).toEqual([[1, 'ann', null, 'en'], [2, 'ann', null]])

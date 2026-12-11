@@ -6,9 +6,11 @@ import { computed, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdat
 import { leaderCss } from '@claudia/layout'
 import { viewTints } from '~/lib/replay-tint'
 import { colorOf } from '~/lib/people'
-import type { Paragraph, Pos } from '~/lib/paragraphs'
+import { wordStyleOf, type Paragraph, type Pos } from '~/lib/paragraphs'
 import { headingNumberLayout, itemLayout } from '~/lib/list-layout'
 import { headingAttrs, paragraphCss, semanticTag } from '~/lib/style-css'
+import { copyToken, fromDom, hasLooks, pastedWords } from '~/lib/paste-words'
+import { EMPHASIS, STRONG, isWordStyle, wordDescription, wordStyleCss, wordTag } from '~/lib/word-styles'
 import type { TextSession } from '~/lib/text-session'
 import { FIELD_CHAR, fieldIndex, fieldTarget, partsOf, type Shown } from '~/lib/references'
 import type { TextMark } from '~/lib/text-search-host'
@@ -48,6 +50,10 @@ const emit = defineEmits<{
   'object-menu': [at: { id: string; x: number; y: number }]
   /** The pointer rests on a glossed word: its gloss opens there (D1851). */
   gloss: [at: { id: string; x: number; y: number }]
+  /** Ctrl+U: it underlines nothing (underline is kept for links, D2242); the workspace may say so. */
+  underline: []
+  /** A phone's or the browser's own bold or italic: Strong or Emphasis, put on by the workspace (D2242). */
+  'word-style': [id: string]
 }>()
 
 const state = props.session.state
@@ -66,6 +72,9 @@ const tagOf = (style: string) => semanticTag(Object.values(state.styles), style)
 const headingOf = (style: string) => headingAttrs(Object.values(state.styles), style)
 // `resolved`, not `computed`: a palette role is a colour by the time it reaches the page (D200).
 const cssOf = (style: string) => paragraphCss(state.styles[style]?.resolved ?? {})
+/** How the words in a word style look inside a paragraph in `paragraph` (E9.35): its slant and weight against the
+ *  paragraph's. */
+const wordLook = (word: string, paragraph: string) => wordStyleCss(state.styles[word]?.resolved ?? {}, state.styles[paragraph]?.resolved ?? {})
 
 /** A list item's indent and gap, from the scheme of its list (E9.21), or a numbered heading's marker gap (E9.22); the
  * marker itself is drawn by CSS. */
@@ -88,6 +97,8 @@ interface TextSeg {
   /** The gloss on these words, and the glasses that left it (E17.6): each pair has its own kind of mark (D1851). */
   gloss: string | null
   glasses: string | null
+  /** The word style of these words (E9.35, D2241), or none. */
+  wordStyle: string | null
 }
 interface OtherSeg {
   kind: 'overlay' | 'caret' | 'reply'
@@ -114,9 +125,14 @@ const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max))
 function segmentsOf(paragraph: Paragraph): Seg[] {
   const len = paragraph.text.length
   const cuts = new Set([0, len])
-  if (props.authors) {
+  {
+    // every run when the authors are shown; otherwise where the word style changes (E9.35)
     let at = 0
-    for (const run of paragraph.runs) cuts.add((at += run[0]))
+    paragraph.runs.forEach((run, i) => {
+      at += run[0]
+      const next = paragraph.runs[i + 1]
+      if (props.authors || !next || wordStyleOf(run) !== wordStyleOf(next)) cuts.add(at)
+    })
   }
   const marks = state.proposals.filter((s) => s.paragraph === paragraph.id)
   for (const s of marks) {
@@ -200,6 +216,7 @@ function segmentsOf(paragraph: Paragraph): Seg[] {
       found: hit ? (hit.current ? 'current' : 'match') : null,
       gloss: gloss?.id ?? null,
       glasses: gloss?.glasses ?? null,
+      wordStyle: origin && isWordStyle(state.styles[wordStyleOf(origin) ?? '']) ? wordStyleOf(origin) : null,
     })
   })
   return out
@@ -208,6 +225,13 @@ function segmentsOf(paragraph: Paragraph): Seg[] {
 const hasOverlay = (paragraph: Paragraph) => [state.sending, state.pending].some((u) => u && u.at.paragraph === paragraph.id)
 
 function title(seg: TextSeg): string | undefined {
+  const words = whoWrote(seg)
+  // styled words say which word style they are in, and what it is for (D2242)
+  const style = seg.wordStyle ? state.styles[seg.wordStyle] : undefined
+  const styled = style ? (style.purpose ? t('{name}: {purpose}', { name: style.name, purpose: style.purpose }) : style.name) : undefined
+  return [styled, words].filter(Boolean).join('\n') || undefined
+}
+function whoWrote(seg: TextSeg): string | undefined {
   if (seg.via) return t('{author}, from a proposal by {via}', { author: seg.author ?? t('someone'), via: seg.via })
   if (props.authors && seg.author) return t('written by {author}', { author: seg.author })
   return seg.zoneOwner ? t('{author} is writing here', { author: seg.zoneOwner }) : undefined
@@ -615,8 +639,19 @@ function onBeforeInput(event: InputEvent) {
     case 'deleteWordForward':
       session.deleteForward(true)
       break
+    // a phone's or the browser's own B, I and U mean a purpose here (D2242): bold is Strong, italic Emphasis, and
+    // underline is kept for links
+    case 'formatBold':
+      emit('word-style', STRONG)
+      break
+    case 'formatItalic':
+      emit('word-style', EMPHASIS)
+      break
+    case 'formatUnderline':
+      emit('underline')
+      break
     default:
-      break // paste and cut have their own events; undo and redo are the workspace's; formatting is not there yet
+      break // paste and cut have their own events; undo and redo are the workspace's
   }
 }
 
@@ -646,6 +681,11 @@ function keepsCaretInText(event: KeyboardEvent): boolean {
 
 function onKeydown(event: KeyboardEvent) {
   if (fromTable(event) || composing || leadsPastObjects(event) || keepsCaretInText(event)) return
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'u') {
+    event.preventDefault() // no underline of the browser's own, and no page source either
+    emit('underline')
+    return
+  }
   if (event.key !== 'Tab' || event.ctrlKey || event.altKey || event.metaKey) return
   adoptSelection()
   if (props.session.tab(event.shiftKey)) event.preventDefault()
@@ -671,22 +711,29 @@ function onPaste(event: ClipboardEvent) {
   event.preventDefault()
   adoptSelection()
   const text = event.clipboardData?.getData('text/plain')
-  if (!text) return
+  const html = event.clipboardData?.getData('text/html')
+  if (!text && !html) return
   const at = props.session.state.selection?.focus
   // a whole fenced block (```latex … ```) is a container, not words (D560)
-  if (at && text.trimStart().startsWith('`')) {
+  if (text && at && text.trimStart().startsWith('`')) {
     void props.session.pasteFence(text, at).then((made) => made ?? props.session.paste(text))
     return
   }
-  props.session.paste(text)
+  // words with a look keep five known looks as word styles, and a claudia document's own (D2243)
+  const words = html && typeof DOMParser !== 'undefined' ? pastedWords(fromDom(new DOMParser().parseFromString(html, 'text/html').documentElement), copyToken()) : null
+  if (words?.text && hasLooks(words)) void props.session.pasteWords(words)
+  else if (text) props.session.paste(text)
+  else if (words?.text) props.session.paste(words.text)
 }
 
 function onCut(event: ClipboardEvent) {
   if (fromTable(event)) return
   event.preventDefault()
   adoptSelection()
+  const html = props.session.selectedHtml() // before the words go
   const text = props.session.cut()
   if (text) event.clipboardData?.setData('text/plain', text)
+  if (text && html) event.clipboardData?.setData('text/html', html)
 }
 
 function onCopy(event: ClipboardEvent) {
@@ -696,6 +743,9 @@ function onCopy(event: ClipboardEvent) {
   if (!text) return
   event.preventDefault()
   event.clipboardData?.setData('text/plain', text)
+  // with their word styles, for another claudia document or any program that reads HTML (D2243)
+  const html = props.session.selectedHtml()
+  if (html) event.clipboardData?.setData('text/html', html)
 }
 
 function onClick(event: MouseEvent) {
@@ -1185,18 +1235,21 @@ defineExpose({ focus, scrollToProposal, scrollToParagraph, caretPoint, goTo, sho
             :style="floatOf(id)"
           />
           <template v-for="seg in segmentsOf(paragraph)" :key="seg.key">
-            <span
+            <component
+              :is="seg.wordStyle ? wordTag(seg.wordStyle) : 'span'"
               v-if="seg.kind === 'text'"
               data-seg
+              :data-word-style="seg.wordStyle ?? undefined"
+              :aria-description="seg.wordStyle ? wordDescription(seg.wordStyle, state.styles) : undefined"
               :data-off="seg.start"
               :data-proposal="seg.proposal ?? undefined"
               :data-found="seg.found ?? undefined"
               :data-gloss="seg.gloss ?? undefined"
               class="seg"
               :class="[{ by: authors && seg.author, via: authors && seg.via, proposal: seg.proposal, remark: seg.remark, hot: seg.proposal && seg.proposal === active, zone: seg.zone, found: seg.found, now: seg.found === 'current', gloss: seg.gloss }, seg.glasses ? `gloss-${seg.glasses}` : '']"
-              :style="{ '--a': seg.author ? colorOf(state, seg.author) : undefined, '--c': seg.zone ?? undefined }"
+              :style="[seg.wordStyle ? wordLook(seg.wordStyle, paragraph.style) : {}, { '--a': seg.author ? colorOf(state, seg.author) : undefined, '--c': seg.zone ?? undefined }]"
               :title="title(seg)"
-              >{{ seg.text }}</span
+              >{{ seg.text }}</component
             >
             <span
               v-else-if="seg.kind === 'field'"
@@ -1410,6 +1463,14 @@ defineExpose({ focus, scrollToProposal, scrollToParagraph, caretPoint, goTo, sho
 .doc :deep(.ref.broken) {
   color: var(--danger);
   border-bottom: 1.5px dashed var(--danger);
+}
+
+/* styled words (E9.35): drawn only as their word style says, never in the browser's own look for em, strong, code, sup
+   and sub (a smaller monospace, a raised baseline); the word style's CSS comes on the element itself */
+.seg:is(em, strong, code, sup, sub) {
+  font: inherit;
+  vertical-align: baseline;
+  line-height: inherit;
 }
 
 /* who wrote what */

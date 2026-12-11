@@ -40,9 +40,11 @@ _NAMED = {
     "minus": "-",
     "period": ".",
     "comma": ",",
+    "space": " ",
+    "backslash": "\\",
 }
 # The physical key of a symbol that is not typed the same on every layout (Option+. types ≥ on a Mac)
-_CODES = {"period": "Period", "comma": "Comma"}
+_CODES = {"period": "Period", "comma": "Comma", "space": "Space", "backslash": "Backslash"}
 # Symbols that are typed with Shift: the event says so, so the chord must too
 _SHIFTED = {"question": "?", "underscore": "_"}
 _MODIFIER = re.compile(r"<(Primary|Shift|Alt|Control)>")  # <Control>: the Control key itself, macOS only (D1616)
@@ -230,6 +232,8 @@ _NAMES = {
     "minus": "-",
     "period": ".",
     "comma": ",",
+    "space": "Space",
+    "backslash": "\\",
 }
 _SYMBOLS = {"question": "?", "underscore": "_"}
 

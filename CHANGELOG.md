@@ -7,6 +7,21 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Added
+- `plan_delete_style(…, how="none")` and `DELETE_HOWS` `none` (E9.35, D2242): a word style's words take no style at
+  all when it goes, and the word styles based on it move up to its parent, keeping their look; refused for any other
+  kind of style. `WORD_KIND` names the kind; `TypedStyle` says what typed words take when none is chosen.
+- `InsertText.word_style` (E9.35, D2242): typed words take the word style chosen with nothing selected (`None`: none);
+  by default `TypedStyle.AS_BEFORE`, that of the character before them, and then it is not written to the log.
+- Word styles (E9.35, D2241): a fourth style kind, `word`, which holds part of the text facet: `KINDS["word"]`, and
+  `facets.WORD_PROPERTIES` says what a word style may set (no size, no spacing; a colour only from the palette, which
+  `check_kind` checks when given the values). `CSS_VERSION` 5 adds `font-variant-caps` (small capitals) and
+  `font-variant-position` (raised and lowered letters) to the text facet, and `font-style: opposite`, the slant
+  opposite to the paragraph's, which only a word style may ask for. The slot `paragraph."styled words"` takes word
+  styles only, and a word style fits no other slot (`fits`). `Run.word_style` keeps a character's word style beside
+  its author and language (runs with different word styles are not joined; the plain-data form writes it fifth);
+  `paragraphs.with_word_style` and `word_styles_of` set and read it over a stretch, `Paragraph.word_style_at` says
+  what words typed at an offset take, and `InsertText` gives typed words the word style of the character before them
+  when the model offers `word_style_for_typing`.
 - `ObjectModel.members_resize_command(frames)` (E10.37, D2504): several members of groups resized, each to
   `(x, y, w, h)` in its group's plane, as one step, their groups refitted once around them (the arrange bar's *Same
   size*).

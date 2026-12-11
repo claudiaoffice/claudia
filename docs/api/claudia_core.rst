@@ -183,6 +183,8 @@ Typing
 .. currentmodule:: claudia_core
 
 .. autoclass:: claudia_core.InsertText
+.. autoclass:: claudia_core.TypedStyle
+   :members:
 .. autoclass:: claudia_core.DeleteText
 .. autoclass:: claudia_core.TextCommand
 .. autoclass:: claudia_core.TypingHost
@@ -551,6 +553,7 @@ can be styled has (D303-D305, D312, D315).
    :no-value:
 .. autodata:: claudia_core.facets.OUTLINE_FACET
    :no-value:
+.. autodata:: claudia_core.facets.WORD_KIND
 .. autodata:: claudia_core.facets.FACETS
    :no-value:
 .. autodata:: claudia_core.facets.FACET_PROPERTIES

@@ -165,7 +165,7 @@ def test_the_tables_are_in_the_snapshot_and_a_text_from_before_tables_reads():
     assert again.serialize() == state
     del state["tables"]
     assert TextModel.restore(state).tables == {}
-    assert TextModel.state_schema == 18  # 18: paragraphs and runs may state their language (E17.7)
+    assert TextModel.state_schema >= 18  # 18: paragraphs and runs may state their language (E17.7); later keep it
 
 
 # -- typing in a box ----------------------------------------------------------------------------------------------

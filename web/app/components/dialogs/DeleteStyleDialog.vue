@@ -9,6 +9,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from '~/lib/i18n'
 import type { StyleHost } from '~/lib/style-host'
 import type { StyleView } from '~/lib/style-css'
+import { usesNounOf } from '~/lib/word-styles'
 import {
   DeletionChoice,
   basedOnLine,
@@ -37,7 +38,7 @@ onMounted(async () => {
   else choice.value = reactive(new DeletionChoice(found)) as DeletionChoice
 })
 
-const noun = computed(() => props.host.usesNoun ?? props.host.noun)
+const noun = computed(() => usesNounOf(props.style, props.host.usesNoun ?? props.host.noun))
 const deletion = computed<StyleDeletion | null>(() => choice.value?.deletion ?? null)
 const byId = (id: string | undefined) => (id ? props.host.styles.find((s) => s.id === id) : undefined)
 const assigned = computed(() => choice.value?.target('assign'))
@@ -50,6 +51,10 @@ const plain = computed(() => !!assigned.value && assigned.value.id === deletion.
 
 function pickFrom(how: DeleteHow, event: Event) {
   choice.value?.pick(how, (event.target as HTMLSelectElement).value || null)
+  refused.value = ''
+}
+function takeForWords(event: Event) {
+  choice.value?.takeForWords((event.target as HTMLSelectElement).value || null)
   refused.value = ''
 }
 function chooseHow(how: DeleteHow) {
@@ -85,7 +90,14 @@ async function remove() {
         <p v-if="deletion.children.length" class="line">{{ basedOnLine(deletion) }}</p>
       </div>
 
-      <fieldset v-if="choice.needsTarget" class="ways">
+      <div v-if="choice.needsTarget && deletion.none" class="way on" data-testid="words-take">
+        <label class="head" for="words-take">{{ t('Their words take:') }}</label>
+        <select id="words-take" :value="choice.wordsTake ?? ''" data-testid="words-target" @change="takeForWords($event)">
+          <option value="">{{ t('None (plain paragraph words)') }}</option>
+          <option v-for="x in deletion.targets" :key="x.id" :value="x.id">{{ x.name }}</option>
+        </select>
+      </div>
+      <fieldset v-else-if="choice.needsTarget" class="ways">
         <legend class="sr">{{ t('How to delete the style') }}</legend>
 
         <div class="way" :class="{ on: choice.how === 'assign' }">

@@ -52,11 +52,13 @@ def test_a_property_knows_its_facet():
 
 
 # ----------------------------------------------------------------------------- kinds
-def test_there_are_three_kinds_and_each_says_which_facets_it_may_hold():
-    """D312: `paragraph`, `box` and `outline`. A paragraph style may carry a box as well (composes' Definition has a
-    background and a left border), because a composes paragraph reads all three facets."""
+def test_there_are_four_kinds_and_each_says_which_facets_it_may_hold():
+    """D312: `paragraph`, `box` and `outline`, and since E9.35 `word` (D2241). A paragraph style may carry a box as
+    well (composes' Definition has a background and a left border), because a composes paragraph reads all three
+    facets; a word style holds part of the text facet."""
     assert {name: [f.name for f in facets] for name, facets in KINDS.items()} == {
         "paragraph": ["text", "paragraph", "box"],
+        "word": ["text"],
         "box": ["box"],
         "outline": ["outline"],
     }
@@ -104,7 +106,7 @@ def test_every_thing_that_can_be_styled_has_its_slots():
         thing: [(s.name, [f.name for f in s.reads], s.kind) for s in SLOTS.slots_of(thing)] for thing in SLOTS.things()
     }
     assert table == {
-        "paragraph": [("paragraph", ["text", "paragraph", "box"], "paragraph")],
+        "paragraph": [("paragraph", ["text", "paragraph", "box"], "paragraph"), ("styled words", ["text"], "word")],
         "text": [("box", ["box"], "box"), ("words", ["text", "paragraph"], "paragraph")],
         "shape": [("outline", ["outline"], "outline"), ("label", ["text", "paragraph"], "paragraph")],
         "image": [("box", [], "box")],

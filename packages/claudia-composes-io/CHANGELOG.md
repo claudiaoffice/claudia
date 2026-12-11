@@ -6,6 +6,14 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- Word styles in docx and odt (E9.35, D2243). Writing, each word style the text uses is a named character style
+  (docx ``w:rStyle``; Emphasis, Strong and Link under Word's names) or text style (odt; Emphasis, Strong, Code and Link
+  under LibreOffice's), and its words name it, so they come back as themselves. OpenDocument has no toggle: the
+  opposite slant and one step bolder are written fixed where a paragraph is italic or bold already. Reading, a file's
+  character and text styles become word styles (the built-ins by those names, a word style of the same name, or a new
+  one of what a word style may hold; a colour of its own stays behind), and plain bold, italic, monospace and raised or
+  lowered words the built-ins, which are no longer a counted ``formatting`` loss. A kept odt whose word styles changed
+  is written anew, as one whose languages did; a kept docx gets the character styles it needs.
 - `apply_edits_to_docx` and `apply_edits_to_odt` take `annotations`: a kept file's name bookmarks follow the names a
   person gave since the import. The paragraph whose name changed loses the bookmark that gave its old name and is
   bookmarked with the new one; every other paragraph keeps its bookmarks (E1.13, D1311). Before, an export that patched

@@ -23,7 +23,7 @@ import { referenceHandlers } from '~/lib/menus/reference-handlers'
 import { notYet, documentWindowHandlers } from '~/lib/menus/window-handlers'
 import { workspaceObjectHandlers } from '~/lib/menus/object-handlers'
 import { canTurn } from '~/lib/turning'
-import { searchShortcuts } from '~/lib/shortcuts'
+import { hintOf, searchShortcuts } from '~/lib/shortcuts'
 import { useNameAndDescribe } from '~/lib/use-name-and-describe'
 import { possible, tableShortcuts, type TableAction, type TableMenuHost } from '~/lib/table-menu'
 import { columnPlace, mergeRect, rowPlace } from '~/lib/tables'
@@ -51,6 +51,8 @@ import { loadLanguageData, type LanguageData } from '~/lib/language-data'
 import { NO_LANGUAGE, documentChoices, installedChoices, languageItems, type LanguageChoice, type LanguageTarget } from '~/lib/language-menu'
 import { printAssets } from '~/lib/print/assets'
 import GlossPopover from '~/components/text/GlossPopover.vue'
+import { BUILTIN_WORD_STYLES, EMPHASIS, FOREIGN_WORD, STRONG, isWordStyle, wordStyleAction } from '~/lib/word-styles'
+import { usesCount } from '~/lib/noun-phrases'
 
 const props = defineProps<{ session: TextSession }>()
 const emit = defineEmits<{ leave: [opts?: { startFresh?: boolean }] }>()
@@ -215,6 +217,34 @@ function openStyleMenu(at = editor.value?.caretPoint() ?? { x: 80, y: 120 }, mod
   styleMenu.value = { ...at, mode }
 }
 
+/** The Look… button: on styled words it changes their word style everywhere, or leads to a new one, and never these
+ *  words only (D2242); elsewhere it is the paragraph's look. Format ▸ Style ▸ Edit… is always the paragraph's. */
+function openLook(at = editor.value?.caretPoint() ?? { x: 80, y: 120 }) {
+  if (!state.box) editor.value?.syncCaret()
+  const word = state.box ? null : session.wordsStyle() // the words' own, never what is chosen for typing
+  if (word && isWordStyle(state.styles[word])) wordLookMenu.value = { ...at, style: word }
+  else openStyleMenu(at)
+}
+
+/** All styles on the word styles, making a new one: the only place a word style is made (D2242). */
+function openNewWordStyle() {
+  newWordStyle.value = true
+  dialog.value = 'styles'
+}
+const wordLookMenu = ref<{ x: number; y: number; style: string } | null>(null)
+const newWordStyle = ref(false)
+const wordLookItems = computed<MenuItem[]>(() => {
+  const open = wordLookMenu.value
+  const style = open ? state.styles[open.style] : undefined
+  if (!open || !style) return []
+  const uses = session.uses()[style.id] ?? 0
+  return [
+    { label: t('“{name}”: {uses}', { name: style.name, uses: usesCount('use', uses) }), disabled: true },
+    { label: t('Change This Word Style Everywhere…'), action: () => ((wordLookMenu.value = null), editStyle(style.id)) },
+    { label: t('New Word Style…'), hint: t('in All styles'), action: () => ((wordLookMenu.value = null), openNewWordStyle()) },
+  ]
+})
+
 function closeStyleMenu() {
   styleMenu.value = null
   editor.value?.focus()
@@ -248,6 +278,55 @@ const languageMenuLabel = computed(() => ({ document: t('Language of the documen
 function closeLanguageMenu() {
   languageMenu.value = null
   editor.value?.focus()
+}
+
+// -- word styles (E9.35, D2242): the button, Format ▸ Word Style and the keys all come here
+/** Put a word style on the words selected (`null`: none), or switch it on or off for what is typed next. Foreign word
+ *  then asks which language the words are in: the language stays apart from the style (E17.7). */
+async function applyWordStyle(id: string | null) {
+  if (state.box) return
+  editor.value?.syncCaret()
+  // Foreign word asks for a language, so it goes on the word the caret is in, as These Words… does (E17.7); inside
+  // no word it is switched on for what is typed next, like any word style (D2242)
+  if (id === FOREIGN_WORD && session.isCollapsed()) session.selectWordAtCaret()
+  const words = !session.isCollapsed()
+  const done = await session.applyWordStyle(id)
+  if (done && words && id === FOREIGN_WORD && session.wordStyle() === FOREIGN_WORD) void openLanguageMenu('words')
+  editor.value?.focus()
+}
+function noWordStyleHere(id: string | null): () => string | null {
+  return () => {
+    if (state.box) return t('The words in a table take no word style.')
+    if (id !== null && (!state.styles[id] || state.styles[id]!.hidden)) return t('This document does not offer that word style.')
+    return atCaret()
+  }
+}
+const wordStyleHandlers = (): Handlers =>
+  Object.fromEntries(
+    [null, ...BUILTIN_WORD_STYLES].map((id) => [wordStyleAction(id)!, { run: () => void applyWordStyle(id), notNow: noWordStyleHere(id) }]),
+  )
+
+/** A word style asked for by the page's own B or I (a phone's keyboard, the browser's): only where the menu entry
+ *  would be offered, with the same checks. */
+function tryWordStyle(id: string) {
+  const why = noWordStyleHere(id)()
+  if (why) session.notice(why, 'warning')
+  else void applyWordStyle(id)
+}
+
+/** Ctrl+U puts on nothing: underline is kept for links. The first time it says so, and offers what does make words
+ *  stand out (D2242); after that it does nothing at all. */
+const UNDERLINE_SEEN = 'claudia.composes.underline-hint'
+const underlineHint = ref<{ x: number; y: number } | null>(null)
+function onUnderline() {
+  if (remembered(UNDERLINE_SEEN, ['seen', 'not'], 'not') === 'seen') return
+  remember(UNDERLINE_SEEN, 'seen')
+  underlineHint.value = editor.value?.caretPoint() ?? { x: 80, y: 120 }
+}
+function closeUnderlineHint(id?: string) {
+  underlineHint.value = null
+  if (id) void applyWordStyle(id)
+  else editor.value?.focus()
 }
 
 // composes has one way to bring text in, however it arrives (typed, "Paste", or "Paste as plain text") — there is no
@@ -684,6 +763,7 @@ const handlers = computed<Handlers>(() => ({
   'format.language.paragraph': { run: () => void openLanguageMenu('paragraph'), notNow: noLanguageHere },
   'format.language.words': { run: () => void openLanguageMenu('words'), notNow: noLanguageHere },
   'format.language.none': { run: () => void session.setWordsLanguage(NO_LANGUAGE), notNow: noLanguageHere },
+  ...wordStyleHandlers(),
   ...caretSectionHandlers(),
   'view.outline': { run: () => (outlineOpen.value ? closeOutline() : (outlineOpen.value = true)), checked: () => outlineOpen.value },
   'tools.bibliography': { run: () => (bibliographyOpen.value ? bibliographyPanel.value?.focus() : (bibliographyOpen.value = true)) },
@@ -775,10 +855,10 @@ const SHORTCUT_NOTES = computed<[string, string][]>(() => [
     @edit-style="editStyle"
   >
     <template #toolbar>
-      <StyleBar v-if="!printing" data-region="toolbar" :session="session" :view="view" :authors="authors" @view="view = $event" @authors="authors = $event" @styled="editor?.focus()" @look="openStyleMenu" />
+      <StyleBar v-if="!printing" data-region="toolbar" :session="session" :view="view" :authors="authors" @view="view = $event" @authors="authors = $event" @styled="editor?.focus()" @look="openLook" @word-style="applyWordStyle" @new-word-style="openNewWordStyle" />
     </template>
     <PrintPreview v-if="printing" ref="preview" :source="printSource" @close="closePrint" />
-    <TextEditor v-else ref="editor" data-region="document" :session="session" :view="view" :authors="authors" :active="active" :marks="searchMarks" :glosses="glossViews" :pages="pageNumbers" @gloss="openGloss($event)" @proposal="pick" @style-menu="textMenu = $event" @contents="openContents" @reference-menu="refMenu = $event" @table-options="openTableOptions" @object-menu="objectMenu = $event" />
+    <TextEditor v-else ref="editor" data-region="document" :session="session" :view="view" :authors="authors" :active="active" :marks="searchMarks" :glosses="glossViews" :pages="pageNumbers" @gloss="openGloss($event)" @proposal="pick" @style-menu="textMenu = $event" @contents="openContents" @reference-menu="refMenu = $event" @table-options="openTableOptions" @object-menu="objectMenu = $event" @underline="onUnderline" @word-style="tryWordStyle" />
     <template #footer>
       <footer v-if="!printing" class="foot">
         <div class="stats mono" aria-live="polite">
@@ -806,11 +886,25 @@ const SHORTCUT_NOTES = computed<[string, string][]>(() => [
       <ProposalPopover v-if="opened" :id="opened.id" :key="opened.id" :session="session" :x="opened.x" :y="opened.y" @close="closeProposal" @next="pickNext(opened.id)" />
       <StyleMenu v-if="styleMenu" :host="styleHost" :x="styleMenu.x" :y="styleMenu.y" :mode="styleMenu.mode" @close="closeStyleMenu" @styles="(styleMenu = null), (dialog = 'styles')" />
       <ImageImportDialog v-if="dialog === 'image'" :add="addPicture" @close="dialog = null" @inserted="pictureInserted" />
-      <StylesDialog v-if="dialog === 'styles'" :host="styleHost" :edit-first="styleToEdit" @close="(dialog = null), (styleToEdit = undefined)" />
+      <StylesDialog v-if="dialog === 'styles'" :host="styleHost" :edit-first="styleToEdit" :new-word="newWordStyle" @close="(dialog = null), (styleToEdit = undefined), (newWordStyle = false)" />
+      <ContextMenu v-if="wordLookMenu" :x="wordLookMenu.x" :y="wordLookMenu.y" :items="wordLookItems" :width="340" :label="t('Look of these words')" @close="(wordLookMenu = null), editor?.focus()" />
       <ReferencePicker v-if="picker" :x="picker.x" :y="picker.y" :targets="(q) => session.referenceTargets(q)" @choose="putReference" @close="(picker = null), editor?.focus()" />
       <CitationPicker v-if="citePicker" :x="citePicker.x" :y="citePicker.y" :entries="state.bibliography" @choose="putCitation" @close="(citePicker = null), editor?.focus()" />
       <NameAndDescribeDialog v-if="nameDialog.details.value" :details="nameDialog.details.value" :taken="nameDialog.taken.value" :refused="nameDialog.refused.value" @save="nameDialog.save" @close="nameDialog.close" />
       <TextObjectMenu :session="session" :menu="objectMenu" :menu-of="menuOf" :clipboard="objectClip" @close="objectMenu = null" @rotate-by="(at) => editor?.openRotateBy(at.id, at)" @styles="dialog = 'styles'" />
+      <Popover v-if="underlineHint" :x="underlineHint.x" :y="underlineHint.y" :width="380" :label="t('Underline is kept for links')" @close="closeUnderlineHint()">
+        <div class="underline-hint" data-testid="underline-hint">
+          <h3>{{ t('Underline is kept for links') }}</h3>
+          <p class="quiet">{{ t('Underlined words look like something to click.') }}</p>
+          <p>{{ t('To make words stand out, use Emphasis ({emphasis}) or Strong ({strong}).', { emphasis: hintOf(wordStyleAction(EMPHASIS)) ?? '', strong: hintOf(wordStyleAction(STRONG)) ?? '' }) }}</p>
+          <div class="hint-buttons">
+            <button type="button" class="btn primary" @click="closeUnderlineHint(EMPHASIS)">{{ t('Emphasis') }}</button>
+            <button type="button" class="btn" @click="closeUnderlineHint(STRONG)">{{ t('Strong') }}</button>
+            <span class="grow" />
+            <button type="button" class="btn" data-testid="underline-hint-close" @click="closeUnderlineHint()">{{ t('Got it') }}</button>
+          </div>
+        </div>
+      </Popover>
       <ContextMenu v-if="languageMenu" :x="languageMenu.x" :y="languageMenu.y" :items="languageMenuItems" :width="220" :label="languageMenuLabel" @close="closeLanguageMenu" />
       <ContextMenu v-if="textMenu" :x="textMenu.x" :y="textMenu.y" :items="textMenuItems" :label="t('Paragraph menu')" @close="textMenu = null" />
       <GlossPopover v-if="glossOpen && openGlosses.length" :key="glossOpen.ids.join()" :glosses="openGlosses" :x="glossOpen.x" :y="glossOpen.y" :store="glasses" :can-take="state.me.role !== 'viewer'" :keyboard="glossOpen.keyboard" @take="takeAlternative" @act="takeGlossAction" @dismiss="dismissGloss" @close="glossOpen = null" />
@@ -828,6 +922,31 @@ const SHORTCUT_NOTES = computed<[string, string][]>(() => [
 </template>
 
 <style scoped>
+.underline-hint {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+}
+.underline-hint h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.underline-hint p {
+  margin: 0;
+  font-size: 13px;
+}
+.underline-hint .quiet {
+  color: var(--muted);
+}
+.hint-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.hint-buttons .grow {
+  flex: 1;
+}
+
 .proposals {
   border: 0;
   padding: 0;

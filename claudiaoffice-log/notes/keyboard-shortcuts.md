@@ -50,6 +50,15 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | Style ▸ Edit… | Ctrl+Shift+Alt+H |  |
 | Format | Style ▸ All Styles… | Ctrl+Shift+Alt+A |  |
 | Format | Style ▸ Fonts… | Ctrl+Shift+F |  |
+| Format | Apply Word Style ▸ None | Ctrl+Space |  |
+| Format | Apply Word Style ▸ Emphasis | Ctrl+I |  |
+| Format | Apply Word Style ▸ Strong | Ctrl+B |  |
+| Format | Apply Word Style ▸ Code | Alt+M |  |
+| Format | Apply Word Style ▸ Foreign Word… | Alt+G |  |
+| Format | Apply Word Style ▸ Small Caps | Alt+K |  |
+| Format | Apply Word Style ▸ Raised | Ctrl+. |  |
+| Format | Apply Word Style ▸ Lowered | Ctrl+, |  |
+| Format | Apply Word Style ▸ Link | Ctrl+K |  |
 | Format | List ▸ Bulleted List | Ctrl+Shift+8 |  |
 | Format | List ▸ Numbered List | Ctrl+Shift+7 |  |
 | Format | List ▸ Continue Previous List | Ctrl+Shift+Alt+P |  |

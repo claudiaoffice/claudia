@@ -13,9 +13,9 @@ import { layoutParagraph, type ParagraphLayout, type ParagraphOptions } from '..
 import { DOT_EM, DOT_STEP_EM, LEADER_GAP_EM } from '../text/leader'
 import { itemGeometry, type ListItemRef, type ListRef, MARKER_GAP_EM, markerCss, type SchemeGeometry } from '../text/list-geometry'
 import type { Hyphenator } from '../text/hyphenate'
-import type { ParagraphStyle } from '../text/style'
+import type { ParagraphStyle, StyledWords } from '../text/style'
 import { insets, lineItems } from '../display/text'
-import { NO_DECORATION } from '../text/css'
+import { NO_DECORATION, wordCss } from '../text/css'
 import { type DisplayList, type DisplayPage, type PathOp, type Rect, rectPath, walk } from '../display/list'
 import { turnedBounds } from '../display/turning'
 import { type Exclusion, MIN_SLOT_EM, type Wrap } from '../flow/exclusions'
@@ -30,6 +30,8 @@ import {
   assetsOf,
   type ContainerInfo,
   cssOf,
+  wordInParagraph,
+  wordStyleIn,
   drawObject,
   type ImageInfo,
   type Note,
@@ -68,6 +70,9 @@ export interface TextParagraph {
   /** The words that state a language of their own (offsets of `text` as given): those in another language than the
    *  paragraph's are not broken by its patterns (D1858). Hyphenating each by its own patterns is a later story. */
   wordLanguages?: readonly { start: number; end: number; language: string }[] | null
+  /** The words in a word style (D2241), in order (offsets of `text` as given): drawn in its look over the
+   *  paragraph's. */
+  wordStyles?: readonly { start: number; end: number; style: string }[] | null
 }
 /** A table of contents as the layout draws it. */
 export interface TextContents {
@@ -205,11 +210,31 @@ function withPages(paragraph: TextParagraph, known: ReadonlyMap<string, number> 
  *  paragraph's (D1858), moved past the page numbers filled in before them. */
 function noHyphenationOf(paragraph: TextParagraph, language: string | null, known: ReadonlyMap<string, number> | null): [number, number][] {
   const other = (paragraph.wordLanguages ?? []).filter((w) => w.start < w.end && !(language && sameLanguage(w.language, language)))
-  if (!other.length) return []
+  return other.map((w) => withPagesAt(paragraph, known, w.start, w.end))
+}
+
+/** A stretch `[start, end)` of a paragraph's words as given, in {@link withPages}'s words: moved past the page numbers
+ *  filled in before it. */
+function withPagesAt(paragraph: TextParagraph, known: ReadonlyMap<string, number> | null, start: number, end: number): [number, number] {
   const refs = paragraph.pageRefs ?? []
+  if (!refs.length) return [start, end]
   const added = (offset: number, inclusive: boolean) =>
     refs.reduce((n, r) => (r.at < offset || (inclusive && r.at === offset) ? n + String(known?.get(r.target) ?? '000').length : n), 0)
-  return other.map((w) => [w.start + added(w.start, true), w.end + added(w.end, false)])
+  return [start + added(start, true), end + added(end, false)]
+}
+
+/** The styled words of a paragraph in the style `style`, each in its look (D2241), in {@link withPages}'s words. A word
+ *  style the document does not have leaves its words in the paragraph's look. */
+function styledWordsOf(paragraph: TextParagraph, style: string, sheet: Styles, known: ReadonlyMap<string, number> | null): StyledWords[] {
+  const out: StyledWords[] = []
+  for (const w of paragraph.wordStyles ?? []) {
+    if (w.start >= w.end) continue
+    const look = sheet.word(w.style, style)
+    if (!look) continue
+    const [start, end] = withPagesAt(paragraph, known, w.start, w.end)
+    out.push({ start, end, look })
+  }
+  return out
 }
 
 /** Where each flow block starts: the page (from 0), and the top of its first line on it, in page coordinates. */
@@ -319,6 +344,15 @@ export function fontsNeeded(doc: TextDocument, resolver: FontResolver): string[]
   const out = new Set<string>()
   for (const id of new Set(doc.paragraphs.flatMap((b) => [b.style, ...(b.contents?.entries.map((e) => e.style) ?? [])]))) {
     const face = styleFont(cssOf(styles, id, BODY), resolver)
+    if (face) out.add(face)
+  }
+  // the words in a word style, in the font the style asks for inside each paragraph style it is used in (D2241)
+  const pairs = new Map(doc.paragraphs.flatMap((b) => (b.wordStyles ?? []).map((w) => [wordInParagraph(w.style, b.style), [w.style, b.style]] as const)))
+  for (const [word, paragraph] of pairs.values()) {
+    const own = wordStyleIn(styles, word)
+    if (!own) continue
+    const around = cssOf(styles, paragraph, BODY)
+    const face = styleFont({ ...around, ...wordCss(own.resolved, around) }, resolver)
     if (face) out.add(face)
   }
   for (const id of new Set(doc.paragraphs.filter((b) => b.item && b.label?.marker).map((b) => b.style))) {
@@ -451,7 +485,8 @@ export function layoutText(doc: TextDocument, fonts: FontSet, resolver: FontReso
         else if (!language) unstated = true
         else if (language !== NO_LANGUAGE) unhyphenated.add(language)
       }
-      const ownOptions: ParagraphOptions = { hyphenator: patterns, noHyphenation: noHyphenationOf(b, language, known) }
+      const styled = styledWordsOf(b, b.style, sheet, known)
+      const ownOptions: ParagraphOptions = { hyphenator: patterns, noHyphenation: noHyphenationOf(b, language, known), ...(styled.length ? { styled } : {}) }
       const inset = insets(r.decoration)
       const width = box.w - inset.left - inset.right
       const marker = !b.label?.marker

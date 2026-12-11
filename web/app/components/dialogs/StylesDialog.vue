@@ -11,19 +11,64 @@ import { StyleEditor, facetsOfKind, type StyleHost } from '~/lib/style-host'
 import { useI18n } from '~/lib/i18n'
 import { usesCount } from '~/lib/noun-phrases'
 import { actionForKey, deletedLine, mnemonic, type DeleteHow, type RowAction } from '~/lib/style-deletion'
+import { WORD_KIND, isWordStyle, usesNounOf, wordCeiling, wordListCss } from '~/lib/word-styles'
 
 const { t } = useI18n()
 
 /** `editFirst`: the style whose editor opens at once (Fonts… ▸ Used by, E3.13). */
-const props = defineProps<{ host: StyleHost; editFirst?: string }>()
+/** `newWord`: open on the word styles, making a new one (Look… on styled words, D2242). */
+const props = defineProps<{ host: StyleHost; editFirst?: string; newWord?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const onlyUnnamed = ref(false)
+/** How a style's name is drawn in the list: in its look, a word style's relative slant and weight resolved against
+ *  plain words (a browser does not know `opposite`), never at its size. */
+const sampleCss = (s: StyleView, look: (css: StyleView['resolved']) => StyleView['resolved']) => (isWordStyle(s) ? wordListCss(s.resolved) : look(s.resolved))
 const uses = computed(() => props.host.uses())
-const unnamed = computed(() => props.host.styles.filter((s) => s.to_name).length)
 const showHidden = ref(false)
-const hiddenCount = computed(() => props.host.styles.filter((s) => s.hidden).length)
-const shown = computed(() => props.host.styles.filter((s) => (!onlyUnnamed.value || s.to_name) && (showHidden.value || !s.hidden)))
+// -- one tab per kind of style (E9.35): word styles are made here and only here, and kept few (D2242)
+const KIND_ORDER = ['paragraph', WORD_KIND, 'box', 'outline']
+const kinds = computed(() => KIND_ORDER.filter((k) => props.host.styles.some((s) => s.kind === k)).concat([...new Set(props.host.styles.map((s) => s.kind))].filter((k) => !KIND_ORDER.includes(k))))
+const firstKind = props.host.styles.find((s) => s.id === props.editFirst)?.kind ?? (props.host.styles.some((s) => s.kind === 'paragraph') ? 'paragraph' : (props.host.styles[0]?.kind ?? 'paragraph'))
+const kind = ref(props.newWord ? WORD_KIND : firstKind)
+const kindLabel = (k: string) => ({ paragraph: t('Paragraph styles'), word: t('Word styles'), box: t('Box styles'), outline: t('Outline styles') })[k] ?? k
+// what the filters count is on the tab open, so that none is offered where it would filter nothing
+const ofTab = computed(() => props.host.styles.filter((s) => kinds.value.length < 2 || s.kind === kind.value))
+const unnamed = computed(() => ofTab.value.filter((s) => s.to_name).length)
+const hiddenCount = computed(() => ofTab.value.filter((s) => s.hidden).length)
+const shown = computed(() => ofTab.value.filter((s) => (!onlyUnnamed.value || s.to_name) && (showHidden.value || !s.hidden)))
+/** Past six word styles in use, the note and a merge of the least used one into another (D2242). */
+const ceiling = computed(() => (kind.value === WORD_KIND ? wordCeiling(Object.fromEntries(props.host.styles.map((s) => [s.id, s])), uses.value) : null))
+/** What the least used word style can be merged into: another word style that is offered (not hidden) and not
+ *  based on it, as the server's deletion takes (`style_deletion`'s targets). */
+const mergeTargets = computed(() => {
+  const from = ceiling.value?.mergeable
+  if (!from) return []
+  const basedOn = (s: StyleView): boolean => !!s.based_on && (s.based_on === from.id || basedOn(props.host.styles.find((x) => x.id === s.based_on) ?? { ...s, based_on: null }))
+  return props.host.styles.filter((s) => isWordStyle(s) && s.id !== from.id && !s.hidden && !basedOn(s))
+})
+async function mergeInto(event: Event) {
+  const select = event.target as HTMLSelectElement
+  const from = ceiling.value?.mergeable
+  const target = select.value
+  select.value = ''
+  if (!from || !target || !props.host.deletion) return
+  const done = await props.host.deletion.remove(from.id, 'assign', target)
+  if (done && !('refused' in done)) deleted({ name: from.name, how: 'assign', standIn: null, target: props.host.styles.find((s) => s.id === target)?.name })
+}
+const making = ref(!!props.newWord)
+const newName = ref('')
+const newPurpose = ref('')
+async function makeWordStyle() {
+  const name = newName.value.trim()
+  if (!name || !props.host.createWordStyle) return
+  const made = await props.host.createWordStyle(name, newPurpose.value.trim())
+  if (!made) return
+  making.value = false
+  newName.value = ''
+  newPurpose.value = ''
+  edit(made)
+}
 const renaming = ref<string | null>(null)
 const deleting = ref<StyleView | null>(null)
 /** What the last deletion did, as the announcement beside Undo and Name it… (`style-delete-and-hide.svg`, D). */
@@ -84,12 +129,17 @@ function rowKey(event: KeyboardEvent) {
 }
 function count(id: string) {
   const n = uses.value[id] ?? 0
-  return usesCount(props.host.usesNoun ?? props.host.noun, n)
+  return usesCount(nounOf(id), n)
 }
+/** What one use of a style is: a paragraph, a cell, an object — or, for a word style, a stretch of words. */
+const nounOf = (id: string) => usesNounOf(props.host.styles.find((s) => s.id === id), props.host.usesNoun ?? props.host.noun)
 </script>
 
 <template>
   <Modal :title="t('Styles')" :width="editing && !narrow ? 780 : 520" @close="emit('close')">
+    <div v-if="kinds.length > 1" class="tabs" role="tablist" :aria-label="t('Kinds of style')">
+      <button v-for="k in kinds" :key="k" type="button" role="tab" :aria-selected="k === kind" :data-kind="k" @click="(kind = k), (editing = null)">{{ kindLabel(k) }}</button>
+    </div>
     <div class="panes" :class="{ two: editing && !narrow }">
       <div v-if="!(editing && narrow)" class="list-pane">
         <div role="status">
@@ -101,18 +151,27 @@ function count(id: string) {
             </span>
           </div>
         </div>
+        <div v-if="ceiling" class="ceiling" role="note" data-testid="word-ceiling">
+          <p class="head">{{ t('{count} word styles are in use. Documents read better with few word styles.', { count: ceiling.count }) }}</p>
+          <p>{{ t('Least used: {styles}.', { styles: ceiling.least.map((x) => t('{name} ({uses})', { name: x.name, uses: usesCount('use', x.uses) })).join(', ') }) }}</p>
+          <p class="small">{{ t('Link and word styles not in use are not counted.') }}</p>
+          <select v-if="host.deletion && !host.readOnly && ceiling.mergeable" :aria-label="t('Merge “{name}” into…', { name: ceiling.mergeable.name })" data-testid="merge-into" @change="mergeInto">
+            <option value="">{{ t('Merge “{name}” into…', { name: ceiling.mergeable.name }) }}</option>
+            <option v-for="x in mergeTargets" :key="x.id" :value="x.id">{{ x.name }}</option>
+          </select>
+        </div>
         <label v-if="hiddenCount && !editing" class="filter"><input v-model="showHidden" type="checkbox" data-testid="show-hidden" > {{ t('Show hidden styles') }}</label>
         <label v-if="unnamed && !editing" class="filter"><input v-model="onlyUnnamed" type="checkbox" > {{ t('Only the {unnamed} waiting for a name', { unnamed }) }}</label>
         <ul class="list" :class="{ compact: !!editing }" data-testid="styles-list" @keydown="rowKey">
           <li v-for="s in shown" :key="s.id" :data-style="s.id" :class="{ on: s.id === editing, hidden: s.hidden }">
             <template v-if="editing">
               <button type="button" class="pick" :data-edit="s.id" @click="edit(s.id)">
-                <span class="sample"><span :style="menuCss(s.resolved)">{{ s.name }}</span></span>
+                <span class="sample"><span :style="sampleCss(s, menuCss)">{{ s.name }}</span></span>
                 <span class="count mono">{{ uses[s.id] ?? 0 }}</span>
               </button>
             </template>
             <template v-else>
-              <div class="sample" :style="previewCss(s.resolved)">{{ s.name }}</div>
+              <div class="sample" :style="sampleCss(s, previewCss)">{{ s.name }}</div>
               <form v-if="renaming === s.id" class="rename" @submit.prevent="save(s.id)" @keydown.esc.stop="renaming = null">
                 <input v-model="typed" :aria-label="t('New name of {name}', { name: s.name })" autofocus autocomplete="off" >
                 <button class="btn primary" type="submit" :disabled="!typed.trim()">{{ t('Save') }}</button>
@@ -132,17 +191,26 @@ function count(id: string) {
             </template>
           </li>
         </ul>
+        <template v-if="kind === WORD_KIND && host.createWordStyle && !host.readOnly">
+          <form v-if="making" class="new-word" data-testid="new-word-style" @submit.prevent="makeWordStyle" @keydown.esc.stop="making = false">
+            <input v-model="newName" :aria-label="t('Name')" :placeholder="t('Name')" autofocus autocomplete="off" >
+            <input v-model="newPurpose" :aria-label="t('Purpose')" :placeholder="t('What it is for')" autocomplete="off" >
+            <button class="btn primary" type="submit" :disabled="!newName.trim()">{{ t('Make') }}</button>
+          </form>
+          <button v-else type="button" class="link" data-testid="new-word-style-button" @click="making = true">{{ t('+ New word style…') }}</button>
+        </template>
       </div>
       <section v-if="edited" class="editor-pane" data-testid="style-editor-pane" :aria-label="t('Edit {name}', { name: edited.name })">
         <button v-if="narrow" type="button" class="link back" @click="editing = null">{{ t('← Styles') }}</button>
         <header>
           <div>
-            <h3 :style="previewCss(edited.resolved)">{{ edited.name }}</h3>
+            <h3 :style="sampleCss(edited, previewCss)">{{ edited.name }}</h3>
             <p v-if="edited.purpose" class="purpose">{{ edited.purpose }}</p>
           </div>
           <button v-if="!host.readOnly" type="button" class="link" :data-rename="edited.id" @click="(editing = null), rename(edited.id, edited.to_name ? '' : edited.name)">{{ edited.to_name ? t('Name it') : t('Rename') }}</button>
         </header>
-        <StyleSpec :host="host" :editor="editor" :facets="facets" fixed />
+        <WordStyleSpec v-if="isWordStyle(edited)" :host="host" :style="edited" />
+        <StyleSpec v-else :host="host" :editor="editor" :facets="facets" fixed />
       </section>
     </div>
     <p v-if="host.deletion && !host.readOnly && !editing" class="keys">{{ t('Alt + the underlined letter acts on the style the focus is on.') }}</p>
@@ -152,12 +220,54 @@ function count(id: string) {
 </template>
 
 <style scoped>
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.tabs button {
+  white-space: nowrap;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font-weight: 500;
+}
+.tabs button[aria-selected='true'] {
+  background: color-mix(in srgb, var(--app) 14%, transparent);
+}
+.ceiling {
+  display: grid;
+  gap: 4px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--apricot) 14%, white);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+.ceiling p {
+  margin: 0;
+}
+.ceiling .head {
+  font-weight: 600;
+}
+.ceiling .small {
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+.new-word {
+  display: grid;
+  gap: 6px;
+}
 .panes.two {
   display: grid;
   grid-template-columns: 240px 1fr;
   gap: 16px;
 }
 .list-pane {
+  min-width: 0; /* the names give way, never the editor beside them */
   display: grid;
   gap: 8px;
   align-content: start;

@@ -207,4 +207,9 @@ def _put_before(properties: Any, element: Any, later: tuple[str, ...]) -> None: 
 
 def language_only(properties: Any) -> bool:  # noqa: ANN401 - a w:rPr
     """Whether ``properties`` say nothing but the words' language: nothing the model does not hold."""
-    return all(child.tag in _LANGUAGE_TAGS for child in properties)
+    return all(language_only_tag(child) for child in properties)
+
+
+def language_only_tag(child: Any) -> bool:  # noqa: ANN401 - a child of w:rPr
+    """Whether a part of a run's properties says the words' language."""
+    return child.tag in _LANGUAGE_TAGS

@@ -2,7 +2,7 @@
 // (paragraphs, styles, page, and the objects with the pictures, outlines and containers they point at, D1701) and the
 // tables the preview fetched with their totals. `source.ts` lays it out.
 import { utf8Decode, type ContainerInfo, type ImageInfo, type TextDocument } from '@claudia/layout'
-import type { Paragraph } from '../paragraphs'
+import { languageOf, stretchesOf, wordStyleOf, type Paragraph, type Run } from '../paragraphs'
 import type { ContainerDef } from '../containers'
 import { entryWords } from '../contents'
 import { translate as t } from '../i18n'
@@ -29,6 +29,7 @@ function printedParagraph(b: Paragraph): TextDocument['paragraphs'][number] {
   if (!b.generated) {
     const { text, pageRefs, at } = printedWords(b)
     const wordLanguages = statedWords(b.runs, at)
+    const wordStyles = styledWords(b.runs, at)
     return {
       id: b.id,
       style: b.style,
@@ -38,6 +39,7 @@ function printedParagraph(b: Paragraph): TextDocument['paragraphs'][number] {
       label: b.label ? { marker: b.label.marker } : null,
       ...(b.language ? { language: b.language } : {}),
       ...(wordLanguages.length ? { wordLanguages } : {}),
+      ...(wordStyles.length ? { wordStyles } : {}),
     }
   }
   const entries = (b.entries ?? []).map((e) => ({ target: e.target, words: entryWords(e), style: e.style }))
@@ -46,17 +48,17 @@ function printedParagraph(b: Paragraph): TextDocument['paragraphs'][number] {
 
 /** The stretches of a paragraph whose runs state a language (offsets of its words as they print, `at`). */
 function statedWords(runs: Paragraph['runs'], at: (offset: number) => number): { start: number; end: number; language: string }[] {
-  const out: { start: number; end: number; language: string }[] = []
-  let offset = 0
-  for (const [length, , , language] of runs) {
-    const start = offset
-    offset += length
-    if (!language || !length) continue
-    const last = out.at(-1)
-    if (last && last.language === language && last.end === at(start)) last.end = at(offset)
-    else out.push({ start: at(start), end: at(offset), language })
-  }
-  return out
+  return printed(runs, languageOf, at).map(({ start, end, value }) => ({ start, end, language: value }))
+}
+
+/** The stretches of a paragraph in a word style (E9.35, D2241; offsets of its words as they print, `at`). */
+function styledWords(runs: Paragraph['runs'], at: (offset: number) => number): { start: number; end: number; style: string }[] {
+  return printed(runs, wordStyleOf, at).map(({ start, end, value }) => ({ start, end, style: value }))
+}
+
+/** The stretches that have something (`of`), where they print. */
+function printed(runs: Paragraph['runs'], of: (run: Run) => string | null, at: (offset: number) => number): { start: number; end: number; value: string }[] {
+  return stretchesOf(runs, of).flatMap(({ start, end, value }) => (value ? [{ start: at(start), end: at(end), value }] : []))
 }
 
 /** A paragraph's words as they print: each reference as what it reads as (step H), and a page reference left for the
@@ -109,7 +111,7 @@ export function textDocument(state: PrintedText, tables: readonly TableInfo[] = 
     paragraphs: state.paragraphs.map(printedParagraph),
     lists: state.lists.map((l) => ({ id: l.id, scheme: l.scheme })),
     schemes: state.schemes.map((s) => ({ id: s.id, indent: s.indent, gap: s.gap })),
-    styles: Object.values(state.styles).map((s: StyleView) => ({ id: s.id, based_on: s.based_on, resolved: s.resolved, heading: s.heading ?? null })),
+    styles: Object.values(state.styles).map((s: StyleView) => ({ id: s.id, based_on: s.based_on, resolved: s.resolved, heading: s.heading ?? null, kind: s.kind })),
     page: state.page ?? DEFAULT_PAGE,
     objects: Object.values(state.objects),
     // the total row starts with the word the view shows there

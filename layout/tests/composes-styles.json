@@ -680,5 +680,78 @@
    "font-weight": "600"
   },
   "heading": null
+ },
+ {
+  "id": "emphasis",
+  "based_on": null,
+  "kind": "word",
+  "resolved": {
+   "font-style": "opposite"
+  },
+  "heading": null
+ },
+ {
+  "id": "strong",
+  "based_on": null,
+  "kind": "word",
+  "resolved": {
+   "font-weight": "bolder"
+  },
+  "heading": null
+ },
+ {
+  "id": "code",
+  "based_on": null,
+  "kind": "word",
+  "resolved": {
+   "font-family": "monospace"
+  },
+  "heading": null
+ },
+ {
+  "id": "foreign-word",
+  "based_on": null,
+  "kind": "word",
+  "resolved": {
+   "font-style": "opposite"
+  },
+  "heading": null
+ },
+ {
+  "id": "small-caps",
+  "based_on": null,
+  "kind": "word",
+  "resolved": {
+   "font-variant-caps": "small-caps"
+  },
+  "heading": null
+ },
+ {
+  "id": "raised",
+  "based_on": null,
+  "kind": "word",
+  "resolved": {
+   "font-variant-position": "super"
+  },
+  "heading": null
+ },
+ {
+  "id": "lowered",
+  "based_on": null,
+  "kind": "word",
+  "resolved": {
+   "font-variant-position": "sub"
+  },
+  "heading": null
+ },
+ {
+  "id": "link",
+  "based_on": null,
+  "kind": "word",
+  "resolved": {
+   "color": "#5B4BC4",
+   "text-decoration": "underline"
+  },
+  "heading": null
  }
 ]

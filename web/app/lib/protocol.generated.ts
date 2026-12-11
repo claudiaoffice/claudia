@@ -30,6 +30,7 @@ export const EFFECTS: Readonly<Record<string, Effect>> = {
   answer_restore: "history",
   apply_named_style: "command",
   apply_style: "command",
+  apply_word_style: "command",
   as_of: "read",
   as_planned: "read",
   as_what_if: "read",
@@ -59,6 +60,7 @@ export const EFFECTS: Readonly<Record<string, Effect>> = {
   containers: "view",
   contents: "read",
   continue_list: "command",
+  create_word_style: "command",
   define_chart: "command",
   define_name: "command",
   define_pivot: "command",
@@ -570,6 +572,7 @@ export const COMPUTES_EVENTS = [
   "text",
   "thing_described",
   "thing_renamed",
+  "word_styles",
 ] as const
 
 /** The methods of composes, each with its parameters. */
@@ -590,6 +593,7 @@ export interface ComposesMethods {
   align_objects: { moves: readonly unknown[]; edge: string; base?: string | null }
   answer_restore: { agree: boolean }
   apply_style: { targets: readonly unknown[]; style: string; slot?: string | null; base?: string | null }
+  apply_word_style: { ranges: readonly unknown[]; style?: string | null; base?: string | null }
   as_of: { revision: string; method: string; params?: object }
   as_planned: { plan: string; method: string; params?: object }
   as_what_if: { token: string; method: string; params?: object }
@@ -610,6 +614,7 @@ export interface ComposesMethods {
   containers: Record<string, never>
   contents: Record<string, never>
   continue_list: { paragraph: string; base?: string | null }
+  create_word_style: { name: string; purpose?: string | null; set?: object | null; base?: string | null }
   delete_columns: { table: string; ids: readonly unknown[]; base?: string | null }
   delete_document: { password: string }
   delete_rows: { table: string; ids: readonly unknown[]; base?: string | null }
@@ -706,7 +711,7 @@ export interface ComposesMethods {
   reorder_objects: { ids: readonly unknown[]; base?: string | null }
   replace_font: { family: string; by: string; base?: string | null }
   replace_palette: { roles: readonly unknown[]; base?: string | null }
-  replace_text: { paragraph: string; start: number; end_paragraph: string; end: number; text: string; base?: string | null }
+  replace_text: { paragraph: string; start: number; end_paragraph: string; end: number; text: string; word_style?: unknown | null; word_styles?: readonly unknown[] | null; styles?: readonly unknown[] | null; base?: string | null }
   replace_words: { paragraph: string; find: string; text: string; occurrence?: number; base?: string | null }
   report_output: { kind: string; format: string; pages: number }
   reset_scheme: { scheme: string; base?: string | null }
@@ -862,6 +867,7 @@ export const COMPOSES_EVENTS = [
   "text",
   "thing_described",
   "thing_renamed",
+  "word_styles",
 ] as const
 
 /** The methods of creates, each with its parameters. */
@@ -1131,6 +1137,7 @@ export const CREATES_EVENTS = [
   "text",
   "thing_described",
   "thing_renamed",
+  "word_styles",
 ] as const
 
 /** What the events carry, where the server declares it (D2161). */

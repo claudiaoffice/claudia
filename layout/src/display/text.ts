@@ -7,6 +7,7 @@
 import type { FontSet } from '../fonts/fontset'
 import type { BoxDecoration } from '../text/css'
 import type { Line, ParagraphLayout } from '../text/paragraph'
+import { spans } from '../text/looks'
 import { mulDivRound } from '../units'
 import { type DisplayItem, type GlyphRun, type PathItem, type Rect, rectPath } from './list'
 
@@ -19,28 +20,43 @@ export function lineItems(fonts: FontSet, layout: ParagraphLayout, line: Line, l
   const y = top + line.baseline
   const items: DisplayItem[] = []
   for (const w of line.words) {
+    const look = w.styled?.look
     const run: GlyphRun = {
       kind: 'glyphs',
-      face: style.face,
-      size: style.size,
-      color: style.color,
+      face: look?.face ?? style.face,
+      size: look?.size ?? style.size,
+      color: look?.color ?? style.color,
       x: left + w.x,
-      y,
+      y: y - (look?.rise ?? 0),
       glyphs: w.gids.map((gid, i) => ({ gid, dx: w.dx[i]!, chars: w.chars[i]! })),
       text: w.text,
     }
     items.push(run)
   }
-  if ((style.underline || style.strike) && line.words.length) {
-    const m = fonts.metrics(style.face)
-    const thickness = Math.max(1, mulDivRound(Math.round(m.unitsPerEm / 16), style.size, m.unitsPerEm))
+  if (!line.words.length) return items
+  const m = fonts.metrics(style.face)
+  const thickness = Math.max(1, mulDivRound(Math.round(m.unitsPerEm / 16), style.size, m.unitsPerEm))
+  const under = mulDivRound(Math.round(m.unitsPerEm / 10), style.size, m.unitsPerEm)
+  const through = mulDivRound(Math.round((m.capHeight || m.ascender * 0.7) / 2), style.size, m.unitsPerEm)
+  const bar = (x0: number, x1: number, yy: number, fill: GlyphRun['color']): PathItem => ({ kind: 'path', ops: rectPath({ x: x0, y: yy, w: x1 - x0, h: thickness }), fill, stroke: null, lineWidth: 0 })
+  if (style.underline || style.strike) {
     const first = line.words[0]!
     const last = line.words.at(-1)!
     const x0 = left + first.x
     const x1 = left + last.x + last.w
-    const bar = (yy: number): PathItem => ({ kind: 'path', ops: rectPath({ x: x0, y: yy, w: x1 - x0, h: thickness }), fill: style.color, stroke: null, lineWidth: 0 })
-    if (style.underline) items.push(bar(y + mulDivRound(Math.round(m.unitsPerEm / 10), style.size, m.unitsPerEm)))
-    if (style.strike) items.push(bar(y - mulDivRound(Math.round((m.capHeight || m.ascender * 0.7) / 2), style.size, m.unitsPerEm)))
+    if (style.underline) items.push(bar(x0, x1, y + under, style.color))
+    if (style.strike) items.push(bar(x0, x1, y - through, style.color))
+  }
+  // styled words underlined or struck through where their paragraph is not: one line under the words of one stretch,
+  // the spaces between them included, in their colour and at their height
+  for (const [i, j] of spans(line.words.length, (k) => line.words[k]!.styled)) {
+    const look = line.words[i]!.styled?.look
+    if (look && ((look.underline && !style.underline) || (look.strike && !style.strike))) {
+      const x0 = left + line.words[i]!.x
+      const x1 = left + line.words[j - 1]!.x + line.words[j - 1]!.w
+      if (look.underline && !style.underline) items.push(bar(x0, x1, y - look.rise + under, look.color))
+      if (look.strike && !style.strike) items.push(bar(x0, x1, y - look.rise - through, look.color))
+    }
   }
   return items
 }

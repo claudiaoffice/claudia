@@ -5,6 +5,10 @@ two systems had a package each, `clients/macos` and `clients/windows`; their his
 
 ## [0.3.0] - unreleased
 
+### Added (E9.35, D2242): Format ▸ Apply Word Style
+- `menu.composes.json` has Format ▸ Apply Word Style ▸; the Windows menus show the keys `.`, `,`, Space and `\`
+  (`gtkAccelToWindowsShortcut`).
+
 ### Added (E2.14 #914, D2210): Preferences ▸ Signing… on Windows
 - The Windows shell offers `signing` too: the key is kept in `%LOCALAPPDATA%\Claudia\signing-key.dpapi`, which only
   the person's Windows account can open (DPAPI, D2210; Credential Manager holds at most 2,560 bytes an entry, too

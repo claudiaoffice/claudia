@@ -73,9 +73,9 @@ Feature: A slide follows a layout, and changing what belongs to the layout is of
     Then I am not offered anything
 
   @core @app:creates
-  Scenario: Typing and formatting text in a placeholder never triggers an offer
+  Scenario: Typing text in a placeholder never triggers an offer
     Given a slide on "Two lists" with the left list selected
-    When I type into it and make a word bold
+    When I type into it
     Then I am not offered to update the layout
 
   @extended @app:creates

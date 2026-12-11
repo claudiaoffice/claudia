@@ -508,6 +508,7 @@
    "with_language": "(self, language: 'str | None') -> 'Paragraph'",
    "with_style": "(self, style: 'str') -> 'Paragraph'",
    "with_text": "(self, text: 'str', runs: 'Iterable[Run]') -> 'Paragraph'",
+   "word_style_at": "(self, offset: 'int') -> 'str | None'",
    "written_by": "(self, author: 'str | None', via: 'str | None' = None) -> 'Paragraph'"
   },
   "properties": []
@@ -862,7 +863,7 @@
   "class": [
    "object"
   ],
-  "init": "(length: 'int', author: 'str | None', via: 'str | None' = None, language: 'str | None' = None) -> None",
+  "init": "(length: 'int', author: 'str | None', via: 'str | None' = None, language: 'str | None' = None, word_style: 'str | None' = None) -> None",
   "methods": {
    "same_kind": "(self, other: 'Run') -> 'bool'"
   },

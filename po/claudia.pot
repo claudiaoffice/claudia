@@ -85,6 +85,10 @@ msgstr ""
 msgid "+ New scheme"
 msgstr ""
 
+#: web/app/components/dialogs/StylesDialog.vue
+msgid "+ New word style…"
+msgstr ""
+
 #: clients/linux/src/claudia_shell_gtk/server.py
 msgid "--- What the server printed ({log}) ---"
 msgstr ""
@@ -111,6 +115,10 @@ msgstr ""
 
 #: web/app/components/admin/AdminFonts.vue
 msgid "1 collection"
+msgstr ""
+
+#: web/app/lib/paste-words.ts
+msgid "1 colour"
 msgstr ""
 
 #: web/app/components/sheet/SqlEditor.vue
@@ -149,7 +157,7 @@ msgstr ""
 msgid "1 file not used."
 msgstr ""
 
-#: web/app/lib/admin-fonts.ts
+#: web/app/lib/admin-fonts.ts web/app/lib/paste-words.ts
 msgid "1 font"
 msgstr ""
 
@@ -163,6 +171,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "1 for a positive number, -1 for a negative one, 0 for 0."
+msgstr ""
+
+#: web/app/lib/paste-words.ts
+msgid "1 highlight"
 msgstr ""
 
 #: web/app/lib/templates.ts
@@ -201,6 +213,10 @@ msgstr ""
 msgid "1 sheet"
 msgstr ""
 
+#: web/app/lib/paste-words.ts
+msgid "1 size"
+msgstr ""
+
 #: web/app/lib/layout-editor.ts web/app/lib/print/sheet.ts
 msgid "1 slide"
 msgstr ""
@@ -235,6 +251,10 @@ msgstr ""
 
 #: web/app/components/dialogs/FontsDialog.vue
 msgid "1 style."
+msgstr ""
+
+#: web/app/lib/noun-phrases.ts
+msgid "1 use"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -597,6 +617,10 @@ msgstr ""
 msgid "A placeholder needs a purpose label."
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "A power, a footnote's figure"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/apps/creates/methods.py
 msgid "A presentation keeps at least one slide."
 msgstr ""
@@ -787,6 +811,10 @@ msgstr ""
 
 #: web/app/components/admin/AdminAccessDocuments.vue
 msgid "Access secret"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Acronyms and names in small capitals"
 msgstr ""
 
 #: web/app/components/document/SidePanel.vue
@@ -1141,6 +1169,10 @@ msgstr ""
 msgid "An equals sign is missing after “{field}” on line {line}"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "An index, a chemical formula"
+msgstr ""
+
 #: web/app/components/document/PrintPreview.vue
 msgid "An object cannot be printed: {reason}."
 msgstr ""
@@ -1253,6 +1285,10 @@ msgstr ""
 msgid "Apply Style “…”"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Apply Word Style"
+msgstr ""
+
 #: web/app/components/admin/AdminAi.vue
 msgid "Apply asks Claude one test question first."
 msgstr ""
@@ -1297,7 +1333,7 @@ msgstr ""
 msgid "Arrows, Tab, Enter"
 msgstr ""
 
-#: web/app/lib/fonts-in-document.ts
+#: web/app/lib/fonts-in-document.ts web/app/lib/word-styles.ts
 msgid "As written"
 msgstr ""
 
@@ -1493,12 +1529,16 @@ msgstr ""
 msgid "Blue"
 msgstr ""
 
-#: web/app/components/styles/StyleSpec.vue web/app/lib/add-font.ts
+#: web/app/components/styles/StyleSpec.vue web/app/lib/add-font.ts web/app/lib/word-styles.ts
 msgid "Bold"
 msgstr ""
 
 #: web/app/lib/add-font.ts
 msgid "Bold Italic"
+msgstr ""
+
+#: web/app/lib/word-styles.ts
+msgid "Bolder"
 msgstr ""
 
 #: web/app/components/styles/StyleSpec.vue
@@ -1507,6 +1547,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py web/app/components/styles/StyleSpec.vue web/app/lib/object-style-host.ts
 msgid "Box"
+msgstr ""
+
+#: web/app/components/dialogs/StylesDialog.vue
+msgid "Box styles"
 msgstr ""
 
 #: web/app/components/slide/LayoutPanel.vue
@@ -1659,6 +1703,10 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Change Theme…"
+msgstr ""
+
+#: web/app/components/text/TextWorkspace.vue
+msgid "Change This Word Style Everywhere…"
 msgstr ""
 
 #: web/app/components/sheet/ChartPanel.vue
@@ -1973,6 +2021,10 @@ msgstr ""
 msgid "Cmd"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Code"
+msgstr ""
+
 #: web/app/lib/export-losses.ts
 msgid "Code in speaker notes"
 msgstr ""
@@ -1995,6 +2047,10 @@ msgstr ""
 
 #: web/app/components/start/DocumentList.vue
 msgid "Collections of {id}…"
+msgstr ""
+
+#: web/app/components/styles/WordStyleSpec.vue
+msgid "Colour"
 msgstr ""
 
 #: web/app/components/dialogs/PaletteDialog.vue
@@ -2717,6 +2773,10 @@ msgstr ""
 msgid "Embedded in {file}; licence not stated"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/text/TextWorkspace.vue
+msgid "Emphasis"
+msgstr ""
+
 #: web/app/components/document/ScrapbookPanel.vue
 msgid "Empty"
 msgstr ""
@@ -3109,7 +3169,7 @@ msgstr ""
 msgid "Following {cell}"
 msgstr ""
 
-#: web/app/components/styles/StyleFontPicker.vue
+#: web/app/components/styles/StyleFontPicker.vue web/app/lib/word-styles.ts
 msgid "Font"
 msgstr ""
 
@@ -3183,6 +3243,10 @@ msgstr ""
 
 #: web/app/components/sheet/SheetWorkspace.vue
 msgid "Forecast"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Foreign Word…"
 msgstr ""
 
 #: web/app/components/document/SidePanel.vue
@@ -3435,6 +3499,10 @@ msgstr ""
 
 #: web/app/components/dialogs/RedactionDialog.vue
 msgid "Goes with it, because it needs what you picked"
+msgstr ""
+
+#: web/app/components/text/TextWorkspace.vue
+msgid "Got it"
 msgstr ""
 
 #: web/app/lib/admin-fonts.ts
@@ -3837,6 +3905,10 @@ msgstr ""
 msgid "In {name}"
 msgstr ""
 
+#: web/app/components/styles/StyleSpec.vue web/app/components/styles/WordStyleSpec.vue
+msgid "In “{paragraph}”, words in “{word}” look like the words around them."
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/document/ScrapbookCard.vue web/app/components/document/ScrapbookPanel.vue
 msgid "Inbox"
 msgstr ""
@@ -3993,7 +4065,7 @@ msgstr ""
 msgid "It tells the writing tools which language each word is in, so that an English word in a German text is not marked as a mistake. Apply takes effect for the next text the server reads."
 msgstr ""
 
-#: web/app/components/styles/StyleSpec.vue web/app/lib/add-font.ts
+#: web/app/components/styles/StyleSpec.vue web/app/lib/add-font.ts web/app/lib/word-styles.ts
 msgid "Italic"
 msgstr ""
 
@@ -4133,6 +4205,10 @@ msgstr ""
 msgid "Kind of the new document"
 msgstr ""
 
+#: web/app/components/dialogs/StylesDialog.vue
+msgid "Kinds of style"
+msgstr ""
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "LaTeX"
 msgstr ""
@@ -4237,6 +4313,10 @@ msgstr ""
 msgid "Leader"
 msgstr ""
 
+#: web/app/components/dialogs/StylesDialog.vue
+msgid "Least used: {styles}."
+msgstr ""
+
 #: web/app/components/dialogs/LeaveDocumentDialog.vue
 msgid "Leave document"
 msgstr ""
@@ -4285,6 +4365,10 @@ msgstr ""
 msgid "Let the group you have selected go: its objects come back as they lie"
 msgstr ""
 
+#: web/app/lib/word-styles.ts
+msgid "Letters"
+msgstr ""
+
 #: web/app/components/dialogs/NumberingDialog.vue
 msgid "Level"
 msgstr ""
@@ -4325,12 +4409,20 @@ msgstr ""
 msgid "Limits"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py web/app/lib/word-styles.ts
 msgid "Line"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Lines"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Link"
+msgstr ""
+
+#: web/app/components/dialogs/StylesDialog.vue
+msgid "Link and word styles not in use are not counted."
 msgstr ""
 
 #: web/app/lib/export-losses.ts
@@ -4397,6 +4489,10 @@ msgstr ""
 msgid "Look in"
 msgstr ""
 
+#: web/app/components/text/TextWorkspace.vue
+msgid "Look of these words"
+msgstr ""
+
 #: web/app/components/dialogs/FontsDialog.vue
 msgid "Looking at the fonts…"
 msgstr ""
@@ -4421,6 +4517,10 @@ msgstr ""
 msgid "Look…"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py web/app/lib/word-styles.ts
+msgid "Lowered"
+msgstr ""
+
 #: web/app/components/document/SearchPanel.vue
 msgid "Made by the builder. If you edit it here, the builder can no longer show it."
 msgstr ""
@@ -4437,7 +4537,7 @@ msgstr ""
 msgid "Made {time}"
 msgstr ""
 
-#: web/app/components/dialogs/NumberingDialog.vue web/app/components/slide/NewLayoutDialog.vue web/app/components/start/CollectionList.vue
+#: web/app/components/dialogs/NumberingDialog.vue web/app/components/dialogs/StylesDialog.vue web/app/components/slide/NewLayoutDialog.vue web/app/components/start/CollectionList.vue
 msgid "Make"
 msgstr ""
 
@@ -4617,6 +4717,10 @@ msgstr ""
 msgid "Merge Cells"
 msgstr ""
 
+#: web/app/components/dialogs/StylesDialog.vue
+msgid "Merge “{name}” into…"
+msgstr ""
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Mermaid"
 msgstr ""
@@ -4659,6 +4763,10 @@ msgstr ""
 
 #: web/app/components/admin/AdminAi.vue
 msgid "Model folder"
+msgstr ""
+
+#: web/app/lib/word-styles.ts
+msgid "Monospace"
 msgstr ""
 
 #: web/app/components/document/ScrapbookPanel.vue web/app/components/document/SearchPanel.vue
@@ -4761,7 +4869,7 @@ msgstr ""
 msgid "My places and collections"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/admin/AdminAccessDocuments.vue web/app/components/admin/AdminFonts.vue web/app/components/admin/AdminTemplates.vue web/app/components/dialogs/NumberingDialog.vue web/app/components/dialogs/ShareDialog.vue web/app/components/dialogs/SigningDialog.vue web/app/components/sheet/NameDefinePopover.vue web/app/components/sheet/NamesDialog.vue web/app/components/sheet/PivotCreateDialog.vue web/app/components/sheet/SheetWorkspace.vue web/app/components/slide/NewLayoutDialog.vue web/app/components/slide/SaveTemplateDialog.vue web/app/components/slide/SlideWorkspace.vue web/app/components/start/DetailsDialog.vue web/app/components/start/ImportDialog.vue web/app/components/styles/StyleSpec.vue web/app/lib/reference-labels.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/admin/AdminAccessDocuments.vue web/app/components/admin/AdminFonts.vue web/app/components/admin/AdminTemplates.vue web/app/components/dialogs/NumberingDialog.vue web/app/components/dialogs/ShareDialog.vue web/app/components/dialogs/SigningDialog.vue web/app/components/dialogs/StylesDialog.vue web/app/components/sheet/NameDefinePopover.vue web/app/components/sheet/NamesDialog.vue web/app/components/sheet/PivotCreateDialog.vue web/app/components/sheet/SheetWorkspace.vue web/app/components/slide/NewLayoutDialog.vue web/app/components/slide/SaveTemplateDialog.vue web/app/components/slide/SlideWorkspace.vue web/app/components/start/DetailsDialog.vue web/app/components/start/ImportDialog.vue web/app/components/styles/StyleSpec.vue web/app/lib/reference-labels.ts
 msgid "Name"
 msgstr ""
 
@@ -4889,6 +4997,10 @@ msgstr ""
 msgid "New Slide"
 msgstr ""
 
+#: web/app/components/text/TextWorkspace.vue
+msgid "New Word Style…"
+msgstr ""
+
 #: web/app/components/start/DocumentList.vue
 msgid "New collection"
 msgstr ""
@@ -4947,6 +5059,10 @@ msgstr ""
 
 #: web/app/components/sheet/FooterBar.vue web/app/components/sheet/SheetWorkspace.vue
 msgid "New sheet"
+msgstr ""
+
+#: web/app/components/text/StyleBar.vue
+msgid "New word style…"
 msgstr ""
 
 #: web/app/components/text/ProposalPopover.vue
@@ -5097,15 +5213,19 @@ msgstr ""
 msgid "Non-breaking Hyphen"
 msgstr ""
 
-#: web/app/components/document/SearchPanel.vue web/app/components/sheet/ChartPanel.vue web/app/lib/print/setup.ts web/app/lib/roles.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/document/SearchPanel.vue web/app/components/sheet/ChartPanel.vue web/app/components/text/StyleBar.vue web/app/lib/print/setup.ts web/app/lib/roles.ts web/app/lib/word-styles.ts
 msgid "None"
+msgstr ""
+
+#: web/app/components/dialogs/DeleteStyleDialog.vue
+msgid "None (plain paragraph words)"
 msgstr ""
 
 #: web/app/components/admin/AddFontsDialog.vue
 msgid "None of these files is a font this server can use."
 msgstr ""
 
-#: web/app/components/sheet/RandomDialog.vue
+#: web/app/components/sheet/RandomDialog.vue web/app/lib/word-styles.ts
 msgid "Normal"
 msgstr ""
 
@@ -5445,6 +5565,10 @@ msgstr ""
 msgid "On disk"
 msgstr ""
 
+#: web/app/lib/word-styles.ts
+msgid "On the line"
+msgstr ""
+
 #: web/app/components/start/DocumentList.vue
 msgid "On this server"
 msgstr ""
@@ -5503,6 +5627,10 @@ msgstr ""
 
 #: web/app/components/document/ScrapbookPanel.vue
 msgid "Only a picture can become a note."
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/styles.py
+msgid "Only a word style can leave its words with no style; say which style takes the place of “{name}”"
 msgstr ""
 
 #: web/app/components/admin/FirstAdminSetup.vue
@@ -5701,6 +5829,10 @@ msgstr ""
 msgid "Opening {name}"
 msgstr ""
 
+#: web/app/lib/word-styles.ts
+msgid "Opposite"
+msgstr ""
+
 #: web/app/lib/shortcuts.ts
 msgid "Option"
 msgstr ""
@@ -5765,6 +5897,10 @@ msgstr ""
 msgid "Outline"
 msgstr ""
 
+#: web/app/components/dialogs/StylesDialog.vue
+msgid "Outline styles"
+msgstr ""
+
 #: web/app/lib/wrap.ts
 msgid "Over the text"
 msgstr ""
@@ -5825,6 +5961,10 @@ msgstr ""
 msgid "Pair by position"
 msgstr ""
 
+#: web/app/components/styles/WordStyleSpec.vue
+msgid "Palette colours only: no size, no colour of its own, no background."
+msgstr ""
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Palette…"
 msgstr ""
@@ -5841,8 +5981,16 @@ msgstr ""
 msgid "Paragraph menu"
 msgstr ""
 
+#: web/app/components/dialogs/StylesDialog.vue
+msgid "Paragraph styles"
+msgstr ""
+
 #: web/app/components/text/TextObjectLayer.vue web/app/lib/scrapbook-composes.ts web/app/lib/text-search-host.ts
 msgid "Paragraph {n}"
+msgstr ""
+
+#: web/app/lib/word-styles.ts
+msgid "Paragraph's"
 msgstr ""
 
 #: web/app/lib/base-session.ts
@@ -5905,6 +6053,10 @@ msgstr ""
 msgid "Paste As"
 msgstr ""
 
+#: web/app/lib/text-session.ts
+msgid "Paste as plain text"
+msgstr ""
+
 #: packages/claudia-composes/src/claudia_composes/bibtex.py
 msgid "Paste one BibTeX entry: it starts with @ and its type, such as @article or @book"
 msgstr ""
@@ -5915,6 +6067,18 @@ msgstr ""
 
 #: web/app/components/admin/AdminAi.vue
 msgid "Paste the key of your Anthropic account"
+msgstr ""
+
+#: web/app/lib/paste-words.ts
+msgid "Pasted. Kept as word styles: {kept}."
+msgstr ""
+
+#: web/app/lib/paste-words.ts
+msgid "Pasted. Kept as word styles: {kept}. Not kept: {lost}."
+msgstr ""
+
+#: web/app/lib/paste-words.ts
+msgid "Pasted. Not kept: {lost}."
 msgstr ""
 
 #: web/app/components/document/SearchPanel.vue
@@ -6129,6 +6293,10 @@ msgstr ""
 msgid "Portrait"
 msgstr ""
 
+#: web/app/lib/word-styles.ts
+msgid "Position"
+msgstr ""
+
 #: web/app/components/slide/SlideWorkspace.vue
 msgid "PowerPoint presentation (.pptx)"
 msgstr ""
@@ -6239,6 +6407,10 @@ msgstr ""
 
 #: web/app/components/admin/AdminAi.vue
 msgid "Provider key"
+msgstr ""
+
+#: web/app/components/dialogs/StylesDialog.vue
+msgid "Purpose"
 msgstr ""
 
 #: web/app/components/slide/LayoutPanel.vue
@@ -6387,6 +6559,10 @@ msgstr ""
 
 #: web/app/lib/export-losses.ts
 msgid "Quotes in speaker notes"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py web/app/lib/word-styles.ts
+msgid "Raised"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -6985,6 +7161,10 @@ msgstr ""
 msgid "SVG (vector)"
 msgstr ""
 
+#: web/app/components/styles/WordStyleSpec.vue web/app/lib/word-styles.ts
+msgid "Same"
+msgstr ""
+
 #: web/app/components/slide/ArrangeBar.vue
 msgid "Same height"
 msgstr ""
@@ -7015,6 +7195,10 @@ msgstr ""
 
 #: web/app/components/admin/AdminTypesetting.vue
 msgid "Sandboxed execution"
+msgstr ""
+
+#: web/app/lib/word-styles.ts
+msgid "Sans"
 msgstr ""
 
 #: clients/linux/src/claudia_shell_gtk/files.py web/app/components/admin/AdminAccessDocuments.vue web/app/components/admin/AdminDocuments.vue web/app/components/dialogs/AiConsentDialog.vue web/app/components/dialogs/NameAndDescribeDialog.vue web/app/components/dialogs/StylesDialog.vue web/app/components/document/DocumentFrame.vue web/app/components/text/TextObjectMenu.vue
@@ -7321,6 +7505,10 @@ msgstr ""
 msgid "Series are in"
 msgstr ""
 
+#: web/app/lib/word-styles.ts
+msgid "Serif"
+msgstr ""
+
 #: web/app/components/start/ServerList.vue
 msgid "Server address"
 msgstr ""
@@ -7355,6 +7543,10 @@ msgstr ""
 
 #: web/app/components/admin/FirstAdminSetup.vue
 msgid "Setup code"
+msgstr ""
+
+#: web/app/components/text/StyleBar.vue
+msgid "Several"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
@@ -7653,6 +7845,10 @@ msgstr ""
 msgid "Skipped {where}"
 msgstr ""
 
+#: web/app/lib/word-styles.ts
+msgid "Slant"
+msgstr ""
+
 #: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/slide/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/scrapbook-sheets.ts
 msgid "Slide"
 msgstr ""
@@ -7691,6 +7887,14 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "Slides with nothing prepared: a layout without placeholders"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Small Caps"
+msgstr ""
+
+#: web/app/lib/word-styles.ts
+msgid "Small caps"
 msgstr ""
 
 #: web/app/components/document/PrintPreview.vue web/app/components/styles/StyleSizeField.vue
@@ -7741,6 +7945,14 @@ msgstr ""
 msgid "Something this format has no place for"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Something typed, or read by a machine"
+msgstr ""
+
+#: web/app/lib/text-session.ts
+msgid "Something was done after the paste: take it back with Undo."
+msgstr ""
+
 #: web/app/lib/account-api.ts web/app/lib/base-session.ts web/app/lib/session.ts
 msgid "Something went wrong."
 msgstr ""
@@ -7775,6 +7987,10 @@ msgstr ""
 
 #: web/app/components/sheet/PivotValueDialog.vue
 msgid "Source field"
+msgstr ""
+
+#: web/app/lib/shortcuts.ts
+msgid "Space"
 msgstr ""
 
 #: web/app/components/slide/ArrangeBar.vue
@@ -7949,12 +8165,20 @@ msgstr ""
 msgid "Stretch down to the anchor's far edge"
 msgstr ""
 
+#: web/app/lib/word-styles.ts
+msgid "Strike"
+msgstr ""
+
 #: web/app/components/styles/StyleSpec.vue
 msgid "Strike through"
 msgstr ""
 
 #: web/app/components/styles/StyleSpec.vue
 msgid "Stroke"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/text/TextWorkspace.vue
+msgid "Strong"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/styles/StyleMenu.vue web/app/components/styles/StylePicker.vue
@@ -8159,6 +8383,10 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Take the slide you are on away with everything on it; Undo brings it back"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Take the word styles off the words selected: they look like their paragraph"
 msgstr ""
 
 #: web/app/components/document/ScrapbookCard.vue
@@ -9718,6 +9946,10 @@ msgid "The width of the column whose header you pressed"
 msgstr ""
 
 #: web/app/components/text/TextWorkspace.vue
+msgid "The words in a table take no word style."
+msgstr ""
+
+#: web/app/components/text/TextWorkspace.vue
 msgid "The words in a table take the language of the document."
 msgstr ""
 
@@ -9763,6 +9995,10 @@ msgstr ""
 
 #: web/app/lib/admin-fonts.ts
 msgid "Their text is not changed."
+msgstr ""
+
+#: web/app/components/dialogs/DeleteStyleDialog.vue
+msgid "Their words take:"
 msgstr ""
 
 #: web/app/components/slide/ChangeTemplateDialog.vue
@@ -10071,6 +10307,10 @@ msgstr ""
 
 #: web/app/components/dialogs/DeleteStyleDialog.vue
 msgid "This document cannot say what deleting the style would do."
+msgstr ""
+
+#: web/app/components/text/TextWorkspace.vue
+msgid "This document does not offer that word style."
 msgstr ""
 
 #: web/app/lib/fonts-in-document.ts
@@ -10437,6 +10677,10 @@ msgstr ""
 msgid "Title (optional)"
 msgstr ""
 
+#: web/app/components/text/TextWorkspace.vue
+msgid "To make words stand out, use Emphasis ({emphasis}) or Strong ({strong})."
+msgstr ""
+
 #: web/app/components/dialogs/PaletteDialog.vue
 msgid "Too faint"
 msgstr ""
@@ -10573,12 +10817,24 @@ msgstr ""
 msgid "Under it: {list}"
 msgstr ""
 
-#: web/app/components/styles/StyleSpec.vue
+#: web/app/components/styles/StyleSpec.vue web/app/lib/word-styles.ts
 msgid "Underline"
+msgstr ""
+
+#: web/app/components/text/TextWorkspace.vue
+msgid "Underline is kept for links"
+msgstr ""
+
+#: web/app/components/text/TextWorkspace.vue
+msgid "Underlined words look like something to click."
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/dialogs/StylesDialog.vue web/app/components/document/ScrapbookPanel.vue web/app/components/slide/LayoutOffer.vue web/app/components/slide/SlideCanvas.vue web/app/lib/menus/window-handlers.ts
 msgid "Undo"
+msgstr ""
+
+#: web/app/lib/text-session.ts
+msgid "Undo paste"
 msgstr ""
 
 #: web/app/components/document/InsertBar.vue web/app/components/sheet/FormulaBar.vue web/app/lib/menus/window-handlers.ts
@@ -10641,7 +10897,7 @@ msgstr ""
 msgid "Updating…"
 msgstr ""
 
-#: web/app/components/document/RotatePopover.vue
+#: web/app/components/document/RotatePopover.vue web/app/lib/word-styles.ts
 msgid "Upright"
 msgstr ""
 
@@ -10781,6 +11037,10 @@ msgstr ""
 msgid "Weibull"
 msgstr ""
 
+#: web/app/lib/word-styles.ts
+msgid "Weight"
+msgstr ""
+
 #: web/app/lib/export-losses.ts
 msgid "Went with what you deleted: things this program does not show"
 msgstr ""
@@ -10829,7 +11089,7 @@ msgstr ""
 msgid "What is this document for? Others see this in the list."
 msgstr ""
 
-#: web/app/components/admin/AdminTemplates.vue web/app/components/slide/SaveTemplateDialog.vue
+#: web/app/components/admin/AdminTemplates.vue web/app/components/dialogs/StylesDialog.vue web/app/components/slide/SaveTemplateDialog.vue
 msgid "What it is for"
 msgstr ""
 
@@ -11053,6 +11313,14 @@ msgstr ""
 msgid "Word document (.docx)"
 msgstr ""
 
+#: web/app/components/text/StyleBar.vue
+msgid "Word style: some words get a purpose of their own"
+msgstr ""
+
+#: web/app/components/dialogs/StylesDialog.vue web/app/components/text/StyleBar.vue
+msgid "Word styles"
+msgstr ""
+
 #: web/app/lib/file-import.ts
 msgid "Word, Excel, PowerPoint, OpenDocument or Claudia, or drop one anywhere on this page."
 msgstr ""
@@ -11065,8 +11333,24 @@ msgstr ""
 msgid "Words"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Words in another language: asks which one"
+msgstr ""
+
 #: web/app/components/slide/LayoutPanel.vue
 msgid "Words take the style"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Words that lead somewhere"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Words that matter most in their sentence"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Words that stand out from the words around them"
 msgstr ""
 
 #: web/app/lib/name-defining.ts
@@ -11537,6 +11821,10 @@ msgstr ""
 msgid "a password is needed"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/apps/composes/pasted.py
+msgid "a paste brings at most {limit} word styles"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/object_methods.py
 msgid "a pasted object is an object and the members it holds"
 msgstr ""
@@ -11759,6 +12047,10 @@ msgstr ""
 
 #: web/app/components/document/SearchPanel.vue web/app/lib/search.ts
 msgid "a word"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
+msgid "a word style is an id, or false for none"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/style_targets.py
@@ -12635,6 +12927,10 @@ msgstr ""
 
 #: web/app/lib/fonts-in-document.ts
 msgid "imported from {file}"
+msgstr ""
+
+#: web/app/components/text/StyleBar.vue web/app/components/text/TextWorkspace.vue
+msgid "in All styles"
 msgstr ""
 
 #: web/app/components/dialogs/ContentsDialog.vue
@@ -14237,6 +14533,10 @@ msgstr ""
 msgid "the page references did not settle in three passes; some may be one page off"
 msgstr ""
 
+#: web/app/components/text/StyleBar.vue
+msgid "the paragraph's own look"
+msgstr ""
+
 #: web/app/components/dialogs/AiConsentDialog.vue
 msgid "the parts of this document the ai looks at to answer her"
 msgstr ""
@@ -14463,6 +14763,10 @@ msgstr ""
 
 #: web/app/lib/names.ts
 msgid "the whole table, header included"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/apps/composes/pasted.py
+msgid "the word styles must cover the words pasted, no more and no less"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/apps/composes/words.py
@@ -15145,6 +15449,10 @@ msgstr ""
 msgid "word"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/apps/composes/pasted.py
+msgid "word styles are [length, word style] pairs"
+msgstr ""
+
 #: web/app/components/text/TextWorkspace.vue
 msgid "words"
 msgstr ""
@@ -15309,6 +15617,10 @@ msgstr ""
 msgid "{count} cells"
 msgstr ""
 
+#: web/app/lib/paste-words.ts
+msgid "{count} colours"
+msgstr ""
+
 #: web/app/components/sheet/SqlEditor.vue
 msgid "{count} columns"
 msgstr ""
@@ -15329,8 +15641,16 @@ msgstr ""
 msgid "{count} fields"
 msgstr ""
 
+#: web/app/lib/paste-words.ts
+msgid "{count} fonts"
+msgstr ""
+
 #: web/app/components/dialogs/ContentsDialog.vue
 msgid "{count} headings of levels {range}"
+msgstr ""
+
+#: web/app/lib/paste-words.ts
+msgid "{count} highlights"
 msgstr ""
 
 #: web/app/components/text/OutlinePanel.vue
@@ -15469,6 +15789,10 @@ msgstr ""
 msgid "{count} sheets"
 msgstr ""
 
+#: web/app/lib/paste-words.ts
+msgid "{count} sizes"
+msgstr ""
+
 #: web/app/components/dialogs/ContentsDialog.vue web/app/lib/print/sheet.ts
 msgid "{count} slides"
 msgstr ""
@@ -15479,6 +15803,14 @@ msgstr ""
 
 #: web/app/lib/style-deletion.ts
 msgid "{count} styles"
+msgstr ""
+
+#: web/app/lib/noun-phrases.ts
+msgid "{count} uses"
+msgstr ""
+
+#: web/app/components/dialogs/StylesDialog.vue
+msgid "{count} word styles are in use. Documents read better with few word styles."
 msgstr ""
 
 #: web/app/components/dialogs/ShareDialog.vue
@@ -15821,6 +16153,10 @@ msgstr ""
 msgid "{names}: I redacted some of your work in the history of this document."
 msgstr ""
 
+#: web/app/components/dialogs/StylesDialog.vue
+msgid "{name} ({uses})"
+msgstr ""
+
 #: web/app/components/dialogs/PaletteDialog.vue
 msgid "{name} as hex"
 msgstr ""
@@ -15963,6 +16299,10 @@ msgstr ""
 
 #: web/app/lib/objects-list.ts
 msgid "{name}, {place} of {of} from the front"
+msgstr ""
+
+#: web/app/components/text/TextEditor.vue
+msgid "{name}: {purpose}"
 msgstr ""
 
 #: web/app/components/sheet/SheetWorkspace.vue
@@ -16670,6 +17010,10 @@ msgid "“{name}” deleted."
 msgstr ""
 
 #: web/app/lib/style-deletion.ts
+msgid "“{name}” deleted. Its words look like their paragraph again."
+msgstr ""
+
+#: web/app/lib/style-deletion.ts
 msgid "“{name}” deleted. What had it now has “{standIn}”, built on “{target}”."
 msgstr ""
 
@@ -16721,6 +17065,10 @@ msgstr ""
 msgid "“{name}” is in use: say which style takes its place"
 msgstr ""
 
+#: packages/claudia-composes/src/claudia_composes/model.py
+msgid "“{name}” is not a word style and cannot be put on words"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "“{name}” is not an administrator"
 msgstr ""
@@ -16731,6 +17079,10 @@ msgstr ""
 
 #: web/app/components/dialogs/DeleteStyleDialog.vue
 msgid "“{name}” sets {what} itself, and that stays. Everything else follows “{target}”, now and whenever it changes."
+msgstr ""
+
+#: web/app/components/text/TextWorkspace.vue
+msgid "“{name}”: {uses}"
 msgstr ""
 
 #: web/app/components/document/PrintPreview.vue

@@ -133,6 +133,7 @@ from .facets import (
     PARAGRAPH_FACET,
     SLOTS,
     TEXT_FACET,
+    WORD_KIND,
     Facet,
     Slot,
     SlotTable,
@@ -416,7 +417,7 @@ from .tables import (
 from .theme import Theme, theme_commands
 from .turning import SINE_MILLIONTHS, FrameChange, frame_changed, nudge_into, turned_extent
 from .what_if import WhatIf, WhatIfProposal
-from .writing import DeleteText, InsertText, Span, TextCommand, TypingHost, word_changes
+from .writing import DeleteText, InsertText, Span, TextCommand, TypedStyle, TypingHost, word_changes
 
 __all__ = [
     "MAX_KEPT_FONTS_BYTES",
@@ -495,6 +496,7 @@ __all__ = [
     "TextCommand",
     "Span",
     "InsertText",
+    "TypedStyle",
     "DeleteText",
     "word_changes",
     "FIELD_CHAR",
@@ -802,6 +804,7 @@ __all__ = [
     "SUPPORTED_IMAGE_FORMATS",
     "Switch",
     "TEXT_FACET",
+    "WORD_KIND",
     "TEXT_FLOOR",
     "total",
     "transform",

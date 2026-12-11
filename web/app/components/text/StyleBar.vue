@@ -4,11 +4,12 @@ import { ref } from 'vue'
 import { colorOf } from '~/lib/people'
 import type { TextSession } from '~/lib/text-session'
 import { useI18n } from '~/lib/i18n'
+import { isWordStyle, wordStyleChoices } from '~/lib/word-styles'
 
 const { t } = useI18n()
 
 const props = defineProps<{ session: TextSession; view: 'flow' | 'page'; authors: boolean }>()
-const emit = defineEmits<{ view: [view: 'flow' | 'page']; authors: [on: boolean]; styled: []; look: [at: { x: number; y: number }] }>()
+const emit = defineEmits<{ view: [view: 'flow' | 'page']; authors: [on: boolean]; styled: []; look: [at: { x: number; y: number }]; 'word-style': [id: string | null]; 'new-word-style': [] }>()
 
 const state = props.session.state
 // The list is a floating panel at the button, not a child of the bar: the bar scrolls sideways on a narrow window, which
@@ -31,6 +32,8 @@ function close() {
 }
 
 const current = () => state.styles[props.session.currentStyle()] ?? Object.values(state.styles)[0]
+// Word styles go on some words, never on a paragraph, and get a button of their own (E9.35, D2242)
+const paragraphStyles = () => Object.values(state.styles).filter((s) => !isWordStyle(s))
 
 function choose(id: string) {
   close()
@@ -47,6 +50,25 @@ function list(scheme: 'bullets' | 'numbers') {
 function nest(by: 1 | -1) {
   void props.session.indent(by)
   emit('styled')
+}
+
+// -- word styles (E9.35, D2242): a button of their own beside Style, so a paragraph's style and its words' are told apart
+const wordsAt = ref<{ x: number; y: number } | null>(null)
+const wordButton = ref<HTMLElement | null>(null)
+const wordChoices = () => wordStyleChoices(state.styles, { name: t('None'), purpose: t("the paragraph's own look") })
+/** The word style under the caret, or of all the words selected; `undefined` when they are in different ones. */
+const wordNow = () => props.session.wordStyle()
+const wordName = () => {
+  const id = wordNow()
+  if (id === undefined) return t('Several')
+  return id === null ? t('None') : (state.styles[id]?.name ?? t('None'))
+}
+function toggleWords() {
+  wordsAt.value = wordsAt.value ? null : below(wordButton.value)
+}
+function chooseWord(id: string | null) {
+  wordsAt.value = null
+  emit('word-style', id)
 }
 
 const writers = () => [state.me.user, ...state.people.map((p) => p.user)].filter((u, i, all) => all.indexOf(u) === i)
@@ -72,13 +94,46 @@ const writers = () => [state.me.user, ...state.people.map((p) => p.user)].filter
       </button>
       <Popover v-if="at" :x="at.x" :y="at.y" :width="300" :anchor="button" :label="t('Styles')" @close="close">
         <ul class="style-list" role="listbox" :aria-label="t('Styles')">
-          <li v-for="s in Object.values(state.styles)" :key="s.id" role="option" :aria-selected="s.id === current()?.id">
+          <li v-for="s in paragraphStyles()" :key="s.id" role="option" :aria-selected="s.id === current()?.id">
             <button class="style-opt" :class="{ current: s.id === current()?.id }" type="button" :data-style="s.id" @click="choose(s.id)">
               <span class="name">{{ s.name }}</span
               ><span class="purpose">{{ s.purpose }}</span>
             </button>
           </li>
         </ul>
+      </Popover>
+    </div>
+    <div class="style-picker">
+      <button
+        ref="wordButton"
+        class="style-btn word-btn"
+        type="button"
+        aria-haspopup="listbox"
+        :aria-expanded="!!wordsAt"
+        :disabled="session.readOnly"
+        :title="t('Word style: some words get a purpose of their own')"
+        data-testid="word-style-button"
+        @mousedown.prevent
+        @click="toggleWords"
+      >
+        <span>{{ wordName() }}</span
+        ><span class="caret">▾</span>
+      </button>
+      <Popover v-if="wordsAt" :x="wordsAt.x" :y="wordsAt.y" :width="320" :anchor="wordButton" :label="t('Word styles')" @close="wordsAt = null">
+        <ul class="style-list" role="listbox" :aria-label="t('Word styles')" data-testid="word-style-list">
+          <li v-for="c in wordChoices()" :key="c.id ?? ''" role="option" :aria-selected="c.id === wordNow()">
+            <button class="style-opt word-opt" :class="{ current: c.id === wordNow() }" type="button" :data-word-style="c.id ?? 'none'" @mousedown.prevent @click="chooseWord(c.id)">
+              <span class="word-head"
+                ><span class="name" :style="c.css">{{ c.name }}</span
+                ><span v-if="c.key" class="key">{{ c.key }}</span></span
+              >
+              <span class="purpose">{{ c.purpose }}</span>
+            </button>
+          </li>
+        </ul>
+        <button v-if="!session.readOnly" type="button" class="new-word" data-testid="new-word-style-from-list" @mousedown.prevent @click="(wordsAt = null), emit('new-word-style')">
+          <span>{{ t('New word style…') }}</span><span class="key">{{ t('in All styles') }}</span>
+        </button>
       </Popover>
     </div>
     <button ref="look" class="tool" type="button" :disabled="session.readOnly" :title="t('How this style looks: font, size, colour, CSS (right-click in the text does the same)')" data-testid="look-button" @mousedown.prevent @click="emit('look', below(look))">{{ t('Look…') }}</button>
@@ -226,6 +281,42 @@ const writers = () => [state.me.user, ...state.people.map((p) => p.user)].filter
 }
 .name {
   font-weight: 500;
+}
+.new-word {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--app-text);
+  text-align: left;
+}
+.new-word:hover {
+  background: var(--mist);
+}
+.word-btn {
+  width: 150px;
+}
+.word-opt {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1px;
+}
+.word-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.word-opt .name {
+  font-weight: normal;
+}
+.key {
+  color: var(--muted);
+  font-size: 11.5px;
 }
 .purpose {
   color: var(--muted);
