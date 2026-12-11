@@ -102,7 +102,7 @@ Unused numbers in a closed block stay unused.
 | D2161–D2180 | E3.2 Protocol schema as one source: what a method answers and what an event carries, declared on the server, described in `/api/<app>/protocol`, held to it by the tests and generated into the web client's types; the protocol version in the welcome and the hello (Taiga #800, #801; branch `e3-2-protocol-types`; D2161–D2163 used; first numbered D1960–D1961, which E3.15 had reserved) | 2026-12-06 | open |
 | D2181–D2200 | E9.15 Bibliography model in BibTeX, slice 1: a composes document holds BibTeX entries of its own, Tools ▸ Bibliography… lists them and Add Entry… adds one pasted as BibTeX; the BibTeX reader is Claudia's own; a citation key is unique; entries have ids and names (D2185); E9.16 citations, slice 1 (D2186) (design note `notes/bibliography-design-2026-11-14.md`; branch `claude/dazzling-faraday-kjn3cx`) | 2026-12-07 | open |
 | D2221–D2240 | E10.1 Slide model: moving a slide (`creates.MoveSlide`, `move_slide`, Edit ▸ Move Slide …, dragging a slide tab) and the spec of removing one (`specs/creates/slide-order.feature`; branch `claude/e10-1-slide-move-remove-cc6fd6`; D2221–D2222 used) | 2026-12-10 | open |
-| D2501–D2520 | E10.37 Arrange bar: align, distribute and size objects on a slide, no keys, creates only (Taiga #860; branch `e10-37-arrange-bar`; owner's rule of 2026-12-10: this block above D2500; D2501–D2504 used) | 2026-12-10 | open |
+| D2501–D2520 | E10.37 Arrange bar: align, distribute and size objects on a slide, no keys, creates only (Taiga #860; branch `e10-37-arrange-bar`; owner's rule of 2026-12-10: this block above D2500; D2501–D2508 used) | 2026-12-10 | open |
 
 ## Never to be used
 

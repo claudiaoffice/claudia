@@ -253,6 +253,10 @@ msgstr ""
 msgid "13 Nov 2026 is a Friday"
 msgstr ""
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "2 objects swapped"
+msgstr ""
+
 #: web/app/lib/print/setup.ts
 msgid "2 per page"
 msgstr ""
@@ -2489,6 +2493,14 @@ msgstr ""
 msgid "Do your last undone step again"
 msgstr ""
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Dock across to the anchor"
+msgstr ""
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Dock down to the anchor"
+msgstr ""
+
 #: web/app/components/admin/AdminDocuments.vue web/app/components/start/OpenDialog.vue
 msgid "Document"
 msgstr ""
@@ -2871,6 +2883,14 @@ msgstr ""
 
 #: web/app/components/styles/StyleSpec.vue
 msgid "Fill"
+msgstr ""
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Fill across up to the anchor"
+msgstr ""
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Fill down up to the anchor"
 msgstr ""
 
 #: web/app/components/start/OpenDialog.vue
@@ -5205,6 +5225,10 @@ msgstr ""
 msgid "Nothing to edit: {why}"
 msgstr ""
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "Nothing to fill {axis}: the objects reach the anchor already or are turned"
+msgstr ""
+
 #: web/app/lib/menus/assemble.ts
 msgid "Nothing to format: {why}"
 msgstr ""
@@ -5231,6 +5255,10 @@ msgstr ""
 
 #: web/app/lib/menus/assemble.ts
 msgid "Nothing to show: {why}"
+msgstr ""
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "Nothing to stretch {axis}: the objects reach the anchor's far edge already or are turned"
 msgstr ""
 
 #: web/app/components/document/InsertBar.vue web/app/components/sheet/FormulaBar.vue
@@ -7713,6 +7741,14 @@ msgstr ""
 msgid "Splitting needs one column for “{channel}”"
 msgstr ""
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Stack across, in the order picked"
+msgstr ""
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Stack down, in the order picked"
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py
 msgid "Stacked"
 msgstr ""
@@ -7825,6 +7861,14 @@ msgstr ""
 msgid "Stopped · starts with the next question"
 msgstr ""
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Stretch across to the anchor's far edge"
+msgstr ""
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Stretch down to the anchor's far edge"
+msgstr ""
+
 #: web/app/components/styles/StyleSpec.vue
 msgid "Strike through"
 msgstr ""
@@ -7883,6 +7927,14 @@ msgstr ""
 
 #: web/app/components/sheet/PivotValueDialog.vue
 msgid "Summarize values by"
+msgstr ""
+
+#: web/app/components/slide/ArrangeBar.vue web/app/components/slide/SlideCanvas.vue
+msgid "Swap needs exactly two objects"
+msgstr ""
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Swap the two objects"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -11218,6 +11270,10 @@ msgid "a font file is no longer held; choose it again"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a frame names an object's id, its x and y, and its w and h"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
 msgid "a gap is zero or more"
 msgstr ""
 
@@ -11461,8 +11517,16 @@ msgstr ""
 msgid "a space"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a step names a direction: {axes}"
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "a summary (1 AVERAGE, 2 COUNT, 3 COUNTA, 4 MAX, 5 MIN, 6 PRODUCT, 7 STDEV, 8 STDEV.P, 9 SUM, 10 VAR, 11 VAR.P; add 100 to skip hidden rows) that leaves out other SUBTOTAL cells."
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a swap moves two objects"
 msgstr ""
 
 #: web/app/components/start/ImportDialog.vue
@@ -11575,6 +11639,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "access_secret must be a string or null"
+msgstr ""
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "across"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/shape_methods.py
@@ -12115,6 +12183,10 @@ msgstr ""
 
 #: web/app/lib/export-losses.ts
 msgid "double underlines"
+msgstr ""
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "down"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -15142,7 +15214,23 @@ msgid "{count} objects are distributed {axis}, {spacing} already"
 msgstr ""
 
 #: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects are docked {axis} to the anchor already"
+msgstr ""
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects are stacked {axis} already"
+msgstr ""
+
+#: web/app/components/slide/SlideCanvas.vue
 msgid "{count} objects distributed {axis}, {spacing}"
+msgstr ""
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects docked {axis} to the anchor"
+msgstr ""
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects filled {axis} up to the anchor"
 msgstr ""
 
 #: web/app/components/slide/SlideCanvas.vue
@@ -15175,6 +15263,14 @@ msgstr ""
 
 #: web/app/components/document/ObjectsList.vue
 msgid "{count} objects on this slide"
+msgstr ""
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects stacked {axis}"
+msgstr ""
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects stretched {axis} to the anchor's far edge"
 msgstr ""
 
 #: web/app/components/dialogs/NameAndDescribeDialog.vue

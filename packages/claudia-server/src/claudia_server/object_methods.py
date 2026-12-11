@@ -321,33 +321,47 @@ def _add_arrange_methods(
     *,
     moved: Callable[[Context, object, str], Command],
     model_of: Callable[[Context], ObjectModel],
-    say: Callable[[str, str], str],
+    placement: Placement,
 ) -> None:
-    """The arrange bar's steps (E10.37): ``align_objects``, ``distribute_objects`` and ``size_objects``, each the moves
-    or sizes the bar worked out as one command named for what was done, all or none (D2501)."""
+    """The arrange bar's steps that resize (E10.37): ``size_objects``, ``fill_objects`` and ``stretch_objects``, each
+    the sizes or frames the bar worked out as one command named for what was done, all or none (D2501); and those that
+    only move (``_add_moving_methods``)."""
+    say = placement.help
+    _add_moving_methods(table, moved=moved, say=say)
+
+    def resized(ctx: Context, frames: list, label: str) -> Command:
+        """New sizes as one command named ``label``; a frame with ``x`` and ``y`` moves its anchor there too."""
+        model = model_of(ctx)
+        steps: list[Command] = []
+        members: dict[str, tuple[int, int, int, int]] = {}  # resized in their groups' planes, refitted once (D1746)
+        for frame in frames:
+            object_id, w, h = _size({k: v for k, v in frame.items() if k not in ("x", "y")})
+            held = model.get_object(object_id).anchor
+            if "x" in frame:  # placed as move_object places it, its base left out
+                words = table.bound("move_object", {"id": object_id, "x": frame["x"], "y": frame["y"]}, ctx.limits)
+                words.pop("id"), words.pop("base")
+                anchor = placement.anchor(model, held, **words)
+            else:
+                anchor = held.to_data()
+            if isinstance(held, GroupAnchor):
+                at = model.frame_in_holder(object_id)
+                members[object_id] = (anchor["x"], anchor["y"], w, h) if "x" in frame else (at.x, at.y, w, h)
+            elif model.is_group(object_id):  # a group: its members scale with it (D1746)
+                x, y = model.corner_of(VisualObject(model.get_object(object_id).body, model.read_anchor(anchor)))
+                steps.append(model.scale_command(object_id, x, y, w, h))
+            else:
+                steps.append(planned(model, ResizeObject(object_id, anchor, w, h), ""))
+        if members:
+            steps.append(model.members_resize_command(members))
+        return Batch(tuple(steps), label)
 
     def size_objects(ctx: Context, *, sizes, measure, base) -> dict:
         if measure not in MEASURES:
             raise RequestError("bad_request", msg("a size names a measure: {measures}", measures=", ".join(MEASURES)))
-        model = model_of(ctx)
-        steps: list[Command] = []
-        members: dict[str, tuple[int, int, int, int]] = {}  # resized in their groups' planes, refitted once (D1746)
-        for size in _several(sizes):
-            object_id, w, h = _size(size)
-            held = model.get_object(object_id).anchor
-            if isinstance(held, GroupAnchor):
-                at = model.frame_in_holder(object_id)
-                members[object_id] = (at.x, at.y, w, h)
-            elif model.is_group(object_id):  # a group: its members scale with it (D1746)
-                x, y = model.corner_of(model.get_object(object_id))
-                steps.append(model.scale_command(object_id, x, y, w, h))
-            else:
-                steps.append(planned(model, ResizeObject(object_id, held.to_data(), w, h), ""))
-        if members:
-            steps.append(model.members_resize_command(members))
-        count = len(_several(sizes))
-        objects = "1 object" if count == 1 else f"{count} objects"
-        return done(ctx, Batch(tuple(steps), f"Made {objects} the same {measure}"), base)
+        given = _several(sizes)
+        if not all(isinstance(size, dict) and set(size) == {"id", "w", "h"} for size in given):
+            raise RequestError("bad_request", msg("a size names an object's id and its w and h"))
+        return done(ctx, resized(ctx, given, f"Made {_objects(given)} the same {measure}"), base)
 
     table.method("size_objects", "sizes:list measure:str base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
@@ -362,13 +376,92 @@ def _add_arrange_methods(
         )
     )
 
+    def reached(verb: str):
+        def reach_objects(ctx: Context, *, frames, axis, base) -> dict:
+            if axis not in AXES:
+                raise RequestError("bad_request", msg("a step names a direction: {axes}", axes=", ".join(AXES)))
+            given = _several(frames)
+            if not all(isinstance(frame, dict) and set(frame) == {"id", "x", "y", "w", "h"} for frame in given):
+                raise RequestError("bad_request", msg("a frame names an object's id, its x and y, and its w and h"))
+            return done(ctx, resized(ctx, given, f"{verb} {_objects(given)} {axis}"), base)
+
+        return reach_objects
+
+    for name, verb, what in (
+        ("fill_objects", "Filled", "up to the anchor's near edge, closing the gap"),
+        ("stretch_objects", "Stretched", "to the anchor's far edge, spanning it"),
+    ):
+        table.method(name, "frames:list axis:str base:revision?", write=True, effect=Effect.COMMAND)(
+            _documented(
+                reached(verb),
+                say(
+                    name,
+                    f"Make several objects larger {what}, as one step named for it (E10.37, D2507): `frames` holds, "
+                    "for each, its `id`, the new place of its anchor (`x`, `y`, as `move_object` takes them) and its "
+                    "new `w` and `h`, worked out by the arrange bar; a group scales with its members. `axis` is across "
+                    "or down. All of them change, or none; if somebody else holds one, none (D2501).",
+                ),
+            )
+        )
+
+
+def _add_moving_methods(
+    table: MethodTable, *, moved: Callable[[Context, object, str], Command], say: Callable[[str, str], str]
+) -> None:
+    """The arrange bar's steps that only move (E10.37): ``align_objects``, ``distribute_objects``, ``stack_objects``,
+    ``dock_objects`` and ``swap_objects``, each the moves the bar worked out as one command named for what was done,
+    all or none (D2501)."""
+
+    def named(ctx: Context, moves: object, label: str) -> Command:
+        """The moves as one command named ``label``, even a single move."""
+        command = moved(ctx, moves, label)
+        return command if isinstance(command, Batch) else Batch((command,), label)
+
+    def shifted(verb: str):
+        def shift_objects(ctx: Context, *, moves, axis, base) -> dict:
+            if axis not in AXES:
+                raise RequestError("bad_request", msg("a step names a direction: {axes}", axes=", ".join(AXES)))
+            return done(ctx, named(ctx, moves, f"{verb} {_objects(_several(moves))} {axis}"), base)
+
+        return shift_objects
+
+    for name, verb, what in (
+        ("stack_objects", "Stacked", "edge to edge in the order they were picked (D2505)"),
+        ("dock_objects", "Docked", "along until they touch the anchor, the nearest first (D2506)"),
+    ):
+        table.method(name, "moves:list axis:str base:revision?", write=True, effect=Effect.COMMAND)(
+            _documented(
+                shifted(verb),
+                say(
+                    name,
+                    f"Move several objects {what}, as one step named for it (E10.37): `moves` as `move_objects` takes "
+                    "them, worked out by the arrange bar, and `axis` across or down. All of them move, or none; if "
+                    "somebody else holds one, none (D2501).",
+                ),
+            )
+        )
+
+    def swap_objects(ctx: Context, *, moves, base) -> dict:
+        if len(_several(moves)) != 2:  # noqa: PLR2004 - a swap is of two
+            raise RequestError("bad_request", msg("a swap moves two objects"))
+        return done(ctx, named(ctx, moves, "Swapped 2 objects"), base)
+
+    table.method("swap_objects", "moves:list base:revision?", write=True, effect=Effect.COMMAND)(
+        _documented(
+            swap_objects,
+            say(
+                "swap_objects",
+                "Swap the places of two objects as one step (E10.37, D2508): `moves` as `move_objects` takes them, "
+                "each to the top-left corner of the other's box, worked out by the arrange bar. Both move, or "
+                "neither; if somebody else holds one, neither (D2501).",
+            ),
+        )
+    )
+
     def align_objects(ctx: Context, *, moves, edge, base) -> dict:
         if edge not in ALIGNED_AT:
             raise RequestError("bad_request", msg("an alignment names an edge: {edges}", edges=", ".join(ALIGNED_AT)))
-        command = moved(ctx, moves, f"Aligned {len(_several(moves))} objects {ALIGNED_AT[edge]}")
-        if not isinstance(command, Batch):  # one object moved: still named for the alignment in the history
-            command = Batch((command,), f"Aligned 1 object {ALIGNED_AT[edge]}")
-        return done(ctx, command, base)
+        return done(ctx, named(ctx, moves, f"Aligned {_objects(_several(moves))} {ALIGNED_AT[edge]}"), base)
 
     table.method("align_objects", "moves:list edge:str base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
@@ -388,12 +481,7 @@ def _add_arrange_methods(
         if gap is not None and gap < 0:
             raise RequestError("bad_request", msg("a gap is zero or more"))
         spacing = "evenly" if gap is None else f"{gap} apart"
-        count = len(_several(moves))
-        objects = "1 object" if count == 1 else f"{count} objects"
-        command = moved(ctx, moves, f"Distributed {objects} {axis}, {spacing}")
-        if not isinstance(command, Batch):  # one object moved: still named for the distribution in the history
-            command = Batch((command,), f"Distributed {objects} {axis}, {spacing}")
-        return done(ctx, command, base)
+        return done(ctx, named(ctx, moves, f"Distributed {_objects(_several(moves))} {axis}, {spacing}"), base)
 
     table.method(
         "distribute_objects", "moves:list axis:str gap:int? base:revision?", write=True, effect=Effect.COMMAND
@@ -438,7 +526,7 @@ def _add_several_methods(
     def move_objects(ctx: Context, *, moves, base) -> dict:
         return done(ctx, moved(ctx, moves, f"Moved {len(_several(moves))} objects"), base)
 
-    _add_arrange_methods(table, moved=moved, model_of=model_of, say=say)
+    _add_arrange_methods(table, moved=moved, model_of=model_of, placement=placement)
 
     table.method("move_objects", "moves:list base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
@@ -687,6 +775,11 @@ def _several(items: object) -> list:
     if not isinstance(items, list) or not 1 <= len(items) <= MAX_SELECTION:
         raise RequestError("bad_request", msg("name one to {limit} objects", limit=MAX_SELECTION))
     return items
+
+
+def _objects(items: list) -> str:
+    """ "1 object" or "n objects", for a step's name in the history."""
+    return "1 object" if len(items) == 1 else f"{len(items)} objects"
 
 
 def _size(size: object) -> tuple[str, int, int]:

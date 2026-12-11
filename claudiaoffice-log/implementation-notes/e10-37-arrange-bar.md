@@ -2,7 +2,7 @@
 
 Task 1 (Taiga #928): the bar with align, relative to the anchor, the selection or the slide. Task 2 (#929): the preview
 on hover and keyboard focus. Task 3 (#930): distribute, evenly or with a fixed gap. Task 4 (#931): same width, height or size.
-Decisions D2501–D2504;
+Task 5 (#932): stack, dock, fill, stretch and swap. Decisions D2501–D2508;
 spec `specs/creates/arrange-bar.feature` (a draft until the owner has reviewed it).
 
 ## Where things are
@@ -22,12 +22,22 @@ spec `specs/creates/arrange-bar.feature` (a draft until the owner has reviewed i
   (not its turned outline), its top-left corner kept; an object keeping its proportions takes the width asked (the
   height for *Same height*) and the other follows, as the server refuses a picture out of its proportions. The ghost is
   the box around the resized, turned outline.
+* `stackMoves`, `dockMoves`, `swapMoves`, `reachFrames` and `reachPreview` in the same file — task 5. Stacking
+  (D2505) is a fixed-gap distribution with no gap, in the order picked (`rowMoves` is shared), and a row that would
+  run off the slide is moved back onto it. Docking (D2506) chains the objects on each side of the anchor, nearest
+  first. Swapping (D2508) exchanges the top-left corners of two boxes. Fill and stretch (D2507) give new frames
+  (`Reframe`: the anchor's new place and the size), the edge away from the anchor kept; turned objects (but upside
+  down) are left out, as their own frame does not run along the slide.
 * `web/app/components/slide/ArrangeBar.vue` — the toolbar: "relative to" (a native select) and the six edges, a roving
   tabindex with Left, Right, Home and End, a live region for what an alignment came to. It emits `preview` with the
   button pointed at, else the one focused, else none: the preview is the same on focus as on hover (BITV). After
   the edges: distribute across and down, the spacing (evenly or a fixed gap) and, for a fixed gap, a number field in
   slide units (0 to 1600). The arrow keys find the controls in the bar's DOM, since the field comes and goes; inside
   the field they are the field's (caret, number up and down), and Tab leaves the bar from there.
+* Task 5 adds, after the measures, stack, dock, fill and stretch, each across and down, and *Swap*, which stays in the
+  bar with fewer or more than two selected (`aria-disabled`, so the arrows still reach it) and says that it needs two.
+  The places of the controls for the roving tabindex are constants (`MEASURE_AT` …). The bar wraps onto more lines
+  where the slide is narrow (its width is at most the slide's), and is measured again when the scale changes.
 * `SlideCanvas.vue` — shows the bar over a selection of two or more (not to a viewer, not while words are edited), the
   pin on each selected object while aligning to the anchor (the anchor's says "Anchor" in words), the preview (dashed
   ghosts and a dashed line, `aria-hidden`: the button's name already says what it does, and dashes, not colour, mark
@@ -44,7 +54,11 @@ spec `specs/creates/arrange-bar.feature` (a draft until the owner has reviewed i
   scales with its members (`scale_command`, D1746), and members are resized together by the new
   `ObjectModel.members_resize_command` in claudia-core, which refits their groups once (as `members_command` does for
   moves). Its sizes are checked by `_size`, not by `resize_object`'s words, since in creates those want the corner
-  too.
+  too. Task 5: `stack_objects`, `dock_objects` and `swap_objects` (in `_add_moving_methods`, with align and
+  distribute) are moves named for the step; `fill_objects` and `stretch_objects` take `frames` (`id`, `x`, `y`, `w`,
+  `h`), resized by the same helper as `size_objects` (`resized`), the place checked as `move_object` checks it; a
+  group scales from its new corner. The pins show while dock, fill or stretch is previewed, as those always take the
+  anchor.
 
 ## Why the client works out the moves
 

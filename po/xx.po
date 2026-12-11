@@ -253,6 +253,10 @@ msgstr "[10,000 ôvér 10 yéàrs àt 5% à yéàr~~~~~~~~~~~~~]"
 msgid "13 Nov 2026 is a Friday"
 msgstr "[13 Nôv 2026 îs à Frîdày~~~~~~~~~]"
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "2 objects swapped"
+msgstr "[2 ôbjécts swàppéd~~~~~~~]"
+
 #: web/app/lib/print/setup.ts
 msgid "2 per page"
 msgstr "[2 pér pàgé~~~~]"
@@ -2489,6 +2493,14 @@ msgstr "[Dô nôt kéép thîs pàrt~~~~~~~~]"
 msgid "Do your last undone step again"
 msgstr "[Dô yôûr làst ûndôné stép àgàîn~~~~~~~~~~~~]"
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Dock across to the anchor"
+msgstr "[Dôck àcrôss tô thé ànchôr~~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Dock down to the anchor"
+msgstr "[Dôck dôwn tô thé ànchôr~~~~~~~~~]"
+
 #: web/app/components/admin/AdminDocuments.vue web/app/components/start/OpenDialog.vue
 msgid "Document"
 msgstr "[Dôcûmént~~~]"
@@ -2872,6 +2884,14 @@ msgstr "[Fîlé sîzé~~~~]"
 #: web/app/components/styles/StyleSpec.vue
 msgid "Fill"
 msgstr "[Fîll~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Fill across up to the anchor"
+msgstr "[Fîll àcrôss ûp tô thé ànchôr~~~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Fill down up to the anchor"
+msgstr "[Fîll dôwn ûp tô thé ànchôr~~~~~~~~~~]"
 
 #: web/app/components/start/OpenDialog.vue
 msgid "Fill in the document, your name and your password."
@@ -5205,6 +5225,10 @@ msgstr "[Nôthîng tô dô wîth thé fîlé: {why}~~~~~~~~~~~~~~]"
 msgid "Nothing to edit: {why}"
 msgstr "[Nôthîng tô édît: {why}~~~~~~~~~]"
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "Nothing to fill {axis}: the objects reach the anchor already or are turned"
+msgstr "[Nôthîng tô fîll {axis}: thé ôbjécts réàch thé ànchôr àlréàdy ôr àré tûrnéd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/menus/assemble.ts
 msgid "Nothing to format: {why}"
 msgstr "[Nôthîng tô fôrmàt: {why}~~~~~~~~~~]"
@@ -5232,6 +5256,10 @@ msgstr "[Nôthîng tô rédô~~~~~~]"
 #: web/app/lib/menus/assemble.ts
 msgid "Nothing to show: {why}"
 msgstr "[Nôthîng tô shôw: {why}~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "Nothing to stretch {axis}: the objects reach the anchor's far edge already or are turned"
+msgstr "[Nôthîng tô strétch {axis}: thé ôbjécts réàch thé ànchôr's fàr édgé àlréàdy ôr àré tûrnéd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/document/InsertBar.vue web/app/components/sheet/FormulaBar.vue
 msgid "Nothing to undo"
@@ -7713,6 +7741,14 @@ msgstr "[Splîttîng nééds ôné côlûmn fôr {channel}~~~~~~~~~~~~~~~~]"
 msgid "Splitting needs one column for “{channel}”"
 msgstr "[Splîttîng nééds ôné côlûmn fôr “{channel}”~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Stack across, in the order picked"
+msgstr "[Stàck àcrôss, în thé ôrdér pîckéd~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Stack down, in the order picked"
+msgstr "[Stàck dôwn, în thé ôrdér pîckéd~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py
 msgid "Stacked"
 msgstr "[Stàckéd~~~]"
@@ -7825,6 +7861,14 @@ msgstr "[Stôp thîs ôbjéct fôllôwîng thé làyôût grîd~~~~~~~~~~~~~~~~~
 msgid "Stopped · starts with the next question"
 msgstr "[Stôppéd · stàrts wîth thé néxt qûéstîôn~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Stretch across to the anchor's far edge"
+msgstr "[Strétch àcrôss tô thé ànchôr's fàr édgé~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Stretch down to the anchor's far edge"
+msgstr "[Strétch dôwn tô thé ànchôr's fàr édgé~~~~~~~~~~~~~~~]"
+
 #: web/app/components/styles/StyleSpec.vue
 msgid "Strike through"
 msgstr "[Strîké thrôûgh~~~~~~]"
@@ -7884,6 +7928,14 @@ msgstr "[Sûm {value}~~~~]"
 #: web/app/components/sheet/PivotValueDialog.vue
 msgid "Summarize values by"
 msgstr "[Sûmmàrîzé vàlûés by~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue web/app/components/slide/SlideCanvas.vue
+msgid "Swap needs exactly two objects"
+msgstr "[Swàp nééds éxàctly twô ôbjécts~~~~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Swap the two objects"
+msgstr "[Swàp thé twô ôbjécts~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Swaps the rows and columns of a range."
@@ -11218,6 +11270,10 @@ msgid "a font file is no longer held; choose it again"
 msgstr "[à fônt fîlé îs nô lôngér héld; chôôsé ît àgàîn~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a frame names an object's id, its x and y, and its w and h"
+msgstr "[à fràmé nàmés àn ôbjéct's îd, îts x ànd y, ànd îts w ànd h~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
 msgid "a gap is zero or more"
 msgstr "[à gàp îs zérô ôr môré~~~~~~~~]"
 
@@ -11461,9 +11517,17 @@ msgstr "[à slîdé stîll fôllôws thîs làyôût~~~~~~~~~~~~~]"
 msgid "a space"
 msgstr "[à spàcé~~~]"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a step names a direction: {axes}"
+msgstr "[à stép nàmés à dîréctîôn: {axes}~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "a summary (1 AVERAGE, 2 COUNT, 3 COUNTA, 4 MAX, 5 MIN, 6 PRODUCT, 7 STDEV, 8 STDEV.P, 9 SUM, 10 VAR, 11 VAR.P; add 100 to skip hidden rows) that leaves out other SUBTOTAL cells."
 msgstr "[à sûmmàry (1 ÀVÉRÀGÉ, 2 CÔÛNT, 3 CÔÛNTÀ, 4 MÀX, 5 MÎN, 6 PRÔDÛCT, 7 STDÉV, 8 STDÉV.P, 9 SÛM, 10 VÀR, 11 VÀR.P; àdd 100 tô skîp hîddén rôws) thàt léàvés ôût ôthér SÛBTÔTÀL célls.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a swap moves two objects"
+msgstr "[à swàp môvés twô ôbjécts~~~~~~~~~~]"
 
 #: web/app/components/start/ImportDialog.vue
 msgid "a table"
@@ -11576,6 +11640,10 @@ msgstr "[àbôût {size}~~~~~]"
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "access_secret must be a string or null"
 msgstr "[àccéss_sécrét mûst bé à strîng ôr nûll~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "across"
+msgstr "[àcrôss~~]"
 
 #: packages/claudia-server/src/claudia_server/shape_methods.py
 msgid "add_object: a chart is made in computes, not here"
@@ -12116,6 +12184,10 @@ msgstr "[dôcûménts àré képt în mémôry~~~~~~~~~~~]"
 #: web/app/lib/export-losses.ts
 msgid "double underlines"
 msgstr "[dôûblé ûndérlînés~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "down"
+msgstr "[dôwn~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "e raised to a power."
@@ -15142,8 +15214,24 @@ msgid "{count} objects are distributed {axis}, {spacing} already"
 msgstr "[{count} ôbjécts àré dîstrîbûtéd {axis}, {spacing} àlréàdy~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects are docked {axis} to the anchor already"
+msgstr "[{count} ôbjécts àré dôckéd {axis} tô thé ànchôr àlréàdy~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects are stacked {axis} already"
+msgstr "[{count} ôbjécts àré stàckéd {axis} àlréàdy~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
 msgid "{count} objects distributed {axis}, {spacing}"
 msgstr "[{count} ôbjécts dîstrîbûtéd {axis}, {spacing}~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects docked {axis} to the anchor"
+msgstr "[{count} ôbjécts dôckéd {axis} tô thé ànchôr~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects filled {axis} up to the anchor"
+msgstr "[{count} ôbjécts fîlléd {axis} ûp tô thé ànchôr~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/slide/SlideCanvas.vue
 msgid "{count} objects have the same height already"
@@ -15176,6 +15264,14 @@ msgstr "[{count} ôbjécts màdé thé sàmé wîdth~~~~~~~~~~~~~~]"
 #: web/app/components/document/ObjectsList.vue
 msgid "{count} objects on this slide"
 msgstr "[{count} ôbjécts ôn thîs slîdé~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects stacked {axis}"
+msgstr "[{count} ôbjécts stàckéd {axis}~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects stretched {axis} to the anchor's far edge"
+msgstr "[{count} ôbjécts strétchéd {axis} tô thé ànchôr's fàr édgé~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/dialogs/NameAndDescribeDialog.vue
 msgid "{count} of {max} characters"

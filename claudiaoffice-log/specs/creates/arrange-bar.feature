@@ -1,11 +1,11 @@
-# The arrange bar: aligning, sizing and distributing the objects of a selection on a slide (E10.37, tasks 1 to 4 · Taiga
-# #928–#931; decisions D2501–D2504; mock-up notes/mockups/creates-arrange-on-a-slide on branch slide-alignment, panels A and B). Written
-# 2026-12-10 for the owner's review. Stack and the rest, the content area and grid,
+# The arrange bar: aligning, sizing and distributing the objects of a selection on a slide (E10.37, tasks 1 to 5 · Taiga
+# #928–#932; decisions D2501–D2508; mock-up notes/mockups/creates-arrange-on-a-slide on branch slide-alignment, panels A and B). Written
+# 2026-12-10 for the owner's review. The content area and grid
 # and the Format ▸ Arrange entries are the story's later tasks.
 @draft
 Feature: I line up, size alike or space out the objects I have selected with one click
   With two or more objects selected, a bar floats above them. Its buttons align their left edges, centres, right edges,
-  tops, middles or bottoms, make them the same width, height or size, or space them out across or down, evenly or with a fixed gap. They line up with the anchor, the object I picked last, which carries a pin; or with the
+  tops, middles or bottoms, make them the same width, height or size, space them out across or down, evenly or with a fixed gap, stack them, dock them to the anchor, fill or stretch them up to it, or swap two. They line up with the anchor, the object I picked last, which carries a pin; or with the
   box around the whole selection; or with the slide. Pointing at a button or focusing it shows where the objects will
   go before anything moves. One click is one entry in the history and one undo.
 
@@ -95,6 +95,42 @@ Feature: I line up, size alike or space out the objects I have selected with one
     And I select "Map", then "Rail"
     When I choose "Same width"
     Then "Map" is 300 wide and 150 high
+
+  @core @must-not-break:E10.37
+  Scenario: Stack across puts the objects edge to edge in the order I picked them
+    Given I select "Solar", then "Heat", then "Rail"
+    When I choose "Stack across" in the arrange bar
+    Then "Solar" lies at 0, "Heat" at 200 and "Rail" at 400 across, each at the height it had
+    And the history has one entry for it, "Stacked 3 objects across"
+    And a screen reader hears "3 objects stacked across"
+
+  @core
+  Scenario: Dock across moves the others up to the anchor, the nearest first
+    Given I select "Heat", then "Solar", then "Rail"
+    When I choose "Dock across" in the arrange bar
+    Then "Heat" ends at 400 across, "Solar" starts at 600, and "Rail" has not moved
+    And each is at the height it had
+
+  @core
+  Scenario: Fill closes the gap up to the anchor; Stretch reaches past it to its far edge
+    Given I select "Heat", then "Rail"
+    When I choose "Fill across" in the arrange bar
+    Then "Heat" lies from 100 to 400 across, 300 wide
+    When I undo it and choose "Stretch across" instead
+    Then "Heat" lies from 100 to 600 across, 500 wide
+
+  @core
+  Scenario: Swap exchanges two objects' places
+    Given I select "Heat", then "Solar"
+    When I choose "Swap" in the arrange bar
+    Then "Heat" lies at 700, 230 and "Solar" at 100, 200
+    And the history has one entry for it, "Swapped 2 objects"
+
+  @extended
+  Scenario: Swap needs exactly two objects
+    Given I select "Heat", "Rail" and "Solar"
+    When I choose "Swap" in the arrange bar
+    Then nothing moves, and a screen reader hears "Swap needs exactly two objects"
 
   @extended
   Scenario: Distribute relative to the slide: the outer objects go to the slide's edges

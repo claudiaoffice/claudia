@@ -1049,6 +1049,111 @@ def test_a_viewer_cannot_size_alike(deck):
     assert caught.value.code == "forbidden"
 
 
+# -- stack, dock, swap, fill and stretch (E10.37, D2505–D2508) -------------------------------------------------------
+@pytest.mark.must_not_break("E10.37")
+def test_stacked_docked_and_swapped_objects_are_one_step_each_named_for_it(deck):
+    heat, rail, solar = add_text(deck, x=100, y=200), add_text(deck, x=400, y=260), add_text(deck, x=700, y=230)
+    call(
+        deck,
+        "stack_objects",
+        {"moves": [{"id": solar, "x": 0, "y": 230}, {"id": heat, "x": 200, "y": 200}], "axis": "across"},
+    )
+    assert [frame_of(deck, o)[0] for o in (heat, rail, solar)] == [200, 400, 0]
+    assert deck.history_for("ann").undo_label == "Stacked 2 objects across"
+    call(deck, "dock_objects", {"moves": [{"id": solar, "x": 400, "y": 110}], "axis": "down"})
+    assert deck.history_for("ann").undo_label == "Docked 1 object down"
+    call(deck, "swap_objects", {"moves": [{"id": heat, "x": 400, "y": 260}, {"id": rail, "x": 200, "y": 200}]})
+    assert deck.history_for("ann").undo_label == "Swapped 2 objects"
+    assert frame_of(deck, heat)[:2] == (400, 260)
+    for _ in range(3):
+        deck.undo("ann")
+    assert [frame_of(deck, o)[:2] for o in (heat, rail, solar)] == [(100, 200), (400, 260), (700, 230)]
+
+
+def test_a_swap_names_two_objects(deck):
+    a, b, c = add_text(deck), add_text(deck), add_text(deck)
+    moves = [{"id": o, "x": 0, "y": 0} for o in (a, b, c)]
+    with pytest.raises(RequestError) as caught:
+        call(deck, "swap_objects", {"moves": moves})
+    assert caught.value.code == "bad_request"
+
+
+@pytest.mark.must_not_break("E10.37")
+def test_objects_filled_or_stretched_take_their_new_frames_in_one_step(deck):
+    heat, solar = add_text(deck, x=100, y=200, w=200, h=150), add_text(deck, x=700, y=230, w=200, h=150)
+    frames = [
+        {"id": heat, "x": 100, "y": 200, "w": 300, "h": 150},
+        {"id": solar, "x": 600, "y": 230, "w": 300, "h": 150},
+    ]
+    call(deck, "fill_objects", {"frames": frames, "axis": "across"})
+    assert frame_of(deck, heat)[:4] == (100, 200, 300, 150)
+    assert frame_of(deck, solar)[:4] == (600, 230, 300, 150), "the left edge moved, the right edge kept"
+    assert deck.history_for("ann").undo_label == "Filled 2 objects across"
+    call(deck, "stretch_objects", {"frames": [{"id": heat, "x": 100, "y": 200, "w": 500, "h": 150}], "axis": "across"})
+    assert deck.history_for("ann").undo_label == "Stretched 1 object across"
+    deck.undo("ann")
+    deck.undo("ann")
+    assert frame_of(deck, solar)[:4] == (700, 230, 200, 150)
+
+
+def test_a_group_filled_scales_from_its_new_corner_and_a_member_refits_its_group(deck):
+    back, front = add_text(deck, x=100, y=100, w=200, h=100), add_text(deck, x=400, y=100, w=100, h=100)
+    group = call(deck, "group_objects", {"ids": [back, front]})["group"]
+    call(deck, "fill_objects", {"frames": [{"id": group, "x": 50, "y": 100, "w": 450, "h": 100}], "axis": "across"})
+    assert frame_of(deck, group)[:4] == (50, 100, 450, 100)
+    assert frame_of(deck, back)[2] == 225, "its members scale with it (D1746)"
+    deck.undo("ann")
+    x, y = frame_of(deck, front)[:2]  # a member's place, in its group's plane
+    call(deck, "fill_objects", {"frames": [{"id": front, "x": x, "y": y, "w": 200, "h": 100}], "axis": "across"})
+    assert frame_of(deck, group)[2] == 500, "the group grows around the wider member"
+
+
+def test_a_fill_touching_an_object_a_colleague_holds_changes_nothing(deck):
+    """D2501, as for aligning."""
+    a, b = add_text(deck, x=100, y=100, w=100, h=100), add_text(deck, x=500, y=100, w=100, h=100)
+    call(deck, "lock", {"regions": [{"kind": "objects", "holder": "s1", "ids": [b]}]}, account=BEN)
+    frames = [{"id": a, "x": 100, "y": 100, "w": 200, "h": 100}, {"id": b, "x": 300, "y": 100, "w": 300, "h": 100}]
+    with pytest.raises(RequestError) as caught:
+        call(deck, "fill_objects", {"frames": frames, "axis": "across"})
+    assert caught.value.code == "locked"
+    assert frame_of(deck, a)[2] == 100
+
+
+@pytest.mark.parametrize(
+    ("method", "words"),
+    [
+        ("stack_objects", {"axis": "sideways"}),
+        ("dock_objects", {"axis": ""}),
+        ("fill_objects", {"axis": "up"}),
+        ("stretch_objects", {"axis": "across", "frames": [{"id": "x", "x": 0, "y": 0, "w": 0, "h": 10}]}),
+        ("fill_objects", {"axis": "across", "frames": [{"id": "x", "w": 10, "h": 10}]}),
+    ],
+)
+def test_a_step_names_across_or_down_and_whole_frames(deck, method, words):
+    a = add_text(deck)
+    if method in ("fill_objects", "stretch_objects"):
+        params = {"frames": [{"id": a, "x": 0, "y": 0, "w": 10, "h": 10}], **words}
+    else:
+        params = {"moves": [{"id": a, "x": 0, "y": 0}], **words}
+    with pytest.raises(RequestError) as caught:
+        call(deck, method, params)
+    assert caught.value.code == "bad_request"
+
+
+@pytest.mark.parametrize("method", ["stack_objects", "dock_objects", "swap_objects", "fill_objects", "stretch_objects"])
+def test_a_viewer_cannot_stack_dock_swap_fill_or_stretch(deck, method):
+    a = add_text(deck)
+    if method in ("fill_objects", "stretch_objects"):
+        params = {"frames": [{"id": a, "x": 0, "y": 0, "w": 10, "h": 10}], "axis": "across"}
+    else:
+        params = {"moves": [{"id": a, "x": 0, "y": 0}], "axis": "across"}
+        if method == "swap_objects":
+            params = {"moves": [{"id": a, "x": 0, "y": 0}, {"id": a, "x": 0, "y": 0}]}
+    with pytest.raises(RequestError) as caught:
+        call(deck, method, params, account=VERA)
+    assert caught.value.code == "forbidden"
+
+
 # -- groups (E10.34, D1746, D1747) -------------------------------------------------------------------------------
 def test_objects_are_grouped_with_a_free_name_and_ungrouped_in_one_step_each(deck):
     back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)
