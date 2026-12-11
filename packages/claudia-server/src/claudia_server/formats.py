@@ -23,6 +23,7 @@ from xml.etree import ElementTree
 from claudia_document_file import MAX_DESCRIPTION, MAX_TAGS, clean_details, read_export
 from claudia_opc_io import EmbeddedFont, check_package
 
+from .apps import APPS
 from .i18n import DEFAULT_LOCALE
 from .memory_cap import package_limits
 from .thing_names import name_unnamed_things
@@ -37,16 +38,10 @@ _ODF = {
     "application/vnd.oasis.opendocument.presentation": "odp",
 }
 _OOXML = {"word/document.xml": "docx", "xl/workbook.xml": "xlsx", "ppt/presentation.xml": "pptx"}
-#: The app whose documents each office format makes: what ``office_formats.FORMATS`` says too (a test holds them
-#: together), known here without loading every app's readers and writers, which only reading a file needs (#705).
-FORMAT_APPS = {
-    "docx": "composes",
-    "odt": "composes",
-    "xlsx": "computes",
-    "ods": "computes",
-    "pptx": "creates",
-    "odp": "creates",
-}
+#: The app whose documents each office format makes, as the apps' specs declare it: what ``office_formats.FORMATS``
+#: says too (a test holds them together), known here without loading every app's readers and writers, which only
+#: reading a file needs (#705).
+FORMAT_APPS = {fmt: spec.name for spec in APPS.values() for fmt in spec.formats}
 #: The media type of each office format, as ``FORMAT_APPS``: what a document process wraps a file for the wire with,
 #: while the worker that made it is the only one to load the format's writer (#747).
 CONTENT_TYPES = {

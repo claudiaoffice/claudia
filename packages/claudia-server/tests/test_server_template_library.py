@@ -9,7 +9,7 @@ from claudia_core import CreateStyle, Document, MemoryStore, StyleDef
 from claudia_creates import AddSlide, DefineLayout, HideLayout, SetSlideNotes, SlideModel
 from claudia_creates.template import TemplateInfo, TemplateRefused, template_state
 from claudia_document_file import ExportRefused, read_export, write_export
-from claudia_server.template_library import (
+from claudia_server.apps.creates.template_library import (
     BASIC_ID,
     SUFFIX,
     TemplateLibrary,

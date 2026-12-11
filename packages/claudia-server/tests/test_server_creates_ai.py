@@ -9,9 +9,11 @@ from test_server_ai import ANN, Person
 from claudia_ai import ModelRunner
 from claudia_ai.testing import FakeModel
 from claudia_creates import SlideModel
+from claudia_server.apps import APPS
 from claudia_server.apps.creates.lens import SlideLens, describe_object
 from claudia_server.apps.creates.methods import creates_methods
-from claudia_server.apps.registry import MODEL_METHODS, NO_MODEL, model_ai_for, stand_in_ai_for
+from claudia_server.apps.creates.standin import NO_MODEL
+from claudia_server.apps.registry import model_ai_for, stand_in_ai_for
 from claudia_server.hub import Hub, MemoryProvider
 
 
@@ -58,7 +60,7 @@ def system_prompt(model):
 
 def test_creates_has_a_model_driven_ai_with_the_writes_of_d265():
     assert model_ai_for(SlideModel, ModelRunner(FakeModel(), timeout=1)) is not None
-    assert set(MODEL_METHODS["creates"]) == {
+    assert set(APPS["creates"].ai.writes) == {
         "add_slide",
         "set_slide_notes",
         "add_object",
@@ -68,8 +70,8 @@ def test_creates_has_a_model_driven_ai_with_the_writes_of_d265():
         "resize_object",
         "remove_object",
     }
-    assert not {"add_image", "export_office", "set_snap", "rotate_object"} & set(MODEL_METHODS["creates"])
-    assert "set_slide_time" not in MODEL_METHODS["creates"], "people plan the time (D343)"
+    assert not {"add_image", "export_office", "set_snap", "rotate_object"} & set(APPS["creates"].ai.writes)
+    assert "set_slide_time" not in APPS["creates"].ai.writes, "people plan the time (D343)"
 
 
 def test_the_model_is_shown_the_slides_and_puts_a_text_box_on_one():

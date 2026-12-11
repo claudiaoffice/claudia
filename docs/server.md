@@ -21,8 +21,11 @@ Without `--dir` documents are kept in memory and are gone when the server stops.
 
 **Where the code is** (CODE-29). Each app's part of the server is a package of its own in `claudia_server/apps/`:
 `apps/computes/`, `apps/composes/` and `apps/creates/` each hold the app's method table (`methods`), its search, the
-ai's lens on its documents (`lens`) and, for computes and composes, the scripted stand-in (`standin`);
-`apps/registry.py` says which table and ai a document of each app gets. Importing one app loads neither of the others.
+ai's lens on its documents (`lens`) and the stand-in that answers without a language model (`standin`). Each declares
+all of it in its `spec` (E11.13): an `AppSpec` with its document model, its office formats, what the ai may write and
+what a hosted document of it needs (heavy formulas, glasses). The rest of the server asks a document's spec
+(`apps.spec_of`) instead of its app's name; `apps/registry.py` makes from the specs which table and ai a document
+gets. Importing one app loads neither of the others, and reading the specs loads none.
 Computes' methods are one module per feature (`cells`, `charts`, `names`, `pivots`, `objects`, `randomness`,
 `outcomes`, `print_setup`, `functions`, `export`), each registering its methods on the one table that `methods.py`
 assembles (CODE-21). What every app shares — the protocol, the wire, objects, styles, names, search — stays at the top
@@ -266,7 +269,7 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   `add_paragraphs` and `set_style` when the asker chose *act* and `propose_words` when she chose *propose*, naming
   paragraphs by id and words by quoting them (D681), and it reads `read_paragraphs`, `outline`, `styles` and `proposals`
   (`claudia_server.apps.composes.lens`); it is told how in its prompt, built from
-  the method table, and may ask for nothing else (`apps.MODEL_METHODS`). Each request that fails is reported to the
+  the method table, and may ask for nothing else (`AppSpec.ai`, in the app's `spec`). Each request that fails is reported to the
   asker with the reason. A presentation server without a model answers `@ai` that it has none. It remembers the last six exchanges with each person while the document is loaded.
   What is provisional: the prompt names the sheets but does not show cell contents yet (E7.5), and the answer is
   read as text with an optional fenced `commands` block (`claudia_ai.Agent`).

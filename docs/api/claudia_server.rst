@@ -436,8 +436,8 @@ Templates
 
 What is not in ``__all__``, documented because the routes and methods name it (E10.4, E10.22, D1537, D1538).
 
-.. autoclass:: claudia_server.template_library.Listed
-.. autoclass:: claudia_server.template_library.TemplateLibrary
+.. autoclass:: claudia_server.apps.creates.template_library.Listed
+.. autoclass:: claudia_server.apps.creates.template_library.TemplateLibrary
    :members:
-.. autofunction:: claudia_server.template_library.template_file
-.. autofunction:: claudia_server.template_library.read_template_file
+.. autofunction:: claudia_server.apps.creates.template_library.template_file
+.. autofunction:: claudia_server.apps.creates.template_library.read_template_file

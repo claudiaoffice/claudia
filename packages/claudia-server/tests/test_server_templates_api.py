@@ -12,11 +12,11 @@ from claudia_server import Hub, MemoryProvider, create_app, methods_for
 from claudia_server.admin import AdminDirectory
 from claudia_server.admin_api import AdminContext, AiRuntime
 from claudia_server.admin_sessions import AdminSessions
+from claudia_server.apps.creates.template_library import TemplateLibrary, template_file
 from claudia_server.auth import ScryptDirectory
 from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.server_settings import ServerSettings
 from claudia_server.suite import Module, Suite
-from claudia_server.template_library import TemplateLibrary, template_file
 
 PASSWORD = "correct horse battery"
 TALK = TemplateInfo("Conference talk", "Talks of twenty minutes", "en")

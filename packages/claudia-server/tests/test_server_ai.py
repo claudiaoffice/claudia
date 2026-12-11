@@ -8,10 +8,10 @@ import pytest
 from claudia_composes import TextModel
 from claudia_computes import WorkbookModel
 from claudia_server.ai import Ai, Call, Say, Task
+from claudia_server.apps import APPS
 from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.apps.computes.methods import computes_methods
 from claudia_server.apps.computes.standin import ScriptedEngine
-from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, HubError, MemoryProvider
 from claudia_server.protocol import core_methods
@@ -60,7 +60,7 @@ def scenario(
     test,
     engine=None,
     methods=computes_methods,
-    allowed_methods=MODEL_METHODS["computes"],
+    allowed_methods=APPS["computes"].ai.writes,
     *,
     model=WorkbookModel,
     propose_methods=(),

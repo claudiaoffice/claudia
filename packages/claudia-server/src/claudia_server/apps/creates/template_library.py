@@ -32,7 +32,7 @@ from claudia_creates.template import (
 )
 from claudia_document_file import DocumentFileError, read_export, write_export
 
-from .i18n import translate
+from ...i18n import translate
 
 log = logging.getLogger(__name__)
 

@@ -13,8 +13,8 @@ from claudia_creates.template import Template, TemplateInfo, plan_change_templat
 
 from ...i18n import message_of, msg
 from ...protocol import Context, Effect, MethodTable, RequestError
-from ...template_library import SUFFIX, slug, template_file
 from ...wire import current_revision, done
+from .template_library import SUFFIX, slug, template_file
 
 #: What ``save_as_template`` answers as the ``format``; the audit says the same.
 TEMPLATE_FORMAT = "claudia-template"

@@ -1449,7 +1449,7 @@ msgstr "Darauf aufbauend: 1 Format ({names})"
 msgid "Based on it: {count} styles ({names})"
 msgstr "Darauf aufbauend: {count} Formate ({names})"
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "Basic"
 msgstr "Einfach"
 
@@ -7689,7 +7689,7 @@ msgstr "Folie: {name}"
 msgid "Slides"
 msgstr "Folien"
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "Slides with nothing prepared: a layout without placeholders"
 msgstr "Folien ohne Vorbereitung: ein Layout ohne Platzhalter"
 
@@ -12421,17 +12421,9 @@ msgstr "genau"
 msgid "example.com:8420"
 msgstr "example.com:8420"
 
-#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
-msgid "export_office: format must be \"docx\" or \"odt\""
-msgstr "export_office: format muss „docx“ oder „odt“ sein"
-
-#: packages/claudia-server/src/claudia_server/apps/creates/methods.py
-msgid "export_office: format must be \"pptx\" or \"odp\""
-msgstr "export_office: format muss „pptx“ oder „odp“ sein"
-
-#: packages/claudia-server/src/claudia_server/apps/computes/export.py
-msgid "export_office: format must be \"xlsx\" or \"ods\""
-msgstr "export_office: format muss „xlsx“ oder „ods“ sein"
+#: packages/claudia-server/src/claudia_server/office_export.py
+msgid "export_office: format must be \"{first}\" or \"{second}\""
+msgstr "export_office: format muss „{first}“ oder „{second}“ sein"
 
 #: packages/claudia-server/src/claudia_server/apps/computes/export.py
 msgid "export_office: more chart pictures than there are objects"
@@ -14041,7 +14033,7 @@ msgstr "Die Antwortlänge muss mindestens 1 sein"
 msgid "the basic layout stays"
 msgstr "Das Basislayout bleibt erhalten"
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "the basic template cannot be removed"
 msgstr "Die Vorlage „Einfach“ lässt sich nicht entfernen"
 
@@ -14485,7 +14477,7 @@ msgstr "für {language} gibt es keine Trennmuster"
 msgid "there is a table of contents here already"
 msgstr "hier steht schon ein Inhaltsverzeichnis"
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "there is a template called {name} already"
 msgstr "Es gibt bereits eine Vorlage namens {name}"
 
@@ -14657,7 +14649,7 @@ msgstr "Dieser Ordner ist nicht mehr in der Sammelmappe"
 msgid "this is not a file Claudia can open"
 msgstr "Diese Datei kann Claudia nicht öffnen"
 
-#: packages/claudia-creates/src/claudia_creates/template.py packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-creates/src/claudia_creates/template.py packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "this is not a presentation"
 msgstr "Das ist keine Präsentation"
 
@@ -14833,7 +14825,7 @@ msgstr "dieser Server nimmt keine Schriften aus einem Dokument an"
 msgid "this server's document model has no ai yet"
 msgstr "Das Dokumentmodell dieses Servers hat noch keine KI"
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "this template was made by another version of Claudia"
 msgstr "Diese Vorlage wurde mit einer anderen Version von Claudia erstellt"
 

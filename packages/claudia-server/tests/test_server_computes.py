@@ -1237,9 +1237,9 @@ def test_replace_takes_the_base_revision_like_every_write(book):
 
 
 def test_the_ai_may_replace_too():
-    from claudia_server.apps.registry import MODEL_METHODS
+    from claudia_server.apps import APPS
 
-    assert "search_replace" in MODEL_METHODS["computes"]
+    assert "search_replace" in APPS["computes"].ai.writes
 
 
 # ------------------------------------------------------------------ random numbers, alternatives, follow (E6.21-E6.23)

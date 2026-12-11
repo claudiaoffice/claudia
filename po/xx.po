@@ -1449,7 +1449,7 @@ msgstr "[Bàséd ôn ît: 1 stylé ({names})~~~~~~~~~~~~]"
 msgid "Based on it: {count} styles ({names})"
 msgstr "[Bàséd ôn ît: {count} stylés ({names})~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "Basic"
 msgstr "[Bàsîc~~]"
 
@@ -7689,7 +7689,7 @@ msgstr "[Slîdé: {name}~~~~~]"
 msgid "Slides"
 msgstr "[Slîdés~~]"
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "Slides with nothing prepared: a layout without placeholders"
 msgstr "[Slîdés wîth nôthîng prépàréd: à làyôût wîthôût plàcéhôldérs~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -12421,17 +12421,9 @@ msgstr "[éxàctly~~~]"
 msgid "example.com:8420"
 msgstr "[éxàmplé.côm:8420~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
-msgid "export_office: format must be \"docx\" or \"odt\""
-msgstr "[éxpôrt_ôffîcé: fôrmàt mûst bé \"dôcx\" ôr \"ôdt\"~~~~~~~~~~~~~~~~~~]"
-
-#: packages/claudia-server/src/claudia_server/apps/creates/methods.py
-msgid "export_office: format must be \"pptx\" or \"odp\""
-msgstr "[éxpôrt_ôffîcé: fôrmàt mûst bé \"pptx\" ôr \"ôdp\"~~~~~~~~~~~~~~~~~~]"
-
-#: packages/claudia-server/src/claudia_server/apps/computes/export.py
-msgid "export_office: format must be \"xlsx\" or \"ods\""
-msgstr "[éxpôrt_ôffîcé: fôrmàt mûst bé \"xlsx\" ôr \"ôds\"~~~~~~~~~~~~~~~~~~]"
+#: packages/claudia-server/src/claudia_server/office_export.py
+msgid "export_office: format must be \"{first}\" or \"{second}\""
+msgstr "[éxpôrt_ôffîcé: fôrmàt mûst bé \"{first}\" ôr \"{second}\"~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/apps/computes/export.py
 msgid "export_office: more chart pictures than there are objects"
@@ -14041,7 +14033,7 @@ msgstr "[thé ànswér léngth mûst bé àt léàst 1~~~~~~~~~~~~~~]"
 msgid "the basic layout stays"
 msgstr "[thé bàsîc làyôût stàys~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "the basic template cannot be removed"
 msgstr "[thé bàsîc témplàté cànnôt bé rémôvéd~~~~~~~~~~~~~~]"
 
@@ -14485,7 +14477,7 @@ msgstr "[théré àré nô hyphénàtîôn pàttérns fôr {language}~~~~~~~~~~~
 msgid "there is a table of contents here already"
 msgstr "[théré îs à tàblé ôf cônténts héré àlréàdy~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "there is a template called {name} already"
 msgstr "[théré îs à témplàté càlléd {name} àlréàdy~~~~~~~~~~~~~~~~]"
 
@@ -14657,7 +14649,7 @@ msgstr "[thîs fôldér îs nôt în thé scràpbôôk àny môré~~~~~~~~~~~~~~
 msgid "this is not a file Claudia can open"
 msgstr "[thîs îs nôt à fîlé Clàûdîà càn ôpén~~~~~~~~~~~~~~]"
 
-#: packages/claudia-creates/src/claudia_creates/template.py packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-creates/src/claudia_creates/template.py packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "this is not a presentation"
 msgstr "[thîs îs nôt à préséntàtîôn~~~~~~~~~~]"
 
@@ -14833,7 +14825,7 @@ msgstr "[thîs sérvér tàkés nô fônts frôm à dôcûmént~~~~~~~~~~~~~~~~~
 msgid "this server's document model has no ai yet"
 msgstr "[thîs sérvér's dôcûmént môdél hàs nô àî yét~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/template_library.py
+#: packages/claudia-server/src/claudia_server/apps/creates/template_library.py
 msgid "this template was made by another version of Claudia"
 msgstr "[thîs témplàté wàs màdé by ànôthér vérsîôn ôf Clàûdîà~~~~~~~~~~~~~~~~~~~~~]"
 

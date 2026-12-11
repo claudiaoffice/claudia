@@ -8,14 +8,14 @@ import pytest
 
 from claudia_composes import SetLanguage, TextModel
 from claudia_core import Document, MemoryStore, SetEntries, TableRegion, entry_id, entry_paragraph
+from claudia_server.apps import APPS
 from claudia_server.apps.composes.methods import composes_methods
-from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
 from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")
 VERA = Account("vera", "viewer")
-AI = Account.for_ai(MODEL_METHODS["composes"])
+AI = Account.for_ai(APPS["composes"].ai.writes)
 
 HARVEST = [["Site", "Beds", "Harvest"], ["Courtyard", "12", "212,5"], ["Roof", "8", "96"], ["Allotment", "26", "320,5"]]
 

@@ -137,7 +137,7 @@ def add_workbook_object_methods(table: MethodTable) -> None:
     add_object_methods(table, model_of=workbook_of, placement=CELLS_AND_SLIDES)
 
     # in place of the shared `remove_object` that add_object_methods registered: in a workbook more goes with an object
-    @table.method("remove_object", "id:str base:revision?", write=True, effect=Effect.COMMAND)
+    @table.method("remove_object", "id:str base:revision?", write=True, effect=Effect.COMMAND, replaces=True)
     def _remove_object(ctx, *, id, base):  # noqa: A002 - the wire name
         """Take an object away, in one step with what goes with it (E6.31, D1475): a chart's definition, and the slide
         it was on when nothing else is left there. Undo brings them all back where they were."""

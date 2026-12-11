@@ -278,7 +278,7 @@ class LinkedTemplates:
         data = self._link.call_blocking("template", TEMPLATE_TIMEOUT, template=template_id)
         if not isinstance(data, str):
             return None
-        from .template_library import read_template_file  # noqa: PLC0415 - only a presentation asks
+        from .apps.creates.template_library import read_template_file  # noqa: PLC0415 - only a presentation asks
 
         return read_template_file(base64.b64decode(data))
 
@@ -380,7 +380,7 @@ def answer_template(host: ProcessHost, args: dict) -> str | None:
         return None
     from claudia_core.clock import utc_now  # noqa: PLC0415 - only a presentation asks
 
-    from .template_library import template_file  # noqa: PLC0415
+    from .apps.creates.template_library import template_file  # noqa: PLC0415
 
     data = template_file(found.model, found.info, exporter="this server", exported_at=utc_now())
     return base64.b64encode(data).decode("ascii")

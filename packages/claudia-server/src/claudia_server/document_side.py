@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .app_host import Entered, Guards, Session, enter_here, greeting
+from .apps import spec_of
 from .auth import AuthRefused
 from .document_calls import LinkedDesk, LinkedFontGetter, LinkedServerFonts, LinkedTemplates, LinkedTokens
 from .document_link import CallRefused, Frame, Link
@@ -212,9 +213,10 @@ class DocumentSide:
         """What the glasses of a text read with (E17.6): the server's language packages. Where the process was forked
         the forkserver has read them already, and it takes them as they are (``_shared_languages``); otherwise (Windows,
         or a forkserver started before the server knew its packages) it reads them itself when its glasses first read.
-        Only a text wears glasses."""
+        Only an app whose spec says so wears glasses."""
         folder = self.shared.languages
-        if app != "composes" or folder is None or self.hub is None:
+        spec = spec_of(app)
+        if spec is None or not spec.wears_glasses or folder is None or self.hub is None:
             return
         from claudia_language import load_detectors  # noqa: PLC0415 - a text's process loads it, no other
 

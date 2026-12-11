@@ -13,15 +13,10 @@ from claudia_ai import ModelRunner
 from claudia_ai.testing import FakeModel
 from claudia_composes import TextModel
 from claudia_core import Document, MemoryStore
+from claudia_server.apps import APPS
 from claudia_server.apps.composes.lens import DocumentLens, describe_paragraph, describe_proposal
 from claudia_server.apps.composes.methods import composes_methods
-from claudia_server.apps.registry import (
-    MODEL_METHODS,
-    NOT_FOR_A_MODEL,
-    PROPOSE_METHODS,
-    model_ai_for,
-    stand_in_ai_for,
-)
+from claudia_server.apps.registry import model_ai_for, stand_in_ai_for
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.protocol import Context, Limits
@@ -77,10 +72,10 @@ def tool_names(prompt):
 
 def test_composes_has_a_model_driven_ai_that_quotes_words():
     assert model_ai_for(TextModel, ModelRunner(FakeModel(), timeout=1)) is not None
-    assert {"propose_words", "replace_words", "add_paragraphs", "set_style"} <= set(MODEL_METHODS["composes"])
-    assert {"propose", "propose_words"} == set(PROPOSE_METHODS["composes"])
-    assert set(NOT_FOR_A_MODEL["composes"]) == {"propose", "replace_text"}, "offsets are never offered (D681)"
-    assert not {"make_list", "set_page", "change_style", "rename_thing"} & set(MODEL_METHODS["composes"])
+    assert {"propose_words", "replace_words", "add_paragraphs", "set_style"} <= set(APPS["composes"].ai.writes)
+    assert {"propose", "propose_words"} == set(APPS["composes"].ai.proposes)
+    assert set(APPS["composes"].ai.not_told) == {"propose", "replace_text"}, "offsets are never offered (D681)"
+    assert not {"make_list", "set_page", "change_style", "rename_thing"} & set(APPS["composes"].ai.writes)
     assert stand_in_ai_for(TextModel) is not None, "without a model the stand-in still answers"
 
 
@@ -334,8 +329,8 @@ def paper_with_table(*cells):
 
 
 def test_the_ai_may_make_and_change_tables_in_act_but_only_propose_in_propose_mode():
-    assert set(MODEL_METHODS["composes"]) >= TABLE_METHODS
-    assert not TABLE_METHODS & set(PROPOSE_METHODS["composes"]), "a table change is a change: people accept proposals"
+    assert set(APPS["composes"].ai.writes) >= TABLE_METHODS
+    assert not TABLE_METHODS & set(APPS["composes"].ai.proposes), "a table change is a change: people accept proposals"
     assert "tables" in DocumentLens.look_methods
 
 

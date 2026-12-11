@@ -3,6 +3,30 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [0.57.0] - 2026-12-11
+
+### Added
+- `MethodTable.include(other)` (E11.13, AR-24): adds the methods of another table, and fails for a name this one has.
+
+### Changed
+- **Breaking:** `MethodTable.method` registers a name once (E11.13, AR-24): a second registration fails at start-up
+  instead of quietly replacing the first, unless it says `replaces=True`, which in turn needs a method to replace. The
+  two that replace say so: the apps' `changes_since` (D553) in place of the core's, and computes' `remove_object` in
+  place of the shared one.
+- One `AppSpec` per app (E11.13, AR-10, CODE-28): `claudia_server.apps.<app>.spec` declares the app's model, office
+  formats, method tables, the ai's lens, stand-in and rights (`AiRights`), heavy dispatch, glasses and `--shapes`;
+  `apps.APPS` and `apps.spec_of` read them. `APP_MODELS`, `formats.FORMAT_APPS` and the hub read the specs.
+  `apps.registry` no longer has `MODEL_METHODS`, `PROPOSE_METHODS`, `NOT_FOR_A_MODEL`, `NO_MODEL`, `NoModelEngine`
+  or `workbook_context` (read `APPS[app].ai`, `apps.creates.standin`, `WorkbookLens.orient`), and `tables` no longer
+  has `TABLE_METHODS` (it is in `apps.composes.spec`).
+- **Breaking:** the templates of presentations are creates' own: `template_library` and `template_routes` are now
+  `claudia_server.apps.creates.template_library` and `claudia_server.apps.creates.template_routes` (E11.13).
+- An app's method table is built one way (AR-24): `composes_methods_with` and `computes_methods_with` build the whole
+  table, the shapes once, and `composes_methods` and `computes_methods` are what they build with the built-in shapes.
+  Composes keeps its own methods in a table of their own, which the constructor adds with `MethodTable.include`. `export_office` is
+  registered by `office_export.export_method` in all three apps; a format of another app is refused with one message,
+  `export_office: format must be "…" or "…"`.
+
 ## [0.56.0] - 2026-12-10
 
 ### Added

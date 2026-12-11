@@ -343,7 +343,7 @@ def placeholders(layout: LayoutPlan) -> Iterator[str]:
 
 def template_bytes() -> bytes:
     """The template file."""
-    from claudia_server.template_library import template_file
+    from claudia_server.apps.creates.template_library import template_file
 
     return template_file(build(), INFO, exporter=AUTHOR, exported_at=MADE_AT)
 

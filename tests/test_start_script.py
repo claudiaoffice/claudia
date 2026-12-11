@@ -225,7 +225,7 @@ def test_the_starter_fonts_are_fetched_once_and_a_failure_does_not_stop_the_star
 def test_the_checkouts_own_templates_are_in_the_servers_library_on_every_start(tmp_path):
     """The proposal template is made by a script, so a start puts the current file where the server finds it, and puts
     it back when it was removed or is out of date."""
-    from claudia_server.template_library import TemplateLibrary
+    from claudia_server.apps.creates.template_library import TemplateLibrary
 
     state = tmp_path / "state"
     assert start.ensure_templates(state) == ["project-proposal"]

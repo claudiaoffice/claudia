@@ -15,7 +15,7 @@ from list_app import list_methods
 
 from claudia_core.testing import ListModel
 from claudia_server import audience
-from claudia_server.apps.registry import _METHODS
+from claudia_server.apps import APPS
 from claudia_server.audience import EPHEMERAL_RULES, EVENT_RULES, shape_for
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, MemoryProvider
@@ -297,7 +297,7 @@ def test_a_viewer_still_reads_the_content_and_the_names(room):
 
 def test_looking_back_reads_the_history():
     """``as_of`` shows the document as it was after a step, which is what the history paragraphs hold."""
-    tables = [table for table in _METHODS.values() if "as_of" in table.names()]
+    tables = [table for table in (spec.method_table() for spec in APPS.values()) if "as_of" in table.names()]
     assert tables and all(table.describe()["methods"]["as_of"]["reads"] == "history" for table in tables)
 
 
@@ -307,7 +307,7 @@ GOLDEN = Path(__file__).with_name("method_reads.json")
 
 def _all_methods():
     seen = {}
-    for table in (core_methods, *_METHODS.values()):
+    for table in (core_methods, *(spec.method_table() for spec in APPS.values())):
         for name, method in table.describe()["methods"].items():  # what /api/protocol says
             seen.setdefault(name, method["reads"])
     return seen

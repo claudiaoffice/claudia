@@ -27,6 +27,7 @@ from claudia_server.protocol import (
     Context,
     Effect,
     Limits,
+    MethodTable,
     RequestError,
     core_methods,
     normalize_locale,
@@ -84,6 +85,54 @@ def test_the_description_names_every_event_the_server_can_send():
 def test_restoring_and_switching_are_not_on_the_wire_yet():
     """Who may restore a checkpoint or switch the line in a live session is not decided (E3.1 notes)."""
     assert "restore" not in core_methods.names() and "switch" not in core_methods.names()
+
+
+@pytest.mark.must_not_break("E11.13")
+def test_a_method_registered_twice_fails_at_start_up():
+    """The key risk of E11.13 (AR-24): a later registration of a name quietly replaced the earlier one, so which
+    method a person reached depended on the order an app's table was built in."""
+    table = core_methods.extended()
+    with pytest.raises(ValueError, match="ping"):
+        table.method("ping", effect=Effect.READ)(lambda ctx: "again")
+
+
+def test_a_method_that_says_it_replaces_another_replaces_it():
+    def mine(ctx):
+        """Mine."""
+
+    table = core_methods.extended()
+    table.method("ping", effect=Effect.READ, replaces=True)(mine)
+    assert table.describe(Limits())["methods"]["ping"]["doc"] == "Mine."
+    assert core_methods.describe(Limits())["methods"]["ping"]["doc"] != "Mine.", "the table it extends keeps its own"
+
+
+def test_a_method_that_says_it_replaces_another_needs_one_to_replace():
+    with pytest.raises(ValueError, match="nothing_here"):
+        MethodTable().method("nothing_here", effect=Effect.READ, replaces=True)(lambda ctx: None)
+
+
+def test_a_table_includes_the_methods_of_another_once():
+    def mine(ctx):
+        """Mine."""
+
+    own = MethodTable()
+    own.method("mine", effect=Effect.READ)(mine)
+    table = core_methods.extended()
+    table.include(own)
+    assert table.describe(Limits())["methods"]["mine"]["doc"] == "Mine."
+    with pytest.raises(ValueError, match="mine"):
+        table.include(own)
+
+
+@pytest.mark.parametrize("table", [composes_methods, computes_methods, creates_methods])
+def test_every_app_exports_through_one_door(table, doc, ann):
+    """``export_office`` is registered the same way for all three apps (AR-24): a late read that leaves the document
+    in a readable form, refused for a format of another app with the same words."""
+    exported = table.describe(Limits())["methods"]["export_office"]
+    assert exported["effect"] == "read" and exported["late"] is True
+    with pytest.raises(RequestError) as refused:
+        table.dispatch(ctx_for(doc, ann), "export_office", {"format": "pdf"})
+    assert refused.value.code == "bad_request" and 'format must be "' in refused.value.message
 
 
 # ---------------------------------------------------------------------------------------- reading

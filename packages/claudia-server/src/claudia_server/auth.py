@@ -94,7 +94,7 @@ class Account:
     @classmethod
     def for_ai(cls, allowed_methods: Iterable[str] | None = None) -> Account:
         """The account of the ai (E3.6). ``allowed_methods`` are the write methods it may call; production
-        always gives an explicit, small set (``apps.MODEL_METHODS`` of the document's app); ``None`` (the default)
+        always gives an explicit, small set (``AppSpec.ai`` of the document's app); ``None`` (the default)
         means no limit beyond the role and is for tests that are not about this boundary."""
         names = None if allowed_methods is None else frozenset(allowed_methods)
         return cls(AI_USER, "editor", is_ai=True, allowed_methods=names)

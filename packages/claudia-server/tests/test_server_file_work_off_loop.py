@@ -11,8 +11,8 @@ from test_server_import import upload, workbook_server
 
 from claudia_creates import SlideModel
 from claudia_server import Hub, MemoryProvider, ScryptDirectory, create_app, methods_for, uploads
+from claudia_server.apps.creates.template_library import TemplateLibrary
 from claudia_server.suite import Module, Suite
-from claudia_server.template_library import TemplateLibrary
 
 
 @pytest.fixture
