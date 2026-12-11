@@ -191,6 +191,39 @@ changes (rotation), not for every step.
   was. A first try failed because the app served a web build made before the handover was written: rebuild
   `web/.output` before a run (`start-linux-client.sh` does unless `CLAUDIA_SKIP_WEB_BUILD=1`).
 
+## #914, ninth layer: the Mac's desktop app offers signing
+
+- **The flows** (`clients/neutralino/src/signing/desk.ts`): the Linux desk's, in TypeScript, every part handed in. The
+  core makes it at the first `signing_*` request and calls openpgp.js (`page.ts`) directly: no signing page is needed
+  in a Node process. Key file from the Mac's Open panel (`asc`, `gpg`, `pgp`, `key`; over 1 MiB not read), kept in the
+  login keychain (`key-store.ts`), on/off in `shell.json` as on Linux.
+- **The passphrase window** (`platform/macos-passphrase.ts`, D2209): an NSAlert with secure fields through `osascript`
+  in JavaScript for Automation, brought to the front like the Open panel. What was typed comes back as JSON on standard
+  output and goes only to the desk; the arguments are only the window's words. JXA cannot check while the person types,
+  so a new key's window comes back with the reason (fewer than 8 characters, not the same twice) until it may go on.
+- **What crosses to the core**: the bridge builds each request from its checked fields only, and the core accepts a
+  signing request only with exactly those fields (`core-protocol.ts`), so a page that sent a passphrase would not get
+  it through.
+- **Offered** on macOS only (`platform/page.ts` `canSign`, `platform/host.ts` `signing`); Windows has DPAPI in
+  `key-store.ts` but no passphrase window yet.
+- **Bundle:** openpgp.js goes into `ext/core.mjs` (797 KB, its LGPL notice kept); a bundle of `page.ts` for Node made and
+  described a key.
+- **Not run on a real Mac yet**: the tests fake `osascript` and `security`; the core test imports the GnuPG Ed25519
+  fixture with real openpgp.js. The client README's "Not verified" lists what the first run must show.
+
+## #914, tenth layer: the Windows desktop app offers signing
+
+- **Where the key is (D2210, owner, 2026-12-11):** `%LOCALAPPDATA%\Claudia\signing-key.dpapi`, DPAPI for the current
+  user (`windowsProtected` in `key-store.ts`, written `0600`, through a temporary file and a rename). Credential
+  Manager was the obvious store but holds at most 2,560 bytes an entry; the RSA-3072 fixture is 2,706 bytes armored.
+- **The passphrase window** (`platform/windows-passphrase.ts`): Windows Forms through PowerShell like the Open dialog,
+  top-most, password fields, the words in the environment, the answer as JSON on UTF-8 stdout. The words and the rule
+  are now shared with the Mac (`signing/passphrase-window.ts`).
+- **Found while building:** the key store's PowerShell had no `windowsHide`, so a console window would have flashed up
+  from the core at every load and save.
+- **Not run on Windows yet**: PowerShell is faked. The client README's "Not verified" (Windows, 7) lists what the first
+  run must show.
+
 ## What #913 leaves to the next tasks
 
 - **#914**: where the shells keep the private key (the OS keychain: libsecret, the macOS keychain, Windows' credential

@@ -19,6 +19,7 @@ import type { App } from './identity.js'
 import type { ShellMenuItem, WindowMenuItem } from './menu.js'
 import { applyActionStates, drawMenu, routeMenuClick, type ActionState, type KnownAction } from './menu-actions.js'
 import { pagePlatform, type PagePlatform } from './platform/page.js'
+import type { SigningRequest } from './signing/desk.js'
 
 export interface NeutralinoLike {
   init(): void
@@ -138,6 +139,8 @@ export class ShellPage {
       onServers: (servers) => this.ask({ kind: 'servers', servers }),
       // D501, D502: the core shows the dialogs and reads and writes the files; this page only passes the pieces on.
       setup: () => this.setup,
+      // E2.14: the core keeps the key and asks for its passphrase in a window of its own; this page passes requests on.
+      ...(this.platform.canSign ? { signing: (message: SigningRequest) => this.ask({ kind: 'signing', message }) } : {}),
       files: {
         pick: (request, accept, title) => this.ask({ kind: 'pick_file', request, accept, ...(title !== undefined ? { title } : {}) }),
         begin: (request, name, size, purpose) => this.ask({ kind: 'save_begin', request, name, size, purpose }),
@@ -294,6 +297,9 @@ export class ShellPage {
         this.bridge.sendFileResult(request, outcome, details)
         return
       }
+      case 'signing_state':
+        this.bridge.sendSigningState(message.answer)
+        return
       case 'file_chunk':
         this.bridge.sendFileChunk(message.request, message.index, message.data)
         return

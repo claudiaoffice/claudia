@@ -6,10 +6,13 @@
 // the short names exist only on Windows itself, and a Windows build is also run on Linux (the e2e job in CI).
 
 import { spawn as nodeSpawn, spawnSync } from 'node:child_process'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { env as processEnv, platform as osPlatform } from 'node:process'
 import type { HostPlatform } from './host.js'
 import { windowsDialogs } from './windows-dialogs.js'
+import { windowsPassphrase } from './windows-passphrase.js'
+import { windowsProtected } from '../signing/key-store.js'
 
 /** `taskkill /pid <pid> /T /F`: the tree, forcibly -- there is no gentler signal on Windows (server.ts's top comment).
  * `windowsHide`, because a console tool started from a GUI process gets its own window otherwise. `false` where this is
@@ -53,6 +56,12 @@ export function localAppData(env: { [key: string]: string | undefined }, home: s
   return env.LOCALAPPDATA ?? join(home, 'AppData', 'Local')
 }
 
+/** Where the signing key is kept (D2210): a file in her local, not roaming, Claudia folder that only her Windows
+ * account can open (DPAPI). */
+export function signingKeyFile(env: { [key: string]: string | undefined }, home: string): string {
+  return join(localAppData(env, home), 'Claudia', 'signing-key.dpapi')
+}
+
 export const WINDOWS_HOST: HostPlatform = {
   id: 'windows',
   desktopName: 'Windows',
@@ -66,6 +75,8 @@ export const WINDOWS_HOST: HostPlatform = {
   // No .app bundle: the taskbar and the title bar read the title from the config (notes/e5-11-windows-client.md).
   windowBinary: (_appDir, downloaded) => ({ binary: downloaded }),
   dialogs: () => windowsDialogs(),
+  // E2.14: the key in a DPAPI-protected file (D2210), the passphrase in a window of Windows Forms.
+  signing: () => ({ store: windowsProtected(signingKeyFile(processEnv, homedir())), askPassphrase: windowsPassphrase() }),
   killTree: (pid) => killProcessTree(pid),
   shortPath: (path) => shortPathOf(path),
   endTheServer: 'Or end its python.exe in the Task Manager.',
