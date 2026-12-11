@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (122)
+### Open (123)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -55,6 +55,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-146 | P2 | UX / all apps | The editor of a text box or shape no longer fills the box: an empty one has no width, and a click beside the words ends the writing | in progress (ready for test) | 2026-12-07 |  |
 | CODE-182 | P2 | Code / creates / import | A 4:3 PowerPoint deck loses its pictures on import: the deck is stretched onto the 16:9 slide, so no picture keeps its proportions and each is dropped | new, open | 2026-12-10 |  |
 | UX-148 | P2 | UX / composes | Enter on a heading in the outline does not go into the text after its level was changed with Alt+Shift+Right: the caret is nowhere | in progress (ready for test) | 2026-12-10 |  |
+| CODE-183 | P2 | Code / collaboration / composes / computes / creates | Undoing a text box's new words, or adding the box, takes a colleague's typing in it with it (D46: an undo never overwrites a colleague) | in progress (ready for test) | 2026-12-11 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -1299,3 +1300,23 @@ row afterwards, so Enter reaches nothing. 8523c936 ("a click on an outline row k
 of its heading; the scenario passes in Chromium and Firefox.
 
 Size 1.
+
+### CODE-183 · Undoing a text box's new words, or adding the box, takes a colleague's typing in it with it (D46: an undo never overwrites a colleague) · P2 · in progress (ready for test)
+#### Undo of an object's words or of a new box deletes a colleague's typing · P2 · open (measured)
+**Measured** (a scratch test in claudia-creates, 2026-12-11): Ana replaces a text box's words (`SetText`), Ben types
+after them (`InsertText` on the box's paragraph, which is the box's id), Ana presses Ctrl+Z: the old paragraph comes
+back and Ben's words are gone, no `UndoConflict`. Ana adds a text box, Ben types into it, Ana presses Ctrl+Z: the box is
+removed with Ben's words.
+
+**Why:** `SetText.shifted_by` and `SetParagraph.shifted_by` (claudia_core/object_commands.py:728, :782) refuse only
+after `SetText`, `SetParagraph`, `RemoveObject`, `AddObject`; `RemoveObject.shifted_by` (:248, the undo of adding) asks
+`_target` (:52-73), which knows no text command (`InsertText`, `DeleteText`, …). The object model lives in claudia-core,
+so all three apps are affected. Same class as CODE-173.
+
+**Fix:** the object's text commands count as touching the object (its words), for these three and any other object
+command whose inverse puts back or removes the words. The two cases above become kernel tests.
+
+**Acceptance:** both cases raise `UndoConflict` naming Ben, and nothing changes; an undo after a colleague only moved
+the box still goes through.
+
+**Related:** AR-37 (architecture-reviews.xlsx): conflicts declared once per command instead of pairwise lists.
