@@ -13,7 +13,9 @@ from .asset_store import KIND_BY_OBJECT
 from .assets import MAX_ALT_CHARS
 from .commands import Batch, Command, CommandRegistry, core_commands
 from .errors import Refusal
-from .fields import plain
+from .fields import SetField, plain
+from .generated import SetGenerated
+from .lists import SetListItem
 from .names import clean_name
 from .object_groups import GROUP
 from .object_parts import (
@@ -29,6 +31,7 @@ from .object_parts import (
     quoted,
 )
 from .paragraphs import Paragraph
+from .writing import DeleteText, InsertText
 
 if TYPE_CHECKING:
     from .context import Context
@@ -100,10 +103,24 @@ def _touches(other: Command, object_id: str) -> bool:
     return _target(other) == object_id
 
 
+def _changes_words(other: Command, object_id: str) -> bool:
+    """Did ``other`` change the object's words where they are, as typing, a field or a list item does? Its paragraph has
+    the object's id."""
+    kinds = InsertText | DeleteText | SetField | SetListItem | SetGenerated
+    return isinstance(other, kinds) and other.paragraph == object_id
+
+
 def _changes_frame(other: Command, object_id: str) -> bool:
     """Did ``other`` place, size, turn, remove or re-create the object? (Its text is another matter.)"""
     kinds = MoveObject | ResizeObject | RotateObject | RemoveObject | AddObject
     return isinstance(other, kinds) and _target(other) == object_id
+
+
+def _replaces_words(other: Command, object_id: str) -> bool:
+    """Would putting back the object's whole paragraph overwrite ``other``? Another text, typing in it, or the object
+    taken away or made again."""
+    kinds = SetText | SetParagraph | RemoveObject | AddObject
+    return (isinstance(other, kinds) and _target(other) == object_id) or _changes_words(other, object_id)
 
 
 @core_commands.register
@@ -247,7 +264,7 @@ class RemoveObject(Command):
 
     def shifted_by(self, other: Command) -> Command | None:
         """Never destroy what a colleague has done to the object since (this is the undo of adding it)."""
-        return None if _touches(other, self.id) else self
+        return None if _touches(other, self.id) or _changes_words(other, self.id) else self
 
     def redacted(self) -> Command:
         return self
@@ -726,9 +743,9 @@ class SetText(Command):
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
-        """Moving or resizing the box does not matter to its words; another text or a removal does."""
-        kinds = SetText | SetParagraph | RemoveObject | AddObject
-        return None if isinstance(other, kinds) and _target(other) == self.id else self
+        """Moving or resizing the box does not matter to its words; another text, a colleague's typing in it or a
+        removal does: the inverse puts back the whole paragraph."""
+        return None if _replaces_words(other, self.id) else self
 
     def redacted(self) -> Command:
         return SetText(self.id, "")
@@ -780,8 +797,7 @@ class SetParagraph(Command):
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
-        kinds = SetText | SetParagraph | RemoveObject | AddObject
-        return None if isinstance(other, kinds) and _target(other) == self.id else self
+        return None if _replaces_words(other, self.id) else self
 
     def redacted(self) -> Command:
         return SetParagraph(self.id, self.paragraph.with_text("", ()))

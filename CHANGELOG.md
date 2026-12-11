@@ -76,6 +76,9 @@ While the major version is 0, a minor version may break the API; every break is 
   (E1.18, D1430, D1439): the glossary's Proposal is composes'. The error's wire code `proposal_outdated` is unchanged.
 
 ### Fixed
+- `SetText`, `SetParagraph` and `RemoveObject` (Taiga #958, D46): undoing new words of an object, or adding it, is
+  refused once a colleague typed or deleted in its words, set a field or made them a list item or a table of contents.
+  Before, the undo put back the old paragraph, or removed the object, with the colleague's words.
 - `ForgetTable.overwrites()` (Taiga #826, E1.4): every box. Undoing an inserted table is refused once a colleague
   typed into it; before, the undo removed the table with the colleague's words.
 
