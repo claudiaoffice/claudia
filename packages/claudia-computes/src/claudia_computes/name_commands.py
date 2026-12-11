@@ -8,10 +8,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import ClassVar
 
-from claudia_core import Batch, Command, Context, Refusal
+from claudia_core import Batch, Command, Context, Footprint, Refusal
 
 from .commands import SetCells, register
 from .events import NamesChanged
+from .footprints import named, sheet_of
 from .model import WorkbookModel
 from .names import NamedRange, NameKey, key_of
 from .refs import SheetId
@@ -77,8 +78,13 @@ class DefineName(Command):
         area = self.name.range
         return () if area is None else (CellRegion(area),)
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if _touches(other, self.name.key, self.name.sheet) else self
+    def footprint(self) -> Footprint:
+        """The name; it needs its sheet."""
+        return Footprint.of([named(self.name.key)], sheet_of(self.name.sheet))
+
+    def through(self, other: Command) -> Command | None:
+        """A name is on cells by their place: once lines of its sheet moved, it would name the wrong ones."""
+        return None if _moved_lines(other, {self.name.sheet}) else self
 
 
 @register
@@ -116,8 +122,9 @@ class RemoveName(Command):
     def from_data(cls, data, registry) -> RemoveName:
         return cls(None if data.get("scope") is None else SheetId(data["scope"]), data["name"])
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if _touches(other, key_of(self.scope, self.name), None) else self
+    def footprint(self) -> Footprint:
+        """The name; a name of a sheet needs it."""
+        return Footprint.of([named(key_of(self.scope, self.name))], sheet_of(self.scope))
 
 
 @register
@@ -161,9 +168,10 @@ class RenameName(Command):
         scope = None if data.get("scope") is None else SheetId(data["scope"])
         return cls(scope, data["old"], data["new"], data.get("legacy_names", False))
 
-    def shifted_by(self, other: Command) -> Command | None:
+    def footprint(self) -> Footprint:
+        """The name it had and the one it takes; a name of a sheet needs it."""
         old, new = key_of(self.scope, self.old), key_of(self.scope, self.new)
-        return None if _touches(other, old, None) or _touches(other, new, None) else self
+        return Footprint.of([named(old), named(new)], sheet_of(self.scope))
 
 
 @register
@@ -200,28 +208,19 @@ class RestoreNames(Command):
             entries.append(((scope, item["name"]), was))
         return cls(tuple(entries))
 
-    def shifted_by(self, other: Command) -> Command | None:
-        sheets = {named.sheet for _, named in self.entries if named is not None}
-        return None if any(_touches(other, key, None, sheets) for key, _ in self.entries) else self
+    def footprint(self) -> Footprint:
+        """Each name it puts back or takes away; they need their sheets."""
+        sheets = {entry.sheet for _, entry in self.entries if entry is not None}
+        return Footprint.of((named(key) for key, _ in self.entries), (k for s in sorted(sheets) for k in sheet_of(s)))
+
+    def through(self, other: Command) -> Command | None:
+        """The names it puts back are on cells by their place: once lines of their sheets moved, they would be wrong."""
+        sheets = {entry.sheet for _, entry in self.entries if entry is not None}
+        return None if _moved_lines(other, sheets) else self
 
 
-def _touches(other: Command, key: NameKey, sheet: SheetId | None, sheets: set[SheetId] | None = None) -> bool:
-    """Whether ``other``, done after a name command, makes the name command mean something else or nothing: it
-    changed the same name, or moved the cells the name is on."""
-    from .commands import RemoveSheet, Structure
+def _moved_lines(other: Command, sheets: set[SheetId]) -> bool:
+    """Did ``other`` put in or delete lines of one of ``sheets``?"""
+    from .commands import Structure
 
-    where = {sheet} if sheet is not None else set()
-    where |= sheets or set()
-    if isinstance(other, Structure):
-        return other.edit.sheet in where
-    if isinstance(other, RemoveSheet):
-        return other.id in where
-    if isinstance(other, DefineName):
-        return other.name.key == key
-    if isinstance(other, RemoveName):
-        return key_of(other.scope, other.name) == key
-    if isinstance(other, RenameName):
-        return key in (key_of(other.scope, other.old), key_of(other.scope, other.new))
-    if isinstance(other, RestoreNames):
-        return any(entry_key == key for entry_key, _ in other.entries)
-    return False
+    return isinstance(other, Structure) and other.edit.sheet in sheets

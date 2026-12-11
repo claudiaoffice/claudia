@@ -197,10 +197,10 @@ def test_a_stretch_of_no_words_and_a_language_for_each_paragraph_that_does_not_f
 
 def test_a_stated_stretch_follows_a_colleague_s_typing_before_it_and_gives_way_to_typing_inside_it():
     words = SetWordsLanguage.of("b1", 5, 9, "en")
-    assert words.shifted_by(InsertText("b1", 0, "ab")) == SetWordsLanguage.of("b1", 7, 11, "en")
-    assert words.shifted_by(InsertText("b1", 7, "x")) is None
-    assert words.shifted_by(DeleteText("b1", 6, 2)) is None
-    assert words.shifted_by(SetLanguage("fr")) == words
+    assert words.through(InsertText("b1", 0, "ab")) == SetWordsLanguage.of("b1", 7, 11, "en")
+    assert words.through(InsertText("b1", 7, "x")) is None
+    assert words.through(DeleteText("b1", 6, 2)) is None
+    assert words.through(SetLanguage("fr")) == words
 
 
 def test_the_languages_event_carries_the_paragraph_and_its_runs():

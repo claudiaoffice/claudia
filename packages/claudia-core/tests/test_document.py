@@ -4,6 +4,7 @@ import pytest
 from helpers import histories_of, random_session
 
 from claudia_core import (
+    NOBODYS_WORK,
     Batch,
     CommandLog,
     Document,
@@ -73,6 +74,9 @@ def test_model_events_come_before_command_applied():
     @dataclass(frozen=True)
     class Poke(Command):
         kind: ClassVar[str] = "ev.Poke"
+
+        def footprint(self):
+            return NOBODYS_WORK
 
         def apply(self, ctx):
             ctx.emit(Changed())

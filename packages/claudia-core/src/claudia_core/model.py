@@ -24,6 +24,7 @@ from .revision import Revision
 if TYPE_CHECKING:
     from .commands import Command, CommandRegistry
     from .context import Context
+    from .footprint import Extent, Spot
     from .manifest import Requirements
     from .region import Region
 
@@ -93,6 +94,21 @@ class DocumentModel(ABC):
     def describe_regions(self, command: Command) -> tuple[Region, ...]:
         """The regions ``command`` would touch, for locks and undo refusal."""
         return command.regions(self)
+
+    def within(self, spot: Spot) -> tuple[Spot, ...]:
+        """What the whole thing ``spot`` names lies in, as the document is now (:mod:`claudia_core.footprint`): nothing,
+        one thing or several. A paragraph lies in the thing of the same id (an object's words, D181); apps add their
+        own (an object on its slide, cells in their sheet)."""
+        from .footprint import Spot
+
+        return (Spot("thing", spot.id),) if spot.space == "paragraph" else ()
+
+    def extents_meet(self, space: str, mine: Extent, theirs: Extent) -> bool:
+        """Does a colleague's extent meet mine, in ``space`` (:mod:`claudia_core.footprint`)? The kernel's spaces
+        (spans of characters, a style's properties); apps add their own (cells)."""
+        from .footprint import extents_meet
+
+        return extents_meet(space, mine, theirs)
 
     def settle(self, ctx: Context) -> None:
         """Called once after every command (also after a rolled-back one, ``ctx.failed``): recalculate here."""

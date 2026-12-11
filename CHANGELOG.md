@@ -77,8 +77,21 @@ While the major version is 0, a minor version may break the API; every break is 
   computes 20.
 - **Breaking** — the what-if's `Proposal` is `WhatIfProposal` and `ProposalOutdated` is `WhatIfProposalOutdated`
   (E1.18, D1430, D1439): the glossary's Proposal is composes'. The error's wire code `proposal_outdated` is unchanged.
+- **Breaking** — every command declares its footprint (D2261, Taiga story #959): `Command.footprint()` is abstract and
+  returns a `Footprint`, the `Spot`s it writes and needs; `claudia_core.overlap` decides whether an undo meets a
+  colleague's later step (`Overlap.WROTE`, `REMOVES_NEEDED`, `NEEDS_REMOVED` or `NONE`), with what holds what from the
+  new `DocumentModel.within` and `ObjectModel.objects_within`. `Command.shifted_by`, `Command.ends_paragraph`,
+  `TextCommand.breaks` and the table commands' `needs()` and `overwrites()` are gone; what moves a command by position
+  is `Command.through(other)`; how extents meet is `DocumentModel.extents_meet`. New in `claudia_core`: `Footprint`,
+  `Spot`, `Overlap`, `overlap`, `refuses`, `prepare`, `Prepared`, `DOCUMENT`, `IDENTITY`, `NOBODYS_WORK`,
+  `extents_meet`, `Extent`, `span_meets`, `same_extent`, `words_of`; in `claudia_core.footprint` also `Meets` and `Within`.
 
 ### Fixed
+- Undo never overwrites a colleague's work where the old lists missed it (D2261): a style property after a colleague
+  rebased the style, a new style a colleague hid, a new chart a colleague changed, typing in a box after a colleague
+  set its whole text, a colleague's box style, list item or text style under an undo that puts back the whole words,
+  a group a colleague moved a member of, a style, list, scheme or asset a colleague's later step uses, and a
+  bibliography entry a colleague cites.
 - `SetText`, `SetParagraph` and `RemoveObject` (Taiga #958, D46): undoing new words of an object, or adding it, is
   refused once a colleague typed or deleted in its words, set a field or made them a list item or a table of contents.
   Before, the undo put back the old paragraph, or removed the object, with the colleague's words.

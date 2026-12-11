@@ -190,6 +190,15 @@ def test_changing_a_scheme_and_undoing_it_puts_the_old_one_back(doc):
     assert doc.model.schemes.get("chapters") == chapters()
 
 
+def test_undo_of_a_new_scheme_is_refused_once_a_colleague_started_a_list_in_it(doc):
+    """AR-37: the list ben started needs the scheme; the undo says why it cannot take it away."""
+    doc.execute(CreateScheme(replace(chapters(), id="appendix", name="Appendix")), author="ann")
+    doc.execute(CreateList(ListDef("l1", "appendix")), author="ben")
+    with pytest.raises(UndoConflict, match="used by the list"):
+        doc.undo("ann")
+    assert "appendix" in doc.model.schemes
+
+
 def test_a_scheme_a_list_uses_cannot_be_removed(doc):
     doc.execute(CreateList(ListDef("l1", "chapters")), author="ann")
     with pytest.raises(ValueError, match="used by the list"):

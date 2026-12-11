@@ -3,6 +3,16 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [Unreleased]
+
+### Changed
+- Every command declares its footprint (D2261): what it writes and what it needs. An undo is refused when a
+  colleague's later step meets it there, instead of each command listing the kinds that can disturb it. `shifted_by`
+  is gone from the composes commands; those that name things by position move with `through`. New refusals: an undo of a
+  paragraph's style, its stated language, the page setup, an object's wrap, a proposal's state, a bibliography entry's
+  name or a moved section after a colleague changed the same; putting a removed entry back after colleagues added or
+  removed entries.
+
 ## [0.20.0] - 2026-12-07
 
 ### Added
