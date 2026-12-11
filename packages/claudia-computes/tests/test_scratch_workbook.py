@@ -1,6 +1,6 @@
 """A scratch copy of a workbook (E7.8, D263): formulas recalculate on it, the live workbook does not notice.
 
-This is the check the AI proposal preview stands on: a throwaway document built from a live workbook must run
+This is the check the ai proposal preview stands on: a throwaway document built from a live workbook must run
 ``SetCells``, ``Structure`` and friends with the formula engine alive, tell its own subscribers what changed
 (dependents included), and stay apart from the original in both directions.
 """

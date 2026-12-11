@@ -5,7 +5,19 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-10
+
+### Removed
+- `Loss`, `LossLog`, `unwritten_changes`, `NOT_WRITTEN` and `DocumentInfo`: they are `claudia_office_io`'s now,
+  since every office format says them (E3.17, D1820). Import them from there.
+
 ### Added
+- `odf_fonts_in(parts)`: the fonts an OpenDocument package carries, from its parts, for a reader that has the package
+  unpacked already, so an import does not unpack the file again for its fonts (PERF-24).
+- `OdfFonts`: the fonts of an OpenDocument format of `claudia_office_io.FormatTemplate`, the same for odt, ods
+  and odp (E3.17).
+- `claudia_odf_io.transform`: `own_box` and `OwnBox` (where a drawing is, as its file says it), `turned_in_place`,
+  `Placing` and `place_on` (what a kept file writes for an object turned or resized but not moved) (D1724).
 - `OUTLINES` (with LibreOffice's `ooxml-*` names), `outline_element`, `put_words`, `fill_and_line`, `hex_of` (CODE-84,
   D1480). `graphic_styles` keeps the first style of a name (an automatic one before a common one).
 - `claudia_odf_io.boxes` (D1479, from composes): `BoxLook`, `look_of`, `is_written`, `authored`, `line_points`,

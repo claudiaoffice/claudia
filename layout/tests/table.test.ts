@@ -224,7 +224,7 @@ describe('a table on pages', () => {
 })
 
 describe('a table in a composes text', () => {
-  const objects = (extra: Record<string, unknown> = {}) => [{ id: 'o1', kind: 'table' as const, w: 480, h: 96, style: 'plain-box', paragraph: null, shape: null, image: null, rotation: 0, ref: 't1', anchor: { kind: 'paragraph' as const, holder: 'b1', offset: 0 }, ...extra }]
+  const objects = (extra: Record<string, unknown> = {}) => [{ id: 'o1', kind: 'table' as const, w: 480, h: 96, style: 'plain-box', paragraph: null, rotation: 0, ref: 't1', anchor: { kind: 'paragraph' as const, holder: 'b1', offset: 0 }, ...extra }]
   const doc = (n: number, data = table(GARDEN), extra: Partial<TextDocument> = {}): TextDocument => ({
     paragraphs: [{ id: 'b1', style: 'body', text: 'Vor der Tabelle.' }, { id: 'b2', style: 'body', text: 'Nach der Tabelle.' }].slice(0, n),
     styles: STYLES,
@@ -273,4 +273,4 @@ describe('a table in a composes text', () => {
   })
 })
 
-const GOLDEN = '864ff9f352c0427cd21293d86bd8b085f3889b515fdee112fba370f6992633a7'
+const GOLDEN = '3c3adc1b097c2db9344129cf4ec3033916b08c9499dbcd273f2259698268bc03'

@@ -505,3 +505,80 @@ decision's "not built" was no longer true. Method and the full list: `implementa
 The owner asked how Claudia could support deep work and the organisation and reflection of one's own working process. A round of mocks (focus and quiet mode, session intent, session timeline, corkboard in all three apps, scrapbook) followed; the owner liked the quiet mode and the corkboard, dropped the heatmap and the end-of-session reflection, found the first scrapbook too heavy and chose a reduced "Here / Everything" look that he wants to think about further. On the scrapbook's storage he decided: private notes inside the document, deleted when the person leaves, never readable by owners (not even with a switch), and sharing as a copy. The feature is called **workflow**: a fluent flow of work with good focus and goal achievement. Backlog: E16.
 
 Decisions: D1101–D1116 (D1103, D1104, D1107, D1109 and D1115 are proposals still undecided).
+
+## Workflow: the scrapbook's first version, 2026-12-05 (branch `claude/binder-stories-clarify-2f99da`)
+
+Reading E16.7 and E16.8 in Taiga turned up questions: two names for one thing ("binder" in the Penpot designs,
+"scrapbook" everywhere else), a dock in D1107 and the mocks against a floating panel in the story, and a new wish to send
+notes to another document. The owner answered on 2026-12-05. The name is **scrapbook**, and the Penpot designs were
+renamed. The scrapbook is a movable floating panel like Search & replace, with the folder view only, and its items are
+text and images (D1117, which supersedes D1107). A viewer has no scrapbook (D1118). Open points, sources, sketches,
+@ai on an item, dropping onto the corkboard, the exchange formats and sending a note to another document are later
+stories. Two of D1115's keys were taken; the scrapbook's keys are D1119 (Ctrl+Shift+Alt+6 from D1617, Ctrl+Alt+J, and Alt+P).
+
+
+## Fonts in the document, 2026-11-30 (branch `fonts-in-document`)
+
+The owner asked for what the mock-up `fonts-3-fonts-in-this-document` shows, for all three apps and all clients, and
+answered thirty questions on fonts in the document: server first (the document keeps only what the server lacks, or
+what a person asks it to keep), kept fonts outside the history so that a download can leave them out, pins made inside
+the step that asks for a font, administrators never recognised on a page (D151), and the Fonts… dialog under
+Format ▸ Style with Ctrl+Shift+F. The story is E3.13 slices g–k; the design is in
+`notes/e3-13-fonts-in-the-document-architecture.md`.
+
+Decisions: D1042 (pins and the five words), D1043 (pinned by the step that first asks), D1044 (kept fonts beside the
+history; downloads carry only what is asked for).
+
+Slice h (the editors draw with the document's fonts): D1045 (the files reach a document's windows through its own
+connection, only those it pins or is shown with; `shown_with`), D1046 (editors and print preview draw with one file;
+one second of waiting, late fonts swap in once).
+
+Slice j (embedded fonts, import and export): D1048 (what a document may keep, the one door, imports keep what the
+server lacks, exports embed kept fonts), D1049 (a refused font is pinned with the reason), D1050 (the unencrypted
+export carries kept fonts, version 3).
+
+Slice i (Format ▸ Style ▸ Fonts… and the notice on opening): D1051 (the notice on opening replaces the banner of
+D1306 and supersedes D1320's Get; dismissed per person and document), D1052 (Replace… changes the first family of the
+styles that set the font, one step), D1053 ("Also keep the fonts this server has" is a step in the history), D1054
+(Use this version re-pins as a step), D1055 (Used by lists every style that resolves to a font, `StyleBook.font_usage`).
+
+Slice k (Add font… and Add to server…): D1056 (Add font… checks first; only to this document is a step of its own,
+`core.KeepFont`, whose undo leaves the font missing), D1057 (a document adds to its server only with an administrator's
+sign-in, which the server checks; shown to every editor, supersedes D1320's rule of hiding it), D1058 (a kept font
+moves to the server as This server; a pin that is not kept shows none of the document's copies), D1059 (a This-server
+font never leaves with a document, not even inside its kept original).
+
+Owner's answers of 2026-11-30 (after the review): D1060 (a server has a name of its own, given in Server settings; a
+history line names the server by it or says "this server", never an account's name; changes D1057's history line).
+
+## One office format interface; import and export on the worker pool (E3.17, branch e3-17-office-formats)
+
+The architecture review of 2026-12-01 found the six office formats wired by hand in each app, and the wiring drifting
+(CODE-107, CODE-109); every export was made on the event loop every document shares (PERF-15, PERF-16). Grilled with the
+owner on 2026-12-01: D1820 (one `OfficeFormat` per format, in the new package claudia-office-io), D1821 (one rule for a
+file changed in place or written anew), D1822 (the export made in the worker pool from the document as asked for),
+D1823 (a method may answer late), D1824 (one export at a time per person and document).
+
+## Charts: the catalogue of chart kinds (E6.33, task #605, branch e6-33-charts)
+
+Grilled with the owner on 2026-12-02: D1860 (the catalogue of chart kinds), D1861 (format 2, a list of subplots), D1862
+(what a channel points to, and which concepts may own a colour), D1863 (the figure of a draft), D1864 (colours do not
+repeat; D206 in part), D1865 (the panel), D1866 (the conformance suite and the recordings).
+
+## The bibliography of a composes text, slice 1 (E9.15, branch claude/dazzling-faraday-kjn3cx)
+
+Agreed with the owner in the chat of 2026-12-07 that planned the first slice: D2181 (Tools ▸ Bibliography… opens a
+floating panel with Add Entry…, composes only), D2182 (Claudia's own BibTeX reader), D2183 (an entry is kept as the
+text it was given). D2184 (a citation key once, a clash refused) is Claude's proposal, waiting for the owner. D2185 (an entry has an id the server makes and a name worked out from it until somebody chooses one, with letters after the year where names clash) is the owner's, from the same chat.
+
+## Citations, slice 1 (E9.16, branch claude/dazzling-faraday-kjn3cx)
+
+Agreed with the owner in the chat of 2026-12-07: D2186 (a citation is a field holding entry ids and a mode; what it
+reads as is the text's citation style's, worked out from the whole bibliography and never stored; author-year first).
+
+## E3.15 S7: the AI server (task #710, branch e3-15-s7-ai-server)
+
+Grilled with the owner on 2026-12-07: D1970 (the AI server, a program of its own with a REST API that a claudia
+server starts; supersedes D1889 in part), D1971 (it keeps no conversation; the window is met in the document's
+engine), D1972 (a stopped question stops the model across both hops; refusing fast past 8 waiting), D1973 (the main
+process watches it: restart, held down after three deaths, a hang killed, no memory cap).

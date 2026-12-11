@@ -7,9 +7,9 @@ keeps who wrote which character (the runs), so an edit is attributed to the pers
 replacement would, to whoever saved last.
 
 * A *span* is ``(paragraph, start, end)``: characters ``start <= i < end`` of one paragraph; a caret is an empty span.
-  Carets, zones, suggestions and the commands that undo old steps hold spans, and all of them follow edits made by
+  Carets, zones, proposals and the commands that undo old steps hold spans, and all of them follow edits made by
   somebody else. The rule for each command lives with the command (:meth:`~claudia_core.TextCommand.follow`);
-  regions, suggestions and ``shifted_by`` only ask.
+  regions, proposals and ``shifted_by`` only ask.
 * The model says how it finds a paragraph and what it tells the clients (:class:`TypingHost`): composes for the
   paragraphs of its text and the words of its floating objects, creates for the words of its objects.
 """
@@ -73,7 +73,7 @@ class TypingHost(Protocol):
         ...
 
     def text_moved(self, command: TextCommand) -> tuple[object, ...]:
-        """Let what hangs from the text follow ``command`` (suggestions, floating objects); the events that say so."""
+        """Let what hangs from the text follow ``command`` (proposals, floating objects); the events that say so."""
         ...
 
 
@@ -94,7 +94,10 @@ def _emit(ctx: Context, events: tuple[object, ...]) -> None:
 class InsertText(TextCommand):
     """Type ``text`` into a paragraph at ``offset``. ``by`` says who wrote it when that is not whoever runs the
     command (the inverse of a delete puts back text with its original authors); ``fields`` are the fields of the
-    U+FFFC in ``text`` (a reference put in, a delete's fields put back)."""
+    U+FFFC in ``text`` (a reference put in, a delete's fields put back).
+
+    What floats and hangs exactly at ``offset`` goes along with the words after it, unless ``keep``: then it stays where
+    it is and the words go on after it (D2018: what a person types)."""
 
     kind: ClassVar[str] = "core.InsertText"
     paragraph: str
@@ -102,6 +105,8 @@ class InsertText(TextCommand):
     text: str
     by: tuple[Run, ...] = ()
     fields: tuple[Field, ...] = ()
+    #: Not written when false, so older logs read the same.
+    keep: bool = False
 
     @property
     def label(self) -> str:
@@ -113,10 +118,16 @@ class InsertText(TextCommand):
 
     def apply(self, ctx: Context) -> Command:
         host = _host(ctx)
-        runs = list(self.by) or ([Run(len(self.text), ctx.author)] if self.text else [])
+        runs = list(self.by) or ([Run(len(self.text), ctx.author, language=self._typed_in(host))] if self.text else [])
         _emit(ctx, host.insert_text(self.paragraph, self.offset, self.text, runs, self.fields))
         _emit(ctx, host.text_moved(self))
-        return DeleteText(self.paragraph, self.offset, len(self.text))
+        return DeleteText(self.paragraph, self.offset, len(self.text), self.keep)
+
+    def _typed_in(self, host: TypingHost) -> str | None:
+        """The language stated for the words she types: that of the words she types into (E17.7). A host that states
+        no languages has no ``language_for_typing``."""
+        found = getattr(host, "language_for_typing", None)
+        return found(self.paragraph, self.offset) if found else None
 
     def to_data(self) -> dict:
         data: dict = {"paragraph": self.paragraph, "offset": self.offset, "text": self.text}
@@ -124,13 +135,15 @@ class InsertText(TextCommand):
             data["by"] = runs_to_data(list(self.by))
         if self.fields:
             data["fields"] = [f.to_data() for f in self.fields]
+        if self.keep:
+            data["keep"] = True
         return data
 
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> InsertText:
         by = tuple(runs_from_data(data.get("by", [])))
         fields = tuple(field_from_data(f) for f in data.get("fields", ()))
-        return cls(data["paragraph"], data["offset"], data["text"], by, fields)
+        return cls(data["paragraph"], data["offset"], data["text"], by, fields, data.get("keep", False))
 
     def regions(self, model: object) -> tuple[Region, ...]:
         host: TypingHost = model  # type: ignore[assignment]
@@ -168,12 +181,14 @@ class InsertText(TextCommand):
 @core_commands.register
 @dataclass(frozen=True)
 class DeleteText(TextCommand):
-    """Delete ``length`` characters of a paragraph from ``offset`` on."""
+    """Delete ``length`` characters of a paragraph from ``offset`` on. ``keep`` is that of the words typed which this
+    takes back, so that putting them in again (redo) leaves alone what typing them left alone."""
 
     kind: ClassVar[str] = "core.DeleteText"
     paragraph: str
     offset: int
     length: int
+    keep: bool = False
 
     @property
     def label(self) -> str:
@@ -188,14 +203,17 @@ class DeleteText(TextCommand):
         text, runs, fields, events = host.remove_text(self.paragraph, self.offset, self.offset + self.length)
         _emit(ctx, events)
         _emit(ctx, host.text_moved(self))
-        return InsertText(self.paragraph, self.offset, text, tuple(runs), fields)
+        return InsertText(self.paragraph, self.offset, text, tuple(runs), fields, self.keep)
 
     def to_data(self) -> dict:
-        return {"paragraph": self.paragraph, "offset": self.offset, "length": self.length}
+        data: dict = {"paragraph": self.paragraph, "offset": self.offset, "length": self.length}
+        if self.keep:
+            data["keep"] = True
+        return data
 
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> DeleteText:
-        return cls(data["paragraph"], data["offset"], data["length"])
+        return cls(data["paragraph"], data["offset"], data["length"], data.get("keep", False))
 
     def regions(self, model: object) -> tuple[Region, ...]:
         host: TypingHost = model  # type: ignore[assignment]

@@ -1,0 +1,102 @@
+{
+ "version": "0.3.0",
+ "DocumentInfo": {
+  "class": [
+   "object"
+  ],
+  "init": "(title: 'str | None' = None, created: 'str | None' = None, creator: 'str | None' = None, modified: 'str | None' = None, modifier: 'str | None' = None) -> None",
+  "methods": {},
+  "properties": []
+ },
+ "ExportJob": {
+  "class": [
+   "object"
+  ],
+  "init": "(state: 'Mapping[str, Any]', revision: 'str | None' = None, info: 'DocumentInfo' = <factory>, fonts: 'tuple[EmbeddedFont, ...]' = (), stays_here: 'frozenset[str]' = frozenset(), rasterise: 'Rasterise | None' = None, kept: 'Kept | None' = None, not_patched: 'str' = '', options: 'Any' = None) -> None",
+  "methods": {},
+  "properties": []
+ },
+ "Exported": {
+  "class": [
+   "object"
+  ],
+  "init": "(data: 'bytes', losses: 'tuple[Loss, ...]', patched: 'bool' = False, revision: 'str | None' = None) -> None",
+  "methods": {},
+  "properties": []
+ },
+ "FormatTemplate": {
+  "class": [
+   "ABC",
+   "Generic"
+  ],
+  "init": "()",
+  "methods": {
+   "fonts_in": "(self, data: 'bytes') -> 'tuple[EmbeddedFont, ...]'",
+   "read": "(self, data: 'bytes') -> 'Reading'",
+   "write": "(self, job: 'ExportJob') -> 'Exported'"
+  },
+  "properties": []
+ },
+ "Kept": {
+  "class": [
+   "object"
+  ],
+  "init": "(original: 'bytes', baseline: 'Mapping[str, Any]', sha256: 'str') -> None",
+  "methods": {},
+  "properties": []
+ },
+ "Loss": {
+  "class": [
+   "object"
+  ],
+  "init": "(kind: 'str', detail: 'str' = '', count: 'int' = 1) -> None",
+  "methods": {},
+  "properties": []
+ },
+ "LossLog": {
+  "class": [
+   "object"
+  ],
+  "init": "() -> 'None'",
+  "methods": {
+   "add": "(self, kind: 'str', detail: 'str' = '', count: 'int' = 1) -> 'None'",
+   "result": "(self) -> 'tuple[Loss, ...]'"
+  },
+  "properties": []
+ },
+ "NOT_PATCHED": {
+  "value": "'not-patched'"
+ },
+ "NOT_WRITTEN": {
+  "value": "'not-written'"
+ },
+ "OfficeFormat": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "fonts_in": "(self, data: 'bytes') -> 'tuple[EmbeddedFont, ...]'",
+   "read": "(self, data: 'bytes') -> 'Reading'",
+   "write": "(self, job: 'ExportJob') -> 'Exported'"
+  },
+  "properties": []
+ },
+ "Reading": {
+  "class": [
+   "object"
+  ],
+  "init": "(model: 'DocumentModel', losses: 'tuple[Loss, ...]', fonts: 'tuple[EmbeddedFont, ...]') -> None",
+  "methods": {},
+  "properties": []
+ },
+ "UNKNOWN": {
+  "value": "<object>"
+ },
+ "carried_over": {
+  "function": "(before: 'str', after: 'str', old: 'Sequence[Any]', default: 'Any' = None) -> 'list[Any]'"
+ },
+ "unwritten_changes": {
+  "function": "(before: 'Mapping[str, object]', after: 'Mapping[str, object]', *, written: 'Collection[str]', kinds: 'Mapping[str, str] | None' = None) -> 'tuple[Loss, ...]'"
+ }
+}

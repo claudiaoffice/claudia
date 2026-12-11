@@ -9,7 +9,7 @@ made for docx, further: **maximum preservation from day one**. Three things foll
 * ``apply_edits_to_odt`` is the way back for an *edited* import: it patches what changed since the baseline onto the
   bytes of the original file, so a table, a footnote or a style the text app does not model is still there, and
   every byte outside the paragraphs that were edited is the original's -- the other parts of the package are
-  untouched. Paragraphs can be added, removed and restyled, and an open suggestion becomes a tracked change.
+  untouched. Paragraphs can be added, removed and restyled, and an open proposal becomes a tracked change.
 
 What the model sees of an odt is its paragraphs: every ``text:p`` and ``text:h`` in the flow of the text, also the ones
 in lists and sections (their structure stays in the file), but not the ones in tables, which are cells and not text of
@@ -23,12 +23,14 @@ same name; every other style is body text -- and named in the losses, so that no
 from __future__ import annotations
 
 import copy
+from collections import Counter
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from itertools import count
 from typing import cast
 from zipfile import BadZipFile
 
+from claudia_office_io import DocumentInfo, Loss, LossLog, Reading
 from lxml import etree
 
 from claudia_composes import (
@@ -37,18 +39,25 @@ from claudia_composes import (
     TABLE_STYLE_IDS,
     Paragraph,
     ParagraphAnchor,
-    Run,
-    Suggestion,
+    Proposal,
     TextModel,
+    builtin_styles,
 )
-from claudia_core import SHAPE_LABEL_STYLE, PageSetup, Rasterise, TableDef, Toc, VisualObject, plain, primitive
+from claudia_core import (
+    SHAPE_LABEL_STYLE,
+    PageSetup,
+    Rasterise,
+    RefField,
+    TableDef,
+    Toc,
+    VisualObject,
+    plain,
+    primitive,
+)
 from claudia_odf_io import (
     MIME,
     NS,
     VERSION,
-    DocumentInfo,
-    Loss,
-    LossLog,
     OdfError,
     XmlPart,
     decode_style_name,
@@ -61,6 +70,8 @@ from claudia_odf_io import (
     look_of,
     new_meta,
     new_package,
+    odf_fonts_in,
+    read_text,
     set_text,
     update_manifest,
     update_package_meta,
@@ -68,14 +79,16 @@ from claudia_odf_io import (
 )
 from claudia_opc_io import parse_xml, read_parts, write_parts
 
-from ._annotations import Annotations, name_paragraphs
+from ._annotations import Annotations, NameChange, name_change, name_paragraphs
 from ._boxes import box_losses, boxes_of
 from ._boxes import has_references as has_box_references
 from ._fonts import take_fonts
-from ._odt_annotations import annotate, bookmarks_around
+from ._languages import ReadLanguages, languages_of, restated, stated
+from ._odt_annotations import annotate, bookmarks_around, mark_name, rename_bookmark, touches_names
 from ._odt_boxes import BoxPlan, BoxStyles, BoxWriter, FileBox, file_boxes, graphic_style_names
 from ._odt_contents import TABLE_OF_CONTENT, contents_element, read_contents
-from ._odt_fonts import style_fonts
+from ._odt_fonts import own_fonts, style_fonts
+from ._odt_languages import LanguageStyles, OdtLanguageReader, language_only, write_stated
 from ._odt_lists import (
     LIST,
     OUTLINE_STYLE,
@@ -101,25 +114,27 @@ from ._odt_references import bookmark_name, bookmarks_starting, mark_target, rea
 from ._odt_setup import (
     FOOTER_STYLE,
     FOOTER_STYLE_XML,
+    Setup,
     master_page_xml,
     page_layout_xml,
     patch_language,
     patch_page,
     read_setup,
 )
-from ._odt_styles import BUILTIN_NAMES, StyleNames, style_xml
+from ._odt_styles import BUILTIN_NAMES, StyleNames, style_xml, with_words_of
 from ._odt_tables import TableStyles, file_table, read_tables, styles_of, text_width_in
 from ._odt_tables import write_table as write_odt_table
+from ._own_styles import OwnStyles
 from ._pictures import picture_losses, pictures_of
+from ._proposals import WhenMade, open_replacements, when_made
 from ._references import ReadReference, with_references
-from ._suggestions import WhenMade, open_replacements, when_made
 from ._tables import put_tables, table_changes, tables_after
 from ._unwritten import ODT_WRITTEN, text_unwritten_changes
 from ._wrap import WrapStyles
 from .docx import UnsupportedEdit
 
 _DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>\n'
-#: What a tracked change is dated when nobody knows when its suggestion was made (the model keeps no time; the server
+#: What a tracked change is dated when nobody knows when its proposal was made (the model keeps no time; the server
 #: reads it from the log and passes it in, D411), since a program needs a date before it reads the change at all
 #: (LibreOffice drops one without): the earliest date there is, the way it writes a change from a file with no date.
 _NO_DATE = "1970-01-01T00:00:00"
@@ -301,6 +316,47 @@ def _style_of(paragraph: etree._Element, parents: dict[str, str | None], losses:
     return found
 
 
+def _own_style(
+    paragraph: etree._Element, parents: dict[str, str | None], common: frozenset[str]
+) -> tuple[str | None, str | None]:
+    """The file's own paragraph style ``paragraph`` has (CODE-138, D2024): the first common style of its chain that is
+    not one of the text app's, if the chain reaches none of those first, and the text's style it is to be based on
+    instead of Body text (a heading's: D2025). ``None`` for a heading of a level the text has no heading for, which
+    comes in as body text."""
+    name = paragraph.get(_STYLE_NAME)
+    heading = paragraph.tag == _H and _resolved(name, parents) in (None, DEFAULT_STYLE)
+    base = _heading_base(paragraph) if heading else None
+    if heading and base is None:
+        return None, None
+    seen: set[str] = set()
+    while name and name not in seen:
+        if name in _KNOWN:
+            return None, None
+        if name in common:
+            return name, base
+        seen.add(name)
+        name = parents.get(name)
+    return None, None
+
+
+def _heading_base(paragraph: etree._Element) -> str | None:
+    """The text's heading a heading's own style is based on (CODE-164, D2025): the one of its outline level, so that
+    it stays a heading of that level; ``None`` for a paragraph that is no heading, or of a level the text lacks."""
+    return _HEADING_OF_LEVEL.get(_level(paragraph)) if paragraph.tag == _H else None
+
+
+def _common_styles(parts: dict[str, bytes]) -> frozenset[str]:
+    """The names of the file's common paragraph styles: those a person picks, not the automatic ones of one place."""
+    root = _styles_root(parts)
+    if root is None:
+        return frozenset()
+    return frozenset(
+        name
+        for style in root.iterfind("office:styles/style:style", NS)
+        if style.get(_q("style", "family")) == "paragraph" and (name := style.get(_q("style", "name")))
+    )
+
+
 def _styles_root(parts: dict[str, bytes]) -> etree._Element | None:
     return parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None
 
@@ -350,7 +406,7 @@ def _number_headings(model: TextModel, parts: dict[str, bytes], body: etree._Ele
             model.styles.set_numbering(style.id, list_id)
 
 
-def _lists_of(parts: dict[str, bytes], body: etree._Element, scan: _Scan):  # noqa: ANN202
+def _lists_of(parts: dict[str, bytes], body: etree._Element, scan: _Scan) -> ListReading:
     """The lists of a file and the items among its paragraphs (:func:`claudia_composes_io._odt_lists.read_lists`)."""
     content = body.getroottree().getroot()
     styles = parse_xml(parts["styles.xml"]) if "styles.xml" in parts else content
@@ -368,9 +424,48 @@ def odt_to_text(odt_bytes: bytes) -> TextModel:
     description (D464). A regular table is an own table hanging from the paragraph it follows (E9.32, D1214). What the
     model does not show is in :func:`odt_import_losses`. Raises :class:`~claudia_odf_io.OdfError` for a file that is not
     an odt."""
+    return _text_of(_open(odt_bytes))
+
+
+def read_odt(odt_bytes: bytes) -> Reading:
+    """The model of ``odt_bytes`` (:func:`odt_to_text`), what it does not show (:func:`odt_import_losses`) and the
+    fonts it carries, from one reading of the file (PERF-18, PERF-24)."""
+    opened = _open(odt_bytes)
+    return Reading(_text_of(opened), _losses_of(opened), odf_fonts_in(opened.parts))
+
+
+@dataclass(frozen=True)
+class _Opened:
+    """An odt as both the model and its losses read it: its parts, its body, the paragraphs found in it, the parents
+    of its styles, its lists and its page."""
+
+    parts: dict[str, bytes]
+    body: etree._Element
+    scan: _Scan
+    parents: dict[str, str | None]
+    lists: ListReading
+    setup: Setup
+    common: frozenset[str]
+    #: what the file says of the language of each character of each paragraph of the flow, by its element (E17.7)
+    languages: dict[etree._Element, ReadLanguages]
+    #: the reader of those languages, which knows the file's styles
+    reader: OdtLanguageReader
+
+
+def _open(odt_bytes: bytes) -> _Opened:
     parts, body, scan, parents = _document(odt_bytes)
-    lists = _lists_of(parts, body, scan)
-    setup = read_setup(parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None)
+    styles = parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None
+    setup = read_setup(styles)
+    reader = OdtLanguageReader(body.getroottree().getroot(), styles)
+    languages = {each: reader.read(each, read_text(each)) for each in scan.paragraphs}
+    return _Opened(
+        parts, body, scan, parents, _lists_of(parts, body, scan), setup, _common_styles(parts), languages, reader
+    )
+
+
+def _text_of(opened: _Opened) -> TextModel:
+    parts, body, scan, parents = opened.parts, opened.body, opened.scan, opened.parents
+    lists, setup = opened.lists, opened.setup
     paragraphs = []
     contents = iter(scan.contents)
     waiting = next(contents, None)
@@ -378,6 +473,8 @@ def odt_to_text(odt_bytes: bytes) -> TextModel:
     marked: dict[str, str] = {}  # the paragraph each bookmark starts, by name
     named: dict[str, list[str]] = {}  # the bookmarks around the words of exactly one paragraph, by its id
     referring: list[tuple[int, list[ReadReference]]] = []
+    styles = builtin_styles()
+    own = OwnStyles(styles, parents, _KNOWN.get, decode_style_name)
     for number, odt_paragraph in enumerate(scan.paragraphs, start=1):
         while waiting is not None and waiting[0] < number:
             paragraphs.append(Paragraph(f"b{next(tables)}", DEFAULT_STYLE, generated=waiting[1]))
@@ -390,16 +487,19 @@ def odt_to_text(odt_bytes: bytes) -> TextModel:
             named[f"b{number}"] = around
         if found:
             referring.append((len(paragraphs), found))
-        runs = (Run(len(text), None),) if text else ()
-        paragraphs.append(
-            Paragraph(f"b{number}", _style_of(odt_paragraph, parents, None), text, runs, lists.items.get(odt_paragraph))
-        )
+        language, runs = stated(opened.languages[odt_paragraph], text, setup.language)
+        own_name, base = _own_style(odt_paragraph, parents, opened.common)
+        kept = own_name is not None and own.fits(own_name, base)
+        style_id = own.of(own_name, base) if kept and own_name else _style_of(odt_paragraph, parents, None)
+        item = lists.items.get(odt_paragraph)
+        paragraphs.append(Paragraph(f"b{number}", style_id, text, runs, item, language=language))
     for at, found in referring:  # now that every bookmark is known
         paragraphs[at] = with_references(paragraphs[at], found, marked)
     for _, toc in [*([waiting] if waiting else []), *contents]:
         paragraphs.append(Paragraph(f"b{next(tables)}", DEFAULT_STYLE, generated=toc))
     model = TextModel(
         paragraphs or None,
+        styles,
         page=setup.page,
         language=setup.language,
         lists=lists.book if paragraphs else None,
@@ -408,6 +508,7 @@ def odt_to_text(odt_bytes: bytes) -> TextModel:
     _number_headings(model, parts, body)
     root = body.getroottree().getroot()
     take_fonts(model, style_fonts((root, _styles_root(parts)), _FONT_SOURCES))
+    take_fonts(model, own_fonts((root, _styles_root(parts)), own.file_names()))
     graphics = graphic_styles(root, parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None)
     floating: list[tuple[int, int, int, FilePicture | FileBox]] = [
         (each.paragraph, each.offset, 0, each) for each in file_pictures(scan.paragraphs, graphics, parts)
@@ -458,21 +559,32 @@ def _placed_tables(
 
 def odt_import_losses(odt_bytes: bytes) -> tuple[Loss, ...]:
     """What :func:`odt_to_text` does not show of the file, each as a code (``"table"``, ``"footnote"``,
-    ``"formatting"``, ``"list-look"`` for lists drawn otherwise than the model draws them, ``"page"`` for a page the
+    ``"formatting"`` (spans with a look of their own), ``"paragraph-formatting"`` (paragraphs with one: centred,
+    indented, spaced), ``"list-look"`` for lists drawn otherwise than the model draws them, ``"page"`` for a page the
     model cannot hold, ``"picture"`` for one it does not show as it is...) with how many there are, in the order they
     come. None of it is lost from the *file*: an edit that is exported with :func:`apply_edits_to_odt` keeps all of
     it."""
-    parts, body, scan, parents = _document(odt_bytes)
-    reading = _lists_of(parts, body, scan)
-    setup = read_setup(parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None)
+    return _losses_of(_open(odt_bytes))
+
+
+def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
+    parts, body, scan, parents = opened.parts, opened.body, opened.scan, opened.parents
+    reading, setup = opened.lists, opened.setup
     losses = LossLog()
     hidden: dict[str, int] = {}
     formatting = links = 0
+    own = OwnStyles(builtin_styles(), parents, _KNOWN.get, decode_style_name)  # as the reading makes them
     for paragraph in scan.paragraphs:
-        _style_of(paragraph, parents, losses)
+        own_name, base = _own_style(paragraph, parents, opened.common)
+        if own_name is None:  # the file's own styles come in (CODE-138)
+            _style_of(paragraph, parents, losses)
+        elif own.fits(own_name, base):
+            own.of(own_name, base)
+        else:
+            losses.add("style", decode_style_name(own_name))
         for kind in hidden_content(paragraph):
             hidden[kind] = hidden.get(kind, 0) + 1
-        formatting += sum(1 for span in paragraph.iter(_q("text", "span")) if span.get(_STYLE_NAME))
+        formatting += _formatted_spans(opened.reader, paragraph)
         links += sum(1 for _ in paragraph.iter(_q("text", "a")))
     graphics = graphic_styles(
         body.getroottree().getroot(), parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None
@@ -506,6 +618,7 @@ def odt_import_losses(odt_bytes: bytes) -> tuple[Loss, ...]:
         ("frame", scan.frames),
         ("look", sum(1 for box in boxes if not box.look.matches(look_of(TextModel(None), box.body)))),
         ("formatting", formatting),
+        ("paragraph-formatting", _formatted_paragraphs(scan.paragraphs, body.getroottree().getroot())),
         ("link", links),
         ("tracked-change", sum(1 for _ in body.iter(_q("text", "changed-region")))),
     ):
@@ -513,7 +626,43 @@ def odt_import_losses(odt_bytes: bytes) -> tuple[Loss, ...]:
             losses.add(code, count=number)
     for kind, number in hidden.items():
         losses.add(kind, count=number)
+    for style, paragraphs in _style_languages(opened).items():
+        losses.add("style-language", style, count=paragraphs)
     return losses.result()
+
+
+def _formatted_paragraphs(paragraphs: list[etree._Element], content: etree._Element) -> int:
+    """How many of ``paragraphs`` have a look of their own, which the model does not hold (CODE-175): an automatic
+    style of ``content`` that centres, indents, spaces them or sets them right to left."""
+    own_look = {
+        name
+        for style in content.iterfind("office:automatic-styles/style:style", NS)
+        if style.get(_q("style", "family")) == "paragraph"
+        and (name := style.get(_q("style", "name")))
+        and (properties := style.find("style:paragraph-properties", NS)) is not None
+        and properties.attrib
+    }
+    return sum(1 for paragraph in paragraphs if paragraph.get(_STYLE_NAME) in own_look)
+
+
+def _formatted_spans(reader: OdtLanguageReader, paragraph: etree._Element) -> int:
+    """How many spans of ``paragraph`` have a look of their own: a style that says more than the words' language,
+    which the text holds (E17.7)."""
+    names = [span.get(_STYLE_NAME) for span in paragraph.iter(_q("text", "span"))]
+    return sum(1 for name in names if name and not language_only(reader, name))
+
+
+def _style_languages(opened: _Opened) -> Counter[str]:
+    """How many paragraphs state a language that came from each named style of the file (D1844: the one loss)."""
+    found: Counter[str] = Counter()
+    for paragraph in opened.scan.paragraphs:
+        read = opened.languages[paragraph]
+        if not read.styles:
+            continue
+        language, runs = stated(read, plain(read_text(paragraph)), opened.setup.language)
+        if language is not None or any(run.language is not None for run in runs):
+            found.update(read.styles)
+    return found
 
 
 # -- tracked changes -----------------------------------------------------------------------------------------------
@@ -530,42 +679,42 @@ class _Change:
     text: str = ""
 
 
-def _plan(text: str, suggestions: list[Suggestion], when: WhenMade | None = None) -> tuple[str, list[_Change], int]:
-    """The text a paragraph with these suggestions has (their replacements in, what they replace out), the changes to
-    write for them, and how many suggestions could not be placed because their anchor no longer matches the text."""
+def _plan(text: str, proposals: list[Proposal], when: WhenMade | None = None) -> tuple[str, list[_Change], int]:
+    """The text a paragraph with these proposals has (their replacements in, what they replace out), the changes to
+    write for them, and how many proposals could not be placed because their anchor no longer matches the text."""
     out, changes, position, skipped = "", [], 0, 0
-    for suggestion in suggestions:
-        start, end = suggestion.anchor.start, suggestion.anchor.end
+    for proposal in proposals:
+        start, end = proposal.anchor.start, proposal.anchor.end
         if start < position or end > len(text):
             skipped += 1
             continue
         out += text[position:start]
-        author = suggestion.author or _DEFAULT_AUTHOR
-        date = (when(suggestion) if when else None) or _NO_DATE
+        author = proposal.author or _DEFAULT_AUTHOR
+        date = (when(proposal) if when else None) or _NO_DATE
         if end > start:
             changes.append(_Change("deletion", author, len(out), len(out), date, text[start:end]))
-        if suggestion.replacement:
-            replacement = xml_safe(suggestion.replacement)
+        if proposal.replacement:
+            replacement = xml_safe(proposal.replacement)
             changes.append(_Change("insertion", author, len(out), len(out) + len(replacement), date))
             out += replacement
         position = end
     return out + text[position:], changes, skipped
 
 
-def _moved(offset: int, text: str, suggestions: list[Suggestion]) -> int:
+def _moved(offset: int, text: str, proposals: list[Proposal]) -> int:
     """Where the character ``offset`` of a paragraph's own ``text`` is in the text of its element, in which the
-    replacements of ``suggestions`` stand for what they replace (what :func:`_plan` writes); one inside what is
+    replacements of ``proposals`` stand for what they replace (what :func:`_plan` writes); one inside what is
     replaced is before its replacement."""
     shift, position = 0, 0
-    for suggestion in suggestions:
-        start, end = suggestion.anchor.start, suggestion.anchor.end
+    for proposal in proposals:
+        start, end = proposal.anchor.start, proposal.anchor.end
         if start < position or end > len(text):
             continue
         if offset <= start:
             break
         if offset < end:
             return start + shift
-        shift += len(xml_safe(suggestion.replacement or "")) - (end - start)
+        shift += len(xml_safe(proposal.replacement or "")) - (end - start)
         position = end
     return offset + shift
 
@@ -619,18 +768,49 @@ def _ids(used: set[str]) -> Iterator[str]:
 
 # -- writing a paragraph ---------------------------------------------------------------------------------------------
 def _new_paragraph(
-    style_id: str, text: str, suggestions: list[Suggestion], ids: Iterator[str], when: WhenMade, names: StyleNames
+    style_id: str,
+    text: str,
+    proposals: list[Proposal],
+    ids: Iterator[str],
+    when: WhenMade,
+    names: StyleNames,
+    stated: tuple[Paragraph, LanguageStyles] | None = None,
 ) -> tuple[etree._Element, list[etree._Element]]:
-    """The file's element of a paragraph, and the tracked-change regions of its suggestions."""
+    """The file's element of a paragraph, and the tracked-change regions of its proposals; with ``stated`` (the
+    paragraph of the text, and the automatic styles of the file), with the languages it states (E17.7)."""
     name = names.of(style_id)
     level = names.outline_level(style_id)
     paragraph = etree.Element(_H if level else _P, nsmap={"text": NS["text"]})
     paragraph.set(_STYLE_NAME, name)
     if level:
         paragraph.set(_OUTLINE, str(level))
-    body, changes, _ = _plan(text, suggestions, when)
-    set_text(paragraph, body)
+    body, changes, _ = _plan(text, proposals, when)
+    if stated is not None and any(languages_of(stated[0])):
+        own, words = stated[0].language, _body_languages(stated[0], proposals)
+        write_stated(paragraph, body, words, own, stated[1])
+    else:
+        set_text(paragraph, body)
     return paragraph, _write_changes(paragraph, changes, ids, name)
+
+
+def _body_languages(paragraph: Paragraph, proposals: list[Proposal]) -> list[str | None]:
+    """The language the words of ``paragraph`` state of their own, for each character of the text :func:`_plan`
+    writes for it: a replacement is in the language of what it replaces."""
+    words: list[str | None] = []
+    for run in paragraph.runs:
+        words += [run.language] * run.length
+    words = (words + [None] * len(paragraph.text))[: len(paragraph.text)]
+    out: list[str | None] = []
+    position = 0
+    for proposal in proposals:
+        start, end = proposal.anchor.start, proposal.anchor.end
+        if start < position or end > len(paragraph.text):
+            continue
+        out += words[position:start]
+        replaced = words[start] if start < len(words) else (words[start - 1] if start else None)
+        out += [replaced] * len(xml_safe(proposal.replacement or ""))
+        position = end
+    return out + words[position:]
 
 
 # -- export ----------------------------------------------------------------------------------------------------------
@@ -667,7 +847,7 @@ def _styles_part(model: TextModel, names: StyleNames) -> bytes:
 def text_to_odt(
     model: TextModel,
     *,
-    track_suggestions: bool = True,
+    track_proposals: bool = True,
     info: DocumentInfo | None = None,
     change_times: Mapping[str, str] | None = None,
     rasterise: Rasterise | None = None,
@@ -676,14 +856,14 @@ def text_to_odt(
     """``model`` as odt bytes: one paragraph (or heading) of the file per paragraph, the built-in styles written as the
     styles of the same name, and an item of a list as the item of a ``text:list`` (nested for its level) with a list
     style that has the scheme, start and name of its list; a list that goes on after a paragraph is written as a list
-    that continues the one before. When ``track_suggestions`` (the default), every open suggestion that proposes a
+    that continues the one before. When ``track_proposals`` (the default), every open proposal that proposes a
     replacement is written as a tracked change a reviewer can accept or reject in any OpenDocument program; a remark has
     no text to track and is left out, as is one that is resolved or withdrawn. Anything else not in the file is in
     :func:`odt_export_losses`.
 
     ``info`` is what the file says about the document in ``meta.xml`` (title, who made it and when, who saved it last
-    and when). ``change_times`` has when each suggestion was made, by id, and dates its tracked change; one it has no
-    time for is dated by ``info.modified`` (the suggestion is not younger than that), and one with neither by the
+    and when). ``change_times`` has when each proposal was made, by id, and dates its tracked change; one it has no
+    time for is dated by ``info.modified`` (the proposal is not younger than that), and one with neither by the
     earliest date there is (D411). A picture floating over the text (an image, a container) is a frame in
     the paragraph it hangs from, at its character, with its description; a container is drawn as a PNG by
     ``rasterise`` when there is one (D464). The tables of the text are written as ``table:table`` after the paragraph
@@ -691,7 +871,7 @@ def text_to_odt(
     them and which get an annotation (a review comment) with what a person wrote about them (E1.13); without it
     neither is written."""
     when = when_made(change_times, info.modified if info else None)
-    by_paragraph = open_replacements(model, track=track_suggestions)
+    by_paragraph = open_replacements(model, track=track_proposals)
     ids = _ids(set())
     root = etree.Element(
         _q("office", "document-content"), nsmap={prefix: uri for prefix, uri in NS.items() if prefix != "xml"}
@@ -707,13 +887,19 @@ def text_to_odt(
     pictures = PictureWriter(rasterise)
     entries, shown = model.structure.all_entries(), model.structure.shown()
     paragraphs = {paragraph.id for paragraph in model.paragraphs}
-    targets = {f.target for paragraph in model.paragraphs for f in paragraph.fields if f.target in paragraphs}
+    targets = {
+        f.target
+        for paragraph in model.paragraphs
+        for f in paragraph.fields
+        if isinstance(f, RefField) and f.target in paragraphs
+    }
     box_styles = BoxStyles()
     boxes = BoxWriter(
         model, box_styles, lambda style_id, words: _new_paragraph(style_id, words, [], ids, when, styles)[0]
     )
     tables = _TableWriter(model, flow, ids, when, styles)
     notes = annotations or Annotations()
+    language_styles = LanguageStyles()
     for number, paragraph in enumerate(model.paragraphs, start=1):
         if paragraph.generated is not None:
             name = f"Table of Contents{number}"
@@ -721,7 +907,13 @@ def text_to_odt(
             tables.after(paragraph.id)
             continue
         odt_paragraph, found = _new_paragraph(
-            paragraph.style, paragraph.text, by_paragraph.get(paragraph.id, []), ids, when, styles
+            paragraph.style,
+            paragraph.text,
+            by_paragraph.get(paragraph.id, []),
+            ids,
+            when,
+            styles,
+            (paragraph, language_styles),
         )
         _add_pictures(odt_paragraph, model, paragraph, by_paragraph.get(paragraph.id, []), pictures)
         _add_boxes(odt_paragraph, model, paragraph, by_paragraph.get(paragraph.id, []), boxes)
@@ -742,6 +934,7 @@ def text_to_odt(
         automatic.extend(etree.fromstring(style) for style in tables.styles.new)
         automatic.extend(etree.fromstring(style) for style in box_styles.new)
         automatic.extend(etree.fromstring(xml) for xml in pictures.styles.values())
+        automatic.extend(etree.fromstring(xml) for xml in language_styles.new)
     if regions:
         tracked = _element("text", "tracked-changes", track_changes="false")
         tracked.extend(regions)
@@ -782,12 +975,12 @@ def _add_pictures(
     odt_paragraph: etree._Element,
     model: TextModel,
     paragraph: Paragraph,
-    suggestions: list[Suggestion],
+    proposals: list[Proposal],
     writer: PictureWriter,
 ) -> None:
     """Put the frames of the pictures that hang from ``paragraph`` into its ``odt_paragraph``, each at its character."""
     marks = [
-        (_moved(obj.anchor.offset, paragraph.text, suggestions), writer.frame(obj, asset))
+        (_moved(obj.anchor.offset, paragraph.text, proposals), writer.frame(obj, asset))
         for obj, asset in pictures_of(model, paragraph.id)
     ]
     insert_elements(odt_paragraph, marks)
@@ -797,14 +990,14 @@ def _add_boxes(
     odt_paragraph: etree._Element,
     model: TextModel,
     paragraph: Paragraph,
-    suggestions: list[Suggestion],
+    proposals: list[Proposal],
     writer: BoxWriter,
 ) -> None:
     """Put the text boxes and shapes that hang from ``paragraph`` into its ``odt_paragraph``, each at its character."""
     insert_elements(
         odt_paragraph,
         [
-            (_moved(obj.anchor.offset, paragraph.text, suggestions), writer.element(obj))
+            (_moved(obj.anchor.offset, paragraph.text, proposals), writer.element(obj))
             for obj in boxes_of(model, paragraph.id)
         ],
     )
@@ -818,13 +1011,11 @@ def _style_losses(model: TextModel, names: StyleNames, losses: LossLog) -> None:
             losses.add("style-property", f"{style_id}: {prop}")
 
 
-def odt_export_losses(
-    model: TextModel, *, track_suggestions: bool = True, rasterised: bool = False
-) -> tuple[Loss, ...]:
+def odt_export_losses(model: TextModel, *, track_proposals: bool = True, rasterised: bool = False) -> tuple[Loss, ...]:
     """What :func:`text_to_odt` cannot put into the file for ``model``, each as a code with how many: a ``"style"``
     (named by its id) that is written as body text, ``"authorship"`` (who wrote which run of a paragraph: an odt does
-    not keep it), a ``"remark"`` (nothing to track), a ``"suggestion"`` that is not written because tracking is off and
-    a ``"suggestion-anchor"`` that no longer matches its text, ``"decorative"`` (a picture marked as decoration: ODF 1.3
+    not keep it), a ``"remark"`` (nothing to track), a ``"proposal"`` that is not written because tracking is off and
+    a ``"proposal-anchor"`` that no longer matches its text, ``"decorative"`` (a picture marked as decoration: ODF 1.3
     has no attribute for it, so a reader of the file sees a picture nobody described), ``"rendering-pending"`` (a
     container nothing has been drawn for yet: left out), ``"svg-picture"`` (a container written as the SVG itself
     because nothing could draw it as a PNG, ``rasterised``), and what :func:`odt_unwritten_changes` says of a fresh
@@ -841,7 +1032,7 @@ def odt_export_losses(
     paged = sum(1 for paragraph in model.paragraphs if paragraph.generated is not None and paragraph.generated.places)
     if paged:
         losses.add("toc-pages", count=paged)  # an odt cannot ask to be updated on opening (E9.31)
-    open_ones = [s for s in model.suggestions.values() if s.state == "open"]
+    open_ones = [s for s in model.proposals.values() if s.state == "open"]
     remarks = sum(1 for s in open_ones if s.replacement is None)
     if remarks:
         losses.add("remark", count=remarks)
@@ -854,17 +1045,17 @@ def odt_export_losses(
         losses.add("decorative", count=decorative)
     picture_losses(model, losses, vector_loss=None if rasterised else "svg-picture", only_containers=True)
     box_losses(model, losses)
-    if not track_suggestions:
+    if not track_proposals:
         if len(open_ones) > remarks:
-            losses.add("suggestion", count=len(open_ones) - remarks)
+            losses.add("proposal", count=len(open_ones) - remarks)
         return (*losses.result(), *odt_unwritten_changes(model))
     paragraphs = {paragraph.id: paragraph for paragraph in model.paragraphs}
     skipped = 0
-    for paragraph_id, suggestions in open_replacements(model).items():
+    for paragraph_id, proposals in open_replacements(model).items():
         owner = paragraphs.get(paragraph_id)
-        skipped += _plan(owner.text, suggestions)[2] if owner else len(suggestions)
+        skipped += _plan(owner.text, proposals)[2] if owner else len(proposals)
     if skipped:
-        losses.add("suggestion-anchor", count=skipped)
+        losses.add("proposal-anchor", count=skipped)
     return (*losses.result(), *odt_unwritten_changes(model))
 
 
@@ -902,8 +1093,10 @@ class _Patch:
         info: DocumentInfo | None,
         when: WhenMade,
         rasterise: Rasterise | None,
+        notes: Annotations,
     ) -> None:
         self.original = original
+        self.notes = notes
         self.info = info
         self.when = when
         self.parts = _read(original)
@@ -917,8 +1110,11 @@ class _Patch:
         self.ids = _ids({r.get(_q("text", "id")) or "" for r in self.part.root.iter(_q("text", "changed-region"))})
         roots = [self.part.root, *([self.styles.root] if self.styles else [])]
         self.defined = set(_paragraph_styles(*roots))
-        own = {StyleNames(baseline.styles).of(style.id) for style in baseline.styles if style.kind == "paragraph"}
-        self.style_names = StyleNames(current.styles, self.defined - own)  # (a style the file has by our name is ours)
+        self.file_names_by_shown = {decode_style_name(name): name for name in sorted(_common_styles(self.parts))}
+        names = StyleNames(baseline.styles, file_names_by_shown=self.file_names_by_shown)
+        own = {names.of(style.id) for style in baseline.styles if style.kind == "paragraph"}
+        self.taken = self.defined - own  # (a style the file has by our name is ours)
+        self.style_names = StyleNames(current.styles, self.taken, self.file_names_by_shown)
         self.missing: dict[str, bytes] = {}  # styles the file lacks, that the edits need, by name
         self.regions: list[etree._Element] = []  # tracked changes to add
         self.appended: list[etree._Element] = []  # paragraphs that go at the end of the text
@@ -1107,20 +1303,21 @@ class _Patch:
                 plan.append(("plain", None))
         return plan
 
-    def _paragraph_of(self, paragraph: Paragraph, suggestions: list[Suggestion]) -> etree._Element:
+    def _paragraph_of(self, paragraph: Paragraph, proposals: list[Proposal]) -> etree._Element:
         """The element of the file that a paragraph written again goes into: its own (edited, in a copy) or a new
         one."""
         if paragraph.id in self.before:
             element = self.element_of[paragraph.id]
-            edited = self._edited(paragraph, element, suggestions)
+            edited = self._edited(paragraph, element, proposals)
             found = copy.deepcopy(element) if edited is None else edited
         else:
             found, regions = _new_paragraph(
-                paragraph.style, paragraph.text, suggestions, self.ids, self.when, self.style_names
+                paragraph.style, paragraph.text, proposals, self.ids, self.when, self.style_names
             )
             self._style_name(paragraph.style)
             self.regions += regions
-            self._hang_pictures(found, paragraph, suggestions)
+            self._hang_pictures(found, paragraph, proposals)
+            self._name_new(found, paragraph.id)
         found.tail = None
         return found
 
@@ -1162,13 +1359,8 @@ class _Patch:
         while number < len(paragraphs):
             paragraph = paragraphs[number]
             kind, payload = plan[number]
-            suggestions = self.by_paragraph.get(paragraph.id, [])
-            if (
-                paragraph.id in self.blank
-                and not paragraph.text
-                and paragraph.style == DEFAULT_STYLE
-                and not suggestions
-            ):
+            proposals = self.by_paragraph.get(paragraph.id, [])
+            if paragraph.id in self.blank and not paragraph.text and paragraph.style == DEFAULT_STYLE and not proposals:
                 number += 1
                 continue
             end = number + 1
@@ -1177,7 +1369,7 @@ class _Patch:
             if kind == "keep":
                 assert isinstance(payload, etree._Element)
                 anchor = payload
-                self._keep(paragraph, payload, suggestions)
+                self._keep(paragraph, payload, proposals)
             elif kind == "region":
                 assert isinstance(payload, etree._Element)
                 elements = self._written(paragraphs[number:end], payload)
@@ -1191,17 +1383,18 @@ class _Patch:
                 self._place(self._written(paragraphs[number:end]), anchor)
             else:
                 odt_paragraph, found = _new_paragraph(
-                    paragraph.style, paragraph.text, suggestions, self.ids, self.when, self.style_names
+                    paragraph.style, paragraph.text, proposals, self.ids, self.when, self.style_names
                 )
                 self._style_name(paragraph.style)
                 self.regions += found
-                self._hang_pictures(odt_paragraph, paragraph, suggestions)
+                self._hang_pictures(odt_paragraph, paragraph, proposals)
+                self._name_new(odt_paragraph, paragraph.id)
                 self._place([odt_paragraph], anchor)
             number = end
 
-    def _keep(self, paragraph: Paragraph, top: etree._Element, suggestions: list[Suggestion]) -> None:
+    def _keep(self, paragraph: Paragraph, top: etree._Element, proposals: list[Proposal]) -> None:
         """A paragraph that stays where it is in its list: its words and style, and the style of its list."""
-        self._edit(paragraph, self.element_of[paragraph.id], suggestions)
+        self._edit(paragraph, self.element_of[paragraph.id], proposals)
         if paragraph.item is not None and top.tag == LIST and top not in self.passed:
             self.passed.add(top)
             list_id = paragraph.item.list
@@ -1216,21 +1409,44 @@ class _Patch:
                 self.changed = True
 
     def _edited(
-        self, paragraph: Paragraph, element: etree._Element, suggestions: list[Suggestion]
+        self, paragraph: Paragraph, element: etree._Element, proposals: list[Proposal]
     ) -> etree._Element | None:
         """A copy of the paragraph ``element`` with the words and the style the paragraph has now; ``None`` if it has
         what the paragraph has."""
         old = self.before[paragraph.id]
-        if (
+        renamed = self._renamed(paragraph.id, element)
+        same = (
             old.text == paragraph.text
             and old.style == paragraph.style
-            and not suggestions
+            and not proposals
             and paragraph.id not in self.pictures.touched
             and paragraph.id not in self.boxes.touched
-        ):
+        )
+        if same and renamed is None:
             return None
         edited = copy.deepcopy(element)
-        text, changes, _ = _plan(paragraph.text, suggestions, self.when)
+        if not same:
+            self._rewrite(edited, element, paragraph, proposals)
+        if renamed is not None:
+            rename_bookmark(edited, renamed)
+        return edited
+
+    def _renamed(self, paragraph_id: str, element: etree._Element) -> NameChange | None:
+        """How the name bookmarks of the paragraph ``element`` change, ``None`` when nothing in it does (D1311)."""
+        change = name_change(self.baseline, self.current, self.notes, paragraph_id)
+        return change if change is not None and touches_names(element, change) else None
+
+    def _name_new(self, element: etree._Element, paragraph_id: str) -> None:
+        """A new paragraph ``element`` bookmarked with the name a person gave it, if she did (D1311)."""
+        if name := self.notes.names.get(paragraph_id):
+            mark_name(element, name)
+
+    def _rewrite(
+        self, edited: etree._Element, element: etree._Element, paragraph: Paragraph, proposals: list[Proposal]
+    ) -> None:
+        """``edited`` (a copy of ``element``) with the words and the style ``paragraph`` has now."""
+        old = self.before[paragraph.id]
+        text, changes, _ = _plan(paragraph.text, proposals, self.when)
         framed = self.pictures.has_any(paragraph.id) or self.boxes.has_any(paragraph.id)
         if framed:  # (the frames of the pictures and boxes are put back at the end, where the text says they hang)
             self.pictures.take_out(edited, element, paragraph.id)
@@ -1241,20 +1457,17 @@ class _Patch:
             name = self._restyle(edited, paragraph.style)
         self.regions += _write_changes(edited, changes, self.ids, name)
         if framed:
-            self._hang_pictures(edited, paragraph, suggestions)
-        return edited
+            self._hang_pictures(edited, paragraph, proposals)
 
-    def _hang_pictures(
-        self, odt_paragraph: etree._Element, paragraph: Paragraph, suggestions: list[Suggestion]
-    ) -> None:
+    def _hang_pictures(self, odt_paragraph: etree._Element, paragraph: Paragraph, proposals: list[Proposal]) -> None:
         """The frames of the pictures that hang from ``paragraph``, each at its character of ``paragraph``, as
         written."""
-        where = lambda offset: _moved(offset, paragraph.text, suggestions)  # noqa: E731
+        where = lambda offset: _moved(offset, paragraph.text, proposals)  # noqa: E731
         self.pictures.hang(odt_paragraph, paragraph.id, where)
         self.boxes.hang(odt_paragraph, paragraph.id, where)
 
-    def _edit(self, paragraph: Paragraph, element: etree._Element, suggestions: list[Suggestion]) -> None:
-        edited = self._edited(paragraph, element, suggestions)
+    def _edit(self, paragraph: Paragraph, element: etree._Element, proposals: list[Proposal]) -> None:
+        edited = self._edited(paragraph, element, proposals)
         if edited is not None:
             self.part.replace(element, edited)
             self.changed = True
@@ -1332,7 +1545,8 @@ class _Patch:
             return False
         if self.styles is None:
             raise UnsupportedEdit("this file has no styles.xml to write the styles of the text in")
-        before_names = StyleNames(before.styles, self.defined)  # (named as now: a name the file has is taken)
+        # named as now, so that a style alike is written alike
+        before_names = StyleNames(before.styles, self.taken, self.file_names_by_shown)
         colours_before, colours_after = before.palette.colours(), after.palette.colours()
         elements = {
             e.get(_q("style", "name")): e
@@ -1350,7 +1564,7 @@ class _Patch:
                     continue
             name = self.style_names.of(style.id)
             if style.id in before.styles and name in elements:  # a style the text had, in another look
-                self.styles.replace(elements[name], now)
+                self.styles.replace(elements[name], with_words_of(elements[name], now))
                 changed = True
             elif name not in self.defined and name not in self.missing:
                 self.missing[name] = now
@@ -1388,11 +1602,12 @@ def apply_edits_to_odt(
     baseline: TextModel,
     current: TextModel,
     *,
-    track_suggestions: bool = True,
+    track_proposals: bool = True,
     losses: LossLog | None = None,
     info: DocumentInfo | None = None,
     change_times: Mapping[str, str] | None = None,
     rasterise: Rasterise | None = None,
+    annotations: Annotations | None = None,
 ) -> bytes:
     """Re-export ``current`` to odt by patching what changed since ``baseline`` (the model as :func:`odt_to_text` read
     it from ``original_bytes``) onto those same bytes -- so a table, a picture, a footnote, a style, anything the text
@@ -1402,8 +1617,10 @@ def apply_edits_to_odt(
 
     What it patches: the text of a paragraph (edited in place, so the spans, links, bookmarks and notes inside the
     paragraph stay where they were), its style (a paragraph and a heading change into each other, and a style the file
-    does not have yet is added to it), paragraphs that were added or removed (``losses`` gets a ``removed-...`` entry
-    for each note, frame or comment that went with a removed paragraph), and open suggestions, as tracked changes.
+    does not have yet is added to it), the bookmark of a name a person gave since the import (``annotations``, D1311;
+    the bookmark that gave the old name goes), paragraphs that were added or removed (``losses`` gets a
+    ``removed-...`` entry for each note, frame or comment that went with a removed paragraph), and open proposals, as
+    tracked changes.
 
     ``info`` and ``change_times`` are as for :func:`text_to_odt`. With ``info``, a file that was changed also has its
     ``meta.xml`` brought up to date (:func:`claudia_odf_io.update_package_meta`: when and by whom it was saved, one more
@@ -1412,8 +1629,10 @@ def apply_edits_to_odt(
 
     Raises :class:`UnsupportedEdit` for what cannot be patched: a baseline that is not what the file holds, paragraphs
     moved relative to each other (a move would have to carry what is inside a paragraph, which it does not know), a
-    table of contents or a reference in either model (the file is written anew, E9.31, step H) and a table that was
-    changed, moved, added or removed (E9.32: a table that nobody touched stays in the file as it is)."""
+    table of contents or a reference in either model (the file is written anew, E9.31, step H), a table that was
+    changed, moved, added or removed (E9.32: a table that nobody touched stays in the file as it is) and languages
+    stated otherwise than the file says them (E17.7: the file is written anew, with the languages in automatic
+    styles)."""
     if any(paragraph.generated is not None for model in (baseline, current) for paragraph in model.paragraphs):
         raise UnsupportedEdit("a text with a table of contents is written anew, not patched")
     if any(paragraph.fields for model in (baseline, current) for paragraph in model.paragraphs) or any(
@@ -1422,14 +1641,21 @@ def apply_edits_to_odt(
         raise UnsupportedEdit("a text with references is written anew, not patched")
     if table_changes(baseline, current):
         raise UnsupportedEdit("a text whose tables changed is written anew, not patched")
+    before = {paragraph.id: paragraph for paragraph in baseline.paragraphs}
+    if any(
+        restated(before[paragraph.id], paragraph) if paragraph.id in before else any(languages_of(paragraph))
+        for paragraph in current.paragraphs
+    ):
+        raise UnsupportedEdit("a text whose stated languages changed is written anew, not patched")
     when = when_made(change_times, info.modified if info else None)
     return _Patch(
         original_bytes,
         baseline,
         current,
-        track=track_suggestions,
+        track=track_proposals,
         losses=losses,
         info=info,
         when=when,
         rasterise=rasterise,
+        notes=annotations or Annotations(),
     ).run()

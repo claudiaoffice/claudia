@@ -11,6 +11,7 @@ import hashlib
 import importlib.util
 import json
 import re
+import shutil
 import struct
 import sys
 import xml.etree.ElementTree as ET
@@ -123,6 +124,12 @@ def fake_repository(root: Path, *, built: bool = True) -> None:
         (server / "_internal").mkdir(parents=True)
         (server / "claudia-server.exe").write_bytes(b"MZ")
         (server / "_internal" / "base_library.zip").write_bytes(b"PK")
+        for tag in build.LANGUAGES:
+            package = root / "build" / "languages" / tag
+            package.mkdir(parents=True)
+            (package / "package.json").write_text("{}", encoding="utf-8")
+        (root / "build" / "languages" / ".sources").mkdir()
+        (root / "build" / "languages" / ".sources" / "OpenThesaurus-Textversion.zip").write_bytes(b"PK")
 
 
 @pytest.fixture
@@ -170,6 +177,26 @@ def test_the_client_is_whole_and_says_where_the_server_and_the_frontend_are(stag
     marker = json.loads((client / "packaged.json").read_text(encoding="utf-8"))
     assert (client / marker["web"] / "index.html").resolve() == (staged / "web" / "index.html").resolve()
     assert (client / marker["server"]).resolve() == (staged / "server" / "claudia-server.exe").resolve()
+    assert (client / marker["languages"]).resolve() == (staged / "languages").resolve()
+
+
+def test_the_installation_brings_the_german_and_english_language_packages_and_not_their_sources(staged):
+    """D1855: the installer carries the packages built for the release; the downloads they were built from stay."""
+    assert sorted(p.name for p in (staged / "languages").iterdir()) == ["de", "en"]
+    assert (staged / "languages" / "de" / "package.json").exists()
+
+
+def test_language_packages_not_built_yet_are_named_with_the_step_that_builds_them(tmp_path):
+    repo = tmp_path / "repo"
+    fake_repository(repo)
+    shutil.rmtree(repo / "build" / "languages" / "en")
+    node = tmp_path / "node"
+    node.mkdir()
+    (node / "node.exe").write_bytes(b"MZ")
+    (tmp_path / "w.exe").write_bytes(b"MZ")
+    (tmp_path / "claudia-start.exe").write_bytes(b"MZ")
+    with pytest.raises(build.BuildError, match=r"claudia_language build build/languages"):
+        build.stage(repo, tmp_path / "out", node, tmp_path / "w.exe", tmp_path / "claudia-start.exe")
 
 
 def test_the_launcher_finds_the_apps_where_the_stage_and_the_checkout_have_them(staged):
@@ -213,8 +240,9 @@ def test_the_service_runs_the_server_and_serves_the_frontend_where_the_stage_has
     base = staged / "service"
     executable = service.findtext("executable").replace("%BASE%", str(base)).replace("\\", "/")
     assert (staged / "server" / "claudia-server.exe").resolve() == Path(executable).resolve()
-    web = re.search(r'--web "([^"]+)"', service.findtext("arguments")).group(1)
-    assert (base / web.replace("%BASE%\\", "").replace("\\", "/")).resolve() == (staged / "web").resolve()
+    for option, folder in (("--web", "web"), ("--languages", "languages")):
+        given = re.search(option + r' "([^"]+)"', service.findtext("arguments")).group(1)
+        assert (base / given.replace("%BASE%\\", "").replace("\\", "/")).resolve() == (staged / folder).resolve()
 
 
 def test_the_icons_are_there_for_the_shortcuts_and_the_setup(staged):
@@ -473,6 +501,13 @@ def test_the_service_listens_on_this_computer_only_and_does_not_stop_when_idle()
     arguments = ET.parse(WINDOWS / "service" / "claudia-service.xml").getroot().findtext("arguments")
     assert "--host 127.0.0.1" in arguments
     assert "--exit-when-idle" not in arguments
+
+
+def test_the_service_runs_each_open_document_in_a_process_of_its_own():
+    """A folder and no one-process switch: document processes, spawned on Windows (D1965, #747)."""
+    arguments = ET.parse(WINDOWS / "service" / "claudia-service.xml").getroot().findtext("arguments")
+    assert "--dir " in arguments
+    assert "--in-process-documents" not in arguments
 
 
 def test_the_service_component_is_not_chosen_unless_asked_for():

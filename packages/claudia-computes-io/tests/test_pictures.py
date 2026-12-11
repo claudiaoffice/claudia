@@ -22,6 +22,7 @@ from claudia_computes_io import (
     xlsx_to_workbook,
     xlsx_unwritten_changes,
 )
+from claudia_office_io import Loss, LossLog
 from lxml import etree
 from test_ods_charts import S1, a_workbook, put_chart
 
@@ -29,7 +30,7 @@ from claudia_computes import CellAnchor, ObjectBody, SheetId, VisualObject, Work
 from claudia_computes.model import Sheet
 from claudia_core import ContainerDefinition, ImageAsset, ImageImport, Paragraph, blank_png, decode_image
 from claudia_odf_io import NS as ODF
-from claudia_odf_io import Loss, LossLog, problems, read_manifest
+from claudia_odf_io import problems, read_manifest
 from claudia_opc_io import DECORATIVE_URI, read_parts, write_parts
 
 XDR = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
@@ -467,16 +468,25 @@ def in_its_cell(data: bytes) -> bytes:
     return write_parts(parts)
 
 
-@pytest.mark.parametrize("change", [moved, turned], ids=["moved", "turned"])
-def test_api_a_picture_an_ods_has_in_a_cell_is_taken_onto_the_sheet_when_it_is_placed_again(change):
+def test_api_a_picture_an_ods_has_in_a_cell_is_taken_onto_the_sheet_when_it_is_placed_again():
     def placed_and_described(model: WorkbookModel) -> None:
-        change(model)
+        moved(model)
         described(model)
 
     current, data, lost = edited("ods", in_its_cell(a_file("ods", picture=True)), placed_and_described)
     assert shown(ods_to_workbook(data)) == shown(current)
     assert len(frames_of(data)) == 1
     assert not content_of(data).xpath("//table:table-cell/draw:frame", namespaces=ODF)
+    assert problems(data) == []
+    assert lost == {}
+
+
+def test_api_a_picture_an_ods_has_in_a_cell_that_is_only_turned_turns_where_it_is():
+    """D1724, CODE-122: a turn alone keeps the picture's place, in its cell too."""
+    current, data, lost = edited("ods", in_its_cell(a_file("ods", picture=True)), turned)
+    assert shown(ods_to_workbook(data)) == shown(current)
+    (frame,) = content_of(data).xpath("//table:table-cell/draw:frame", namespaces=ODF)
+    assert frame.get(f"{{{ODF['draw']}}}transform") and frame.get(f"{{{ODF['svg']}}}x") is None
     assert problems(data) == []
     assert lost == {}
 

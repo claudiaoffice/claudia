@@ -15,6 +15,7 @@
 // and that ends with it, which is what ends the connection that keeps the local server in use even if the window is
 // killed -- and so, ten minutes later, the server (D445).
 
+import { readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { env } from 'node:process'
 import { join } from 'node:path'
@@ -28,6 +29,9 @@ import { hostPlatform } from './platform/host.js'
 import type { Address, Entry } from './servers.js'
 import type { Settings } from './settings.js'
 import { findSharedService, type SharedService } from './shared-service.js'
+import { SigningDesk, type SigningAnswer, type SigningRequest } from './signing/desk.js'
+import { handleSigningRequest } from './signing/page.js'
+import type { SigningParts } from './platform/host.js'
 
 /** The shell page's requests to the core. */
 export type CoreRequest =
@@ -35,6 +39,7 @@ export type CoreRequest =
   | { kind: 'connect'; address: string }
   | { kind: 'servers'; servers: unknown }
   | { kind: 'want_servers' }
+  | { kind: 'signing'; message: SigningRequest }
   | FileRequest
 
 /** What the core tells the shell page. */
@@ -43,6 +48,7 @@ export type CoreMessage =
   | { kind: 'status'; title: string; details?: string; error: boolean }
   | { kind: 'servers'; servers: Entry[] }
   | { kind: 'connect_failed'; code: string; message: string }
+  | { kind: 'signing_state'; answer: SigningAnswer }
   | FileMessage
 
 /** What the page of the server shown may know about setting it up: her own server's setup code (D1373), the shared
@@ -83,12 +89,20 @@ export interface CoreOptions {
   documents?: string
   /** The computer's shared service, `null` for none; found by its installer's service file by default (E8.5, D1622). */
   sharedService?: SharedService | null
+  /** The key store and passphrase window (E2.14 #914); this computer's by default, `null` where it cannot sign. */
+  signing?: SigningParts | null
 }
+
+/** A key file is a few kilobytes; a larger file is not one, and is not read. */
+export const MAX_KEY_FILE_BYTES = 1024 * 1024
+const KEY_EXTENSIONS = ['asc', 'gpg', 'pgp', 'key']
 
 export class Core {
   readonly book: ServerBook
   private readonly connector: Connector
   private readonly files: Files
+  /** The page's signing requests, made at the first one (it reaches the keychain); `null` where it cannot sign. */
+  private desk: SigningDesk | null | undefined = undefined
   private server: ServerLike | null = null
   private readonly shared: SharedService | null
   private started = false
@@ -168,12 +182,62 @@ export class Core {
       case 'want_servers':
         this.emit({ kind: 'servers', servers: this.book.entries() })
         return
+      case 'signing':
+        this.signing(request.message)
+        return
       case 'pick_file':
       case 'save_begin':
       case 'save_chunk':
       case 'save_done':
         this.files.handle(request)
         return
+    }
+  }
+
+  private signing(message: SigningRequest): void {
+    if (this.desk === undefined) this.desk = this.makeDesk()
+    if (this.desk === null) {
+      this.emit({ kind: 'signing_state', answer: { request: message.request, outcome: 'failed', on: false, message: 'This desktop app cannot sign yet.' } })
+      return
+    }
+    this.desk.handle(message)
+  }
+
+  private makeDesk(): SigningDesk | null {
+    const { options } = this
+    const parts = options.signing !== undefined ? options.signing : (hostPlatform().signing?.() ?? null)
+    if (parts === null) return null
+    return new SigningDesk({
+      store: parts.store,
+      keys: handleSigningRequest,
+      chooseFile: () => this.chooseKeyFile(),
+      askPassphrase: parts.askPassphrase,
+      loadOn: () => options.settings.loadSigningOn(),
+      saveOn: (on) => options.settings.saveSigningOn(on),
+      send: (answer) => this.emit({ kind: 'signing_state', answer }),
+      log: options.log,
+    })
+  }
+
+  /** The Open dialog for a key file, and its bytes; `null` when the person closed it or it is no key file. */
+  private async chooseKeyFile(): Promise<Uint8Array | null> {
+    let path: string | null
+    try {
+      path = await this.files.dialogs.open({ title: 'Import a Signing Key', extensions: KEY_EXTENSIONS, folder: null })
+    } catch (problem) {
+      this.options.log?.(`the Open dialog failed: ${(problem as Error).message}`)
+      return null
+    }
+    if (path === null) return null
+    try {
+      if ((await stat(path)).size > MAX_KEY_FILE_BYTES) {
+        this.options.log?.(`not a key file: larger than ${MAX_KEY_FILE_BYTES} bytes`)
+        return null
+      }
+      return await readFile(path)
+    } catch (problem) {
+      this.options.log?.(`could not read the key file: ${(problem as Error).message}`)
+      return null
     }
   }
 

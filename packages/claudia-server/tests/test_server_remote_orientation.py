@@ -5,14 +5,14 @@ that stays on the machine. For a remote provider it is content that leaves the s
 anything, so it has to say how much there is (counts and ids) and never what a person wrote (a sheet's name, a cell, a
 heading, a word of a paragraph or a slide). The model *looks* for what it needs, and what it looked at is what went out.
 
-The seams: each lens's ``orient`` (``remote=True``), and the document's assistant as the hub makes it, with the fake
+The seams: each lens's ``orient`` (``remote=True``), and the document's ai as the hub makes it, with the fake
 Anthropic recording what it received.
 """
 
 import asyncio
 
 import pytest
-from test_server_assistant import ANN, Person
+from test_server_ai import ANN, Person
 
 from claudia_ai import ClaudeModel, ModelRunner
 from claudia_ai.testing import FakeAnthropic, FakeModel
@@ -21,17 +21,17 @@ from claudia_computes import AddSheet, SetCells, WorkbookModel, parse_input
 from claudia_core import Document, MemoryStore
 from claudia_creates import SlideModel
 from claudia_server.ai_desk import ProviderDesk
-from claudia_server.apps import routed_assistant_for
+from claudia_server.apps.composes.lens import DocumentLens
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.computes.lens import WorkbookLens
+from claudia_server.apps.computes.methods import computes_methods
+from claudia_server.apps.creates.lens import SlideLens
+from claudia_server.apps.creates.methods import creates_methods
+from claudia_server.apps.registry import routed_ai_for
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
-from claudia_server.computes import computes_methods
-from claudia_server.creates import creates_methods
-from claudia_server.document_lens import DocumentLens
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.protocol import Context, Limits
 from claudia_server.server_settings import CLAUDE
-from claudia_server.slide_lens import SlideLens
-from claudia_server.workbook_lens import WorkbookLens
 
 SECRETS = ("Salaries", "Mueller", "48000", "Quarterly pay review", "Confidential plan")
 
@@ -142,11 +142,11 @@ def served_workbook(test, desk):
         hub = Hub(
             MemoryProvider(WorkbookModel),
             methods=computes_methods,
-            assistant=routed_assistant_for(WorkbookModel, desk),
+            ai_factory=routed_ai_for(WorkbookModel, desk),
             directory=KeepsConsent(),
         )
         hosted = await hub.open("plan", create=True)
-        hosted.assistant.pause = 0
+        hosted.ai.pause = 0
         try:
             await test(hosted, Person(hosted, ANN))
         finally:
@@ -164,7 +164,7 @@ def fill_in(ann):
 
 async def ask(hosted, ann, text):
     ann.request("chat", {"text": text})
-    await hosted.assistant.idle()
+    await hosted.ai.idle()
 
 
 def test_claude_is_sent_no_content_before_it_asks_and_what_it_asks_for_is_sent():

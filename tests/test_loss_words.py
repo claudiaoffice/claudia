@@ -14,8 +14,8 @@ WORDS = ROOT / "web" / "app" / "lib" / "export-losses.ts"
 #: ``losses.add("x"``, ``lost.add(``, ``log.add(``, ``self._lose(``, ``Loss("x"``; an f-string code such as
 #: ``f"removed-{kind}"`` is read up to its first ``{``, as the prefix of a family of codes.
 REPORTED = re.compile(r'(?:\b(?:losses|lost|log)\.add|\b_lose|\bLoss)\(\s*f?"([a-z-]+)(\{)?')
-#: The server's own codes, written as answers (``"kind": "not-patched"``).
-ANSWERED = re.compile(r'"kind": "([a-z-]+)"')
+#: The codes of ``claudia_office_io`` itself, named as constants (``NOT_PATCHED = "not-patched"``).
+NAMED = re.compile(r'^NOT_PATCHED = "([a-z-]+)"', re.MULTILINE)
 #: The codes only an import reports.
 IMPORT_ONLY = {
     "filter",
@@ -27,10 +27,13 @@ IMPORT_ONLY = {
     "notes",
     "outside",
     "protection",
+    "style-language",
     "table",
-    "turn",
     "validation",
 }
+#: Codes an export reports that have no words yet: the words of the loss codes are CODE-127's (owner, 2026-11-30). A
+#: kept file's patch says them since E10.32 (D1720, D1722, D1723); the Export dialog shows their code until then.
+WORDS_LATER = {"flip", "turn"}
 
 
 def _reported() -> set[str]:
@@ -39,8 +42,8 @@ def _reported() -> set[str]:
     for path in ROOT.glob("packages/*/src/**/*.py"):
         for code, family in REPORTED.findall(path.read_text(encoding="utf-8")):
             found.add(f"{code}*" if family else code)
-    office_export = ROOT / "packages" / "claudia-server" / "src" / "claudia_server" / "office_export.py"
-    found |= set(ANSWERED.findall(office_export.read_text(encoding="utf-8")))
+    office = ROOT / "packages" / "claudia-office-io" / "src" / "claudia_office_io" / "office.py"
+    found |= set(NAMED.findall(office.read_text(encoding="utf-8")))
     return found
 
 
@@ -62,7 +65,13 @@ def test_every_code_an_export_reports_has_words():
     def has_words(code: str) -> bool:
         return code in worded or code.removesuffix("*").startswith(families)
 
-    assert sorted(code for code in _reported() - IMPORT_ONLY if not has_words(code)) == []
+    assert sorted(code for code in _reported() - IMPORT_ONLY - WORDS_LATER if not has_words(code)) == []
+
+
+def test_the_codes_waiting_for_words_are_reported_and_have_none_yet():
+    """When CODE-127 gives them words, they come off ``WORDS_LATER``."""
+    worded = _worded()
+    assert sorted(WORDS_LATER - _reported()) == [] and sorted(WORDS_LATER & worded) == []
 
 
 def test_the_codes_named_as_import_only_are_still_reported():

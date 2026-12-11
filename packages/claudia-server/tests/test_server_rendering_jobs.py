@@ -13,9 +13,9 @@ from test_server_containers import StubService
 from claudia_creates import SlideModel
 from claudia_render import Diagnostic, RenderFailed, ToolUnavailable
 from claudia_server import hub as hub_module
+from claudia_server.apps.creates.methods import creates_methods
 from claudia_server.auth import Account
 from claudia_server.containers import RenderDesk
-from claudia_server.creates import creates_methods
 from claudia_server.hub import Hub, MemoryProvider
 
 ANN = Account("ann", "owner")
@@ -127,15 +127,15 @@ def test_the_picture_that_a_job_took_in_does_not_start_another_job():
     scenario(body)
 
 
-def test_undo_after_the_picture_arrived_takes_the_picture_and_then_the_container_away():
+def test_undo_after_the_picture_arrived_takes_the_container_and_its_picture_away_in_one_step():
+    """UX-129: the picture belongs to the step that asked for it; one undo took only the picture, and the container
+    stayed."""
+
     async def body(hosted, ann, service):
-        added = ann.request("add_container", ADD)["result"]
+        ann.request("add_container", ADD)
         await hosted.rendered()
         model = hosted.document.model
         assert model.images
-        assert "result" in ann.request("undo")  # the picture, an edit of the same person
-        assert model.containers[added["container"]].image is None
-        await hosted.rendered()
         assert "result" in ann.request("undo")
         assert model.objects == {} and model.containers == {} and model.images == {}
 
@@ -267,7 +267,7 @@ def test_a_new_text_clears_the_old_failure_until_the_new_try_has_spoken():
 
 def test_a_container_on_a_sheet_is_rendered_and_its_frame_follows_the_picture():
     from claudia_computes import AddSheet, WorkbookModel
-    from claudia_server.computes import computes_methods
+    from claudia_server.apps.computes.methods import computes_methods
 
     async def run():
         service = StubService()

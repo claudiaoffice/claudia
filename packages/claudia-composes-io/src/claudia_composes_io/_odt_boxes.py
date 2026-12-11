@@ -16,6 +16,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from typing import cast
 
+from claudia_office_io import LossLog
 from lxml import etree
 
 from claudia_composes import DEFAULT_STYLE, DEFAULT_WRAP_GAP, ParagraphAnchor, TextModel
@@ -26,7 +27,6 @@ from claudia_core import (
 from claudia_odf_io import (
     NS,
     BoxLook,
-    LossLog,
     box_element,
     default_name,
     description_element,
@@ -44,7 +44,7 @@ from claudia_odf_io import (
 
 from ._boxes import all_boxes, boxes_of, shown_words
 from ._odt_pictures import _q
-from ._wrap import ODF_POSITION, WrapStyles, odf_attributes, odf_offset_of, odf_place, odf_wrap_of
+from ._wrap import ODF_POSITION, WrapStyles, odf_attributes, odf_offset_of, odf_place, odf_reframe, odf_wrap_of
 
 _NAME = "Claudia_box_"
 #: Where every box (as every picture) stands: its place is measured from its character and line. How the text flows
@@ -155,14 +155,13 @@ def _same_but(before: ObjectBody, after: ObjectBody) -> bool:
 
 
 def restyle(
-    box: FileBox,
     element: etree._Element,
     before: ObjectBody,
     after: ObjectBody,
     paragraph_of: Callable[[str, str], etree._Element],
 ) -> None:
-    """Give ``element`` (a copy of the box's) the description, the size, the turn and the words of ``after``; what did
-    not change from ``before`` stays as the file has it."""
+    """Give ``element`` (a copy of the box's) the description and the words of ``after``; what did not change from
+    ``before`` stays as the file has it (its frame: :func:`~._wrap.odf_reframe`)."""
     if (before.description, before.decorative) != (after.description, after.decorative):
         found = description_element(element)
         wanted = "" if after.decorative else after.description
@@ -172,8 +171,6 @@ def restyle(
             found.text = xml_safe(wanted)
         elif found is not None:
             element.remove(found)
-    if (before.w, before.h, before.rotation) != (after.w, after.h, after.rotation):
-        odf_place(element, after.w, after.h, after.rotation, dx=box.dx, dy=box.dy)
     if before.paragraph != after.paragraph and after.paragraph is not None:
         holder = element.find("draw:text-box", NS) if after.kind == "text" else element
         assert holder is not None
@@ -252,15 +249,9 @@ class BoxPlan:
             if box is not None:
                 element = copy.deepcopy(box.element)
                 element.tail = None
-                restyle(box, element, self.baseline.get_object(obj.id).body, obj.body, self.writer.paragraph_of)
-                before = self.baseline.get_object(obj.id).anchor
-                wrapped = (obj.anchor.wrap, obj.anchor.gap) != (before.wrap, before.gap)
-                moved = (obj.anchor.dx, obj.anchor.dy) != (before.dx, before.dy)
-                if wrapped or moved:
-                    self.wraps.give(element, obj.anchor, wrap=wrapped, position=moved)
-                if moved:
-                    body = obj.body
-                    odf_place(element, body.w, body.h, body.rotation, dx=obj.anchor.dx, dy=obj.anchor.dy)
+                before = self.baseline.get_object(obj.id)
+                restyle(element, before.body, obj.body, self.writer.paragraph_of)
+                odf_reframe(element, before, obj, self.wraps)
             else:
                 element = self.writer.element(obj)
                 self.written += 1

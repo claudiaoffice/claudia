@@ -1,6 +1,8 @@
 """The starter set: open fonts every server has, so that it can always lay out and print (D93, D905, D500).
 
-The set is pinned in ``starter.lock.json``: every file by URL (a fixed commit of github.com/google/fonts) and SHA-256.
+The set is pinned in ``starter.lock.json``: every file by URL (a fixed commit of github.com/google/fonts) and SHA-256,
+or, for a family that is only released in an archive (Selawik, D1807), by the archive's URL and SHA-256, the member
+taken out of it and the member's SHA-256.
 Since D500 the set ships inside this package (:func:`builtin_folder`), so a server has it without the network — the
 desktop apps' local server above all, which nobody sets fonts up for. :func:`fetch` downloads what is missing into one
 folder per collection, each with its ``collection.json``, and refuses a file whose bytes are not the pinned ones; it is
@@ -11,19 +13,20 @@ the only part of this package that uses the network, and it runs only when an op
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass, field
 from importlib import resources
 from pathlib import Path
 
-from claudia_file_writer import PinnedFile, fetch_pinned, write_atomically
+from claudia_file_writer import FetchError, PinnedFile, fetch_pinned, write_atomically
 from claudia_file_writer import download as https_download
 
 from .collection import COLLECTION_FILE, RECORD_FORMAT
+from .font import SHA256_HEX
+from .sources.limits import MAX_FILE_BYTES
+from .sources.release_archive import UnexpectedArchive, sha256_matches, take_out
 
 LOCK_FORMAT = 1
-#: The largest file the fetch accepts (the largest pinned file is about 1 MB).
-MAX_FILE_BYTES = 16 * 1024 * 1024
 
 
 #: One file of the lock: its name in the collection folder, where it comes from and its SHA-256 (D701: the pinned files
@@ -34,7 +37,8 @@ _PUBLIC = 0o644
 
 @dataclass(frozen=True)
 class LockedCollection:
-    """A collection of the lock: its folder name, licence record and files."""
+    """A collection of the lock: its folder name, licence record and files, and the SHA-256 of each release archive
+    its files are taken out of, by the archive's URL (a file of an archive has the URL ``<archive>#<member>``)."""
 
     name: str
     folder: str
@@ -43,6 +47,16 @@ class LockedCollection:
     source: str
     version: str
     files: tuple[LockedFile, ...]
+    archives: Mapping[str, str] = field(default_factory=dict)
+
+
+def _archive_member(entry: dict, archives: dict[str, str]) -> dict:
+    """A lock entry of a file inside a release archive, as a file whose URL is ``<archive>#<member>``; the archive's
+    SHA-256 goes into ``archives``."""
+    archive, sha256 = str(entry["archive"]), str(entry["archive_sha256"]).lower()
+    if not SHA256_HEX.fullmatch(sha256) or archives.setdefault(archive, sha256) != sha256:
+        raise ValueError(f"lock: {archive} has no single SHA-256")
+    return {**entry, "url": f"{archive}#{entry['member']}"}
 
 
 def read_lock(text: str | None = None) -> tuple[LockedCollection, ...]:
@@ -57,7 +71,8 @@ def read_lock(text: str | None = None) -> tuple[LockedCollection, ...]:
         folder = str(c["folder"])
         if not folder or "/" in folder or "\\" in folder or folder.startswith("."):
             raise ValueError(f"lock: bad folder name {folder!r}")
-        files = [LockedFile.from_lock(f) for f in c["files"]]
+        archives: dict[str, str] = {}
+        files = [LockedFile.from_lock(_archive_member(f, archives) if "archive" in f else f) for f in c["files"]]
         out.append(
             LockedCollection(
                 str(c["name"]),
@@ -67,6 +82,7 @@ def read_lock(text: str | None = None) -> tuple[LockedCollection, ...]:
                 str(c.get("source", "")),
                 str(c.get("version", "")),
                 tuple(files),
+                archives,
             )
         )
     return tuple(out)
@@ -74,6 +90,30 @@ def read_lock(text: str | None = None) -> tuple[LockedCollection, ...]:
 
 def _download(url: str) -> bytes:
     return https_download(url, max_bytes=MAX_FILE_BYTES)
+
+
+def _from_archives(collection: LockedCollection, download: Callable[[str], bytes]) -> Callable[[str], bytes]:
+    """``download``, except that a URL ``<archive>#<member>`` gives the member of the archive, downloaded once and
+    checked by its SHA-256, taken out as a Get takes a font source's files (``sources.release_archive.take_out``)."""
+    sizes = {f.url: f.size for f in collection.files}
+    archives: dict[str, bytes] = {}
+
+    def get(url: str) -> bytes:
+        archive, _, member = url.partition("#")
+        if archive not in collection.archives:
+            return download(url)
+        if archive not in archives:
+            data = download(archive)
+            if not sha256_matches(data, collection.archives[archive]):
+                raise FetchError(f"{archive}: not the archive of the lock")
+            archives[archive] = data
+        folder = member.split("/")[0] if "/" in member else ""
+        try:
+            return take_out(archives[archive], folder, {member: sizes[url]})[member]
+        except UnexpectedArchive as error:
+            raise FetchError(f"{archive}: {error}") from error
+
+    return get
 
 
 def fetch(
@@ -93,7 +133,13 @@ def fetch(
     folders: list[Path] = []
     for collection in read_lock() if collections is None else collections:
         folder = root / collection.folder
-        fetch_pinned(collection.files, folder, download=download or _download, report=report, label=collection.name)
+        fetch_pinned(
+            collection.files,
+            folder,
+            download=_from_archives(collection, download or _download),
+            report=report,
+            label=collection.name,
+        )
         record = {
             "format": RECORD_FORMAT,
             "name": collection.name,
@@ -115,10 +161,13 @@ def builtin_folder() -> Path:
 
 def collection_folders(path: str | Path) -> list[Path]:
     """The collection folders under ``path``: ``path`` itself if it has a ``collection.json``, else each of its
-    subfolders that has one, sorted by name. Empty if ``path`` is not a folder."""
+    subfolders that has one and is not hidden, sorted by name. Empty if ``path`` is not a folder."""
     root = Path(path)
     if (root / COLLECTION_FILE).is_file():
         return [root]
     if not root.is_dir():
         return []
-    return sorted(p for p in root.iterdir() if p.is_dir() and (p / COLLECTION_FILE).is_file())
+    # a hidden folder is an add that never finished (add_collection moves it into place whole)
+    return sorted(
+        p for p in root.iterdir() if p.is_dir() and not p.name.startswith(".") and (p / COLLECTION_FILE).is_file()
+    )

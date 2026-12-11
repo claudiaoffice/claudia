@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defaultSpawn } from '../../src/server.js'
-import { WINDOWS_HOST, killProcessTree, localAppData } from '../../src/platform/windows.js'
+import { WINDOWS_HOST, killProcessTree, localAppData, signingKeyFile } from '../../src/platform/windows.js'
 
 // `vi.hoisted` so `spawnSpy` exists by the time `vi.mock`'s own factory (hoisted above every import) first runs.
 const { spawnSpy } = vi.hoisted(() => ({ spawnSpy: vi.fn() }))
@@ -61,6 +61,19 @@ describe('the server process', () => {
     const options = spawnSpy.mock.calls[0]?.[2] as Record<string, unknown> | undefined
     expect(options?.windowsHide).toBe(true) // a no-op on a Mac, where it is passed all the same
     expect(options?.detached).toBe(true)
+  })
+})
+
+describe('signingKeyFile (D2210)', () => {
+  it('is in the local, not the roaming, Claudia folder', () => {
+    expect(signingKeyFile({ LOCALAPPDATA: 'C:/Users/ann/AppData/Local', APPDATA: 'C:/Users/ann/AppData/Roaming' }, 'C:/Users/ann')).toBe(
+      join('C:/Users/ann/AppData/Local', 'Claudia', 'signing-key.dpapi'),
+    )
+    expect(signingKeyFile({}, 'C:/Users/ann')).toBe(join('C:/Users/ann', 'AppData', 'Local', 'Claudia', 'signing-key.dpapi'))
+  })
+
+  it('makes Windows offer signing', () => {
+    expect(WINDOWS_HOST.signing).toBeDefined()
   })
 })
 

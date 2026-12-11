@@ -23,8 +23,8 @@ from .commands import Batch, Checkpoint, Command, Import, Redaction, Restore, Sw
 from .commands import Redacted as RedactedCommand
 from .context import Context
 from .errors import (
+    N_,
     KernelError,
-    ProposalOutdated,
     RedactionError,
     RegionHeld,
     ReplayError,
@@ -32,6 +32,7 @@ from .errors import (
     StaleEdit,
     UndoConflict,
     UndoRefused,
+    WhatIfProposalOutdated,
 )
 from .events import (
     BranchSwitched,
@@ -45,6 +46,7 @@ from .events import (
     Redacted,
     ResultsStale,
 )
+from .font_pins import FontPinner, WithFontPins, pins_wanted
 from .history import History
 from .log import CommandLog, Step
 from .manifest import Environment, Manifest, RequirementReport, check
@@ -55,7 +57,7 @@ from .region import Region, transform
 from .replay import replay, replay_collecting
 from .revision import Branch, Revision
 from .store import DocumentStore
-from .what_if import Proposal, WhatIf, places
+from .what_if import WhatIf, WhatIfProposal, places
 
 
 @dataclass(frozen=True)
@@ -138,6 +140,21 @@ class RedactionPlan:
         return tuple(sorted({*self.targets, *self.dependents}, key=lambda r: (r.branch, r.seq)))
 
 
+#: The refusal of an undo or a redo that would overwrite a colleague's later work, by (is it a redo, is the colleague
+#: known) (UX-121).
+_OVERWRITES = {
+    (False, True): N_("{author} changed this after you ({change}). Undoing “{step}” would overwrite their work."),
+    (True, True): N_("{author} changed this after you ({change}). Redoing “{step}” would overwrite their work."),
+    (False, False): N_("Somebody changed this after you ({change}). Undoing “{step}” would overwrite their work."),
+    (True, False): N_("Somebody changed this after you ({change}). Redoing “{step}” would overwrite their work."),
+}
+#: The refusal of an undo or a redo whose command no longer applies, by whether it is a redo (UX-121).
+_NO_LONGER = {
+    False: N_("“{step}” can no longer be undone: {reason}"),
+    True: N_("“{step}” can no longer be redone: {reason}"),
+}
+
+
 class Document:
     """A model with its command log: the one object a doc server holds per open document (see the module text)."""
 
@@ -167,6 +184,9 @@ class Document:
         self._snapshots: dict[Revision, Snapshot] = {}
         self._origin: dict | None = None  # a scratch copy's own state at the start: its log starts there, not empty
         self._purge_hooks: list[Callable[[tuple[Revision, ...]], None]] = []
+        #: Gives the pins of the families a person's step first asks for (D1043); the server sets it, as only it knows
+        #: the font files. ``None``: nothing is pinned (a scratch copy, a replica, a document without a server).
+        self.font_pinner: FontPinner | None = None
         self._reindex()
 
     # ------------------------------------------------------------------ opening
@@ -240,7 +260,7 @@ class Document:
         ``base`` is the revision the author's view was at. If it is not on the active line (a checkpoint was restored
         or the line switched while the edit was on its way) the edit is refused with ``StaleEdit``. ``None`` skips
         the check. Refuses (``RegionHeld``) a command that touches a region somebody else holds: the rule is enforced
-        here, once, for people and the AI alike. Replaying entries the server already accepted (``apply_entry``) is
+        here, once, for people and the ai alike. Replaying entries the server already accepted (``apply_entry``) is
         not checked. ``via`` says by what the author made the step when not by hand (``"ai"``), and is kept in the entry
         (D1308)."""
         if base is not None and not self.log.on_path(base, self.revision):
@@ -286,6 +306,8 @@ class Document:
         ctx = Context(self.model, author, when, rev, origin)
         try:
             inverse = self.model.apply(command, ctx)
+            if origin == "do":
+                command, inverse = self._with_pins(command, inverse, ctx)
         except BaseException:
             ctx.failed = True
             self.model.settle(ctx)  # a rolled-back command may leave derived state to recompute
@@ -311,6 +333,26 @@ class Document:
             if isinstance(command, Checkpoint):
                 self.bus.emit(CheckpointSaved(len(self._checkpoints), command.label_text, author, command.marks))
         return Applied(rev, command, inverse, entry)
+
+    def _with_pins(self, command: Command, inverse: Command, ctx: Context) -> tuple[Command, Command]:
+        """``command``, just applied, with the pins of the families it first asked for (D1043), and its inverse.
+
+        The pins go into the same entry, so the history shows one line and one undo takes them away: an import carries
+        them in the state it loads, every other step is wrapped with them (:class:`WithFontPins`). If pinning fails,
+        the step is rolled back and the error raised, as for a step that fails itself."""
+        if self.font_pinner is None:
+            return command, inverse
+        try:
+            pins = pins_wanted(self.model, self.font_pinner)
+            if pins is None:
+                return command, inverse
+            unpin = self.model.apply(pins, ctx)
+        except BaseException:
+            self.model.apply(inverse, ctx)
+            raise
+        if isinstance(command, Import):
+            return replace(command, state=self.model.serialize()), inverse
+        return WithFontPins((command, pins)), Batch((unpin, inverse))
 
     def _undo_quietly(self, inverse: Command, author: str | None, when: str, origin: str) -> None:
         ctx = Context(self.model, author, when, None, origin)
@@ -375,8 +417,10 @@ class Document:
                 shifted = command.shifted_by(leaf)
                 if shifted is None and entry.author != author:
                     raise UndoConflict(
-                        f"{entry.author or 'Somebody'} changed this after you ({entry.command.label}). "
-                        f"Undoing “{step.label}” would overwrite their work."
+                        _OVERWRITES[redo, entry.author is not None],
+                        author=entry.author,
+                        change=entry.command.label,
+                        step=step.label,
                     )
                 command = shifted if shifted is not None else command
         held = self.presence.conflicts(author, self.model.describe_regions(command))
@@ -387,7 +431,7 @@ class Document:
         except KernelError:
             raise
         except Exception as exc:  # the command validated and refused: nothing changed
-            raise UndoConflict(f"“{step.label}” can no longer be undone: {exc}") from exc
+            raise UndoConflict(_NO_LONGER[redo], step=step.label, reason=exc) from exc
 
     # ------------------------------------------------------------------ presence and locks (E1.5, E1.6)
     def check_free(self, author: str | None, command: Command) -> None:
@@ -420,7 +464,7 @@ class Document:
     # ------------------------------------------------------------------ chat (E1.6)
     def post_chat(self, author: str, raw: str, *, users: Iterable[str] = (), via: Via | None = None) -> ChatRecord:
         """``@name message`` or a message for everybody. Chat is not part of the command log. ``via`` says who answered,
-        for a message of the AI (E7.11)."""
+        for a message of the ai (E7.11)."""
         to, text = parse_chat(raw, users)
         record = ChatRecord(len(self.chat) + 1, author, to, text, self._clock(), self.revision, via=via)
         if self.store is not None:
@@ -466,7 +510,7 @@ class Document:
         It runs commands like any document (``execute``, ``undo``, its own events and locks) on a copy of the model,
         with a log of its own that starts empty and no store, so nothing it does reaches the live document, the live
         log, the disk or anybody's undo steps, and nothing the live document does afterwards reaches it. This is how an
-        AI proposal is previewed and how the AI checks the effect of a change it has only proposed: apply the commands
+        AI proposal is previewed and how the ai checks the effect of a change it has only proposed: apply the commands
         here, read the result, drop the copy. ``at`` is any revision on any line; ``KernelError`` for one that does not
         exist. Building the copy costs the size of the state (the current state is copied, not replayed); for an older
         revision it costs the replay since the nearest cached snapshot, as ``materialize`` does."""
@@ -484,18 +528,19 @@ class Document:
     # ------------------------------------------------------------------ what-ifs and proposals (D1308)
     def what_if(self, at: Revision | None = None, *, author: str | None = None) -> WhatIf:
         """A :class:`~claudia_core.WhatIf` that starts from the state now (or at ``at``, any revision on any line):
-        a private copy that remembers what it is asked to do, to be handed back as a :class:`~claudia_core.Proposal`.
+        a private copy that remembers what it is asked to do, to be handed back as a
+        :class:`~claudia_core.WhatIfProposal`.
         ``KernelError`` for a revision that does not exist."""
         return WhatIf(self, at, author)
 
-    def footprint(self, proposal: Proposal) -> tuple[Region, ...]:
+    def footprint(self, proposal: WhatIfProposal) -> tuple[Region, ...]:
         """The places ``proposal`` would change, read against the state it was made on."""
         return places(self.materialize(proposal.base), proposal.commands, self._clock(), proposal.author)
 
-    def apply_proposal(self, proposal: Proposal, *, author: str | None = None, via: str | None = None) -> Applied:
+    def apply_proposal(self, proposal: WhatIfProposal, *, author: str | None = None, via: str | None = None) -> Applied:
         """Carry out ``proposal`` on the document as one step by ``author`` (one entry, one undo step), tagged ``via``.
 
-        Refused with :class:`~claudia_core.ProposalOutdated`, and nothing changed, when a step after the one the
+        Refused with :class:`~claudia_core.WhatIfProposalOutdated`, and nothing changed, when a step after the one the
         proposal was made on touches a place it touches or moves one of them, or when that step is not on the line the
         document is on; never rebased (D263). A place somebody holds refuses it whole (``RegionHeld``). ``KernelError``
         for a proposal that does nothing."""
@@ -503,7 +548,7 @@ class Document:
             raise KernelError("a proposal that does nothing has nothing to carry out")
         base = proposal.base
         if base is not None and not self.log.on_path(base, self.revision):
-            raise ProposalOutdated(())
+            raise WhatIfProposalOutdated(())
         later = self.log.since(base, self.branch)
         if later:
             footprint = self.footprint(proposal)
@@ -523,7 +568,7 @@ class Document:
 
             replay(state, later, look)
             if conflicts:
-                raise ProposalOutdated(conflicts)
+                raise WhatIfProposalOutdated(conflicts)
         command = proposal.commands[0] if len(proposal.commands) == 1 else Batch(proposal.commands)
         return self.execute(command, author=author, via=via)
 
@@ -665,8 +710,8 @@ class Document:
 
     def last_seen(self, present: Callable[[DocumentModel], bool]) -> Revision | None:
         """The last step of the line the document is on after which ``present(model)`` was true, or ``None`` if it never
-        was (D551). What a tag to something that has since been deleted needs: the replay goes to the last moment it was
-        there. The history is replayed once, forwards, on a scratch model; nothing live is touched."""
+        was (D551). What a reference to something that has since been deleted needs: the replay goes to the last moment
+        it was there. The history is replayed once, forwards, on a scratch model; nothing live is touched."""
         model = type(self.model).empty()
         seen: Revision | None = None
 

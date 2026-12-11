@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (247)
+### Fixed (357)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -42,18 +42,36 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | SEC-15 | P2 | Security | Office import reads every zip part whole and parses some XML with default parsers | **fixed** 2026-11-17 (`claudia_opc_io.check_package`, `parse_xml`) |  | 2026-11-17 |
 | SEC-17 | P2 | Security | A viewer's connection receives the whole history and chat (E2.4), which the file itself withholds | open since 2026-11-05; **fixed** 2026-11-19 (D1261; on `main` with `e2-document-sec` since 2026-11-20); one part left, see SEC-22 | 2026-11-05 | 2026-11-19 |
 | SEC-18 | **P1** | Security / Perf | A search pattern the static guard lets through freezes the whole server | **fixed** 2026-11-13 (D288) |  | 2026-11-13 |
+| SEC-19 | P1 | Security / Perf | Imports run on the worker pool with no memory cap; `check_package` bounds the input, not the parsed model | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`, D2017; on `main` 2026-12-04) |  | 2026-12-04 |
 | SEC-20 | P2 | Security | Behind `--behind-proxy` every client had the proxy's address, so the per-address caps (waiting sockets, lookups, uploads) were one cap for everybody | **fixed** 2026-11-19 (D1275, branch `e2-document-sec`) |  | 2026-11-19 |
 | SEC-21 | P2 | Security / performance | Methods that confirm a password (`set_details`, `delete_document`, `leave`, `change_password`, `propose_owner`, `download_claudia`) hash on the event loop, in `Connection.handle`, not in a thread: at 0.75 s (D1267) each stops every connection of the server for that long | **fixed** 2026-11-19 on branch `e2-document-sec` (D1277) |  | 2026-11-19 |
+| SEC-22 | P2 | Security | Who wrote which stretch (`runs`, E9.10) is part of the content state, so a viewer still receives it: in the `blocks` method, in `text` events, in the snapshot and in her own sealed file, although D1261 says no data should be behind "show who wrote what" for a viewer | wontfix 2026-11-25: the owner decided that who wrote what is content (note in D1261; batch 5 added a guard) |  | 2026-11-25 |
 | SEC-23 | P3 | Security | Two objects that hold a document's keys printed them in their text (`repr`): `_Held` in `claudia_server/sealed.py` and `Renewed` in `claudia_document_file/renewal.py`; nothing logged them yet, but one `logger.debug(held)` or a traceback with locals would have | **fixed** 2026-11-22 on branch `e2-7-close` | 2026-11-22 | 2026-11-22 |
+| SEC-24 | P2 | Security / privacy | An owner's export writes every chat message into the file, also the private ones between other people that she cannot read in the document | **fixed** 2026-11-25 (bug eater batch 5, `batch-5`, D2008) | 2026-11-25 | 2026-11-25 |
+| SEC-25 | P2 | Security | Through `apply` an editor can send any command the server knows: wipe the document with `Import` (no undo), forge checkpoints, redaction and restore records, also inside a `Batch` | **fixed** 2026-12-02 (bug eater batch 6, `batch-6`, D2016: the protocol's `apply` is gone) | 2026-11-25 | 2026-12-02 |
+| SEC-26 | P2 | Security | A viewer's office export (odt, docx) says who made and last changed the document and when, and dates the open suggestions, all from the history her role may not read | **fixed** 2026-11-25 (bug eater batch 5, `batch-5`, D2008) | 2026-11-25 | 2026-11-25 |
+| SEC-27 | P2 | Security / privacy | A picture's local path (`source_path`) is stored in the document's content, so every key holder reads it (snapshot, sealed file, export), although only the importer was meant to see it | **fixed** 2026-11-25 (bug eater batch 5, `batch-5`, D2009: the path is kept unless the person says not to, and everyone is told) | 2026-11-25 | 2026-11-25 |
 | SEC-29 | P2 | Security / Windows | Every account of a Windows PC with the service could read its setup code and name herself its first administrator | **fixed** 2026-11-26 (`mac-installer`, E8.5 parts 1 and 2, merged into `main` with the owner's agreement) | 2026-11-25 | 2026-11-26 |
+| SEC-30 | P2 | Security | A person's raw `core.DefineAsset` / `UpdateAsset` skips what `add_image` does to a picture: an SVG is not sanitised when an asset is read from its data | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04) | 2026-11-26 | 2026-12-04 |
 | PERF-01 | P2 | Performance | `cells` window cost grows with the whole sheet | **fixed** (re-measured 2026-11-12) |  |  |
+| PERF-02 | P2 | Performance | Journal `fsync` on the event loop for every edit | fixed 2026-12-02 (closed in Taiga) |  | 2026-12-02 |
 | PERF-03 | P3 | Performance | `users.json` rewritten and fsynced in full on every user added | superseded by the container |  |  |
 | PERF-04 | P3 | Performance | `GET /api/docs` scans the disk on every request | fixed (listing cache) |  |  |
 | PERF-05 | P2 | Performance | `sheets` recomputes the extent by scanning every cell | **fixed** (re-measured 2026-11-12) |  |  |
 | PERF-09 | P2 | Performance | Making a webfont (WOFF2) blocked every request of every document for seconds | **fixed** 2026-11-13 |  | 2026-11-13 |
+| PERF-10 | P2 | Performance | What-if outcomes are recalculated on the event loop: 9 s per edit in a 1,000-cell model | fixed 2026-12-07 (closed in Taiga) |  | 2026-12-06 |
 | PERF-11 | P3 | Performance | Search preview and replace have no time budget at all | **fixed** 2026-11-13 |  | 2026-11-13 |
+| PERF-12 | P3 | Performance / creates | Every command in a presentation looked at every object bound to a placeholder: 62.7 ms a command with 6,000 bound objects | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` (4.3 ms) | 2026-11-23 | 2026-11-23 |
 | PERF-13 | P3 | Performance / computes | Calculating a chain of formulas is quadratic: `Waiting.done` deletes from the front of a sorted list once per formula | **fixed** 2026-11-25 (on `main` ahead of batch 3, `a5f5aa14`) | 2026-11-25 | 2026-11-25 |
 | PERF-14 | P3 | Performance / tests | The performance guards measured wall time: a busy machine reads as super-linear cost | **fixed** 2026-11-25 (`test-quality`, D1661) | 2026-11-25 | 2026-11-25 |
+| PERF-15 | P2 | Performance | Exporting a kept workbook (xlsx, ods) recalculates the whole live model on the event loop | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-25 | 2026-12-02 |
+| PERF-16 | P2 | Performance | Exports to foreign office formats (docx, odt, pptx, odp, and the rest of xlsx and ods) are built on the event loop; only the import runs on the worker pool | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-30 | 2026-12-02 |
+| PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **fixed** 2026-12-04 (bug eater batch 8, `batch-8`, D2022; widened: `read_original` unpacked every entry; on `main` 2026-12-04) | 2026-12-02 | 2026-12-04 |
+| PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **fixed** 2026-12-04 (bug eater batch 8, `batch-8`, D2021; all six formats; on `main` 2026-12-04) | 2026-12-02 | 2026-12-04 |
+| PERF-21 | P2 | Performance / import | Importing a docx takes time that grows much faster than its length: 1 MiB of short paragraphs takes 62 s, 3 MiB more than 110 s, and holds a worker the whole time | **fixed** 2026-12-04 (bug eater batch 8, `batch-8`; widened to odt, same cause; on `main` 2026-12-04) | 2026-12-04 | 2026-12-04 |
+| PERF-27 | P2 | Performance / performance / server | The server still does file work on its event loop: an upload is probed (a .claudia file unpacked to disk, other zips opened three times), a template is exported, and an export's base64 and JSON are made twice | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| PERF-28 | P2 | Performance / computes / performance | A heavy formula's result is thrown away whenever the document's revision moves, not when its inputs change: in a workbook people keep typing in, it never lands | fixed 2026-12-07 | 2026-12-06 | 2026-12-07 |
+| PERF-29 | P2 | Performance / performance / server | Every scrapbook action reads and decrypts the whole document file three times and rewrites it once, fonts and kept originals included | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
 | UX-01 | P2 | UX | Menus cannot be operated with the keyboard | fixed (read 2026-11-12, not screen-reader tested) |  |  |
 | UX-02 | P2 | UX | The grid has no accessible structure | fixed, merged at `cfa2d91` (`grid-a11y.cjs` passes; no screen reader run yet) |  |  |
 | UX-03 | P2 | UX | Dialogs do not manage focus | fixed (native `<dialog>`, read 2026-11-12) |  |  |
@@ -92,6 +110,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-40 | P2 | UX / creates | A new presentation's first slide had no name; the next one was called "Slide 1" too, and both tabs said "Slide 1" | **fixed** 2026-11-15 |  | 2026-11-15 |
 | UX-41 | P2 | UX / composes | Headings, list items and paragraphs could not be pointed at with `#` in the chat | **fixed** 2026-11-15 (D554) |  | 2026-11-15 |
 | UX-44 | P3 | UX / BITV | The blinking dots of the side panel ignored `prefers-reduced-motion` (WCAG 2.3.3) | **fixed** 2026-11-17 |  | 2026-11-17 |
+| UX-51 | P2 | UX / composes | The words go round the unturned frame of a turned object, not its bounding box (D1226 decides the box); turning is on screen in composes since D1232 | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) |  | 2026-12-02 |
 | UX-54 | P3 | UX / a11y | The pages of Server settings (AI model … Security) have no keyboard shortcut, and the menu workbook does not list them | **closed** 2026-11-25: the admin pages are navigation, not menu entries |  |  |
 | UX-55 | P2 | UX / record | After its own export, print or PDF the window that did it was not shown its own line in History & Chat: the server tells the other windows only | **fixed** 2026-11-19 in slice B (found by the first end-to-end run; `BaseSession.recorded` reads the record again) |  | 2026-11-19 |
 | UX-56 | P2 | UX / creates | Enter in the Rotate by… field is taken by the slide: it starts writing in the selected text box, and the angle is not applied | **fixed** 2026-11-21 (the grid and the slide leave the keys of a dialog inside them to the dialog; `objects.cjs` checks Enter and Backspace; size 2) | 2026-11-20 | 2026-11-21 |
@@ -103,12 +122,14 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-63 | P3 | UX / all apps | The print preview says printing and saving a PDF are "recorded in the document's history"; they go into the exit record, which is not part of the history (glossary) | **fixed** 2026-11-25 (batch 1 of the bug eater, `batch-1`) | 2026-11-21 |  |
 | UX-66 | P3 | UX / composes | `StylesDialog.vue` hard-codes `#7a4710` for the text of its `.flag` pill instead of a colour token (`--apricot-dark`), so it does not follow the themes | **fixed** 2026-11-25 (batch 1 of the bug eater, `batch-1`) | 2026-11-22 |  |
 | UX-67 | P3 | UX / a11y | The Heading and Numbering selects in the Styles dialog are unstyled native `<select>`s: they look unlike every other field and may diverge from BITV (focus, contrast, target size not tested) | **fixed** 2026-11-25 (batch 1 of the bug eater, `batch-1`) | 2026-11-22 |  |
+| UX-69 | P2 | UX / all apps | A viewer is not told she can only look: greyed entries, hidden controls and object gestures are silent (only Delete on a sheet's object says so) | fixed 2026-12-07 (closed in Taiga) | 2026-11-22 | 2026-12-07 |
 | UX-70 | P2 | UX / all apps | What an export could not keep is never shown: the losses come back with the file and no client says them | **fixed** 2026-11-25 (batch 4 of the bug eater, `batch-4`) | 2026-11-22 | 2026-11-25 |
 | UX-72 | P2 | UX / computes | Search in a workbook does not look at the words on its slides, and "This sheet" searches the sheet behind a slide | **fixed** 2026-11-22 on `e6-31-slides-in-computes` | 2026-11-22 | 2026-11-22 |
 | UX-73 | P2 | UX / computes | While a slide is shown, the print bar offers "This sheet" and counts the slide as a sheet | **fixed** 2026-11-22 on `e6-31-slides-in-computes` | 2026-11-22 | 2026-11-22 |
 | UX-74 | P3 | UX / AI | While the administrator has Claude off, the owners' dialog shows no check box, so an owner cannot withdraw a consent given earlier; it resumes when Claude is switched on again | **fixed** 2026-11-25 (batch 1 of the bug eater, `batch-1`) | 2026-11-22 |  |
 | UX-75 | P3 | UX / AI | A window that is open when the administrator changes the provider keeps its old badge until the next consent change or reload | **fixed** 2026-11-25 (batch 1 of the bug eater, `batch-1`) | 2026-11-22 |  |
 | UX-76 | P3 | UX / computes | The New sheet dialog proposes no name: the field is empty (placeholder "Forecast") and Add Sheet stays off until one is typed, though a new sheet is to get a name like "Sheet2" (E1.13) | **fixed** 2026-11-25 (batch 2 of the bug eater, `batch-2`) | 2026-11-22 | 2026-11-25 |
+| UX-78 | P1 | UX / creates | Keys typed in Name & describe… on a slide moved and deleted the text box behind the dialog | **fixed** 2026-11-24 on `e10-4-templates-and-layouts` (D1541) | 2026-11-24 | 2026-11-24 |
 | UX-80 | P3 | UX / a11y | The word "hidden" on its pill in the Styles dialog is light on light in dark mode (1.04:1, BITV 1.4.3) | **fixed** 2026-11-25 (batch 1 of the bug eater, `batch-1`) | 2026-11-24 |  |
 | UX-81 | P2 | UX / Windows | The window opens at the configured size in physical pixels, so on a scaled display (200%) it is half the size the page needs | **fixed** 2026-11-24 on `win-installer-fix` (D749; second attempt after the first had no effect; not run on Windows) | 2026-11-24 | 2026-11-24 |
 | UX-82 | P2 | UX / Windows | A console window of node stays open for as long as an app of the Windows client runs, and shows only start-up lines | **fixed** 2026-11-24 on `win-installer-fix` (D750) | 2026-11-24 | 2026-11-24 |
@@ -120,13 +141,50 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-88 | P2 | UX / a11y | A notice (toast) is a `role=status` element made together with its text, which screen readers may not announce (BITV 4.1.3) | **fixed** 2026-11-25 (batch 3 of the bug eater, `batch-3`) | 2026-11-25 | 2026-11-25 |
 | UX-89 | P3 | UX / a11y | A table's accessible name is "Table 1 Options…": the Options… button is inside its caption | **fixed** 2026-11-25 (batch 3 of the bug eater, `batch-3`) | 2026-11-25 | 2026-11-25 |
 | UX-90 | P2 | UX / a11y | About 25 other `role="status"` elements appear with their text already in them (`v-if`), so screen readers may not announce them (BITV 4.1.3), as the notice did (UX-88) | **fixed** 2026-11-25 (batch 4 of the bug eater, `batch-4`) | 2026-11-25 | 2026-11-25 |
+| UX-91 | P2 | UX / composes / Firefox | In Firefox the down arrow from the paragraph above a new table does not put the caret in its first box (Chromium does) | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04) | 2026-11-25 | 2026-12-04 |
+| UX-93 | P2 | UX / a11y | The font banner ("This document uses fonts this server does not have …") is dark text on a dark ground, about 1.1:1 (BITV 1.4.3 asks 4.5:1) | fixed 2026-12-07 (closed in Taiga) | 2026-11-25 | 2026-12-07 |
 | UX-97 | P3 | UX / clients | The web menus and the desktop menus disagree in six places: the About entry's words, where Clear Cell Style sits, Flow and Page in composes' View, and the order of two pivot entries | **fixed** on `menus` (slice 4 of the menu work: the web assembles its menus from the one definition, D1644) | 2026-11-25 | 2026-11-25 |
 | UX-98 | P2 | UX / clients | Assign New Owner…, Accept Ownership…, Leave Document… and Delete From Server… are in no menu of any client: their places, File ▸ Manage ▸ My Role… and the front page (D1608), are not built | **fixed** on `menus` (File ▸ Manage ▸ My Role…, and Delete in the list of the front page; D1656) | 2026-11-25 | 2026-11-26 |
 | UX-99 | P3 | UX / menus | The workbook's context menus lack what the web's have: a reference's Show As and Remove Reference, an object's wrap Gap…, computes' purpose of a table's column | **fixed** on `menus` (a reference's Show As ▸ and Remove Reference in the workbook and the definition; D1655, for the owner to confirm) | 2026-11-25 | 2026-11-26 |
 | UX-100 | P3 | UX / composes | Shift+Home over words just typed, not sent yet, selects nothing: Copy, Cut and Name & Describe… are then not offered | **fixed** on `menus` (a selection into the words not sent yet is kept until they are sent) | 2026-11-25 | 2026-11-26 |
 | CODE-112 | P2 | Code / clients | The page told the Windows and macOS shells the states of context-menu entries, which they refused as unknown actions at every report | **fixed** on `menus` (slice 6: the page names only the bar's entries) | 2026-11-26 | 2026-11-26 |
+| CODE-135 | P3 | creates / docs | Stale "templates, layouts and groups come later (E10.4)" in `claudia_creates` and `pptx.py` | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-01 | 2026-12-02 |
+| CODE-136 | P3 | composes / objects | Composes draws its objects in the order the client learned of them, not in the stack's order, so overlapping objects can lie the other way round after a reload or for a colleague | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance (step 1) | 2026-12-01 | 2026-12-01 |
 | PROC-71 | P2 | Process | The Linux client's GTK tests had not run on `menus` since slice 2: seven of them still asked for File ▸ Save and Shift+F10 | **fixed** on `menus` (brought to the definition; run under Xvfb) | 2026-11-26 | 2026-11-26 |
+| PROC-73 | P2 | Process / tests | The scenario "A reference has a context menu of its own" failed on CI: it pressed Enter in the reference picker before the heading was in its list | **fixed** on `menus` (the step waits for the heading to be chosen) | 2026-11-26 | 2026-11-26 |
 | UX-94 | P3 | UX / desktop clients | The list of a place's documents is headed "On {place}", which reads "On Shared on this computer" with the new place names | **fixed** 2026-11-26 (`mac-installer`, E8.5 parts 1 and 2, merged into `main` with the owner's agreement) | 2026-11-25 | 2026-11-26 |
+| UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | fixed 2026-12-07 (closed in Taiga) | 2026-11-30 | 2026-12-07 |
+| CODE-108 | P2 | Code / desktop clients | A desktop window cannot connect to a server of all three apps (`"app": null`), so "Shared on this computer" cannot be opened | **fixed** 2026-11-29 (`code-108-multi-app-connect`, E3.12 closing, D1680; merged into `main` with the owner's acceptance) | 2026-11-25 | 2026-11-29 |
+| UX-103 | P2 | UX / print, all apps | In the print preview the menus still offered every action, also those that change the document ("Insert text box"), and choosing one ran it | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) (D1760–D1762) | 2026-12-01 | 2026-12-01 |
+| UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **fixed** 2026-12-01 (`ux-104-end-of-text`, D1780–D1785; merged into `main` with the owner's acceptance) | 2026-12-01 | 2026-12-01 |
+| UX-108 | P2 | UX / composes | Typing at the place an object hangs from carries the object along: the words go before its place, not after it as D1780 says, and the object moves right as the words come | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`, D2018; on `main` 2026-12-04) | 2026-12-01 | 2026-12-04 |
+| UX-109 | P3 | UX / composes | While the paragraph after a table or a table of contents is still being made, a click elsewhere loses the caret to it when the server answers, and a key typed lands nowhere | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04) | 2026-12-01 | 2026-12-04 |
+| CODE-144 | P2 | computes / print | Cells typed since a sheet was loaded did not print (a new sheet printed nothing) until the document was opened again | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
+| UX-110 | P3 | UX / print | Escape in an open menu closed the print preview as well | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
+| UX-111 | P3 | UX / composes | Ctrl+Backspace and Ctrl+Delete end a word at ä, ö, ü and ß (the client's word steps know only ASCII letters), so "Grüße" is deleted in pieces | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04) | 2026-12-01 | 2026-12-04 |
+| UX-116 | P2 | UX / creates, BITV | A screen reader read a slide's objects back to front: the page listed them in the order they are painted, while D1740 says front first | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
+| UX-117 | P3 | UX / creates | Paste of copied objects (not a picture) did nothing where the page may not read the system clipboard: the window's own last copy was looked for among pictures only | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
+| UX-118 | P3 | UX / computes | Retyping a column's header in a named range does not change the axis label of a chart that reads it | **fixed** 2026-12-04 on `e6-33-channels-build`, on `main` 2026-12-05 (E6.33 slice A) | 2026-12-02 | 2026-12-04 |
+| UX-119 | P3 | UX / computes | A chart on a slide cannot be moved back onto a sheet, while a chart on a sheet has "Move to Slide" | **fixed** 2026-12-03 on `e6-33-move-to-sheet-build`, on `main` 2026-12-05 (D1867 to D1869) | 2026-12-02 | 2026-12-03 |
+| UX-120 | P3 | UX / computes | Removing a sheet that a chart reads is refused with the chart's internal id ("g2") instead of its name | **fixed** 2026-12-04 on `e6-33-channels-build`, on `main` 2026-12-05 (E6.33 slice A) | 2026-12-04 | 2026-12-04 |
+| UX-128 | P2 | UX / composes | A picture that takes room from the lines (above and below, around), dragged sideways, jumped: up by the room it took, or to the left edge, and the words went beside it | **fixed** 2026-12-05 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-04 | 2026-12-05 |
+| UX-134 | P3 | UX / computes | Insert had no Text Box and no Shape: on a slide tab they could be placed only with the tool bar's buttons, though composes and creates have both in Insert and the menu workbook lists them for computes | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
+| UX-135 | P2 | UX / computes, a11y | Name & Describe… on a slide tab ignored the selected text box, shape or picture and opened for the cells of the sheet ("Cells need a name before they can be described"), so an object on a slide could not be named or described from the menu | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
+| UX-137 | P3 | UX / creates, keyboard | Escape left the layout editor only when the keyboard was on the slide: with the keyboard on the page around it, Escape did nothing and the editor stayed open | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
+| UX-126 | P3 | UX / a11y | A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-04 | 2026-12-06 |
+| UX-127 | P3 | UX / keyboard | A composes text box or shape reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-04 | 2026-12-06 |
+| UX-129 | P2 | UX / containers | Drawing a container is an undo step of its own ("Render"): one Undo after writing a formula takes back only its drawing, and a drawing that ends after the container was removed is recorded after the removal, so Undo takes back the drawing instead of bringing the container back | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-05 | 2026-12-06 |
+| UX-130 | P3 | UX / containers | The history names a container by an internal id: "Edited the container ra6ceeb3b" | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-05 | 2026-12-06 |
+| UX-131 | P3 | UX / containers, a11y | A container's description is written at its first drawing and never again: after "x^2" is changed to "x^2 + 1" a screen reader and the exported file still say "latex: x^2" | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-05 | 2026-12-06 |
+| UX-132 | P3 | UX / creates | The creates editor shows no thumbnails of its slides: the slides are tabs with their names only, so what is on a slide is seen only on the slide itself (small pictures of the slides are only in the show's overview) | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-05 | 2026-12-06 |
+| UX-133 | P2 | UX / creates, computes | A space typed after the words a slide's text box or shape already has is lost: "Kale 12", then End and " Crop Kilos", gives "Kale 12Crop Kilos" | **closed** 2026-12-06 on `invariants-test-lib`: not a bug of the app, a mistake of the test | 2026-12-05 | 2026-12-06 |
+| UX-136 | P2 | UX / computes I/O, containers | A container saved as ods or xlsx and opened again is not shown: "1 things it holds are not shown, and stay in the kept file" | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
+| UX-138 | P2 | UX / a11y / all apps / bitv / keyboard | Context menus and the menus of the scrapbook, search, open dialog and fonts page say role="menu" but take no arrow keys, and focus falls to the page when they or a popover close | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| UX-139 | P2 | UX / all apps / keyboard / objects | Letting go of Alt after turning an object with Alt held (no snapping) moves the focus to the menu bar: the next arrow key walks the menus instead of nudging the object | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| UX-140 | P2 | UX / a11y / bitv / creates | The running presentation says aria-modal but does not hold the focus: Tab leaves the show for controls nobody can see | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| UX-141 | P2 | UX / a11y / admin | Server settings: Typesetting, Security and AI stay blank when loading fails and show nothing while loading; an administrator is removed with one unlabelled click, and Access uses the browser's confirm() | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| UX-142 | P2 | UX / all apps | Errors the user should hear about are dropped: Edit ▸ Paste does nothing when the browser will not read the clipboard (plain HTTP on a LAN), "Copied" shows when copying failed, cells stay empty when the grid's fetches fail, the print preview shows a raw English exception | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| UX-145 | P2 | UX / chat | The send button of the chat does nothing on a click: only Enter sends | fixed 2026-12-07 | 2026-12-07 | 2026-12-07 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -142,6 +200,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | CODE-16 | P2 | Code / macOS | The macOS client's generated creates menu had no Format ▸ Apply Style…, and nothing checked it | **fixed** 2026-11-12 |  | 2026-11-12 |
 | CODE-17 | P3 | Code / tests | Three names for "use this browser" in the tests (`CHROME`, `CHROMIUM`, `CLAUDIA_CHROMIUM`) | **fixed** 2026-11-22 (D1453, `e2e-guard`) |  | 2026-11-22 |
 | CODE-18 | P2 | Code / Arch | The search panel and protocol "for all three apps" speak only in sheet, row and column | **fixed** 2026-11-13 (D289) |  | 2026-11-13 |
+| CODE-19 | P3 | Code | A debugging scan of the garbage collector and a 10 s sleep loop left in the journal | fixed 2026-12-11 (closed in Taiga) |  | 2026-12-11 |
 | CODE-20 | P3 | Code / Supply chain | The Dockerfile copies `uv:latest`: the image's build tool is not pinned | **fixed** 2026-11-25 (batch 1 of the bug eater, `batch-1`) |  |  |
 | CODE-22 | P2 | Code / Import | An xlsx with an array formula failed to import; one edit dropped a sheet's lists, icon sets and spill marks | **fixed** 2026-11-13 |  | 2026-11-13 |
 | CODE-23 | P2 | Code / clients | The Windows and macOS menus lacked Insert ▸ Container: their generated menus were stale and CI's client job red (CODE-16 again) | **fixed** 2026-11-15 |  | 2026-11-15 |
@@ -192,6 +251,13 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | CODE-80 | P2 | Code / AI / privacy | A question to Claude sends, before Claude asks for anything, the sheet list and the top left of the first three sheets (`workbook_lens.orient`; likewise the other two lenses' first look), so a sheet the question has nothing to do with can leave the server; the @core scenario "Claude is sent what the dialog says and nothing else" says it must not | **fixed** 2026-11-23 on `e7-2-skills-and-persona` (D1568) | 2026-11-22 | 2026-11-23 |
 | CODE-81 | P2 | Code / AI | The model was shown doubled braces where a request is explained (`HOW_TO_ASK`, the computes and creates examples), so it did not learn the form of a request: in composes it answered with nothing, in creates it pasted its list into the chat | **fixed** 2026-11-24 on `e7-2-skills-and-persona` (D1566) | 2026-11-23 | 2026-11-24 |
 | CODE-82 | P2 | Code / AI | An empty final answer read "I have nothing to add.", and Claude's answers were cut at the local model's 512 tokens, so a 300-word text failed and a one-sentence text worked | **fixed** 2026-11-24 on `e7-2-skills-and-persona` (D1564, D1565) | 2026-11-23 | 2026-11-24 |
+| CODE-85 | P3 | Code / server | A junk file in `STATE_DIR/templates` stopped the server from starting (the library only caught `ValueError`); a file with the name or id of another template was kept | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
+| CODE-86 | P3 | Code / creates | A crafted template state (a `diagrams` entry) made the admin's check and add answer 500 instead of a sentence | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
+| CODE-87 | P3 | Code / creates | A template name or purpose could hold line breaks, control characters and bidirectional controls, which reach the upload name, the history and the lists | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
+| CODE-88 | P3 | Code / server | Adding a template whose name was taken answered 400 and checking it 409; the new presentation was made before the desk was asked whether it had room | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
+| CODE-89 | P2 | Code / web | A new presentation never started from the template that was chosen: the client read the held upload's token from the wrong key | **fixed** 2026-11-24 on `e10-4-templates-and-layouts` | 2026-11-24 | 2026-11-24 |
+| CODE-90 | P3 | Code / server | A template's card counted the layouts it hides, and the admin check listed them too | **fixed** 2026-11-24 on `e10-4-templates-and-layouts` | 2026-11-24 | 2026-11-24 |
+| CODE-91 | P3 | Code / web | Starting a presentation from a template said "… is here. The file was not kept", though nobody gave a file | **fixed** 2026-11-24 on `e10-4-templates-and-layouts` | 2026-11-24 | 2026-11-24 |
 | CODE-93 | P1 | Code / Windows | The installed Windows client opens no window: the launcher looks for its apps in a repository that an installation does not have | **fixed** 2026-11-23 on `win-installer-fix` (D746) | 2026-11-23 | 2026-11-23 |
 | CODE-94 | P2 | Code / Windows | Help ▸ About opens nothing on the start page of the Windows and macOS clients | **fixed** 2026-11-24 on `win-installer-fix` (D748) | 2026-11-24 | 2026-11-24 |
 | CODE-95 | P1 | Code / Windows | Every app of the Windows client stayed on "Starting…": the page waited for the window's resize, which never answered | **fixed** 2026-11-24 on `win-installer-fix` (D749) | 2026-11-24 | 2026-11-24 |
@@ -267,12 +333,56 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PROC-67 | P3 | Process / AI | A server's shutdown, or a switch of provider, waited for the read timeout (30 s) when Anthropic had sent its headers and then nothing | **fixed** 2026-11-25 (`test-quality`) | 2026-11-25 | 2026-11-25 |
 | PROC-68 | P3 | Process / tests | "Must not break" (coding standards §2) had no form and no check: no test carried it | **fixed** 2026-11-25 (`test-quality`, D1663) | 2026-11-25 | 2026-11-25 |
 | PROC-69 | P3 | Process / tests | The heavy-dispatch tests stepped the event loop by counted `sleep(0)`s: bound to how many `await`s the dispatcher has | **fixed** 2026-11-25 (`test-quality`) | 2026-11-25 | 2026-11-25 |
+| PROC-80 | P2 | Process / CI | 243 of 430 `@core` scenarios never ran in Firefox, though the specs README says every `@core` one should: only the scenarios tagged `@firefox` were taken | fixed 2026-12-07 (closed in Taiga) | 2026-12-04 | 2026-12-04 |
+| PROC-83 | P3 | Process / CI | The Chromium end-to-end job runs at its 45-minute limit: 39 to 44 minutes for the same tests, and one run was cancelled by the limit on a slow runner | **fixed** 2026-12-05 (the Chromium end-to-end job runs in two parts, `--only pytest` and `--skip pytest`; branch `proc-83-split-e2e`; on `main` 2026-12-05) | 2026-12-04 | 2026-12-05 |
+| PROC-84 | P2 | Process / CI | The Firefox end-to-end job ran past its 60-minute limit and was cancelled once the object invariants of all three apps joined the specs | **fixed** 2026-12-06 on `invariants-test-lib` (two shards side by side, as for Chromium; size 1), waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
+| PROC-89 | P1 | Process / ci | main's CI was red for 23 of its last 40 runs: an unused type: ignore, four protocol methods vulture did not know, stale .mo files, a story citing decisions of an unmerged branch, creates-io under its floor, and two e2e tests pressing keys E5.31 moved | fixed 2026-12-07 | 2026-12-06 | 2026-12-07 |
+| PROC-92 | P2 | Process / ci / process | The end-to-end jobs still ran past their limits in two shards each (Chromium 45+ and 31 minutes, Firefox 60+ and 28), and a cancelled job left no word of where the time went | fixed 2026-12-07 | 2026-12-06 | 2026-12-07 |
 | DOC-01 | P2 | Docs | Decision numbers D70–D82 and D97–D99 are used twice for different decisions | fixed |  |  |
 | DOC-02 | P3 | Docs | `start-client.sh` was renamed; the Linux README and the other launchers still named it | **fixed** 2026-11-13 |  | 2026-11-13 |
 | DOC-03 | P3 | Docs | Current decisions that later ones contradict (D2, D44, D84, D115, D242); a stale row in `ranges.md`; stale lines in two notes | **fixed** 2026-11-17 (log audit: D44, D84, D115 superseded; D2, D242 noted) |  | 2026-11-17 |
 | DOC-04 | P3 | Docs | `docs/versioning.md` said the protocol version is "now 1"; the code says 2 | **fixed** 2026-11-19, with a test that compares them |  | 2026-11-19 |
 | DOC-05 | P3 | Docs | The docs build of the gate failed: Sphinx could not resolve `T` and `asset_store.Asset` in `AssetStore[T: Asset]` | **fixed** on `architecture-improvements` | 2026-11-21 | 2026-11-21 |
 | WEB-02 | P3 | Website | Download buttons are `#` placeholders | **closed** 2026-11-25: the website is not in this repository |  |  |
+| CODE-142 | P2 | Code / dependencies | `npm audit` in `web` reports new advisories: cross-spawn (critical, via eslint and nuxt devtools) and glob (moderate, via nitropack); the lockfile is unchanged | **wontfix**: a duplicate of SEC-32 | 2026-12-01 | 2026-12-01 |
+| CODE-107 | P2 | computes I/O | In a kept xlsx, a formula Excel cannot say is written as its value, and no `formula` loss says so | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-25 | 2026-12-02 |
+| CODE-109 | P3 | composes I/O | The patch of a kept odt reports losses (`style`, `removed-…`) that the server never passes on: they are not in the Export dialog | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-25 | 2026-12-02 |
+| CODE-115 | P2 | composes / print | Print and PDF of a text drop the shapes and pictures made in the editor ("its outline is missing", "its picture is missing"), turned or not | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-116 | P2 | composes / print | Print and PDF place the floating objects elsewhere than the editor does: objects that hang from different paragraphs share one gap | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-117 | P2 | composes, computes / print | A container is never printed in a text or on a sheet, turned or not, and the preview says nothing about it | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-118 | P3 | computes / print | Print and PDF of a sheet cut a turned object at the edge of its unturned frame | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-119 | P2 | creates I/O | pptx: an object read upright because its turn cannot fit on the slide loses the file's turn when it is edited and the kept file is patched, with no loss | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-121 | P3 | composes I/O | docx: a turn is not written into a kept drawing without `a:xfrm`, and a turned drawing is written with `effectExtent` 0, so Word wraps round the unturned frame | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-122 | P3 | computes I/O | ods: a turn alone puts a kept picture back at its cell's corner (xlsx keeps the file's offset) | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-123 | P3 | creates I/O | pptx: empty title or body placeholders, which are not read in, can count as a `turn` loss | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-124 | P3 | creates I/O | odp leaves out a turned object that sticks out of the slide (`off-slide-object`) where pptx nudges it in | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-125 | P3 | creates I/O | pptx: a flipped text box or shape comes in upright and unflipped, and no loss says so | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-126 | P3 | computes I/O | xlsx, ods: a turned chart comes in upright, and no loss says so | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-129 | P2 | composes / Page view | The Page view laid the text out on a Letter page whatever the document's page setup, so its lines broke differently from print | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-130 | P3 | composes / print | Print hung an object at the top of its line, 3 pt above where the editor shows it (the top of its character's letters) | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-131 | P2 | composes / wrap | An editor float's top margin pushed the lines before it down (D1068's second limit) | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-132 | P2 | composes / print | A paragraph that an object pushes off a page was printed under the object, and the text never settled | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-134 | P2 | creates I/O | pptx: when an object's words change, the patch of the kept file also rewrites the words' look (font size), though the person did not change it | fixed 2026-12-07 (closed in Taiga) | 2026-11-30 | 2026-12-04 |
+| CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | fixed 2026-12-07 (closed in Taiga) | 2026-11-30 | 2026-12-04 |
+| CODE-139 | P3 | Code / Performance | Add to server… (`add_font_to_server`) reloads the server's whole font catalogue on the request path, holding every open document's requests meanwhile | wontfix (rejected in Taiga, 2026-12-11) | 2026-11-30 | 2026-12-11 |
+| CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | fixed 2026-12-07 (closed in Taiga) | 2026-12-01 | 2026-12-04 |
+| CODE-150 | P3 | composes / export | An export can be asked for before the words typed last are sent (`exportOffice` goes through `attempt`, not the typing queue), so the file may miss them | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-12-01 | 2026-12-02 |
+| CODE-156 | P3 | core / objects | Undoing Bring to front after a colleague added an object to the slide put it one place off, and after a colleague removed one was refused | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
+| CODE-157 | P3 | server / objects | `move_objects` moved members of a group without refitting the group | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
+| SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **fixed** 2026-12-01 | 2026-12-01 | 2026-12-01 |
+| SEC-33 | P2 | Security / supply chain | `npm audit` fails the gate on `main`: ws (high, GHSA-37g9-w4hg-h9qr) in `web` and `clients/neutralino`, minimatch (moderate, GHSA-c859-jr93-m5j4) through TypeDoc in `layout`, then terser (moderate) in `web` | **fixed** 2026-12-01 (ws 8.23.1, terser 5.51.4; minimatch allowed, not reachable) | 2026-12-01 | 2026-12-01 |
+| SEC-34 | P2 | Security / dependencies | `npm audit` of the web app fails on many advisories of `tar` (high and moderate), so the debt gate is red on `main` | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-12-02 | 2026-12-02 |
+| SEC-40 | P3 | Security / privacy / security / server | With the list of documents switched off, someone who may not make documents can find out whether a name is taken: a hello with an upload says "is here already" before credentials | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| SEC-42 | P2 | Security / containers / security | A sealed document's rendered containers lie unencrypted in the server's render cache | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **fixed** 2026-12-02 (`font-sources`, E3.13 slice d, D1806; accepted by the owner) | 2026-12-01 | 2026-12-02 |
+| CODE-159 | P3 | Code / import | A reader error that cannot be pickled (lxml's `XMLSyntaxError`) comes back from the worker pool as a `TypeError`, so the log names the wrong error | fixed 2026-12-11 (closed in Taiga) | 2026-12-04 | 2026-12-11 |
+| CODE-161 | P3 | Code / creates | Undoing a slide's layout change did not give an object that had taken a placeholder's place its own place back | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
+| CODE-162 | P3 | Code / creates | A layout's id could not be named as a part to redact; only the whole document redacted the words on layouts | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
+| CODE-166 | P2 | Code / creates i / o | pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) | fixed 2026-12-07 (closed in Taiga) | 2026-12-04 | 2026-12-07 |
+| CODE-175 | P2 | Code / composes i / import | A Word file's paragraph formatting of its own (centred, indented, spacing, right to left) is dropped on import without a loss being reported | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| CODE-176 | P2 | Code / computes i / export / print | A sheet's print setup (orientation, scale, repeated rows, gridlines) is never written to xlsx or ods, and the export does not say so | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| CODE-177 | P2 | Code / collaboration / server | Deleting a document a colleague has open only sends an event: the server keeps the colleague connected, and a commit already on its way can write the deleted document back to disk | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
 
 ---
 
@@ -2976,3 +3086,1283 @@ read `admin\setup-code` and make herself the first administrator of everybody's 
 the installer takes the inherited rights off the state folder and grants `SYSTEM`, `Administrators` and the service
 only (`claudia.iss`); `tests/test_windows_packaging.py` and the install check of `windows.yml` (the folder has no
 `BUILTIN\Users`). **Fixed** 2026-11-26: merged into `main` with `mac-installer`.
+
+### PROC-73 · The reference scenario pressed Enter before the heading was in the picker · P2 · size 3 · fixed
+**Measured** on CI, 2026-11-26 (run 45853205363, End to end in Chromium, after menus was merged into main):
+`test_a_reference_has_a_context_menu_of_its_own` waited 30 s for the reference and found none. The step typed the
+heading's words into Insert ▸ Cross Reference… and pressed Enter at once; on a slower machine the heading made a moment
+before was not yet in the picker's list, so nothing was chosen and Enter put nothing in. It passed in three full runs
+here. **Fixed** on `menus`, 2026-11-26: the step waits until the heading is the chosen option, then presses Enter.
+
+## E3.12 closing (branch `code-108-multi-app-connect`): merged 2026-11-29 with the owner's acceptance
+
+### CODE-108 · A desktop window cannot connect to a server of all three apps · P2 · size 1 · fixed
+**Measured** (use-it run of E8.5 part 2, 2026-11-25): the connect check of both shells (`connection.ts` /
+`connection.py` `interpret`) wants `app` in `/api/docs`; a server of several apps (D430), like the computer's service
+or a demo server of all three apps, answers `"app": null, "apps": ["composes", "computes", "creates"]`, and the window
+says "That does not look like a Claudia server". So "Shared on this computer" is listed but cannot be opened in the
+apps. Older than `mac-installer` (no window connected to the service before part 2). **Proposed fix:** a server whose
+`apps` holds the window's app is reached as that app; one whose `apps` does not hold it is `wrong_app`; in both twins.
+**Acceptance:** `connection.test.ts` and `test_connection.py` with a listing of three apps.
+**Fixed 2026-11-29** (branch `code-108-multi-app-connect`, accepted by the owner and merged into `main`; D1680): as proposed, in both twins. The same check runs for every
+place a person picks from the page's list, so "Private on this computer" (also a server of all three apps, D445) went
+through it too: only the window's first start shows it directly. Unknown apps of a newer suite are ignored; a list that
+cannot be read, or names no app this client knows, is still "not a Claudia server". Why it escaped: **spec gap**: the
+shared-place scenarios said the place is listed, none said it opens (new: `shared-place.feature`, three scenarios).
+
+## E3.13 fonts in the document (branch `fonts-in-document`)
+
+### CODE-142 · `npm audit` in web reports new advisories for cross-spawn and glob · P2 · size 2 · wontfix
+*Logged as CODE-140 on `fonts-in-document`; renumbered at the merge of `main` (2026-12-01), where CODE-140 was taken.*
+**Measured** 2026-12-01 on `fonts-in-document` (found while running `scripts/check_debt.py`): `npm audit` in `web`
+reports cross-spawn 7.0.6 (critical, GHSA-ghv9-86vm-4v8m, command injection on Windows when spawning batch files; via
+`eslint` and `@nuxt/devtools` → `execa`) and glob 14.0.4 (moderate, GHSA-qxr8-q827-836c, `ignore` patterns lack the
+`braceExpandMax` limit; via `nitropack` → `@vercel/nft`). `web/package-lock.json` is unchanged, so they come from the
+advisory database, not from a change of ours; the debt gate's `npm audit` check fails on every branch until it is dealt
+with. **Acceptance:** the advisories are resolved by updates or overrides, or each is recorded as not reachable with a
+reason, and `npm audit` (as `scripts/check_debt.py` runs it, `scripts/check_npm_audit.py`) is green.
+**Closed 2026-12-01** (owner): the same advisories as SEC-32, logged on `backlog` the same day; SEC-32 stays open for them.
+
+### SEC-32 · `npm audit` fails the gate for the web: cross-spawn and glob · P2 · size 3 · fixed
+**Measured** 2026-12-01 on branch `e10-1-order-and-groups` after merging `main` (`scripts/check_debt.py --fast`, step
+"npm audit"): `web/package-lock.json` holds cross-spawn 7.0.6 (critical, GHSA-ghv9-86vm-4v8m: command injection on
+Windows when spawning batch files), reached through eslint and through nuxt's devtools (`execa`), and glob 14.0.4
+(moderate, GHSA-qxr8-q827-836c: `ignore` patterns lack the brace-expansion limit), reached through nitropack's
+`@vercel/nft`. Both are new advisories, not a change of ours, so `main`'s gate fails as well. **Acceptance:** both are
+updated or overridden in `web/package.json` (an override only where nothing upstream has the fix yet), the web tests and
+the build still pass, and the npm-audit step is green; an allow-list entry only with a reason the owner agrees to.
+**Fixed 2026-12-01** (on `main`, to make its CI green after the merge of `fonts-in-document`, as the owner asked): `npm audit fix` in `web` moved the lockfile to cross-spawn 7.1.2 and glob 14.0.7, no change to `package.json`; `scripts/check_npm_audit.py` is green, the web lints, type-checks, passes its 2255 tests and builds.
+
+## UX-103 and the two bugs found on its way (CODE-144, UX-110) (branch `ux-103-print-preview-menus`): fixed 2026-12-01, accepted by the owner the same day
+
+### UX-103 · The print preview did not narrow the menus: "Insert text box" and every other edit still ran · P2 · size 2 · fixed
+**Reported** by the owner 2026-12-01. **Seen:** with File ▸ Print… open (the preview takes the place of the document,
+D906), the menu bar still offered the whole document's menus, among them Insert ▸ Text box, and choosing one ran it;
+another person's changes also reached the open preview.
+
+**Expected** (agreed with the owner 2026-12-01; spec `specs/menus/print-preview.feature`, decisions D1760–D1762).
+While A's preview is open:
+- **Menus** (all apps; web, Linux, Windows, macOS): only File ▸ Print…, Close and Quit, View ▸ Dark mode, all of
+  Preferences and all of Help stay. Every other entry is left out; a menu with nothing left is one greyed line
+  (D1603). The reason is its own (`preview`), not "you can only look". Closing the preview restores the whole menu.
+- **Other ways in:** the key of a removed entry does nothing and says why; paste, drag and drop, object gestures,
+  history restore and accepting AI proposals change nothing. Chat messages may still be sent.
+- **Frozen pages:** the preview shows the document as it was when A opened it; B's edits do not reach it, and a note
+  says "The document has changed since you opened this preview. Close and reopen to see it." Print and Download PDF
+  write what the preview shows. A's page setup and language still go to the document for everybody (D917).
+
+**Fixed 2026-12-01**, accepted by the owner the same day (branch `ux-103-print-preview-menus`; note
+`implementation-notes/print-preview-menus-and-frozen-pages.md`). Why it escaped: **spec gap**: no scenario used the
+menus while the preview was open.
+
+### CODE-144 · Cells typed since a sheet was loaded did not print · P2 · size 2 · fixed
+*Logged as CODE-138 on `ux-103-print-preview-menus`; renumbered at the merge of `main` (2026-12-01), where CODE-138 was taken.*
+**Measured** 2026-12-01 (the computes scenario of `specs/menus/print-preview.feature`): in a new sheet, Ann typed "1"
+in A1 and "Hello" in B2; File ▸ Print… said 'Sheet: "Sheet1" has nothing to print.' and showed an empty page. After the
+document was opened again, both printed. **Cause:** printing loads and prints a sheet up to its size (`SheetInfo.rows`,
+`cols`), which the session took from the sheets list when it loaded; a `cells` event filled the cells but never grew
+the size. A new sheet (size 0) printed nothing; cells typed beyond a sheet's old size were left out.
+The same when rows or columns were put into what a sheet holds: the cells moved out past its size (found by the code
+review). **Fixed 2026-12-01:** a `cells` event grows its sheet's size to the cells it fills, and a `structure` event
+that puts rows or columns inside the sheet grows it by as many (`session.ts`, `growSheet`); neither shrinks it when
+something is taken away (the next load of the sheets does). **Acceptance:** `print-sheets.test.ts`
+(`[must not break: CODE-138]`) and the computes scenario of `print-preview.feature`. Why it escaped: **missing test**: no
+test printed cells typed in the same window.
+
+### UX-110 · Escape in an open menu closed the print preview as well · P3 · size 3 · fixed
+*Logged as UX-105 on `ux-103-print-preview-menus`; renumbered at the merges of `main` (2026-12-01), where UX-105 and then UX-108 were taken.*
+**Measured** 2026-12-01: with the print preview open, Insert's menu opened and Escape pressed, the menu and the preview
+both closed. **Cause:** the preview listens for Escape on the window in the capture phase, before the menu bar or a
+context menu sees the key. **Fixed 2026-12-01:** the preview leaves Escape alone while a menu is open
+(`PrintPreview.vue`); the next Escape closes it. **Acceptance:** the scenario "Escape closes an open menu first, and the
+preview only after (UX-105)" of `print-preview.feature`. Why it escaped: **spec gap**: no scenario used a menu inside
+the preview before UX-103.
+
+## UX-104 the end of a composes text (branch `ux-104-end-of-text`): merged 2026-12-01 with the owner's acceptance
+
+### UX-104 · At the end of a composes text the caret cannot get past an object: not past a container, and the other kinds are unchecked · P2 · size 2 · fixed
+**Reported** by the owner 2026-12-01. **Seen:** when a
+container (a LaTeX or Mermaid block, glossary: *Container*) is the last thing in a composes text, the caret cannot be
+put after it, so the person cannot go on writing below it, neither in the same paragraph nor in a new one.
+**Known before:** the same slip was found for tables (B5, 2026-11-20: "at the end of the text there was nowhere to
+write") and settled for tables only by D1330 (arrow keys lead out of a table) and D1331 (an empty paragraph is made
+after a table when the caret is asked to go there: down arrow, a click below, Ctrl+End). Nothing says the other kinds
+of object were looked at; `invariants/objects-in-composes.feature` still has the table as its only row ("the pilot has
+the table only"), which is why this got through (reason: **spec gap**).
+
+**Expected** (the owner's request, 2026-12-01). For **every kind of object** a composes text can hold (text box, shape,
+image, chart, container, table, object group, table of contents, and any kind added later): (1) when the object is the
+last thing in the text, the caret can be taken past it by the keyboard (arrow keys, End, Ctrl+End) and by a click in
+the space below it; (2) there the person can **write on in the same paragraph**, or press **Enter to start a new
+paragraph**; (3) a text is **not required to end with an empty paragraph**: none is kept for its own sake, and none is
+added by import, export or by inserting an object. This is D1331's rule (a paragraph is made on demand, only when the
+caret is asked to go there), widened from tables to all kinds; D1331's "Why not Word's rule" holds for all of them.
+
+**Measured** 2026-12-01 in Chromium (a throw-away probe against the real server and web app; Firefox not run):
+- *Container, text box, shape* (they float, *above and below* by default, D1061): in an **empty last paragraph** the
+  paragraph's only line, a `<br>`, fits beside the full-width float (it sits at the float's right edge, 0 px wide),
+  and the caret is put before the float, so the caret is drawn at the top-left corner of the object, under it. The
+  float hangs out of the text (the text ends at its paragraph, about 100 px above the bottom of a container), so a
+  click below the object lands outside the text and does nothing, and a click on the paragraph hits the object. Ctrl+End
+  and typing work blind: the words appear below the object. In a **paragraph with words**, the object is drawn at the
+  top of the line it hangs from and that line's words go below it; Ctrl+End and typing there work.
+- *Table of contents*: at the end of the text there is no way past it. Ctrl+End and the arrow keys stop in its title
+  ("Contents"), the typed words land there, and a click below it does nothing.
+- *Table*: Ctrl+End passes it (D1331), as specified.
+- *Picture*: not measured (the probe's file chooser did not open); it is drawn by the same object layer as the text box.
+
+**Decided** by the owner 2026-12-01: open points (a) to (d) below, as proposed.
+
+**Open points** (proposed defaults, accepted by the owner 2026-12-01): (a) *Same paragraph* means the words that follow an
+object continue the paragraph it hangs from (D1201: an object hangs from a place in a paragraph); for an object at the
+very end of the last paragraph, the caret goes to that paragraph's end, after the object's place, and the next
+character typed lands there. Proposed: yes. (b) Enter at that place splits with `keep` (D1331's `add_paragraph_after`),
+so the object stays where it is and the new paragraph comes after it. Proposed: yes, for every kind. (c) If a person
+goes to the end, types nothing and moves away again, the made paragraph stays like any other empty paragraph (D1331).
+Proposed: unchanged. (d) Backspace at the start of the paragraph after an object does not join it above the object
+(D1330 for tables). Proposed: the same for every kind.
+
+**Acceptance** (to write first, `@core @firefox`, in `specs/invariants/objects-in-composes.feature`): a Rule "An object
+at the end of the text: I can still go on writing after it" with an `Examples` table of every kind; scenarios: down
+arrow / Ctrl+End / a click below puts the caret after the object; typing there continues in the same paragraph; Enter
+there makes a new paragraph with one history entry ("New paragraph"), and undo removes it with the object where it was;
+a text that ends with the object has no empty paragraph after it until the caret is asked to go there, also after a
+reload and after an export and import round trip; the keyboard alone reaches it (BITV 2.1.1). Red first for the
+container, then for each other kind; the kinds that already pass stay as a guard. **Related:** D1330, D1331,
+`composes/tables.feature` (B5), UX-91 (Firefox: the down arrow into a table fails; the end-of-text rule is tagged
+`@firefox`, so expect the same caret-rectangle trap in `onEdgeLine`, `TextEditor.vue`), D1023 and D1351 (where an
+object hangs).
+**Fixed** 2026-12-01 on `ux-104-end-of-text` (D1780–D1785), merged into `main` with the owner's acceptance (`a44ed20b`;
+CI green at `0f490d47` after `a52ae1a9`, `e32948bd`, `00d32ae4`, `f18f6dfa`): an object just inserted takes the
+keyboard, so Esc leads back to the words; Ctrl+End, the down and right arrows and a click below the end go past
+whatever ends the text; an empty paragraph's line and caret go below an object; Enter keeps a floating object where it
+is; a table uses up an empty paragraph. Scenarios for every kind in `invariants/objects-in-composes.feature`;
+`implementation-notes/ux-104-end-of-text.md`. Found on the way: UX-107, UX-108, UX-109, PROC-77, SEC-33.
+
+## CI on `main` after UX-104 (2026-12-01)
+
+### SEC-33 · `npm audit` fails the gate: ws in the web and the Neutralino client, minimatch in the layout · P2 · size 3 · fixed
+**Measured** 2026-12-01 on CI (`main` at `e32948bd`, job "Python (windows-latest)", `scripts/check_npm_audit.py`): new
+advisories, not from a change of ours: ws 8.0.0 to 8.22.2 (high, GHSA-37g9-w4hg-h9qr, memory exhaustion through
+automatic pong replies) in `web` (through `@nuxt/devtools`) and `clients/neutralino` (a direct dependency), and minimatch
+7.0.0 to 11.0.7 (moderate, GHSA-c859-jr93-m5j4, `escape()` output) in `layout` through TypeDoc. **Fixed:** `npm audit
+fix` takes ws to 8.23.1 in both lockfiles; minimatch cannot be overridden (TypeDoc 0.28.20, the latest, calls
+`matchOne`, which minimatch 11 lacks: tried, the docs build fails), and TypeDoc never calls `escape()`, so the advisory
+is in `[[tool.claudia.npm-audit-allow]]` of `pyproject.toml` with that reason, next to GHSA-g3hv-75wg-m249.
+**Then** (the next run, `f18f6dfa`): terser (moderate, GHSA-6jpm-p5cq-9q44, source maps' `sourcesContent` leaks) in
+`web` through vite; `npm audit fix` takes it to 5.51.4.
+
+## Fixed by E3.17 (2026-12-02)
+
+One office format interface; import and export on the worker pool (branch `e3-17-office-formats`, D1820–D1824),
+merged into `main` at `7a944ad6`; the owner agreed to close these on 2026-12-02.
+
+### CODE-107 · A kept xlsx loses formulas without a word · P2 · size 2 · open
+**Read** (architecture review of 2026-11-25): in the patch of a kept xlsx, `written()` (`xlsx_patch.py`) returns the
+cell's value and `lost` for a formula Excel cannot say, but `_write_sheet` (`xlsx.py`) never looks at `lost`, so the
+formula is written as its value and no `formula` loss is reported; a fresh export reports it (`xlsx_export_losses`).
+The same holds for `authorship`, `notes-…`, `agenda` and `reference` on every kept file: a patched export never calls
+`*_export_losses`. **First test:** a kept xlsx with a formula Excel cannot say reports `formula` in `export_office`.
+
+### CODE-109 · The patch of a kept odt drops the losses it reports · P3 · size 3 · open
+**Read** (architecture review of 2026-11-25): `apply_edits_to_odt` takes a `losses` log and adds `style` and
+`removed-<kind>` losses to it (`odt.py`), but the server's patch lambda in `composes.py` (`_export_office`, the odt
+branch of `export_with_original`) ignores the log it is given (`_`), so these losses never reach the Export dialog.
+`apply_edits_to_pptx` takes no log at all. **First test:** a kept odt whose edit removes a part with a comment says
+`removed-comment` in `export_office`'s `losses`.
+
+### CODE-150 · An export can miss the words typed last · P3 · size 3 · open
+**Read** (2026-12-01): composes sends typed words in batches through its job queue (`TextSession.run`, `sendPending`);
+`exportOffice` uses `attempt`, which does not wait in that queue, so `export_office` can reach the server before the
+last words do. **Acceptance (first test):** words typed and not yet sent are in the exported file; a word typed while the
+file is being made does not wait for the export.
+
+### PERF-15 · Exporting a kept workbook recalculates the live model on the event loop · P2 · size 2 · open
+**Read** (architecture review of 2026-11-25): `export_office` runs synchronously in `dispatch`; the patch path hands the
+live model to the xlsx and ods patches, which both call `current.calc.recalculate_all()` (`xlsx.py`, `ods.py`): a full
+recalculation on the loop for every export of a kept workbook, while everybody else's edits wait. The loss walk
+translates every formula a second time. Not timed. Belongs with A1 (the execution model). **First test:** another
+person's `ping` is answered within 50 ms while a kept 10,000-formula workbook is exported.
+
+### PERF-16 · Exports to foreign office formats are built on the event loop · P2 · size 2 · open
+**Read** (2026-11-30, while designing the fix of PERF-02; not timed). `hub.workers.submit(...)` is used for the import
+only (`app.py`, the upload route). Every export is built inside the request method, synchronously, on the loop:
+`export_with_original` / `office_export` (`office_export.py`) are called from `composes.py`, `computes.py` and
+`creates.py`. Building a docx, odt, pptx or odp is CPU-bound work (translation, zipping), so a large document stops every
+other document on the server while it is made. PERF-15 is the part of this that recalculates a kept workbook; this item
+is the building itself, for every app and format. The owner's rule of 2026-11-30: converting foreign office formats,
+in and out, runs on the worker pool. Belongs with A1 (the execution model); not part of the fix of PERF-02.
+**Acceptance (first test).** Another person's `ping` is answered within 50 ms while a 5,000-paragraph document is exported
+to docx. **Open question for the design.** The worker needs the document's state as plain data (no live model, no keys),
+and the answer must be checked against the revision before it is handed out.
+
+### SEC-34 · npm audit fails on advisories of tar · P2 · size 2 · open
+**Measured** (2026-12-02, `scripts/check_debt.py`): the `npm audit` check reports some twenty advisories of `tar` (most
+of them high) in the web app's dependencies; nothing of E3.17 changed a `package-lock.json`. **Acceptance:** the
+audit is green: `tar` updated through what depends on it, or an override, or an advisory that cannot be fixed recorded
+with its reason in `pyproject.toml` (SEC-08).
+**Fixed** (2026-12-02): `tar` reaches the web app only through Nuxt's build (`nitropack` → `@vercel/nft` →
+`@mapbox/node-pre-gyp`, which asks for tar 7); `web/package.json` overrides it to `^8.0.5`, which has none of the
+advisories (Node 22 or newer, as every CI job has). The web app builds, its tests and types pass, `npm audit` finds
+nothing.
+
+## Fixed by E10.1, order and groups (branch `e10-1-order-and-groups`, 2026-12-02)
+
+Fixed on the branch, waiting for the owner's acceptance. UX-116, CODE-156 and CODE-157 were found by the code review of
+the branch on 2026-12-02; the owner chose to fix all three in this work.
+
+### UX-116 · A screen reader read a slide's objects back to front · P2 · size 2 · fixed
+**Measured** 2026-12-02: `SlideCanvas.vue` listed the slide's objects in the order they are painted (the back one
+first), so a screen reader read them back to front, against D1740 and BITV 1.3.2 (meaningful sequence). The page now
+lists them front first and paints each at its place in the stack (`z-index`, in a layer of its own under the frames
+and chips). **Test:** the e2e helpers `front_first` and `_drawn` read the page's order as the front-first order; the
+stack-order and groups scenarios check it, and `seen_on_top` that the one in front is painted in front. Composes and
+computes list their objects the same way and wait for their stories (owner, 2026-12-01: creates first).
+
+### CODE-135 · Stale "groups come later" · P3 · size 3 · fixed
+`claudia_creates/__init__.py`, `model.py` and `claudia_creates_io/pptx.py` said groups come later (E10.4); groups came
+with E10.34 (step 8).
+
+### CODE-136 · Composes draws its objects in the order it learned of them · P3 · size 3 · fixed
+**Read** 2026-12-01 (branch `e10-1-order-and-groups`, E10.33): `TextObjectLayer.vue` builds the objects it draws from
+`Object.values(state.objects)`, the order in which the client learned of them, not from the stack the model keeps. Two
+objects that overlap can therefore lie one way for the person who placed them and the other way after a reload or for a
+colleague, and Bring to front (E10.33) would show no change. To be fixed in this work (owner, 2026-12-01).
+**Acceptance:** of two overlapping objects in a text, the one in front of the stack is drawn in front, the same for every
+user and after a reload.
+Fixed in step 1: composes draws its objects in the order of its one stack (D1754).
+
+### CODE-156 · Undoing a move in the stack after a colleague's change · P3 · size 3 · fixed
+**Read** 2026-12-02 (code review): `RestackObject` undid to the place the object had, so after a colleague added an
+object the undo put it one place off, and after one removed an object the undo was refused. The inverse now says the
+object it lay right behind (`under`) and goes back behind it (at the place it had, as far as the stack reaches, when that
+one is gone). **Test:** `test_stack_order.py` (creates), three cases.
+
+### CODE-157 · `move_objects` did not refit groups · P3 · size 3 · fixed
+**Read** 2026-12-02 (code review): the server's `move_objects` sent a plain `MoveObject` for members of a group, so their
+group kept its frame and the members could lie outside it (D1746); `move_object` refits. Members moved together are now
+one command whose groups are refitted once around all of them (`ObjectModel.members_command`). **Test:**
+`test_members_moved_together_keep_their_group_around_them` (server).
+
+### UX-117 · Paste of copied objects needed the clipboard's permission · P3 · size 3 · fixed
+**Read** 2026-12-02 while folding the object clipboard's two holds into one (code review): where the page may not read
+the system clipboard (a browser that does not grant it), a paste falls back to what this window copied last, but looked
+for it among pictures only, so copied objects (D1751) were not pasted. The clipboard now holds a picture or objects in one
+place, and the fallback finds either. **Test:** the object clipboard's unit tests; not reproduced in a browser here.
+
+### CODE-148 · A Microsoft font kept in a document can be added to the server · P2 · size 2 · fixed 2026-12-02
+**Read** 2026-12-01 while grilling E3.13 slice d (branch `font-sources`): Add font… keeps Calibri in a document, as the
+licence allows (D1048, D1056); but the same dialog's *Add to <server>* (D1057), *Add to server…* on a Kept row (D1058)
+and Server settings ▸ Fonts ▸ Add fonts… copy it into the server's fonts as a *This server* font collection, and the
+server then makes WOFF2 copies of it for browsers. Microsoft's font FAQ forbids copying its fonts to a server and
+converting them. Nothing in `claudia_fonts` or `admin_fonts` recognises a Microsoft font. **Decision:** D1806.
+**Acceptance:** with an administrator signed in, adding Calibri (and Arial) from a file to the server is refused in
+words in all three ways, and nothing is added; keeping it only in the document still works.
+**Fix (2026-12-01, branch `font-sources`, accepted 2026-12-02):** `claudia_fonts.windows.comes_with_windows`, checked in
+`check_files` (code `comes-with-windows`), the one door every server add passes; `server_problem` on Add font…'s check
+and on the rows of Fonts…; `add_font_to_server` refuses a family with any such file, in the person's language; the
+dialogs say why. Escaped because of a **spec gap**: D1057 and D1058 never asked which fonts a server may not take.
+Details: `implementation-notes/e3-13-code-148-windows-fonts.md`.
+
+## Synced from Taiga, 2026-12-02
+
+### PERF-02 · Journal `fsync` on the event loop for every edit · P2 · verified open
+**Evidence (read, `54d1245`; paths re-read 2026-11-30 at `9234615`).** `claudia_document_file/journal.py`
+`JournalWriter.append` does `flush()` then `os.fsync()` synchronously (line 194); `filestore.py` `JournalStore._write`
+does the same for the plain store (line 69), and so do the chat, branch, discard and snapshot writes. The call path is
+`_Live.run` → `connection.handle` (synchronous) → `methods.dispatch` → `document.execute` → store append. So every
+keystroke-sized edit fsyncs on the event loop and stalls every document the server holds.
+**Fix.** The group commit named in the E2 design (D76 of that document, renumbered D106 here): a writer task off the
+loop, several records per fsync, the request acknowledged after its batch is synced. Measure first on a spinning disk
+and on a network volume.
+**Acceptance.** With a store whose `append` sleeps 50 ms, `ping` latency of other users stays under 20 ms.
+
+## UX-119, the way back from a slide (branch `e6-33-move-to-sheet-build`): fixed 2026-12-03, on `main` 2026-12-05
+
+### UX-119 · A chart on a slide cannot be moved back onto a sheet · P3 · size 2 · fixed
+**Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart inserted as a slide of its own has no way
+back onto a sheet of cells, while the object menu of a chart on a sheet offers "Move to Slide" (D1475). Only undo puts it
+back. D1471 allows the move from a sheet to a slide only. **Acceptance:** the object menu of a chart on a slide offers the
+way back; it is one undo step, the chart keeps its name and what it reads, and the slide goes when it is left empty
+(D1472).
+**Decided** 2026-12-03: where it lands and what it does at the edges (D1867, D1868, D1869).
+**Fixed** 2026-12-03: `chart_steps.to_sheet` and `chart_places` in computes, the method `move_to_sheet`, the context menu
+"Chart on a Slide". **Tests:** `specs/computes/move-to-sheet.feature` (`tests/e2e/specs/test_move_to_sheet.py`),
+`packages/claudia-computes/tests/test_move_to_sheet.py`, `test_server_computes_chart_steps.py`. **Why it escaped:** spec
+gap: E6.31 specified the move onto a slide and no way back.
+
+## UX-118 and UX-120, with the channels of charts (branch `e6-33-channels-build`): fixed 2026-12-04, on `main` 2026-12-05
+
+### UX-118 · Retyping a column's header does not change the axis label of a chart · P3 · size 2 · fixed
+**Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart reads a named range; she retypes the header
+of one of its columns, and the axis label of the chart keeps the old word. **Read:** the insert-chart panel writes the
+headers into the axis titles as plain words when it opens (`autofillTitles` in `ChartPanel.vue`; the dialog before it did
+the same), so a label that came from the cells is stored like one she typed. The legend is read from the cells and does
+follow. **Acceptance:** a label that came from a header follows the header when it is retyped, for a named range and for
+cells with "First row is a header"; a label she typed herself stays. Belongs with the channels of #606 (D1862).
+**Fixed** 2026-12-04: an axis title is automatic, typed or none (chart format 3, D1875); the automatic one is read off the
+header when the chart is drawn. **Tests:** `packages/claudia-computes/tests/test_chart_binding.py`
+(`test_an_automatic_axis_title_is_the_header_as_it_is_now`), `specs/computes/chart-channels.feature`. **Why it escaped:** spec
+gap: the panel was to save typing, and nobody asked what becomes of a filled-in title when its header changes.
+
+### UX-120 · Removing a sheet that a chart reads is refused with an internal id · P3 · size 3 · fixed
+**Measured** 2026-12-04 at the model (found by the draft of slice A of #606): removing a sheet that a chart reads answers "the
+sheet “Sheet1” still has the data of the chart “g2” on it". "g2" is the id of the chart's definition, which a person never
+sees; she knows the chart by its name. A person cannot reach `RemoveSheet` from the menus today (UX-68), so it shows with
+that fix, or through `apply`. **Acceptance:** the refusal names the chart as Name & Describe… does, in English and German, and
+says so for each chart when several read the sheet; a definition no chart shows is named in words without an id.
+**Fixed** 2026-12-04: the refusal names every chart that reads the sheet by its name, and one that no chart shows in words.
+**Tests:** `packages/claudia-computes/tests/test_charts.py`. **Why it escaped:** missing test: the message was never read.
+## Marked fixed 2026-12-04 with the owner's agreement: bug eater batch 7, and earlier work already on `main`
+
+Batch 7 (SEC-19, SEC-30, UX-91, UX-108, UX-109, UX-111) reached `main` on 2026-12-04 with CI green. The others were fixed
+by batch 5, batch 6 and the rotation work (E10.31, E10.32) and stayed open in the tracker; re-checked 2026-12-04 against
+the commits and their tests (`test_*_io_turning_files.py`, `test_server_audience.py`, the layout tests: all pass).
+UX-93 stays open: the banner is gone, `--ink-soft` is still undefined in two dialogs.
+
+### SEC-19 · Imports have no memory cap · P2 · fixed
+Imports run on `hub.workers`; `check_package` refuses bombs by declared size, but a 512 MiB package may still build a
+model several times that size, in the server's own address space. **Fix.** Run import in a worker process with a
+resource limit (`RLIMIT_AS`), or lower the defaults for a public demo. **Acceptance.** A hostile 500 MiB part of
+many small nodes is refused with a sentence and the server stays up.
+**Also:** SEC-11 (no back-off on failed logins) is P2, not P3, for as long as the demo is public.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 7, `batch-7`, D2017; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-7.md`.
+
+### SEC-30 · A raw asset skips the picture checks of add_image · P2 · size 2 · fixed
+**Read** (batch 5, reviewing the list of who may send which change, D2007): `add_image` decodes a picture, checks it and
+sanitises an SVG before it becomes an asset; a person who sends `core.DefineAsset` or `core.UpdateAsset` through `apply`
+gives the asset's data directly, and `ImageAsset.from_data` checks its size and format but does not sanitise an SVG.
+Claudia's own pages show pictures only through `<img>`, where an SVG's scripts never run, so the editor is not attacked;
+but an export (odt, docx, pptx, odp, xlsx, ods) or a downloaded picture carries the SVG as it was given to programs that
+may run it. **Acceptance:** an SVG with a script sent as a raw `DefineAsset` is refused or stored sanitised, the same as
+through `add_image`; the decision is whether the asset kinds become changes only the server makes (D2007) or whether
+`from_data` sanitises wherever an asset comes in (also a document file or an import).
+**Narrowed by batch 6** (D2016): the person's way in went with `apply`. What is left: an asset read from a document
+file or an import (`ImageAsset.from_data`) is still not sanitised.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-7.md`.
+
+### UX-91 · In Firefox the down arrow does not go into a new table · P2 · size 2 · fixed
+**Measured** by the first Firefox job that ran (CI on `batch-3`, twice): `test_objects_in_composes.py::
+test_i_can_work_in_a_new_kind_straight_away[table]` fails at "Ctrl+Home, End, ↓": no box has the caret
+("expected 'r1/c1', the page shows None"); 44 other scenarios pass in Firefox. Read, not run (Firefox cannot be
+installed in this workspace, and CI's screenshots cannot be downloaded from it): the editor decides that the caret is on
+the last line of the paragraph from the rectangle of the collapsed selection (`onEdgeLine` in `TextEditor.vue`), which
+Firefox reports differently at the end of a line. A first guess (the table not there yet when it was inserted) was
+tried on CI and was wrong. **Until it is fixed** (the owner, 2026-11-25) the scenario "I can work in a new <kind>
+straight away" of `invariants/objects-in-composes.feature` carries no `@firefox` tag; put it back with the fix.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-7.md`.
+
+### UX-108 · Typing at an object's place carries the object along · P2 · size 2 · fixed
+**Measured** 2026-12-01 in Chromium (the "use it before delivery" journey of UX-104): a LaTeX container inserted into
+an empty last paragraph hangs from its place 0; Ctrl+End and typing "Below the formula." put the words at that place,
+and the object's place moves along behind them, so the container moves right by the width of the words as they come
+(the object is drawn at the place it hangs from, D1023). D1780 says the words typed there go on *after* the object's
+place. The same holds wherever words are typed at the place an object hangs from. **Acceptance:** a scenario in
+`invariants/objects-in-composes.feature`, for every kind that floats: typing at the end of the paragraph an object hangs
+from leaves the object where it was on the page, and the words follow its place; to decide first with the owner: what
+typing at an object's place in the *middle* of words does (today: the same, the object goes along).
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 7, `batch-7`, D2018; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-7.md`.
+
+### UX-109 · The caret jumps into a paragraph made after a click elsewhere · P3 · size 3 · fixed
+**Seen** 2026-12-01 in a test of UX-104: Ctrl+End past a table of contents that ends the text asks the server for a
+new paragraph (D1331's way, D1780); a click at the start of "Before" before the answer came was followed by the caret
+jumping to the new paragraph when the answer came (`land` in `TextEditor.vue` puts the caret there after
+`add_paragraph_after`). The same path serves a table. **Also seen** in Firefox on CI (2026-12-01, `main` at
+`a44ed20b`): a click below a table of contents that ends the text and "Next" typed at once gave "ext": a key typed
+before the answer is lost. **Acceptance:** scenarios: a click elsewhere while the paragraph is being made keeps the
+caret where the click put it, and the paragraph is still made once; keys typed before the answer land in it.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-7.md`.
+
+### UX-111 · Ctrl+Backspace and Ctrl+Delete cut German words apart · P3 · size 3 · fixed
+**Read:** `wordStart` and `wordEnd` (`web/app/lib/paragraphs.ts:246–259`) test `/\w/u`, which matches only ASCII
+letters, digits and `_` even with the `u` flag; ä, ö, ü, ß and every other letter outside ASCII end a word. They serve
+Ctrl+Backspace, Ctrl+Delete and the pending-word cut (`text-session.ts`). **Acceptance:** with the caret after
+"Grüße", Ctrl+Backspace deletes the whole word; the same for Ctrl+Delete before it, in Firefox and in the GTK client.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-7.md`.
+
+### SEC-22 · A viewer still receives who wrote which stretch · P2 · wontfix
+**Evidence (read, `e2-document-sec`).** The authorship (`runs`) of every block is part of the content state: the `blocks`
+method, the `text` events, the snapshot and so the viewer's own sealed file (content key) all carry it. D1261 says the
+viewer's "show who wrote what" should have no data behind it. **Options.** (a) Mask `runs` for a viewer live and in her
+file (a viewer's snapshot would be written without them: a second snapshot); (b) accept the authorship as content and say
+so in D1261. **Proposal:** (b) until the owner says otherwise, because masking in the snapshot means the content is stored
+twice. Not built either way.
+**Decided** 2026-11-25 by the owner, option (b): who wrote which stretch is content (note of that day in D1261).
+**Guard** on `batch-5`: `test_a_viewer_receives_who_wrote_which_words_as_part_of_the_content`.
+**Closed** 2026-11-25: wontfix 2026-11-25: the owner decided that who wrote what is content (note in D1261; batch 5 added a guard); see `implementation-notes/bug-eater-batch-5.md`.
+
+### SEC-24 · An owner's export carries private chat messages · P2 · size 2 · fixed
+**Read:** `_export_claudia` in `claudia_server/protocol.py` writes `chat_payloads(ctx.document.chat)`, every message,
+when an owner exports with the history; the `chat` method gives each person only the messages for everybody and those
+to or from her (`readable`, same file). So an owner's file holds private messages between two other people that she
+cannot read in the document, and anybody she gives the file to can. (D2005 already keeps private messages out of the
+note an imported export brings; this is the export itself.) Found by a helper (PROC-37), confirmed by reading.
+**Acceptance:** an export of a document in which Ben wrote privately to Cleo holds no such message when Ann exports it;
+one Ann wrote or received privately, the owner decides (keep, or leave out too).
+**Fix** on `batch-5` (D2008): `audience.Reader` decides what a person may read of the chat; the export with history,
+the chat log, the redaction numbers and the live push ask it. **Test:** Ann's export holds "for everybody", her own
+private message and Ben's to her, not the messages between Ben and Cleo (red: both were in it).
+**Fixed** 2026-11-25: fixed 2026-11-25 (bug eater batch 5, `batch-5`, D2008); see `implementation-notes/bug-eater-batch-5.md`.
+
+### SEC-26 · A viewer's office export carries who and when from the history · P2 · size 3 · fixed
+**Measured** (triage of 2026-11-25): a viewer's `log` is refused, but her odt from `export_office` carries
+`meta:initial-creator`, `meta:creation-date`, `dc:creator` and `dc:date`, and her docx `dc:creator`, `lastModifiedBy`,
+`created` and `modified`: `export_info(ctx.document.log, …)` (`claudia_composes_io/_history.py`, used by
+`composes.py`'s `_export_office`; computes and creates the same, by reading). With tracked changes, each open suggestion
+is dated from the history too. **Batch 5** (owner, 2026-11-25): for a person whose role does not hold the history, the
+export says neither who made or changed the document nor when; a suggestion keeps its author (who wrote what is
+content, SEC-22) and is dated with the time of the export. **First test:** a viewer's odt and docx carry no creator,
+changer or date from the history.
+**Fix** on `batch-5` (D2008): the office exports of the three apps take the history from `Reader.log`, empty for a
+role without its key; a viewer's open suggestions are dated with the export. **Test:** a viewer's odt, docx, xlsx, ods,
+pptx and odp carry no creator, changer or date from the history (red in all three apps).
+**Fixed** 2026-11-25: fixed 2026-11-25 (bug eater batch 5, `batch-5`, D2008); see `implementation-notes/bug-eater-batch-5.md`.
+
+### SEC-27 · A picture's local path is readable by everyone who can open the document · P2 · size 2 · fixed
+**Measured** (triage of 2026-11-25): `add_image` takes a `source_path`; it is stored in the picture's `ImageImport`
+(`claudia_core/assets.py`), in the content state and in the command in the history. `objects` and the pushed events
+mask it for everybody but the importer (`ImageImport.masked`), but `model.serialize()` does not: a viewer's `snapshot`
+and her `export_claudia` `content.json` hold e.g. `/home/ann/Private/medical/red.gif`, and so does the content part of
+the document file, which every key holder can open. No app sends a path today (a browser cannot know it; the desktop
+shells pick the file but pass only its name, D501), so only a caller of the protocol has stored one. **Batch 5**
+(owner, 2026-11-25): on a single desktop install it is useful to know where a picture came from, so the path is kept
+when the person asks for it on import ("save the path"), and then readable by everyone who can open the document;
+otherwise it is not stored at all.
+**Fix** on `batch-5` (D2009): Insert ▸ Image has "Don't save the path", unticked, with the hint "Everyone who can open
+this document sees it.", shown only when a desktop shell says where the picked file is (GTK and Neutralino now send
+`path` with `picked`; a browser never knows it). Ticked, an empty path goes and none is stored (`ImageImport.from_data`).
+The per-person mask (`ImageImport.masked`, `to_data_for`) is gone: a kept path is the same for everyone. **Tests:**
+server (everyone sees the same path; an empty one is nowhere), core, web (`images`, `shell-bridge`, `local-files`),
+both shells' `picked`; each seen red first.
+**Fixed** 2026-11-25: fixed 2026-11-25 (bug eater batch 5, `batch-5`, D2009: the path is kept unless the person says not to, and everyone is told); see `implementation-notes/bug-eater-batch-5.md`.
+
+### SEC-25 · An editor can replace the document with a raw `Import` · P2 · size 2 · fixed
+**Read:** `apply` (`_apply` in `protocol.py`) decodes any command the registry knows and executes it as the editor; it
+refuses only the assistant (SEC-10). `core.Import` is such a command, so an editor can replace the whole content, and
+since D2005 also give it a forged `original` ("History of the original" with words nobody said). The app's own import
+path is an owner's upload. Found by a helper (PROC-37), confirmed by reading. **Acceptance:** `apply` with an `Import`
+from an editor is refused (`forbidden`), and the history is unchanged; the owner says whether any other command is
+for the server's own use only.
+**Fix** on `batch-5` (D2007): every kind of change says who may send it (`Command.sender`); `apply` decodes with
+`registry.for_persons()`, which refuses `Import`, `Setup`, `Checkpoint`, `Redaction`, `Redacted`, `Restore`, `Switch`
+and computes' `ApplyCalculated` with `forbidden`, at any depth. `tests/command_senders.json` lists all 91 kinds. **Test:** an editor's `apply` of each
+of the seven, alone and inside a `Batch`, is refused and the history unchanged (red: all seven accepted).
+**Batch 6** (D2016, owner 2026-11-26): `apply` is gone; no method takes a raw change any more, so the way in is closed
+for every kind, not only the eight. **Test:** `test_no_method_takes_a_change_in_its_stored_form`.
+**Widened** (2026-11-25, measured)
+Not only `Import`: `_apply` (`protocol.py`) decodes every command the registry knows and refuses only the assistant. As
+an editor the triage sent `core.Import` (the document wiped, no undo, a forged "History of the original" taken),
+`core.Checkpoint` (listed by `checkpoints` as "Approved by legal"), `core.Redaction` (a record that 1 change and 1
+message were redacted, when nothing was) and `core.Restore`; all were accepted. `Switch` and `Setup` are of the same
+kind. A check of the top-level command alone is not enough: `Batch.from_data` decodes nested commands. No client sends
+raw commands (only the server's tests use `apply`). **Batch 5** (owner, 2026-11-25): every command kind says whether a
+person may send it, kept in a golden file; `apply` checks every nested command.
+**Fixed** 2026-12-02: fixed 2026-12-02 (bug eater batch 6, `batch-6`, D2016: the protocol's `apply` is gone); see `implementation-notes/bug-eater-batch-6.md`.
+
+### UX-51 · The words go round the unturned frame of a turned object · P2 · size 2 · fixed
+D1226: in composes the wrap (D1061) of a turned object uses the box that holds the turned frame. Not built (D1228 says so:
+nothing was turned on screen before). Since patch 10 Format ▸ Rotate works in composes, so a turned picture or box lets
+words run into its corners, and Page view and print do the same. **Fix.** The layout takes the bounding box of
+the turned frame (`layout/`), the editor draws the same. **Acceptance.** Turn a wrapped picture by 45° and by 90°: no line
+of words enters the turned box in the editor, in Page view and in print, and the DOCX/ODT export writes the wrap of the box.
+An exact outline for the wrap is a later story (D1226).
+**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey): a text box and a square shape turned by 30° lie over the
+lines above and below them, a picture turned by 90° over the start of the next paragraph, the same in the Flow view,
+the Page view and the PDF: both take the unturned frame (`exclusionsOn` in `layout/src/apps/composes.ts`,
+`web/app/lib/wrap-flow.ts`).
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-115 · Composes print drops the shapes and pictures made in the editor · P2 · size 1 · fixed
+**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey, Chromium, server with its fonts): in a new text, a
+rectangle (Insert ▸ Shape) and a picture (Insert ▸ Image…), each in its own paragraph, show in the Flow and Page views;
+File ▸ Print… notes "An object cannot be printed: its outline is missing" and "…: its picture is missing", the shape is
+not printed and the picture is printed as an empty dashed box (`drawObject`, `layout/src/apps/objects.ts`). The same
+with nothing turned. **Read:** `TextSession.printExtras` (`web/app/lib/text-session.ts`) turns every failed or
+unexpected answer of `shapes` and `images` into an empty list (`.catch(() => [])`); which of the two comes back
+without the object's outline or picture was not traced. **Acceptance:** a text with a rectangle and a picture made in
+the editor prints both, with no note, in the preview and in the PDF.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-116 · Composes print places floating objects elsewhere than the editor · P2 · size 2 · fixed
+**Measured** 2026-11-30, same run as CODE-115: a text box, a shape, a picture and a container inserted in paragraphs
+2 to 5 (wrap "above and below", the default for a new object) stand each above its own paragraph in the Flow and the
+Page view; in the preview and the PDF the words of paragraphs 2 to 5 run on without a gap, and one gap after the first
+paragraph holds what is drawn of them. The cause was not read (`standing` and the wrap passes of
+`layout/src/apps/composes.ts`). **Acceptance:** the four objects stand at the same place on the page in Page view, in
+the preview and in the PDF, within a tolerance of 2 pt.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-117 · A container never prints in a text or on a sheet · P2 · size 2 · fixed
+**Measured** 2026-11-30, same run: a LaTeX container drawn on screen in composes and in computes is missing from the
+preview and the PDF, turned or not, and no note says so (in creates it prints). **Read:** `drawObject` leaves out a
+container without `image` on purpose (D390); creates passes the container's picture
+(`slideObjectsOf`, `pictureOf(containers[…])` in `web/app/lib/print/sheet-document.ts`), but the sheet's
+`picturesOf` passes only `pointer(o, 'image')`, which a container does not have; composes was not traced.
+**Acceptance:** a drawn container prints as its picture in all three apps; one that has no picture yet gets a note.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-118 · Sheet print cuts a turned object at its unturned frame · P3 · size 3 · fixed
+**Measured** 2026-11-30, same run: a picture on a sheet turned by 30° prints with the corner that hangs below its
+unturned frame cut off flat, in the preview and in the PDF. **Read:** `layout/src/apps/computes.ts` tests whether an
+object reaches the printed part with its unturned `rect`, and the main part the objects are cut at does not take a
+turned object's bounding box into account. **Acceptance:** a picture turned by 30° and one turned by 90° print whole,
+and the page cuts and the print area count their bounding box (as composes' wrap does, D1226).
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-129 · The Page view was always a Letter page · P2 · size 2 · fixed
+**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. The composes Page view laid the text out on a fixed Letter page, so with another page setup its lines broke
+differently from the preview and the PDF, and CODE-116's 2 pt acceptance could not be met. **Fix:** the Page view
+uses the document's paper and margins (decision on `rotation-drawn`). **Acceptance:** an A4 text breaks its lines at the same words in the
+Page view, the preview and the PDF.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-130 · Print hung an object 3 pt higher than the editor · P3 · size 3 · fixed
+**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. Print hung a floating object at the top of its line; the editor measures it from the top of its character's
+letters, 3 pt lower at body size. **Fix:** print uses the letters' top too (decision on `rotation-drawn`). **Acceptance:** an object stands
+within 2 pt of the same place in the Page view and in print.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-131 · An editor float's top margin pushed the lines before it down · P2 · size 2 · fixed
+**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. In the editor, the top margin of a wrap float (`wrap-flow.ts`) pushed down the lines of its paragraph that come
+before it (the second limit D1068 names). **Fix:** the float is hung where its band starts, with no margin above it
+(decision on `rotation-drawn`). **Acceptance:** the lines before an object's band keep their place when the object is added.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-132 · A paragraph pushed off a page was printed under the object · P2 · size 2 · fixed
+**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. When an object's band pushed a paragraph's rows past the end of a page, print drew them under the object, and the
+wrap passes never settled ("did not settle in six passes"); the same on `main`. **Fix:** a row an object pushes off a
+page starts the next page (decision on `rotation-drawn`). **Acceptance:** such a text prints its paragraph on the next page and settles.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-119 · pptx: an object read upright loses the file's turn when it is patched · P2 · size 2 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): an object whose turn
+cannot lie on the slide is read upright (`_turned_place`, `claudia_creates_io/pptx.py`; the import reports `turn`).
+When the person later changes it (its words, say), the patch of the kept file writes `shape.rotation = body.rotation`
+(`_patch_shape`), that is 0, and the file's turn is gone without an export loss. **Acceptance (E10.32 rule: a kept
+file's turn and place change only when the person changed them in claudia):** such an object, given new words and
+exported to its kept pptx, keeps the file's `rot`.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+### CODE-120 · odt: turning a file's frame placed from the paragraph or the page makes it jump · P2 · size 2 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): the patch of a turned frame or box
+(`_odt_pictures.py`, `_odt_boxes.py`) places it with `odf_place(..., dx, dy)`, and `odf_offset_of` (`_wrap.py`) reads
+a place measured from anything but the character and the line as 0, 0, so a file's frame placed from the paragraph or
+the page moves when it is turned. A box turned back upright does not get the file's `svg:x`/`svg:y` back (a picture
+does). **Acceptance:** a frame and a box placed from the paragraph and from the page, turned by 30° and back to 0° in
+claudia, stand where the file had them, measured in LibreOffice.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+### CODE-121 · docx: kept drawings without `a:xfrm` are not turned; turned drawings wrap round the unturned frame · P3 · size 3 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `restyle` (`_docx_boxes.py`,
+`_docx_pictures.py`) sets `rot` only where the drawing has an `a:xfrm`, so a turn of such a kept drawing is not
+written and nothing says so. Fresh and patched turned drawings are written with `<wp:effectExtent l="0" t="0" r="0"
+b="0"/>`, so Word wraps the words round the unturned frame, not the bounding box (D1226). **Acceptance:** a kept
+drawing without `a:xfrm` turned in claudia is turned in the file; a turned drawing's `effectExtent` covers its
+bounding box.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+### CODE-122 · ods: a turn alone puts a kept picture back at its cell's corner · P3 · size 3 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `_change` in `ods_picture_patch.py`
+counts a turn as a change of place and writes the place from the model's anchor (`place_of`), which drops the file's
+own offset in the cell; the xlsx patch keeps it (`xlsx_picture_patch.py`). **Acceptance:** a picture of a kept ods,
+placed off its cell's corner, turned by 30° in claudia, keeps its offset in the file.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+### CODE-123 · pptx: empty placeholders can count as a `turn` loss · P3 · size 3 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): in `pptx_import_losses`
+(`pptx.py`), a title or body placeholder with no words is not read in, but falls through to `_cannot_turn`, so a turned
+empty placeholder that would not fit is reported as `turn`. **Acceptance:** a deck whose only turned object is an
+empty placeholder reports no `turn` loss.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+### CODE-124 · odp leaves out a turned object that sticks out of the slide · P3 · size 3 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `_box` in `odp.py` returns
+`"off-slide"` for a turned object whose outline is not on the slide, and the object is not read in; pptx moves it the
+least that brings it in (`nudge_into`, D1022) and reads it upright with `turn` only when it can never fit. **Owner,
+2026-11-30:** odp does as pptx does. **Acceptance:** the same deck as odp and as pptx comes in with the same objects at
+the same places and turns.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+### CODE-125 · pptx: a flipped text box or shape comes in unflipped, with no loss · P3 · size 3 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `_classify` (`pptx.py`) takes a
+text box or shape without looking at `flipH`/`flipV` (a picture is refused when flipped, `turn_of` in
+`claudia_opc_io/drawingml.py`). **Owner, 2026-11-30:** claudia has no flip; a flipped object comes in upright with a
+`flip` loss, and a kept file keeps its flip unless the object is changed. **Acceptance:** a flipped triangle reads
+with a `flip` loss; exported to its kept file unchanged, it is still flipped.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+### CODE-126 · xlsx, ods: a turned chart comes in upright, with no loss · P3 · size 3 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): a chart's turn in the file is
+not read (`file_object` in `claudia_computes_io/_charts.py` makes the chart's body without one) and no import loss
+says so; charts do not turn (D1021). **Owner, 2026-11-30:** it comes in upright with a `turn` loss, and a kept file
+keeps the turn unless the chart is changed. **Acceptance:** an xlsx and an ods with a chart turned by 30° report `turn`
+on import and keep the turn in the kept file.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+## Round of 2026-11-23 (E10.4 patch 1: layouts in the creates model, branch `e10-4-templates-and-layouts`)
+
+Found while building and reviewing patch 1; the owner asked for all three to be fixed with patch 2 (the first two were
+first filed as CODE-79 and CODE-80 in the report, whose numbers `main` had taken by then, then as CODE-83 and CODE-84,
+which `main` had also taken when the branch was merged with it on 2026-12-04).
+
+### PERF-12 · Settling the bound copies looked at every bound object after every command · P3 · size 3 · fixed 2026-11-23
+**Measured.** 6,000 objects bound to a placeholder: 62.7 ms a command (1.7 ms of 4.7 ms with fewer bound ones, D1531).
+**Fix.** The objects of a presentation are an `_ObjectTable` that records what was written and what follows which
+placeholder; `settle` looks at the objects that were written, the followers of a placeholder that was written and the
+objects of a slide whose layout changed: 4.3 ms. **Test:** `test_bound_copy_work.py` (what was looked at, and that every
+slide that follows a changed placeholder is still repaired, also after undo).
+
+### CODE-161 · Undoing a layout change left a bound object where the placeholder had put it · P3 · size 3 · fixed 2026-11-23
+**Found** in the review of patch 1: `SetSlideLayout` with a `rebind` that binds an object that was free (or bound to an
+inert placeholder) moves it to the placeholder's place; the inverse unbound it but left it there. **Fix.** The inverse
+carries `frames`: the place, size, turn and look the objects had; undoing a change from an inert binding is no longer
+refused. **Test:** `test_layouts.py`, "undoing the binding of a free object…".
+
+### CODE-162 · The words on a layout could not be redacted by naming the layout · P3 · size 3 · fixed 2026-11-23
+**Found** in the review of patch 1: `SlideModel.blank` took slide and object ids only; the full redaction (`parts` none)
+did cover the words on layouts. **Fix.** A layout's id is a part that blanks the objects on the layout. **Test:**
+`test_creates_redacting_an_import.py`.
+
+## Round of 2026-11-23, second list (E10.4 patch 2: templates, branch `e10-4-templates-and-layouts`)
+
+Found in the review of patch 2 (two reviewers, standards and spec), before it was delivered; each was fixed with a test
+that failed first.
+
+### CODE-85 · A junk file in the templates folder stopped the server from starting · P3 · size 2 · fixed 2026-11-23
+**Found.** `TemplateLibrary.reload` caught `ValueError` and `OSError`; `ExportRefused` is neither, so a file that is no
+export raised at start. A second file with the name of an added template, or one called `basic.claudia-export.zip`,
+was kept. **Fix.** `DocumentFileError` is caught too; such files are left out and logged. **Test:**
+`test_server_template_library.py`, "a file that is no export at all…", "…cannot take the name of another template…".
+
+### CODE-86 · A crafted template made the admin routes answer 500 · P3 · size 3 · fixed 2026-11-23
+**Found.** `check_template` caught four kinds of error; restoring a state with a `diagrams` entry raises
+`NotImplementedError`. **Fix.** A state nothing can restore is "this is not a presentation", whatever raised.
+**Test:** `test_templates.py`, "a state that cannot be restored in any way…".
+
+### CODE-87 · A template name could hold line breaks and bidirectional controls · P3 · size 3 · fixed 2026-11-23
+**Fix.** The name and the purpose are plain text in one line (`TemplateInfo`), a translated refusal. **Test:**
+`test_templates.py`, "the name and the purpose of a template are one line of plain text".
+
+### CODE-88 · Check and add disagreed about a taken name; the deck was made before the desk was asked · P3 · size 3 · fixed 2026-11-23
+**Fix.** `TemplateLibrary.check` is what both share (400 with the sentence); the start route asks `room_for` first.
+**Test:** `test_server_templates_api.py`.
+
+### CODE-89 · A new presentation never started from the template that was chosen · P2 · size 1 · fixed 2026-11-24
+**Found** by the E2E scenario "A new presentation starts as a copy of the template", in patch 3 before it was
+delivered. `startFromTemplate` read the token of the held upload from `token`; the server answers `upload`, so the
+document was created without it, as a plain presentation. The unit test had been written with the same wrong key, so it
+agreed with the code and not with the server. **Fix.** The client reads `upload`; the unit test uses the server's real
+answer. **Test:** `web/tests/templates.test.ts` and `tests/e2e/specs/test_templates.py`, "A new presentation starts as a
+copy of the template".
+
+### CODE-90 · A template's card counted the layouts it hides · P3 · size 3 · fixed 2026-11-24
+**Found** looking at the screenshot of the New presentation cards: a template of three layouts that hides Basic said
+"4 layouts"; the admin check listed Basic too. **Fix.** `offered_layouts` names only the layouts a person can choose,
+for the list and the check. **Test:** `test_server_template_library.py`, "a template names the layouts a person can
+choose…".
+
+### CODE-91 · Starting from a template said "… is here. The file was not kept" · P3 · size 3 · fixed 2026-11-24
+**Found** in the screenshot of Change theme: the notice for an imported file came up after a presentation was made from
+a template, though nobody gave a file. **Fix.** `OpenDialog` announces an import only when the person gave a file.
+**Test:** `test_templates.py`, "When I start a new presentation from it" fails when the page says anything about a file.
+
+## Round of 2026-11-24 (reported by the owner on the branch `e10-4-templates-and-layouts`)
+
+### UX-78 · Keys typed in Name & describe… moved and deleted the text box behind the dialog · P1 · size 1 · fixed 2026-11-24
+**Measured** in a real browser, in creates. A text box on a slide, not selected; right click, Name & describe…; with the
+cursor in the Name field the arrow keys moved the text box (about 6 px a key), and Backspace deleted it while the dialog
+stayed open; Apply then said that there was nothing called by the object's internal name. **Cause.** The slide's key
+handler lets keys through only from an element with `role="dialog"`; the dialog is a native `<dialog>` without that
+attribute, drawn inside the slide's element, so every key bubbled up. The same was true of Image properties on a slide.
+**Fix.** `keysAreTheirs` (D1541). The grid of computes was checked and is not affected: its dialogs are outside its
+keyboard area. **Tests:** `key-owner.test.ts`; `describe-creates.cjs` (the scenario "The keys typed in the dialog belong
+to the dialog…" in `names.feature`); `describe.cjs` for computes.
+
+## Marked fixed 2026-12-04 with the owner's agreement: bug eater batch 8
+
+Batch 8 (PERF-17, PERF-18, PERF-21) reached `main` on 2026-12-04 (`3a6f5f22`) with CI green. The owner widened PERF-21 to
+odt and PERF-17 to the reading of every entry of the document file.
+
+### PERF-17 · An export reads the kept original on the event loop · P3 · size 3 · fixed
+**Read** (2026-12-02): `office_export.export_job` calls `ctx.original()` (the sealed store decrypts the file) on the
+event loop; only the file itself is made in the pool (D1822). The budget tests of E3.17 pass with it for a small
+original. **Acceptance:** a large kept original is read off the loop (a thread, once the sealed store is known to be
+safe there), and another document's ping stays within 50 ms while it is.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 8, `batch-8`, D2022; widened: `read_original` unpacked every entry; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-8.md`.
+
+### PERF-18 · An import parses its file twice · P3 · size 3 · fixed
+**Read** (2026-12-02): E3.17's grilling (Q16) asked that an import read each file once; `OfficeFormat.read` is one call
+now, but each format's `_read` still calls its reader (`docx_to_text`, `xlsx_to_workbook` …) and then its
+`*_import_losses`, which opens and parses the file again. **Acceptance:** each format reads the model and what it does
+not show in one pass; the import tests show the same documents and the same losses.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 8, `batch-8`, D2021; all six formats; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-8.md`.
+
+### PERF-21 · A docx import takes far longer than its length · P2 · size 2 · fixed
+**Measured** (2026-12-04, while measuring SEC-19's memory): a docx of short paragraphs took 62 s to import at 1 MiB and
+more than 110 s at 3 MiB, so the time grows much faster than the file. The import runs in the worker pool, so one such
+file holds a worker for minutes, and a few hold the whole pool (CODE-151: the others are then refused). Where the time
+goes was not measured. **Acceptance (first test):** importing a docx of twice as many paragraphs takes at most about
+twice as long; a 1 MiB file of short paragraphs is read in a few seconds.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 8, `batch-8`; widened to odt, same cause; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-8.md`.
+
+## PROC-83, the end-to-end job in two parts (branch `proc-83-split-e2e`): fixed 2026-12-05, on `main` 2026-12-05
+
+### PROC-83 · The Chromium end-to-end job runs at its time limit · P3 · size 3 · fixed
+**Measured** on CI of branch `proc-79-80-e2e-reporting` (2026-12-04): the job "End to end (Chromium)" took 39 minutes
+(run 47290313586), was cancelled at its limit of 45 minutes (run 47297772998: pytest 2,300 s instead of 1,944 s for the
+same 492 passed, 359 skipped and 25 xfailed), passed on a rerun, and took 44.4 minutes on the next commit
+(run 47310613069). The tests did not change between these runs; the runner's speed did. The limit went from 30 to 45 on
+2026-12-01 (PROC-77) and every new scenario adds to the time. **Acceptance:** the job ends well within its limit on a
+slow runner, for instance by splitting `tests/e2e` from the `web/e2e` scripts into two jobs, or a higher limit with the
+reason in `ci.yml`; a run that is cancelled by the limit is no longer a sign that the tests got slower.
+**Fixed** 2026-12-05: CI runs `./run-e2e.sh regression` in two jobs side by side, tests/e2e (`--only pytest`) and the
+scripts of web/e2e (`--skip pytest`), from the one list (D1452); `run-e2e.sh` has `--skip` for it. **Tests:**
+`tests/test_ci_workflow.py` (`test_the_two_parts_of_the_chromium_job_run_the_whole_list`). **Why it escaped:** the job
+grew a scenario at a time; nothing watched its time against its limit.
+
+## Found and fixed while binding the object invariants (2026-12-05; branch `invariants-test-lib`)
+
+### UX-128 · A picture the words go round jumps when it is dragged sideways · P2 · size 2 · fixed
+**Seen** in the composes invariant (picture rows: a colleague sees what I do, the round trip through odt and docx): a
+new picture hangs from the end of "Before" and wraps *above and below*; dragged 40 px to the right it also went 40 px up
+and the words of "Before" sat beside it. The record of 2026-12-05 (branch `image-behavior-in-composes`) showed the same
+with a picture anchored mid-text: *around*, dragged right or left, it jumped to the left edge; *above and below* hung
+from the end of a line with a large negative `dx`.
+**Cause:** a drop hangs the object from the character nearest its top-left corner (D1023) and keeps how far it is from
+that character's place. That place was read with the object's own room (D1068) still in the lines, which pushes the
+words down or aside; once the object hung there, its place was measured without its own room (`measureFloats`,
+`wrap-flow.ts`), so the offset no longer matched and the object jumped by the room it took.
+**Fix:** `placeAt` and `spotOf` (`TextEditor.vue`) read a dropped object's place as `measureFloats` will: without its own
+room and the room of the objects that hang after it (`withoutRoom`); the anchor mark while dragging reads it the same way.
+**Acceptance:** the owner (2026-12-05): a picture dragged sideways stays in its lane and moves to the side, above the
+words of "Before". The invariant "I can work in a new <kind> straight away" checks it (a drag to the side keeps the
+height, `Placed.work_with_mouse`), and the picture rows of the composes invariant pass.
+
+### UX-134 · Insert in computes had no Text Box and no Shape · P3 · size 1 · fixed
+**Seen** binding the computes invariant (2026-12-06): "I insert a text box on "Board"" found no Insert ▸ Text Box and no
+Insert ▸ Shape in computes; a slide tab's tool bar has Text, Circle, Rectangle and Triangle, but the menu (and its keys)
+did not, while composes and creates have them and the owner's menu workbook lists them for computes (group 1, after
+Image…; they were on `NOT_BUILT_YET` in `tests/test_menu_workbook.py`).
+**Fix:** computes' Insert has Text Box and Shape ▸ Circle, Rectangle, Triangle (`manifest.py`, regenerated), with the
+keys of the other apps. They place on the slide shown as its tool bar does (`Workspace.vue`); on a sheet they say why
+not: "Text boxes and shapes go on a slide: show a slide tab first."
+**Acceptance:** on a slide tab of a workbook, Insert ▸ Text Box and Insert ▸ Shape ▸ Rectangle put one on the slide; the
+text box and shape rows of the computes invariant insert them through the menu.
+
+### UX-135 · Name & Describe… on a computes slide opened for the cells · P2 · size 1 · fixed
+**Seen** binding the computes invariant (2026-12-06): with a shape selected on the slide tab "Board", Name & Describe…
+showed an empty name and "Cells need a name before they can be described"; the `#` list named the shape "Shape 1".
+**Cause:** `openDescribe` (`Workspace.vue`) asked only the grid for its selected object and otherwise took the cells
+selected on the sheet, though on a slide tab no grid is shown; `thingInFocus`, used by references, already asked the slide.
+**Fix:** on a slide tab Name & Describe… opens for the slide's selected object, or for the slide when nothing is selected.
+**Acceptance:** on a computes slide, Name & Describe… shows the selected object's name ("Shape 1") and saves a new one;
+the computes invariant's rows that read an object's name pass.
+
+### PROC-84 · The Firefox end-to-end job ran past its time limit · P2 · size 1 · fixed
+**Seen** on CI of branch `invariants-test-lib` after `main` was merged into it (2026-12-06, run 47636345027): the job "End
+to end (Firefox)" ran past its 60 minutes and was cancelled. `main` alone took 49 minutes there (run 47635353406) and the
+branch alone 41 to 49; together, with the computes and creates invariants, they no longer fit in one job. A cancelled job
+reports nothing of the specs it did not reach.
+**Fix:** the Firefox job is a matrix of two shards of whole files (`./run-e2e.sh specs --browser firefox --shard 1/2` and
+`2/2`), dealt as the Chromium specs are (`tests/e2e/conftest.py`, PROC-83): 464 and 483 of the 947 tests Firefox runs,
+together every one of them once. `--shard` already reached the specs (the runner puts it in the environment of every
+pytest it starts); its help now says so. `tests/test_ci_workflow.py` checks that every shard has a job.
+**Acceptance:** both Firefox jobs end well within their 60 minutes and together run the specs one job ran before.
+
+### UX-137 · Escape left the layout editor only when the keyboard was on the slide · P3 · size 1 · fixed
+**Seen** on CI of branch `invariants-test-lib` (2026-12-06, runs 47636345027 and 47645225402): "Done and Escape return to
+the slide I came from" (`specs/creates/layout-editor.feature`, the Escape row) failed in both: after Escape the editor's
+band stayed. It passed alone and on `main`, where the files run before it in another order.
+**Cause:** the layout editor heard Escape only on the stage around the slide (`@keydown.capture` on `.stage`,
+`SlideWorkspace.vue`); with the keyboard anywhere else on the page (nothing focused, as after a click beside the slide),
+Escape reached nobody. Which it was depended on what the person, or the test before, had done last.
+**Fix:** while a layout is edited, Escape is heard on the whole page (a listener on the window, in the capture phase as
+before, so that a selection is still there to be let go of first). It still does nothing while something is selected,
+while a field is written in, or in a dialog or a menu, which have Escape of their own.
+**Acceptance:** with nothing focused, Escape leaves the layout editor for the slide it came from; the step "I press
+Escape" now presses it so, and the Escape row passes (it failed every time before the fix).
+
+### UX-126 · A screen reader does not hear an object's own name · P3 · size 2–3 · fixed
+**Seen** in the composes invariant "A <kind> has a name nobody else has, and a description for people who cannot see it"
+(text box row): after a text box is given a description in Name & describe…, its accessible name is "Text box: What we
+grow, by crop, Above and below the object" and it has no accessible description. `objectName`
+(`web/app/lib/descriptions.ts`) builds the label from the kind and the description (or the words, for a text box or a
+shape), and the composes object layer (`TextObjectLayer.vue`) adds the wrap; the object's own name (D550, the one in
+Name & describe… and the `#` list) is not in it. Creates' slide (`SlideCanvas.vue`) uses the same function; the sheet's
+objects (`SheetGrid.vue`) name them their own way. A table was fixed the same way (UX-89). **Acceptance:** the
+invariant's rows of every pilot kind in the three apps: a screen reader reads the object by its name, and its
+description as its description (the kind and the wrap may follow the name, as the table does). The rows are
+`@pending:UX-126` until then.
+**Fix:** an object is read by the name it goes by (D550), and its description is its accessible description, in the
+three apps (`spoken`, `descriptions.ts`; `TextObjectLayer.vue`, `SlideCanvas.vue`, `SheetGrid.vue`): the name is its
+`aria-label`, the description a hidden element its `aria-describedby` points at. One with no name yet, or a decoration,
+is read as before (`objectName`). **Tests:** `web/tests/descriptions.test.ts`; the rows of "A <kind> has a name nobody
+else has, and a description …" in the three invariants files, `@pending` no more.
+
+### UX-127 · Enter on a composes text box or shape reached with Tab only selects it · P3 · size 1 · fixed
+**Seen** in the composes invariant "I can work in a new <kind> straight away" (text box row): from the words, Tab puts
+the keyboard on the text box, but Enter only selects it; a second Enter opens it for writing. `onKey` in
+`TextObjectLayer.vue` means Enter (or F2) to open it at once (`beginEdit`). A keyboard user who presses Enter once and
+types writes nowhere. A shape does the same (seen in the shape row). **Acceptance:** Tab to the text box or the shape,
+one Enter, and what is typed goes into its words; the invariant's text box and shape rows of that scenario are
+`@pending:UX-127` until then.
+**Cause:** Enter on a box that was not selected yet opened its editor and asked for the box (its lock) at once; the lock
+came back and the layer was drawn again, the new editor lost the keyboard and closed. **Fix:** `beginEdit`
+(`TextObjectLayer.vue`) waits for the box to be selected (its lock) before it opens the editor, as a slide does.
+**Tests:** the composes text box and shape rows of "I can work in a new <kind> straight away", `@pending` no more.
+
+### UX-129 · Drawing a container is an undo step of its own · P2 · size 2–3 · fixed
+**Seen** in the composes invariant (container rows, a server given Latin Modern): a container's formula changed and
+drawn makes two history entries, "Edited the container …" and "Render"; the drawing is a batch of its own
+(`ContainerRenderer`, `claudia_server/containers.py:126`). So:
+- "Undo takes a <kind> away, redo brings it back": one Undo after the container was made with its formula takes back
+  only its drawing; the container stays.
+- "A removed <kind> is gone everywhere, and undo brings it back as it was": a drawing that ends after the container was
+  removed is recorded after the removal ("Removed an object", "Render", "undo · Render"), and Undo takes back that
+  drawing (of an object that is gone) instead of bringing the container back.
+- "A <kind> survives saving as <format> …" (odt, docx) fails in the scenario too, though the same steps pass when they
+  wait between them; most likely the same drawing in flight at the export, not confirmed.
+**Acceptance:** a drawing belongs to the edit that asked for it (one entry, one Undo), and a drawing that ends after its
+container is gone records nothing; the container rows of the three scenarios above pass (`@pending:UX-129` until then).
+**Fix:** what the server does for a person's step is a `FollowUp` of the thing it follows (`claudia_core.commands`):
+a container's picture is one of its container. When the person's last undo step concerns that thing, the two are one
+undo step (`History.record`); else the follow-up is a step of its own, as before. A picture that comes back after its
+container was taken away records nothing (`RenderDesk.render_into`). Inserting a container and writing its formula are
+two steps, as inserting a text box and typing in it are: the tests' container is made in both
+(`Container.STEPS`). **Tests:** `test_history.py` (a follow-up joins, one of something else does not, its data round
+trips); `test_server_containers.py` (one undo takes text and picture; a picture after the removal records nothing);
+the container rows of "Undo takes a <kind> away", "A removed <kind> …" and "… survives saving …" in composes and
+computes, `@pending` no more.
+
+### UX-130 · The history names a container by an internal id · P3 · size 1 · fixed
+**Seen** in the composes invariant: changing a container's formula shows "Edited the container ra6ceeb3b" in the
+history, the id of the container's record, where the history names other objects by their name or kind (UX-60 is the
+same for a drag). **Acceptance:** the entry names the container as the `#` list does (its name), or "the container".
+**Fix:** `UpdateAsset.summary` says "Edited the container" (or chart), without the id of its record. **Tests:**
+`test_asset_store.py`.
+
+### UX-131 · A container's description stays that of its first formula · P3 · size 1 · fixed
+**Seen** in the composes invariant: a container drawn as "x^2" and changed to "x^2 + 1" is still described as "latex:
+x^2", on screen (its accessible name) and in an odt or docx it is exported to (D464). The renderer writes a default
+description only when the object has none (`DescribeObject … default_alt`, `claudia_server/containers.py`), so the one
+written at the first drawing stays. **Acceptance:** a description the renderer wrote follows the formula; one a person
+wrote is kept.
+**Fix:** the renderer writes the description again with each picture when the one there is its own: the picture's
+title, or "<kind>: <text>" (`_said_by_renderer`, `containers.py`); what a person wrote is kept. **Tests:**
+`test_server_containers.py` (the renderer's description follows the text; a person's stays).
+
+### UX-132 · The creates editor shows no thumbnails of its slides · P3 · size 3 · fixed
+**Seen** while binding the creates invariant: "the thumbnail of "Opening" shows it once" and "there is no <kind> … in
+its thumbnail" have nothing to read. The slides are tabs at the foot of the workspace (`SlideWorkspace.vue`), with
+their names only; small pictures of the slides are drawn only in the show's overview ("All slides", `PresentShow.vue`,
+with `SlideView.vue`). E16.6 (Corkboard in creates) will show a card per slide with its thumbnail, but as a view of its
+own, not beside the slide being edited. The owner (2026-12-05): logged as a gap, the rows pending on it.
+**Acceptance:** the editor shows a thumbnail of each slide (as the show's overview draws one); the two creates
+scenarios that read them ("A new <kind> is shown exactly once", "A removed <kind> is gone everywhere …") pass
+(`@pending:UX-132` until then).
+**Fix:** the creates editor shows a thumbnail of each slide in a strip above the slide tabs, drawn as the show's
+overview draws one (`SlideView.vue`) from the deck as it is now (`liveDeck`, `frozen.ts`), the slide shown outlined; a
+press on one shows that slide. The strip is hidden from screen readers: the tabs are their way to a slide, and a
+keyboard's. **Tests:** `web/tests/frozen.test.ts`; the creates rows of "A new <kind> is shown exactly once" and "A
+removed <kind> is gone everywhere …", `@pending` no more.
+
+### UX-133 · A space typed after the words of a slide's text box or shape is lost · P2 · size 2 · closed
+**Seen** in the creates invariant "I can work in a new <kind> straight away" (text box and shape rows), in Chromium and
+in Firefox: a text box with the words "Kale 12", opened again for writing (Tab to it, Enter), End, and " Crop Kilos"
+typed key by key, then Enter: the box reads "Kale 12Crop Kilos". The space typed after the last word is not in what is
+taken. The slide's words are written in `ParagraphEditor.vue` (a `contenteditable="plaintext-only"` field, read back by
+`editedWords`, `lib/edited-words.ts`); where the space goes is not read yet. A person adding words to a box runs them
+into the words that were there. A slide tab of computes is written in the same editor.
+**Acceptance:** the words typed are taken as typed, spaces included; the creates and computes text box and shape rows
+of that scenario pass (`@pending:UX-133` until then).
+**Cause:** the test, not the app: it typed a space before the new words only when the box already showed words, and
+read them from the box's `.words`, which on a slide is empty while the box is open (its editor is drawn over it); so it
+typed "Crop Kilos" without the space, and the box held what was typed. A probe of the keys showed no space was ever
+pressed. **Fix:** `Written.contents` reads the words of the open editor; `keyboard_work` types once the editor has the
+keyboard, as a person waits for the caret. The text box and shape rows in creates and computes pass, `@pending` no
+more.
+
+### UX-136 · A container saved from computes as ods or xlsx is not shown when the file is opened again · P2 · size 2 · fixed
+**Seen** in the computes invariant "A <kind> survives saving as <format> and opening that file as a new workbook"
+(container rows, 2026-12-06, a server with Latin Modern and without `rsvg-convert`): a container at B5 of "Sheet1" with
+"x^2 + 1" drawn, named "Mine", downloaded as ods and as xlsx and opened as a new workbook: the new workbook shows no object
+on "Sheet1" and says "1 things it holds are not shown, and stay in the kept file". A picture at the same place comes back
+in both formats.
+**Read, not confirmed:** a container is written as the picture last drawn from it (D1233, D390), as SVG where the server
+has no rasteriser (ods: the SVG itself; xlsx: a blank PNG with the SVG beside it). The reader takes the SVG
+(`shown_part`) but drops a picture smaller than `MIN_OBJECT_SIZE` (20 units) or whose size is off its picture's
+proportions by more than `ASPECT_TOLERANCE` (1 unit; `held_picture`, `xlsx_pictures.py`, and its ods counterpart); the
+drawn container is small (about 30 × 20 px on the screen), so either may drop it. Also: "1 things" is not counted right.
+**Acceptance:** the container rows of that scenario pass (`@pending:UX-136` until then): the opened copy shows the
+picture once at B5, as it was left, called "Mine".
+**Cause:** confirmed: the frame, not the reader. A container drawn again keeps its width and takes the height of its
+picture; under the smallest height (20) the height was raised and the width kept, so "x^2 + 1" (31 × 13) stood in a
+frame of 23 × 20, out of its picture's proportions, and the file's picture was dropped on reading (`keeps_proportions`).
+The same in composes (odt, docx). **Fix:** raised to the smallest height, the frame widens with it
+(`RenderDesk.render_into`); "1 things it holds are not shown" says "One thing …" for one. **Tests:**
+`test_server_containers.py`; the container rows of "… survives saving …" in computes (ods, xlsx) and composes (odt,
+docx), `@pending` no more.
+
+## Reported in Taiga, 2026-12-07
+
+### PROC-89 · main's CI was red for 23 of its last 40 runs: an unused type: ignore, four protocol methods vulture did not know, stale .mo files, a story citing decisions of an unmerged branch, creates-io under its floor, and two e2e tests pressing keys E5.31 moved · P1 · fixed 2026-12-07
+#### main's CI was red: six causes, each from a merge · P1 · fixed on qa-round-2026-12
+**Measured** at `bc228162` (CI run 47638688697; the last green CI on main was 2026-12-06 03:38): Python (Linux, Windows)
+failed mypy (`layout_plans.py:466` unused `type: ignore`), vulture (`_put_picture`, `_name_layout`,
+`_update_layout_instead`, `_update_layout_preview` in `layout_methods.py`), both .mo checks (po/de.po merged, .mo not
+compiled), `test_every_backlog_story_cites_decisions_that_exist` (E3.15 cites D1960–D1965, whose range was only in
+`e3-15-crash-isolation`'s ranges.md) and coverage (claudia-creates-io 94.0 % against its floor of 94). E2E Chromium and
+Firefox failed: `test_names.py` still clicked the top bar's History & chat button that 45ecdb2e replaced with the dock's
+tab; `test_computes_grid.py` pressed Ctrl+Alt+R, which E5.31 (D2141) moved to Alt+R.
+
+**Fix:** vulture's `ignore_decorators` takes `@*.method` (every protocol method is called by its name on the wire),
+which also drops 135 hand-kept whitelist lines; the ignore removed; both .mo recompiled; D1960–D1979 reserved on main as
+on its branch; the two e2e steps press what the app has now; pptx print setup gets tests of its edge cases.
+
+**Why it keeps happening:** merges are not gated on CI (PROC-24's recommendation), the .mo files are build output kept
+in git, and a moved shortcut is checked only by the 45-minute e2e jobs. See the follow-up issues.
+
+### PERF-28 · A heavy formula's result is thrown away whenever the document's revision moves, not when its inputs change: in a workbook people keep typing in, it never lands · P2 · fixed 2026-12-07
+#### Heavy results discarded on any edit · P2 · open (read)
+**Read:** `heavy_dispatch.py:132` compares `document.revision`; the module docstring and D37 say a result is discarded
+"if the inputs changed". In a shared workbook with steady typing elsewhere, a slow call is sent to the pool again on
+every edit and never shows a value.
+
+**Fix:** when submitting, take a fingerprint of the call's input ranges from the per-column value versions
+(`model.py:305`) and compare that instead of the revision.
+
+**Acceptance:** a heavy call on A1:A10; another author types into Z1 while it runs: the result lands; typing into A3
+instead: it is discarded and sent again.
+
+### PROC-92 · The end-to-end jobs still ran past their limits in two shards each (Chromium 45+ and 31 minutes, Firefox 60+ and 28), and a cancelled job left no word of where the time went · P2 · fixed 2026-12-07
+#### PROC-85 · The end-to-end jobs ran past their limits in two shards, and said nothing of where the time went · P2 · size 2 · fixed
+**Measured** on CI of `main` and of four branches (2026-12-06, runs 47684405632 to 47695715320): the Chromium specs'
+shard 1 was cancelled at 45 minutes while shard 2 took 31; Firefox's shard 1 was cancelled at 60 while shard 2 took 28.
+A cancelled job showed nothing per test: pytest wrote only to a log file, uploaded only on `failure()`, which a
+cancelled job is not. **Cause:** the shards (PROC-83, PROC-84) dealt files by their number of tests, counted before `-m`
+and the Firefox filter took out what the run does not run, and with the skips, which cost nothing (a third of them). The
+newest files (the object invariants) take several times longer per test than the rest: from the screenshots of the
+Firefox run of 2026-12-06, `test_objects_in_composes.py` alone took 6 minutes there. **Fix:** `tests/e2e/blocks.py`
+names eleven blocks of about ten minutes, grouped by risk (high: the object invariants, names, tables; medium: charts,
+fonts, print and files, layouts, text tools; low: people, places, consent, the servers), and each runs as its own job in
+Chromium and in Firefox (`./run-e2e.sh ... --block NAME`); a test file in no block is refused. Every pytest run of
+`./run-e2e.sh` shows a line per test as it ends (time of day, minutes since the start, seconds, outcome), folded per
+file on GitHub, the time of every file on the job's summary page, and writes `timings-*.jsonl` as it goes. The test step
+stops at 20 minutes, before its job (30), and the logs are uploaded always. `--shard` now counts after the filters.
+**Tests:** `tests/test_run_e2e.py` (every file in exactly one block, a block keeps its files and refuses a file in none,
+the clock), `tests/test_ci_workflow.py` (both jobs run every block, a stopped job still uploads its logs).
+**Acceptance:** every end-to-end job ends within its limit; a job that does not still leaves its log and timings, which
+say which test it was in. The block minutes are estimates until the first run's timings replace them.
+
+## Synced from Taiga, 2026-12-07
+
+### PERF-10 · What-if outcomes are recalculated on the event loop · P2 · new, open
+**Evidence (measured).** Three inputs with 30 alternatives each and 1,000 formulas reading them: every edit of an input
+*or of any of the 1,000 dependent cells* takes 9.0–9.5 s (`outcomes.py`: 27,000 combinations, sampled to 2,000 ×
+1,000 cells, `MAX_WORK = 2_000_000`). An edit elsewhere costs 1 ms. The calculation is synchronous inside the command, so
+the server answers nobody for those seconds.
+**Fix.** Apply the edit and answer at once with the first alternatives' values; compute the summaries in the worker
+pool (CODE-13) and send them as their own event (`outcomes` with the revision they belong to; a newer revision cancels an
+older run). Then lower `MAX_WORK` for the synchronous path to what fits in ~50 ms, or drop it. **Test:** a server test
+with the model above that an edit is answered in < 200 ms and the outcomes event follows.
+
+### UX-93 · The font banner cannot be read · P2 · size 2 · open
+**Re-checked** (triage of 2026-11-25, computed from the CSS): 1.13:1. The same slip elsewhere: `--ink-soft` is used
+without a fallback and defined nowhere (`NumberingDialog.vue`, `ContentsDialog.vue`), and `--panel` and `--border` are
+not defined either. The fix should come with a guard: every `var(--x)` the web uses is defined in the tokens or set at
+run time.
+**Measured** in Chromium (batch 4, opening a pptx in creates): `[data-testid=font-banner]` has the background
+`rgb(42, 35, 66)` (the fallback of `--panel-2`, which is not defined) and the text `rgb(31, 26, 51)` (`--ink`): a
+contrast of about 1.1:1. BITV 1.4.3 asks 4.5:1, so this is a divergence from the standard. `FontReportBanner.vue` was
+not changed by batch 4 (its wrapper for UX-90 has no style). **Acceptance:** the banner's text and its links and
+buttons reach 4.5:1 in light and dark mode, checked by a test of the computed colours.
+
+### CODE-134 · A pptx patch rewrites the look of words the person did not restyle · P2 · size 2 · open
+**Measured** 2026-11-30 by workstream B (pictures of its "use it before delivery"): when the words of an object of a
+kept pptx change, `_patch_shape` (`claudia_creates_io/pptx.py`) writes the words' look anew, so the file's font size
+changes though the person only typed. Older than the rotation work. **Acceptance:** new words in a kept pptx keep the
+look the file gave the words around them, unless the person changed it.
+
+### CODE-138 · docx: importing drops the file's own paragraph styles, and their fonts never reach Fonts… · P2 · size 2 · open
+**Read** 2026-11-30 on `fonts-in-document` at `da3c360` (found while building E3.13 slice i: the E2E world had to add the
+Footer style through the document's connection). `docx_to_text` (`claudia_composes_io/docx.py`) maps a paragraph's
+Word style through `_CLAUDIA_STYLE`, which knows only Word's names of claudia's built-in styles (`WORD_NAMES`,
+`_docx_styles.py`: Normal, Title, Heading 1–6, Quote, TOC Heading, toc 1–9); every other style, a custom one or a Word
+built-in like "Footer", becomes `DEFAULT_STYLE` (Body text), and `docx_import_losses` only counts it as a `style` loss.
+The fonts of the file's styles are read for the built-in styles only (`take_fonts(model, style_fonts(document,
+WORD_NAMES))`), so a font set by such a style (Footer in Segoe UI) is in no style of the document and Fonts… never lists
+it. The file keeps the style (a patched export writes it back). **Acceptance:** a generated .docx with a paragraph style
+"Footer" based on "Normal" in Segoe UI, and a paragraph in it, imports with a paragraph style named "Footer", based on
+Body text, with the font Segoe UI, the paragraph in that style and no `style` loss for it; `fonts_in_document` lists
+Segoe UI used by Footer.
+
+### CODE-145 · docx: editing a paragraph of a kept file drops its language and no-check marks · P2 · size 2 · open
+**Read:** when a kept docx is patched (D217, D456), an edited paragraph goes through `_clear_runs`
+(`claudia_composes_io/docx.py:311, 332`), which removes every text run with its `w:rPr`; the words are written back
+without them. A run's `w:lang` (an English quotation in a German text) and `w:noProof` (names, code or citations the
+author silenced) are lost, and the export's report of losses does not say so. The odt path changes only the characters
+that differ and keeps its spans. **Acceptance:** a kept docx whose paragraph has an English run and a `w:noProof` run,
+one other word of it edited and the file exported, still has both runs' `w:lang` and `w:noProof`; or, where a run
+cannot be kept, the report of losses names it.
+
+### PROC-80 · Most @core scenarios never ran in Firefox · P2 · size 2 · in progress
+**Measured:** the Firefox job takes the scenarios tagged `@firefox` only: 187 of 430 `@core` ones (and 46 `@extended`).
+Whole files never ran there: document-file, server, objects/names, objects/the-same-in-all-three-apps,
+desktop/shared-place. The specs README asks for every `@core` scenario in Firefox; `notes/e2e-rework-plan.md` (O6) had
+put them in a nightly run that was never built. **Escaped:** spec gap: nothing checked the README's rule.
+**Fix** on `proc-79-80-e2e-reporting` (D2020, the owner's choice of 2026-12-04): in Firefox every `@core` scenario runs,
+and `@firefox` adds an `@extended` one; the Firefox job gets poppler and 60 minutes. **Test:**
+`tests/test_specs_in_firefox.py`. Which `@core` scenarios fail in Firefox is shown by the branch's CI (Firefox cannot be
+downloaded in this workspace).
+
+### SEC-40 · With the list of documents switched off, someone who may not make documents can find out whether a name is taken: a hello with an upload says "is here already" before credentials · P3 · new, open
+#### Document existence leaks with listing off · P3 · open (read)
+**Read:** `app.py:534` `_hello` calls `_read_upload` before `_admit` (:539); `_read_upload` (:447) raises `bad_request`
+"<id> is here already" for an existing id. That refusal is a `HubError`, so `login_throttle.failed` is not called, and
+`uploads.peek` does not spend the token: one small upload allows unthrottled guessing. `POST /api/uploads` (:1011–1014)
+returns `exists` and `same_document` for a `.claudia` file whatever `list_documents` says, while `/api/docs/lookup` is
+gated on it. This undoes SEC-04's intent for a server that switches listing off.
+
+**Scope:** whoever may make documents can always tell a taken name from a free one (a free name becomes their
+document), with or without a file, and `POST /api/uploads` needs that right too, so its `exists` and `same_document`
+tell them nothing new. The leak is only for someone who may not make documents (no access secret) on a server that
+does not list its documents.
+
+**Fix:** where the documents are not listed (`Hello.names_hidden`), a hello with a file for a taken name verifies the
+credentials first: a person of that document is told the name is taken, anyone else is refused as a wrong password is
+and counted. A server that lists its documents answers "is here already" as before. `test_server_existence_hidden.py`.
+
+**Acceptance:** with `list_documents=False`, a stranger's hello with an upload for an existing name gets the refusal of a
+wrong password and counts against the throttle.
+
+### PERF-27 · The server still does file work on its event loop: an upload is probed (a .claudia file unpacked to disk, other zips opened three times), a template is exported, and an export's base64 and JSON are made twice · P2 · new, open
+#### File work on the event loop · P2 · open (read)
+**Read:**
+- `app.py:1005` calls `UploadDesk.put` synchronously; for a `.claudia` file `_claudia_manifest` (`uploads.py:208-212`)
+  writes up to 64 MB to a temporary folder; other formats open the zip three times (`formats.py:72/116/188`).
+  `template_routes.py:62-68` builds, serialises and exports a deck on the loop.
+- `office_export.py:96-109` (`answer_of`) makes the base64 of a file of up to ~50 MB on the loop; `hub.py:513`
+  `_finish_late` runs `json.dumps` on the frame only to see that it can be sent, then `deliver` (`hub.py:331`) encodes
+  it again.
+- While any of this runs, every document on the server waits.
+
+**Fix:** `await asyncio.to_thread(desk.put, …)` (with `_held` changed back on the loop); open the zip once and pass the
+`ZipFile` to the probes; base64 inside `export_file`'s worker; let `deliver` take text already encoded.
+
+**Acceptance:** like `test_server_export_offload.py`: another document is answered within 50 ms while a 50 MB upload is
+probed and while a large export is answered.
+
+### PERF-29 · Every scrapbook action reads and decrypts the whole document file three times and rewrites it once, fonts and kept originals included · P2 · new, open
+#### Scrapbook I/O reads the whole file · P2 · open (read)
+**Read:** `sealed.py:337-351` and `claudia-document-file/.../file.py:878-901`: `read_private` calls
+`_read_entries(path)` without `wanted`, so every entry is unpacked and decrypted (fonts, the kept original, other
+people's notes); `scrapbook_image` does all of it to return one picture. One change costs three full reads and one full
+rewrite under the global `_WRITE_LOCK`, each in the default thread pool with no bound, so memory spikes when several
+windows act at once. PERF-17 fixed the same pattern for kept originals. Also `_scrapbook_locks` (`sealed.py:274`) is
+never pruned.
+
+**Fix:** `wanted=` with the `private/<id>/` prefix; open the zip once in `write_private`; cache the decrypted
+`Scrapbook` per `(doc_id, private.id)`, dropped on write; a semaphore as `prepare` has; a `WeakValueDictionary` for the
+locks.
+
+**Acceptance:** a test that counts entries read: showing one scrapbook picture of a document with a 10 MB kept original
+reads only that person's entries.
+
+### CODE-177 · Deleting a document a colleague has open only sends an event: the server keeps the colleague connected, and a commit already on its way can write the deleted document back to disk · P2 · new, open
+#### Delete while a colleague has it open · P2 · open (read)
+**Read:** `protocol.py:1331-1344` publishes `document_deleted`; only the web client closes itself on it
+(`web/app/lib/base-session.ts:751`). The hub does not drop the other connections or the live document.
+`sealed.py:589-599` releases the document, then deletes the journal and the file; a commit in flight, or from a client
+that ignores the event, can reopen the journal and write it back (same shape as CODE-140).
+`test_server_membership.py:238` covers one person only.
+
+**Fix:** the hub closes the document and its connections first (close code with a reason), then the files go; commits
+for a closed document are refused.
+
+**Acceptance:** Ann deletes, Ben commits right after: Ben gets a refusal, and nothing of the document is on disk.
+
+### SEC-42 · A sealed document's rendered containers lie unencrypted in the server's render cache · P2 · new, open
+**Read** (2026-12-06, while preparing the S6 questions of #857): `RenderService.render`
+(`packages/claudia-render/src/claudia_render/service.py`) keeps every rendered picture as
+`<state>/render/results/<sha256>.svg`, plain SVG, whatever the document. The key covers the container's source, so equal
+sources share one file. The SVG of a LaTeX formula, a Mermaid diagram or a Typst picture shows the document's content.
+For a sealed document that content is thus readable on disk without its key, although everything else of it is encrypted
+(D1881: the key never leaves its document process).
+
+**Proposed:** a sealed document caches no rendered result on disk, or caches it inside its own sealed file. A plain
+document may keep the shared cache.
+
+**Acceptance (the test first):** a sealed document with a LaTeX container leaves no file under `<state>/render/results/`
+that contains its source or its picture, and it still renders.
+
+Proposed priority P2: before the first release. The owner agreed on #857 (Q8) that it is recorded and fixed apart from
+S6.
+
+### UX-69 · A viewer is not told that she can only look · P2 · size 2 · open
+**Measured** with the new step code of `specs/objects/the-same-in-all-three-apps.feature` (all three apps, a server
+of all apps, Chromium): for a viewer, Edit ▸ Image… and Insert ▸ Container ▸ … are greyed, the Rename links of
+Format ▸ All Styles… are not shown, the controls of Format ▸ Colours… are off, and dragging, scaling, turning or deleting
+an object does nothing; in none of these is she told "You can only look at this document." Only Delete on an object
+of a sheet says it. What D1432 promises (nothing is sent, the document and the colleague's page stay as they were)
+holds everywhere. **Fix.** Tell her once when she tries: a greyed entry, a gesture on an object, the dialogs.
+**Test:** the viewer scenario of that file, `@pending:UX-69` (strict: the day it passes, the tag has to go).
+
+### UX-101 · While I edit a text box, its words are drawn smaller and paler · P2 · size 2 · open
+**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey, Chromium): a text box shows "Turned text box words"
+in its paragraph style (12 pt in composes, the slide's scaled size in creates); a double press opens the editor in
+place, and the same words are drawn at about half the size in creates and smaller in composes, in a grey; Enter
+shows them at their size again. The same upright and turned, so not about turning. **Read:** the editor is
+`ParagraphEditor.vue`, used by `SlideCanvas.vue` and `TextObjectLayer.vue` (D1232); whether it takes the box's
+paragraph style and the slide's scale was not traced. **Acceptance:** in creates and composes, the words of a text box
+and of a shape have the same size, face and colour while they are edited as when they are shown.
+
+### CODE-166 · pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) · P2 · new, open
+#### CODE-161 · pptx: adding or removing an object writes the kept file anew · P2 · size 2 · open
+**Read**, not reproduced in a browser: `_check_added_and_removed` (`claudia_creates_io/pptx.py`) raises
+`UnsupportedEdit` ("adding or removing an object cannot be patched onto the original file yet") for any object but a
+group, and the export falls back to a fresh file (`not-patched`, D1821). D460 names it as not done ("A picture added or
+removed in a kept pptx still makes the server write a new file"), but it was never logged. The odp patch adds and
+removes objects. A slide added, removed or reordered in a kept pptx is refused the same way (`pptx.py`, the check before
+it). The owner asks that an imported file is kept and used again on export in every app, so that fewer things are lost.
+**Acceptance:** a text box, a shape, a picture and a container added to an imported pptx are in the exported file once
+each, and what the file had beyond claudia's model (a custom XML part, the layouts and masters) is still there; the
+export reports no `not-patched`. The invariant "A <kind> added to an opened <format> file is in that file when it is
+saved again" (`specs/invariants/objects-in-creates.feature`, PowerPoint rows) is that test.
+
+### UX-138 · Context menus and the menus of the scrapbook, search, open dialog and fonts page say role="menu" but take no arrow keys, and focus falls to the page when they or a popover close · P2 · new, open
+#### Menus that are not the menu bar are not menus for the keyboard · P2 · open (read)
+**Read:** `ContextMenu.vue:33-60` is `role="menu"` with no key handling (no Up/Down/Home/End) and does not take focus
+itself; callers do it by hand (`SheetGrid.vue:676`, `SlideCanvas.vue:985`). The same in `ScrapbookPanel.vue:411-423`,
+`SearchPanel.vue:492`, `OpenDialog.vue:1031/1095`, `AdminFonts.vue`. `Popover.vue:43-57` never returns focus to its
+opener. A screen reader announces a menu whose arrows do nothing; after Esc, Tab starts from the top of the page (WCAG
+2.1.1, 2.4.3).
+
+**Fix:** one `MenuList` component: roving tabindex, arrows, Home/End, first item focused on open, focus back to the
+opener on close; use it in all of the above and drop the `querySelector('[role=menu] button')` calls. `Popover`
+remembers `document.activeElement` on open and restores it.
+
+**Acceptance:** a vitest of `MenuList` (arrows, Home/End, Esc returns focus) and a web e2e step: open a context menu on
+the grid with Shift+F10, ArrowDown twice, Enter runs the third item; Esc returns focus to the cell.
+
+### UX-139 · Letting go of Alt after turning an object with Alt held (no snapping) moves the focus to the menu bar: the next arrow key walks the menus instead of nudging the object · P2 · new, open
+#### Alt after an Alt-drag opens the menu bar · P2 · open (read)
+**Read:** `MenuBar.vue:262-266` takes a lone Alt press and release as "go to the menu bar"; pointer events between Alt
+down and Alt up do not cancel it. Turning or moving with Alt held is how snapping is switched off (`lib/turning.ts:79`,
+`lib/object-interaction.ts:47`), so every such drag ends in the menu bar.
+
+**Fix:** set `altAlone = false` on window `pointerdown`, on `pointermove` with a button held, and on `wheel`.
+
+**Acceptance:** a vitest of the menu bar's key handling: Alt down, pointerdown, Alt up leaves the focus where it was;
+Alt down, Alt up still goes to the menu bar.
+
+### UX-140 · The running presentation says aria-modal but does not hold the focus: Tab leaves the show for controls nobody can see · P2 · new, open
+#### Presentation: no focus trap · P2 · open (read)
+**Read:** `PresentShow.vue:135` sets `aria-modal`, but the page behind is not `inert` and Tab is not wrapped. A keyboard
+or screen-reader user presenting tabs into the hidden editor (WCAG 2.4.3, 2.4.7).
+
+**Fix:** render the show as a `<dialog>` opened with `showModal()` (as `Modal.vue` does), or make the app root `inert`
+while presenting.
+
+**Acceptance:** a web e2e step: start the show, press Tab ten times: the focus stays inside the show.
+
+### UX-141 · Server settings: Typesetting, Security and AI stay blank when loading fails and show nothing while loading; an administrator is removed with one unlabelled click, and Access uses the browser's confirm() · P2 · new, open
+#### Server settings pages: blank on error, removal without asking · P2 · open (read)
+**Read:**
+- `AdminTypesetting.vue:57`, `AdminSecurity.vue:88`, `AdminAi.vue:129` wrap everything in `v-if="!loading && settings"`;
+  the error lives in `AdminPageFooter` inside that block, so a failed load shows an empty page. `AdminFonts.vue:286` and
+  `AdminTemplates.vue:167` do it right (`v-else-if="error"`).
+- `AdminAccessDocuments.vue:107, 267`: "Remove" takes an administrator away at once, and every button says only
+  "Remove". `:190` uses `window.confirm()`, unlike the rest of the app. Errors at `:263, 270, 279, 300` have no
+  `role="alert"`.
+- `AdminTypesetting.vue:63`: found / not found is a coloured dot only (1.4.1).
+
+**Fix:** one pattern for every admin page: busy line while loading, `<p v-else-if="error" role="alert">`; a confirming
+`Modal` (as `AdminTemplates.vue:159`) with `aria-label="Remove {name}"`; hidden text for the dot.
+
+**Acceptance:** vitest per page with a failing fetch: the error text is shown with `role=alert`; removing an
+administrator asks first and names them.
+
+### UX-142 · Errors the user should hear about are dropped: Edit ▸ Paste does nothing when the browser will not read the clipboard (plain HTTP on a LAN), "Copied" shows when copying failed, cells stay empty when the grid's fetches fail, the print preview shows a raw English exception · P2 · new, open
+#### Silent failures in the web app · P2 · open (read)
+**Read:**
+- `TextWorkspace.vue:220-231` and `Workspace.vue:546-555` each copy `lib/clipboard.ts:67` and return silently when
+  `navigator.clipboard.readText` is missing or refused (every plain-HTTP server on a LAN).
+- `OutcomePopover.vue:73-75` shows "Copied" without awaiting or catching the write.
+- `SheetGrid.vue:763-765`: `ensure`, `ensureSizes`, `ensureCellStyles` end in `.catch(() => undefined)`.
+- `PrintPreview.vue:78` shows `(e as Error).message`.
+
+**Fix:** one `readClipboardText()` in `lib/clipboard.ts` returning a reason, and a notice "Your browser lets only Ctrl+V
+paste here."; "Copied" only after the write resolves; the grid sends its fetch errors to `session.notice` once per
+sheet; the preview shows a translated sentence and logs the detail.
+
+**Acceptance:** vitests for `readClipboardText` (missing API, refusal) and for the notice; a grid test with a failing
+`ensure` shows one notice.
+
+### CODE-175 · A Word file's paragraph formatting of its own (centred, indented, spacing, right to left) is dropped on import without a loss being reported · P2 · new, open
+#### docx: paragraph properties lost silently · P2 · open (read)
+**Read:** `claudia-composes-io/src/claudia_composes_io/docx.py:637-684` counts only run-level `w:rPr` as formatting. A
+paragraph's own `w:jc`, `w:ind`, `w:spacing` and `w:bidi` are dropped and no loss is said. odt automatic paragraph
+styles likely behave the same (not checked).
+
+**Fix:** count `w:pPr` children other than `pStyle`, `numPr` and `rPr` as a loss ("paragraph formatting"), and the same
+for odt; or, better where the model has a place, carry alignment and indent over.
+
+**Acceptance:** a `test_docx_losses.py` case with one centred, one indented paragraph: a loss is reported (or they come
+back centred and indented).
+
+### CODE-176 · A sheet's print setup (orientation, scale, repeated rows, gridlines) is never written to xlsx or ods, and the export does not say so · P2 · new, open
+#### computes: print setup not exported, not reported · P2 · open (read)
+**Read:** `SheetPrintSetup` (D1004) has no reader or writer in claudia-computes-io, and `_unwritten.py:25` has no
+`sheet_print` facet, so an export says nothing about it. creates does report its print setup
+(`claudia-creates-io/.../_unwritten.py:45`).
+
+**Fix:** write xlsx `pageSetup`/`printOptions`/print titles and ods page layout; until then, a `sheet_print` facet that
+reports the loss.
+
+**Acceptance:** an export round trip in which a landscape, 80 %, row-1-repeated setup comes back (or is reported).
+
+## Reported in Taiga, 2026-12-07
+
+### UX-145 · The send button of the chat does nothing on a click: only Enter sends · P2 · fixed 2026-12-07
+**Reported** by the owner, 2026-12-07: in the History & Chat panel, the message box sends on Enter, but a click on the
+send button next to it does nothing.
+
+**Measured** in Chromium on `main` (composes, a server on localhost): while the chat box has the caret, the hint "Click
+something in the document to write a reference to it." is shown below the form. Pressing the mouse on the send button
+takes the caret out of the box, the hint goes (`v-if="chatFocused"` in `SidePanel.vue`), and the form moves down by 39
+px, more than the button's 34 px. The button comes up somewhere else than it went down, so there is no click, and the
+message stays in the box.
+
+**Fix:** the send button keeps the caret in the box on `mousedown` (as the reference list's options do), so nothing
+moves; the next message can be written at once.
+
+**Acceptance:** a click on send sends the message and empties the box (seen in Chromium);
+`web/tests/chat-send-button.test.ts`.
+
+## Synced from Taiga, 2026-12-11
+
+### CODE-19 · Debugging code left in the journal · P3 · new, open
+`claudia_container/journal.py` keeps `_open_in_this_process` (scans every object of the garbage collector) from the
+Windows CI hunt, and `_replace` sleeps up to ~10 s on Windows on the event loop (with PERF-02). The CI cause was
+Controlled Folder Access. **Fix:** drop the diagnostic; move the retry off the loop with PERF-02.
+
+**Re-checked 2026-11-24 (bug eater triage):** the scan and the retry now live in `claudia_file_writer/atomic.py` (lines 56–95), not in `journal.py`; part of the execution-model work (A1 in `notes/bug-eater-queue.md`).
+
+### CODE-139 · Add to server… reloads the whole font catalogue on the request path · P3 · size 3 · open
+**Read** 2026-11-30 on `fonts-in-document` at `da3c360` (technical debt of E3.13 slice k). `add_font_to_server`
+(`document_fonts/methods.py`) calls `ServerFonts.add` (`admin_fonts.py`), whose `_change` writes the collection and
+then runs `FontService.reload`, which reads every collection of the server again, inside the document's request on the
+server's event loop (Server settings ▸ Fonts does the same change in a thread). With the shipped fonts that is about
+50 ms during which no open document's request is answered; with hundreds of fonts it is longer. The worker pool is
+where such work goes (D134: the worker pool in core; D436: heavy jobs are offloaded to the pool first). **Acceptance:**
+the add and the reload run off the request path (in the pool, or at least off the event loop), and the new catalogue is
+swapped in whole when it is read, so that a request of another document is answered while a font is being added (a
+test holds the reload and shows another document's request answered meanwhile); the step that pins the server's files
+is applied only after the swap.
+
+### CODE-159 · An lxml reader error comes back from the pool as a `TypeError` · P3 · size 3 · open
+**Measured** (2026-12-04, while fixing SEC-19): a reader that raises lxml's `XMLSyntaxError` in a worker cannot send it
+back, because its `error_log` (`lxml.etree._ListErrorLog`) cannot be pickled; the pool raises
+`TypeError: cannot pickle 'lxml.etree._ListErrorLog' object` instead. The person reads "… cannot be read" either way;
+the log names the wrong error. **Acceptance (first test):** a docx with broken XML imported through the pool logs the
+reader's error (its type and message), and the person reads that the file cannot be read.

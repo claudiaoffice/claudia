@@ -26,7 +26,7 @@ from claudia_core import (
 
 from .i18n import available_locales, localized, message_of, msg, translate
 from .images import picture_words
-from .protocol import Context, MethodTable, RequestError
+from .protocol import Context, Effect, MethodTable, RequestError
 
 #: What a new thing is called before anybody has named it, by kind. Written as ``msg`` so that each is translated.
 _KIND_LABELS = {
@@ -36,6 +36,7 @@ _KIND_LABELS = {
     "chart": msg("Chart"),
     "container": msg("Container"),
     "table": msg("Table"),
+    "group": msg("Group"),
     "slide": msg("Slide"),
     # a paragraph of a text (D554, D1310): every one that is not a heading, a list item too; a heading is called by its
     # words (D1311)
@@ -78,6 +79,18 @@ def paragraph_label(ctx: Context) -> str:
     return localized(_KIND_LABELS["paragraph"], ctx.locale)
 
 
+def default_names(ctx: Context, kinds: list[str]) -> list[str]:
+    """The first free ``"<label> <n>"`` for each of several new things, in this order, none the same (a paste,
+    D1751)."""
+    taken = list(_model(ctx).names_in_use())
+    names = []
+    for kind in kinds:
+        name = free_name(localized(_label_of(kind), ctx.locale), taken)
+        taken.append(name)
+        names.append(name)
+    return names
+
+
 def default_name(ctx: Context, kind: str) -> str:
     """The first free ``"<label> <n>"`` for a new thing of ``kind``, said in the language of the connection."""
     label = localized(_label_of(kind), ctx.locale)
@@ -107,7 +120,8 @@ def _rename_thing(ctx: Context, *, id: str, name: str, base) -> dict:  # noqa: A
     problem = name_problem(name)
     if problem is not None:
         raise RequestError("bad_request", message_of(problem))
-    applied = ctx.document.execute(RenameThing(id, cleaned), author=ctx.user, base=base)
+    was = _model(ctx).thing_name(id) if _model(ctx).has_thing(id) else ""
+    applied = ctx.document.execute(RenameThing(id, cleaned, was=was), author=ctx.user, base=base)
     return {"revision": applied.revision.to_data()}
 
 
@@ -177,7 +191,7 @@ def _proposed_name(model: ObjectModel, kind: str, locale: str) -> str:
 
 
 def _name_thing(ctx: Context, *, id: str, base) -> dict:  # noqa: A002 - the wire name
-    """Give the thing `id` a name if it has none, so that it can be pointed at (a tag in the chat): by what it is
+    """Give the thing `id` a name if it has none, so that it can be pointed at (a reference in the chat): by what it is
     ("Paragraph 3"), said in your language; a heading with words is called by them and needs none. One
     step in the history; a thing that has a name keeps it and nothing is written. Returns `{name, revision}`.
     `command_error` for an id that is not in the document."""
@@ -296,9 +310,9 @@ def add_name_methods(table: MethodTable) -> None:
     rename_thing.__doc__ = _rename_thing.__doc__
     name_unnamed.__doc__ = _name_unnamed.__doc__
     name_thing.__doc__ = _name_thing.__doc__
-    table.method("name_thing", "id:str base:revision?", write=True)(name_thing)
-    table.method("rename_thing", "id:str name:str base:revision?", write=True)(rename_thing)
-    table.method("name_unnamed", "base:revision?", write=True)(name_unnamed)
+    table.method("name_thing", "id:str base:revision?", write=True, effect=Effect.COMMAND)(name_thing)
+    table.method("rename_thing", "id:str name:str base:revision?", write=True, effect=Effect.COMMAND)(rename_thing)
+    table.method("name_unnamed", "base:revision?", write=True, effect=Effect.COMMAND)(name_unnamed)
 
     def thing_details(ctx: Context, **params) -> dict:
         return _thing_details(ctx, **params)
@@ -308,13 +322,16 @@ def add_name_methods(table: MethodTable) -> None:
 
     thing_details.__doc__ = _thing_details.__doc__
     name_and_describe.__doc__ = _name_and_describe.__doc__
-    table.method("thing_details", "id:str")(thing_details)
+    table.method("thing_details", "id:str", effect=Effect.READ)(thing_details)
 
     def free_name(ctx: Context, **params) -> dict:
         return _free_name(ctx, **params)
 
     free_name.__doc__ = _free_name.__doc__
-    table.method("free_name", "kind:str")(free_name)
+    table.method("free_name", "kind:str", effect=Effect.READ)(free_name)
     table.method(
-        "name_and_describe", "id:str name:str description:text decorative:bool=false base:revision?", write=True
+        "name_and_describe",
+        "id:str name:str description:text decorative:bool=false base:revision?",
+        write=True,
+        effect=Effect.COMMAND,
     )(name_and_describe)

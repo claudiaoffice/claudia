@@ -5,6 +5,20 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Fixed
+- `RenderFailed` keeps its diagnostics and `ToolUnavailable` its tool when pickled: a render made in a document's
+  worker (claudia-server, D1968) raised them back without them, and `ToolUnavailable` not at all.
+
+## [0.4.0] - 2026-12-07
+
+### Added
+- `RenderService(..., keep_results=False)` keeps no picture on disk, and `RenderService.keeps_results` says which it
+  does. A server whose documents are sealed renders that way, since a picture shows what its document says (SEC-42).
+
+### Changed
+- The LaTeX container's typesetter keeps no pictures of its own: the service keeps them, when it may. Before, a
+  formula was kept twice, and the second copy did not follow the service's choice.
+
 ## [0.3.0] - 2026-11-24
 
 ### Changed

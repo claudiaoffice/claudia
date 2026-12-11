@@ -1,27 +1,32 @@
 // One person's view of one workbook: the replica the screen draws, kept up to date from the server's events.
 // The connection, history, chat and the rest that every app has live in BaseSession.
-import { BaseSession, type BaseState, type SessionOptions } from './base-session'
+import { BaseSession, refusedInWords, type BaseState, type ExportedFile, type ExportOptions, type SessionOptions } from './base-session'
+import type { Refused } from './name-and-describe'
 import { translate as t } from './i18n'
-import { ProtocolError, type LinkLike, type Region, type WireData } from './protocol'
+import { ProtocolError, type EventName, type LinkLike, type Region, type WireData } from './protocol'
 import { holderOf, firstFocus } from './replay'
-import { freeSheetName, type Thing } from './tags'
+import { freeSheetName, type Thing } from './chat-references'
 import { MAX_COLS, MAX_ROWS, type Content } from './cells'
 import type { CellRange } from './cell-styles'
 import type { NumberFormatDef } from './number-format'
 import type { ImageAsset } from './images'
-import { othersOn, type CellAnchor, type ObjectsEvent, type Other, type PaletteEvent, type StyleDef, type StyleModel, type StyleTarget, type VisualObject } from './objects'
-import type { Frame } from './geometry'
+import type { ClippedTree } from './object-clipboard'
+import { othersOn, paintingOrder, pointer, type CellAnchor, type ObjectsEvent, type Other, type PaletteEvent, type StyleDef, type StyleModel, type StyleTarget, type VisualObject } from './objects'
+import { insertFrame, type Frame } from './geometry'
 import type { Shown } from './references'
 import { isOnSlide, SlideActions, type PictureImport, type ShapeDef, type SlideHost, type SlideObject } from './slide-host'
 import type { CssEdit } from './style-css'
 import { type Axis, lineSize } from './line-sizes'
-import type { ChartDraft, ChartFigure, ChartFigures, ChartSpec } from './charts'
-import { rangeTouchedBy } from './charts'
+import type { PreviewAnswer } from './chart-panel'
+import type { StructuralEdit } from './chart-moves'
+import type { ChartDraft, ChartFigure, ChartFigures, ChartKind, ChartReading, ChartSpec } from './charts'
+import { chartTouchedBy, readsAName } from './charts'
 import type { NameDraft, NameInfo, NameRegion } from './names'
 import type { PivotDefinition, PivotInfo, PivotLabels } from './pivots'
 import type { OutcomeTable } from './outcomes'
 import type { Reach, Trace, Window } from './follow'
 import type { PageSetupData } from '@claudia/layout'
+import { chartPng } from './print/chart-picture'
 import type { SheetPrintData } from './print/sheet'
 
 export { DEFAULT_COL_WIDTH, DEFAULT_ROW_HEIGHT } from './line-sizes'
@@ -87,7 +92,9 @@ export interface State extends BaseState {
   tabs: TabInfo[]
   /** The slide on show, or `''` while a sheet is. */
   activeSlide: string
-  /** The object selected on the slide on show (an object on a sheet is selected in the grid). */
+  /** The objects selected on the slide on show (an object on a sheet is selected in the grid), and the one of them
+   * when there is exactly one (D1745). */
+  selection: string[]
   selected: string | null
   /** The outlines the server offers for a slide's shapes, and the ones the document has taken in. */
   library: ShapeDef[]
@@ -101,6 +108,8 @@ export interface State extends BaseState {
   /** Same as `rowHeights`, for column widths away from `DEFAULT_COL_WIDTH`. */
   colWidths: Record<string, Map<number, number>>
   generation: number
+  /** goes up whenever cells may have changed, loaded here or not: what a chart's preview asks again on (D1863) */
+  contentChanges: number
   objects: Record<string, WorkbookObject>
   charts: Record<string, ChartSpec> // chart definitions this document knows, by id (E6.6)
   /** The workbook's names: named ranges, tables and the results of `SQL()` cells (E6.5), as `names` sends them. */
@@ -186,9 +195,32 @@ export class Session extends BaseSession<State> implements SlideHost {
   /** Showing a slide, and selecting, moving and putting objects on it, as creates does (E6.31, D1473). */
   private readonly slide = new SlideActions({
     state: this.state,
-    write: (method, params) => this.write(method, params),
-    lockObject: (id, holder) => this.lockObject(id, holder),
+    write: (...call) => this.write(...call),
+    lockObjects: (ids, holder) => this.lockObjects(ids, holder),
+    changed: (...call) => this.changed(...call),
   })
+  /** An export of the workbook, with the pictures of the charts the format has no chart for, or Excel's newer charts
+   * want for a program that cannot draw them (E6.33 #607, D1942): the server draws no chart, so the window does, also
+   * those on tabs nobody has shown (R14). */
+  override async exportOffice(format: string, options: ExportOptions = {}): Promise<ExportedFile | false> {
+    return await super.exportOffice(format, { ...options, chartPictures: await this.chartPicturesFor(format) })
+  }
+
+  /** The pictures of the charts whose kind wants one for `format`, by their object's id. */
+  async chartPicturesFor(format: string): Promise<Record<string, string>> {
+    const kinds = await this.chartKinds()
+    const wanted = new Set(kinds.filter((kind) => kind.pictures?.includes(format)).map((kind) => kind.id))
+    const found: Record<string, string> = {}
+    for (const object of Object.values(this.state.objects)) {
+      const spec = pointer(object, 'chart')
+      const kind = spec ? this.state.charts[spec]?.subplots[0]?.kind : undefined
+      if (!spec || !kind || !wanted.has(kind)) continue
+      const picture = await chartPng(this, spec, object.w, object.h)
+      if (picture) found[object.id] = picture
+    }
+    return found
+  }
+
   /** A range like `A1:B5` (or one cell) on the sheet on show, as the part of an imported workbook to blank (D723). */
   override redactionRangePart(range: string): string | null {
     const text = range.trim().toUpperCase().replace(/\$/g, '')
@@ -211,6 +243,7 @@ export class Session extends BaseSession<State> implements SlideHost {
       activeSheet: '',
       tabs: [],
       activeSlide: '',
+      selection: [],
       selected: null,
       library: [],
       referenced: {},
@@ -218,6 +251,7 @@ export class Session extends BaseSession<State> implements SlideHost {
       rowHeights: {},
       colWidths: {},
       generation: 0,
+      contentChanges: 0,
       charts: {},
       names: [],
       pivots: [],
@@ -298,7 +332,7 @@ export class Session extends BaseSession<State> implements SlideHost {
     s.tabs = tabs
     if (!sheets.some((x) => x.id === s.activeSheet)) s.activeSheet = sheets[0]?.id ?? ''
     if (s.activeSlide && !tabs.some((tab) => tab.id === s.activeSlide)) this.showHolder(tabNear(before, tabs, s.activeSlide) ?? '')
-    if (s.selected && !s.objects[s.selected]) s.selected = null
+    this.slide.forgetGone()
   }
 
   // -- styles and the palette (E9.7, D200, D203): the same methods creates' session has, so that one style menu
@@ -306,18 +340,23 @@ export class Session extends BaseSession<State> implements SlideHost {
   /** Put a style into one slot of these targets — the one style API every app has (`apply_style`, D304). Without a
    * slot, into every slot of them the style fits: both slots of a cell (D311). */
   async applyStyle(targets: StyleTarget[], style: string, slot?: string): Promise<boolean> {
-    return (await this.write('apply_style', { targets, style, slot })) !== false
+    return this.changed('apply_style', { targets, style, slot })
+  }
+
+  /** "Apply style “Revenue”" (E6.33 slice C, D1927): give one cell the style its text names, in one step. */
+  async applyNamedStyle(sheet: string, row: number, col: number): Promise<boolean> {
+    return this.changed('apply_named_style', { sheet, row, col })
   }
 
   /** Change these targets only, in one slot or (without) in every slot that held `parent`: a new style from
    * `parent`, named later (`deviate`, D75, D309). */
   async deviateStyle(parent: string, targets: StyleTarget[], slot: string | undefined, edit: CssEdit): Promise<boolean> {
-    return (await this.write('deviate', { parent, targets, slot, ...edit })) !== false
+    return this.changed('deviate', { parent, targets, slot, ...edit })
   }
 
   /** "Clear cell style" (D317): take the cells' own style away, in one slot or both, so what lies beneath shows. */
   async clearCellStyle(sheet: string, range: [number, number, number, number], slot?: string): Promise<boolean> {
-    return (await this.write('clear_cell_style', { sheet, range, slot })) !== false
+    return this.changed('clear_cell_style', { sheet, range, slot })
   }
 
   /** The style ranges of a sheet that are loaded; none until `ensureCellStyles` has run for it. */
@@ -371,7 +410,7 @@ export class Session extends BaseSession<State> implements SlideHost {
   }
 
   private onHolder(holder: string): WorkbookObject[] {
-    return (this.state.order[holder] ?? []).map((id) => this.state.objects[id]).filter((o): o is WorkbookObject => o !== undefined)
+    return paintingOrder(this.state.order[holder], this.state.objects)
   }
 
   // -- a slide among the sheets (E6.31, D1473): shown with the slide view of creates, its objects placed the same way
@@ -391,8 +430,32 @@ export class Session extends BaseSession<State> implements SlideHost {
     return this.slide.select(id)
   }
 
+  selectMany(ids: readonly string[]): Promise<void> {
+    return this.slide.selectMany(ids)
+  }
+
+  toggle(id: string): Promise<void> {
+    return this.slide.toggle(id)
+  }
+
   move(id: string, x: number, y: number): Promise<boolean> {
     return this.slide.move(id, x, y)
+  }
+
+  moveMany(moves: readonly { id: string; x: number; y: number }[]): Promise<boolean> {
+    return this.slide.moveMany(moves)
+  }
+
+  group(ids: readonly string[]): Promise<string | null> {
+    return this.slide.group(ids)
+  }
+
+  ungroup(id: string): Promise<boolean> {
+    return this.slide.ungroup(id)
+  }
+
+  paste(objects: readonly ClippedTree[]): Promise<string[] | null> {
+    return this.slide.paste(objects)
   }
 
   resize(id: string, frame: Frame): Promise<boolean> {
@@ -441,12 +504,18 @@ export class Session extends BaseSession<State> implements SlideHost {
     return job
   }
 
+  /** How cells show numbers may have changed, and with it what any chart draws: the figures are asked for again. */
+  private forgetFigures(): void {
+    this.state.figures = {}
+    this.state.contentChanges++
+  }
+
   /** Re-fetch the names; the `names` push event carries no payload of its own (`claudia_computes.events.NamesChanged`).
    * What a chart that reads a name shows may have changed with them, so those figures are asked for again. */
   private async reloadNames() {
     const answer = await this.need().request<{ names: NameInfo[] }>('names')
     this.state.names = answer.names
-    for (const spec of Object.values(this.state.charts)) if (spec.source !== undefined) delete this.state.figures[spec.id]
+    for (const spec of Object.values(this.state.charts)) if (readsAName(spec)) delete this.state.figures[spec.id]
   }
 
   private pivotsAsked = false
@@ -521,6 +590,24 @@ export class Session extends BaseSession<State> implements SlideHost {
     return found
   }
 
+  /** Whether the person has been told that a load failed, since the last one that worked: scrolling loads again, and
+   * one notice for a run of failures is enough. */
+  private loadFailureTold = false
+
+  /** Load what the grid shows of `sheet` (its cells in this window, its row and column sizes, its styles). A failure
+   * is told to the person once, not dropped: the cells would stay blank with nothing to say why (E11.6). While the
+   * connection is not open the window already says so, and nothing more is said. */
+  async loadView(sheet: string, row0: number, row1: number, col0: number, col1: number): Promise<void> {
+    const loads = await Promise.allSettled([this.ensure(sheet, row0, row1, col0, col1), this.ensureSizes(sheet), this.ensureCellStyles(sheet)])
+    if (loads.every((load) => load.status === 'fulfilled')) {
+      this.loadFailureTold = false
+      return
+    }
+    if (this.loadFailureTold || this.state.status !== 'open') return
+    this.loadFailureTold = true
+    this.notice(t('Part of the sheet could not be loaded. Scroll to try again.'), 'warning')
+  }
+
   /** Load the parts of the sheet that cover this window, unless they are here already. */
   async ensure(sheet: string, row0: number, row1: number, col0: number, col1: number): Promise<void> {
     const jobs: Promise<void>[] = []
@@ -578,32 +665,51 @@ export class Session extends BaseSession<State> implements SlideHost {
   }
 
   // ------------------------------------------------------------------------------ events
-  protected onAppEvent(name: string, data: WireData): boolean {
+  /** CODE-144: a sheet holds at least `rows` rows and `cols` columns now; what prints it reads its size. It only grows
+   *  here: the next load of the sheets says how big it is when cells, rows or columns were taken away. */
+  private growSheet(sheet: string, rows: number, cols: number): void {
+    const info = this.state.sheets.find((x) => x.id === sheet)
+    if (info) Object.assign(info, { rows: Math.max(info.rows, rows), cols: Math.max(info.cols, cols) })
+  }
+
+  protected onAppEvent(name: EventName, data: WireData): boolean {
     const s = this.state
     switch (name) {
       case 'cells': {
         const map = (s.cells[data.sheet] ??= new Map())
         for (const [r, c, content] of data.cells as [number, number, Content][]) {
           if (content === null) map.delete(key(r, c))
-          else map.set(key(r, c), content)
+          else {
+            map.set(key(r, c), content)
+            this.growSheet(data.sheet, r + 1, c + 1)
+          }
         }
         this.refollow()
         if (s.pivots.length) this.track(this.reloadPivots()) // the source it reads, or the cells it fills, may be these
         // A changed cell may feed a chart's figure even on another sheet's screen (a slide, say), so
         // every cached figure is checked, not only those for the active sheet.
         const positions = data.positions as [number, number][]
+        s.contentChanges++
         for (const spec of Object.values(s.charts)) {
-          // A chart that reads a name follows whatever the name is on, which may be a query result that moves: any
-          // change of cells may touch it, so it is asked for again.
-          if (spec.id in s.figures && (spec.range ? rangeTouchedBy(spec.range, data.sheet, positions) : true)) delete s.figures[spec.id]
+          if (spec.id in s.figures && chartTouchedBy(spec, data.sheet, positions)) delete s.figures[spec.id]
         }
         return true
       }
-      case 'structure':
+      case 'structure': {
+        for (const heard of this.onStructure) heard(data as unknown as StructuralEdit) // (before the names that move are read again)
+        // what was put inside what the sheet holds pushes the rest out by as many rows or columns
+        const info = s.sheets.find((sheet) => sheet.id === data.sheet)
+        const held = data.axis === 'row' ? info?.rows : info?.cols
+        if (data.insert && held !== undefined && data.at < held) {
+          if (data.axis === 'row') this.growSheet(data.sheet, held + data.count, 0)
+          else this.growSheet(data.sheet, 0, held + data.count)
+        }
         this.forgetCells(data.sheet)
+        s.contentChanges++
         this.refollow()
         if (s.pivots.length) this.track(this.reloadPivots())
         return true
+      }
       case 'sizes': {
         const target = (data.axis as Axis) === 'row' ? (s.rowHeights[data.sheet] ??= new Map()) : (s.colWidths[data.sheet] ??= new Map())
         for (const [i, size] of data.sizes as [number, number | null][]) {
@@ -613,7 +719,6 @@ export class Session extends BaseSession<State> implements SlideHost {
         return true
       }
       case 'tabs':
-      case 'sheets': // (a server from before slides)
         this.track(this.reload())
         this.refollow()
         return true
@@ -631,6 +736,7 @@ export class Session extends BaseSession<State> implements SlideHost {
       case 'cell_styles':
         // Only a sheet somebody looks at is loaded again; another is loaded when it comes into view.
         if (data.sheet in s.cellStyles) this.track(this.loadCellStyles(data.sheet).catch(() => undefined))
+        this.forgetFigures() // (a chart shows dates as its cells do)
         this.track(this.refreshUses())
         return true
       case 'random':
@@ -652,29 +758,30 @@ export class Session extends BaseSession<State> implements SlideHost {
   }
 
   protected override stylesChanged(): void {
+    this.forgetFigures()
     this.track(this.refreshUses())
   }
 
   // ------------------------------------------------------------------------------ random numbers, alternatives, following
   /** Draw fresh random numbers for everybody (Tools ▸ Resample, F9, E6.22): one undoable step in the history. */
   async resample(steps = 1): Promise<boolean> {
-    return (await this.write('resample', { steps })) !== false
+    return this.changed('resample', { steps })
   }
 
   // ------------------------------------------------------------------------------ printing (E6.19)
   /** Print the workbook on another page (D1004): one step in the history, for everybody. */
   async setPrintPage(page: PageSetupData): Promise<boolean> {
-    return (await this.write('set_print_page', { page })) !== false
+    return this.changed('set_print_page', { page })
   }
 
   /** Print a sheet another way (D1004): one step in the history, for everybody. */
   async setSheetPrint(sheet: string, setup: SheetPrintData): Promise<boolean> {
-    return (await this.write('set_sheet_print', { sheet, setup })) !== false
+    return this.changed('set_sheet_print', { sheet, setup })
   }
 
   /** Give the workbook's random numbers a seed: the same seed and draw give the same numbers on every computer. */
   async setRandomSeed(seed: number): Promise<boolean> {
-    return (await this.write('set_random_seed', { seed })) !== false
+    return this.changed('set_random_seed', { seed })
   }
 
   /** What a distribution would give, for the Random generator. A problem with the numbers is the answer
@@ -694,7 +801,7 @@ export class Session extends BaseSession<State> implements SlideHost {
     return done === false ? false : (done.table as OutcomeTable | null)
   }
 
-  // -- tags (E5.20, D551)
+  // -- references in the chat (E5.20, D551)
   protected override things(): Thing[] {
     const s = this.state
     const out: Thing[] = []
@@ -791,7 +898,7 @@ export class Session extends BaseSession<State> implements SlideHost {
   }
 
   async structure(sheet: string, axis: 'row' | 'col', insert: boolean, at: number, count = 1): Promise<boolean> {
-    return (await this.write('structure', { sheet, axis, insert, at, count })) !== false
+    return this.changed('structure', { sheet, axis, insert, at, count })
   }
 
   // -- floating objects (images, today): anchored to a cell, a fixed pixel size, never touched by `structure`
@@ -808,10 +915,41 @@ export class Session extends BaseSession<State> implements SlideHost {
     return id
   }
 
-  /** Put a container of `type` on the sheet that is shown, anchored to a cell (D560); its id, or `null` after
+  /** Put a container of `type` where the person works (D560): on the slide on show, placed as creates places a new
+   * object, and selected; else on the sheet that is shown, anchored to `anchor`'s cell. Its id, or `null` after
    * telling the person why not. */
-  addContainer(type: string, anchor: { row: number; col: number; w: number; h: number }): Promise<string | null> {
-    return this.addContainerAt(type, { sheet: this.state.activeSheet, row: anchor.row, col: anchor.col }, { w: anchor.w, h: anchor.h }, undefined, true)
+  async addContainer(type: string, anchor: { row: number; col: number; w: number; h: number }): Promise<string | null> {
+    const slide = this.state.activeSlide
+    if (!slide) return this.addContainerAt(type, { sheet: this.state.activeSheet, row: anchor.row, col: anchor.col }, { w: anchor.w, h: anchor.h }, undefined, true)
+    const { x, y, w, h } = insertFrame('container', null, this.slideObjects(slide).length)
+    const id = await this.addContainerAt(type, { slide, x, y }, { w, h }, undefined, true)
+    if (id) await this.select(id)
+    return id
+  }
+
+  /** Who wants to hear of inserted and deleted rows and columns at once: the chart panel, whose draft follows them. */
+  readonly onStructure = new Set<(edit: StructuralEdit) => void>()
+
+  private kindsAsked: Promise<ChartKind[]> | null = null
+
+  /** The catalogue of chart kinds (D1860), asked for once; none from a server that has no catalogue. */
+  chartKinds(): Promise<ChartKind[]> {
+    return (this.kindsAsked ??= this.need()
+      .request<ChartKind[]>('chart_kinds')
+      .catch(() => {
+        this.kindsAsked = null
+        return []
+      }))
+  }
+
+  /** The figure a draft would have as a chart (D1863), or why it cannot be one. */
+  async previewFigure(draft: ChartDraft): Promise<PreviewAnswer> {
+    try {
+      const answer = await this.need().request<{ figure: ChartFigure; reading: ChartReading }>('preview_figure', { draft })
+      return { figure: answer.figure, reading: answer.reading }
+    } catch (error) {
+      return { problem: error instanceof Error ? error.message : String(error) }
+    }
   }
 
   /** Make a chart with a definition of its own, in one step of the history (E6.31, D1475): as a new slide right after
@@ -822,7 +960,7 @@ export class Session extends BaseSession<State> implements SlideHost {
     const s = this.state
     const place =
       showAs === 'slide' ? { after: s.activeSlide || s.activeSheet } : showAs === 'on_slide' ? { slide: s.activeSlide } : { sheet: s.activeSheet, ...anchor }
-    const done = await this.write('insert_chart', { definition: { kind: 'bar', ...draft }, show_as: showAs, place, name })
+    const done = await this.write('insert_chart', { definition: draft, show_as: showAs, place, name })
     return done === false ? null : { object: done.object as string, slide: (done.slide as string | null) ?? null }
   }
 
@@ -833,37 +971,49 @@ export class Session extends BaseSession<State> implements SlideHost {
     return done === false ? null : (done.slide as string)
   }
 
-  /** Redefine a chart in place: what a chart already showing `id` updates to. */
-  async updateChart(id: string, draft: ChartDraft): Promise<boolean> {
-    return (await this.write('update_chart', { id, definition: { kind: 'bar', ...draft } })) !== false
+  /** "Move to Sheet" (UX-119, D1867): the chart `object` of a slide beside the cells it reads, in one step; the id of the
+   * sheet it is on now, or `null` after telling the person why not. */
+  async moveToSheet(object: string): Promise<string | null> {
+    const done = await this.write('move_to_sheet', { object })
+    return done === false ? null : (done.sheet as string)
+  }
+
+  /** Change a chart in place (D1876), and with `name` what it is called, in one step. `was` is the definition the one
+   * who changes it knows: `'changed'` when somebody has changed the chart since, and nothing was done; `false` after
+   * telling the person why else not. */
+  async updateChart(id: string, draft: ChartDraft, was: ChartDraft, name?: string): Promise<boolean | 'changed'> {
+    const changed = (error: unknown) => (error instanceof ProtocolError && error.code === 'conflict' ? { changed: true } : undefined)
+    const done = await this.write('update_chart', { id, definition: draft, was, ...(name ? { name } : {}) }, changed)
+    return done !== false && 'changed' in done ? 'changed' : done !== false
   }
 
   /** Let a chart definition go. Refused (returns `false`) while a chart still shows it. */
   async forgetChart(id: string): Promise<boolean> {
-    return (await this.write('forget_chart', { id })) !== false
+    return this.changed('forget_chart', { id })
   }
 
   // -- names, tables and queries (E6.5)
   /** Give cells a name (or point an existing one, same scope, somewhere else); `false` after telling the person why not. */
   async defineName(draft: NameDraft): Promise<boolean> {
-    return (await this.write('define_name', { definition: draft })) !== false
+    return this.changed('define_name', { definition: draft })
   }
 
   /** Name cells that have no name and describe them, one step in the history (D1317): the id they have from then on, or
-   * `false` after telling the person why not. */
-  async nameAndDescribeRange(range: NameRegion, name: string, description: string): Promise<string | false> {
-    const done = await this.write('name_and_describe_range', { range, name, description })
-    return done === false ? false : (done.id as string)
+   * `false` after telling the person why not; a name the server refuses comes back as its sentence, for the dialog. */
+  async nameAndDescribeRange(range: NameRegion, name: string, description: string): Promise<string | false | Refused> {
+    const done = await this.write('name_and_describe_range', { range, name, description }, refusedInWords)
+    if (done === false) return false
+    return 'refused' in done ? { refused: String(done.refused) } : (done.id as string)
   }
 
   /** Call a name something else; the formulas that use it are rewritten. */
   async renameName(old: string, next: string, scope: string | null): Promise<boolean> {
-    return (await this.write('rename_name', { old, new: next, scope })) !== false
+    return this.changed('rename_name', { old, new: next, scope })
   }
 
   /** Take a name away; the cells stay. */
   async removeName(name: string, scope: string | null): Promise<boolean> {
-    return (await this.write('remove_name', { name, scope })) !== false
+    return this.changed('remove_name', { name, scope })
   }
 
   /** Run a query as a `SQL()` cell on `sheet` would, without changing the document (what the SQL editor previews). */
@@ -873,7 +1023,7 @@ export class Session extends BaseSession<State> implements SlideHost {
 
   /** Put a query into a cell as `=SQL("…")`, and with `name` make its result a table of that name. */
   async defineSql(sheet: string, row: number, col: number, query: string, name: string | null): Promise<boolean> {
-    return (await this.write('define_sql', { sheet, row, col, query, name })) !== false
+    return this.changed('define_sql', { sheet, row, col, query, name })
   }
 
   // -- pivot tables (E6.30)
@@ -892,12 +1042,12 @@ export class Session extends BaseSession<State> implements SlideHost {
 
   /** Change what a pivot table is made from; its cells follow. The words it already writes stay unless `labels` is given. */
   async updatePivot(name: string, definition: PivotDefinition, labels?: PivotLabels): Promise<boolean> {
-    return (await this.write('update_pivot', { name, definition, ...(labels ? { labels } : {}) })) !== false
+    return this.changed('update_pivot', { name, definition, ...(labels ? { labels } : {}) })
   }
 
   /** Take a pivot table away: its cells are empty, the source is untouched. */
   async deletePivot(name: string): Promise<boolean> {
-    return (await this.write('delete_pivot', { name })) !== false
+    return this.changed('delete_pivot', { name })
   }
 
   /** The SQL query a pivot table is, or `null` after telling the person why not. */
@@ -908,7 +1058,7 @@ export class Session extends BaseSession<State> implements SlideHost {
 
   /** Turn a pivot table into a `SQL()` query of the same name; one step in the history. */
   async pivotToSql(name: string): Promise<boolean> {
-    return (await this.write('pivot_to_sql', { name })) !== false
+    return this.changed('pivot_to_sql', { name })
   }
 
   /** The members a field of `source` has, for a filter's list: at most `limit` (the preview shows 50 rows at most), in order; `null` is "nothing". */
@@ -923,19 +1073,19 @@ export class Session extends BaseSession<State> implements SlideHost {
 
   /** Drag an object to a new anchor cell; its size never changes. */
   async moveObject(id: string, row: number, col: number): Promise<boolean> {
-    return (await this.write('move_object', { id, row, col })) !== false
+    return this.changed('move_object', { id, row, col })
   }
 
   /** Give an object a new frame: its anchor cell and pixel size together, since dragging a corner moves the
    * corner too. An image must keep its own proportions (the server refuses otherwise); a chart keeps none. */
   async resizeObject(id: string, frame: { row: number; col: number; w: number; h: number }): Promise<boolean> {
-    return (await this.write('resize_object', { id, ...frame })) !== false
+    return this.changed('resize_object', { id, ...frame })
   }
 
   /** Set (or, with `null`, clear back to the default) the size of one or more rows or columns in one change.
    * `sizes` is `[index, size | null]` pairs. */
   async resizeLines(sheet: string, axis: Axis, sizes: [number, number | null][]): Promise<boolean> {
-    return (await this.write('resize_lines', { sheet, axis, sizes })) !== false
+    return this.changed('resize_lines', { sheet, axis, sizes })
   }
 
   // -- the function catalog (E13.5, E13.6: computes' "Documentation", and the formula bar's in-context help)

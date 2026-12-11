@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib
+import json
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,8 @@ class OpenVinoModel:
     what OpenVINO calls it: CPU, GPU, NPU or AUTO. The model is loaded here, in the constructor, so a wrong path, a
     missing library or a device that is not there is a start-up error and not a surprise at the first question.
     ``genai`` is the module to use (``openvino_genai``; given in tests). ``temperature`` 0 means greedy decoding.
+    ``window`` is how many tokens it reads and writes in one go, from the folder's ``config.json`` (``None`` if it does
+    not say).
     """
 
     remote = False
@@ -40,6 +43,7 @@ class OpenVinoModel:
             raise ModelError(f"{self.path} is not a folder: {CONVERT_HINT}")
         if not (self.path / "openvino_model.xml").is_file():
             raise ModelError(f"{self.path} holds no OpenVINO model (openvino_model.xml is missing): {CONVERT_HINT}")
+        self.window = _window_of(self.path)
         self._genai = genai if genai is not None else self._import_genai()
         try:
             self._pipe = self._genai.LLMPipeline(str(self.path), device)
@@ -56,8 +60,16 @@ class OpenVinoModel:
         except ImportError as exc:
             raise ModelError(f"openvino-genai is not installed: {INSTALL_HINT}") from exc
 
+    def count_tokens(self, messages: list[Message]) -> int:
+        """How many tokens ``messages`` are, with the chat template the model reads them in (``Counting``)."""
+        try:
+            prompt = self._tokenizer.apply_chat_template(messages, add_generation_prompt=True)
+            return int(self._tokenizer.encode(prompt).input_ids.shape[-1])
+        except Exception as exc:
+            raise ModelError(f"the model cannot count: {exc}") from exc
+
     def generate(self, messages: list[Message], *, max_new_tokens: int, stop: Callable[[], bool]) -> str:
-        """The next message of the assistant; stops early (with what it has) when ``stop()`` turns true."""
+        """The next message of the ai; stops early (with what it has) when ``stop()`` turns true."""
         genai = self._genai
         try:
             prompt = self._tokenizer.apply_chat_template(messages, add_generation_prompt=True)
@@ -81,3 +93,17 @@ class OpenVinoModel:
         except Exception as exc:
             raise ModelError(f"the model failed: {exc}") from exc
         return text or "".join(pieces)
+
+
+def _window_of(folder: Path) -> int | None:
+    """The tokens the model in ``folder`` reads and writes in one go, as its ``config.json`` says; ``None`` if it does
+    not say."""
+    try:
+        config = json.loads((folder / "config.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    for name in ("max_position_embeddings", "n_positions", "seq_length"):
+        found = config.get(name) if isinstance(config, dict) else None
+        if isinstance(found, int) and found > 0:
+            return found
+    return None

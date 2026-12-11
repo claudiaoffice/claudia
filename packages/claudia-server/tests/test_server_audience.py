@@ -11,16 +11,17 @@ import re
 from pathlib import Path
 
 import pytest
+from list_app import list_methods
 
 from claudia_core.testing import ListModel
 from claudia_server import audience
-from claudia_server.apps import _METHODS
+from claudia_server.apps.registry import _METHODS
 from claudia_server.audience import EPHEMERAL_RULES, EVENT_RULES, shape_for
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, MemoryProvider
-from claudia_server.protocol import RequestError, core_methods
+from claudia_server.protocol import Effect, RequestError, core_methods
 
-INSERT = {"k": "list.Insert", "s": 1, "d": {"index": 0, "value": 5}}
+INSERT = {"index": 0, "value": 5}
 PACKAGES = Path(__file__).resolve().parents[2]
 SERVER_SRC = PACKAGES / "claudia-server" / "src"
 
@@ -100,10 +101,21 @@ def _literals(pattern: str, *roots: Path) -> set[str]:
     return found
 
 
-# "bar" is a chart kind that happens to sit under a "type" key; the others under it are all events.
-# "bar" is a chart kind; the others are Anthropic's streaming frames, which the fake Anthropic in
+# "bar", "scatter", "pie", "box" and "heatmap" are Plotly's types of traces and "category" one of its types of axes,
+# which happen to sit under a "type" key; the others are Anthropic's streaming frames, which the fake Anthropic in
 # claudia_ai.testing writes and which never reach a document's audience.
-NOT_AN_EVENT = {"bar", "content_block_delta", "text_delta", "message_stop", "error"}
+NOT_AN_EVENT = {
+    "bar",
+    "scatter",
+    "pie",
+    "box",
+    "heatmap",
+    "category",
+    "content_block_delta",
+    "text_delta",
+    "message_stop",
+    "error",
+}
 
 
 def test_every_kind_of_event_the_packages_can_send_is_classified():
@@ -159,7 +171,7 @@ class Client:
 @pytest.fixture
 def hosted(clock):
     provider = MemoryProvider(ListModel, clock=clock.time, lock_clock=clock.lock_time)
-    return asyncio.run(Hub(provider, clock=clock.lock_time).open("plan", create=True))
+    return asyncio.run(Hub(provider, clock=clock.lock_time, methods=list_methods).open("plan", create=True))
 
 
 @pytest.fixture
@@ -175,7 +187,7 @@ def room(hosted):
 
 def test_a_viewer_sees_the_change_but_not_who_made_it_or_when(room):
     ann, ben, vera = room
-    ann.request("apply", {"command": INSERT})
+    ann.request("insert", INSERT)
     assert vera.events("command"), "she hears of the change"
     assert all(set(e) == {"type", "revision"} for e in vera.events("command"))
     assert {"author", "time", "label", "summary", "origin"} <= set(ben.events("command")[0]), "the editor is unchanged"
@@ -183,7 +195,7 @@ def test_a_viewer_sees_the_change_but_not_who_made_it_or_when(room):
 
 def test_a_viewer_hears_nothing_of_undo_state_checkpoints_or_chat(room):
     ann, ben, vera = room
-    ann.request("apply", {"command": INSERT})
+    ann.request("insert", INSERT)
     ann.request("save_checkpoint", {"label": "good"})
     ann.request("chat", {"text": "for everybody"})
     ann.request("chat", {"text": "@ben private"})
@@ -212,9 +224,9 @@ def test_a_viewer_does_not_see_that_the_ai_is_typing(room, hosted):
 
 def test_a_restore_reaches_a_viewer_as_a_reload_only(hosted):
     ann, vera = Client(hosted, Account("ann", "owner")), Client(hosted, Account("vera", "viewer"))
-    ann.request("apply", {"command": INSERT})
+    ann.request("insert", INSERT)
     ann.request("save_checkpoint", {"label": "good"})
-    ann.request("apply", {"command": INSERT})
+    ann.request("insert", INSERT)
     ann.forget(), vera.forget()
     assert ann.request("propose_restore", {"checkpoint": 1})["result"]["applied"] is True
     assert vera.events("branch") == [{"type": "branch"}] and vera.events("rebuilt")
@@ -224,7 +236,7 @@ def test_a_restore_reaches_a_viewer_as_a_reload_only(hosted):
 
 def test_the_welcome_of_a_viewer_carries_no_history(hosted):
     ann = Client(hosted, Account("ann", "owner"))
-    ann.request("apply", {"command": INSERT})
+    ann.request("insert", INSERT)
     ann.request("save_checkpoint", {"label": "good"})
     vera = Client(hosted, Account("vera", "viewer"))
     welcome = vera.connection.welcome()
@@ -266,7 +278,7 @@ def test_a_viewer_is_refused_the_chat_log(room):
 
 def test_owners_and_editors_still_read_both(room):
     ann, ben, vera = room
-    ann.request("apply", {"command": INSERT})
+    ann.request("insert", INSERT)
     ann.request("chat", {"text": "hello"})
     for client in (ann, ben):
         assert client.request("log", {"limit": 5})["ok"]
@@ -276,7 +288,7 @@ def test_owners_and_editors_still_read_both(room):
 
 def test_a_viewer_still_reads_the_content_and_the_names(room):
     ann, ben, vera = room
-    ann.request("apply", {"command": INSERT})
+    ann.request("insert", INSERT)
     assert vera.request("snapshot")["result"]["state"] == {"items": [5]}
     assert (
         vera.request("ping")["ok"] and vera.request("users")["ok"] and vera.request("presence", {"regions": []})["ok"]
@@ -316,7 +328,7 @@ def test_a_method_cannot_declare_a_part_there_is_not():
     from claudia_server.protocol import MethodTable
 
     with pytest.raises(ValueError, match="reads"):
-        MethodTable().method("x", reads="gossip")
+        MethodTable().method("x", reads="gossip", effect=Effect.READ)
 
 
 def test_the_protocol_description_says_what_each_method_reads():
@@ -331,7 +343,7 @@ def test_a_viewer_is_refused_before_the_method_runs():
 
     table = MethodTable()
 
-    @table.method("spy", reads="history")
+    @table.method("spy", reads="history", effect=Effect.READ)
     def spy(ctx):
         called.append(1)
 

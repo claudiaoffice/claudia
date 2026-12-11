@@ -14,22 +14,12 @@ from claudia_composes_io import (
     odt_to_text,
     text_to_odt,
 )
+from claudia_office_io import DocumentInfo, Loss, LossLog
 from lxml import etree
 
-from claudia_composes import DEFAULT_STYLE, Paragraph, Suggestion, TextModel, TextRange
+from claudia_composes import DEFAULT_STYLE, Paragraph, Proposal, TextModel, TextRange
 from claudia_core import StyleDef
-from claudia_odf_io import (
-    MIME,
-    NS,
-    DocumentInfo,
-    Loss,
-    LossLog,
-    OdfError,
-    new_package,
-    problems,
-    read_info,
-    xml_safe,
-)
+from claudia_odf_io import MIME, NS, OdfError, new_package, problems, read_info, xml_safe
 from claudia_opc_io import read_parts
 
 DECLS = " ".join(f'xmlns:{p}="{u}"' for p, u in NS.items() if p != "xml")
@@ -145,14 +135,14 @@ def test_an_empty_model_is_an_empty_but_valid_text():
     assert problems(data) == []
 
 
-def suggestion_model() -> TextModel:
+def proposal_model() -> TextModel:
     model = model_of((DEFAULT_STYLE, "The committee rejected the proposal."))
-    model.suggestions["s1"] = Suggestion("s1", "Claudia AI", TextRange("b1", 14, 22), "rejected", "approved", "tone")
+    model.proposals["s1"] = Proposal("s1", "Claudia AI", TextRange("b1", 14, 22), "rejected", "approved", "tone")
     return model
 
 
-def test_an_open_suggestion_becomes_a_tracked_change_a_reviewer_can_accept():
-    data = text_to_odt(suggestion_model())
+def test_an_open_proposal_becomes_a_tracked_change_a_reviewer_can_accept():
+    data = text_to_odt(proposal_model())
     body = body_of(data)
     regions = body.findall("text:tracked-changes/text:changed-region", NS)
     assert [r[0].tag.rpartition("}")[2] for r in regions] == ["deletion", "insertion"]
@@ -164,13 +154,13 @@ def test_an_open_suggestion_becomes_a_tracked_change_a_reviewer_can_accept():
 
 
 def test_a_tracked_change_has_the_date_libreoffice_needs_and_no_invented_one():
-    body = body_of(text_to_odt(suggestion_model()))
+    body = body_of(text_to_odt(proposal_model()))
     dates = {d.text for d in body.iterfind(".//office:change-info/dc:date", NS)}
     assert dates == {"1970-01-01T00:00:00"}
 
 
 def test_the_marks_in_the_text_point_at_their_changes():
-    body = body_of(text_to_odt(suggestion_model()))
+    body = body_of(text_to_odt(proposal_model()))
     ids = {r.get(f"{{{NS['text']}}}id") for r in body.iterfind("text:tracked-changes/text:changed-region", NS)}
     marks = {f"{{{NS['text']}}}{name}" for name in ("change", "change-start", "change-end")}
     used = {e.get(f"{{{NS['text']}}}change-id") for e in body.iter() if e.tag in marks}
@@ -179,33 +169,33 @@ def test_the_marks_in_the_text_point_at_their_changes():
 
 def test_a_remark_with_no_replacement_is_left_out():
     model = model_of((DEFAULT_STYLE, "Some text."))
-    model.suggestions["s1"] = Suggestion("s1", "Claudia AI", TextRange("b1", 0, 4), "Some", None, "a remark")
+    model.proposals["s1"] = Proposal("s1", "Claudia AI", TextRange("b1", 0, 4), "Some", None, "a remark")
     assert body_of(text_to_odt(model)).find("text:tracked-changes", NS) is None
 
 
-def test_track_suggestions_false_exports_plain_text():
-    data = text_to_odt(suggestion_model(), track_suggestions=False)
+def test_track_proposals_false_exports_plain_text():
+    data = text_to_odt(proposal_model(), track_proposals=False)
     assert body_of(data).find("text:tracked-changes", NS) is None
     assert odt_to_text(data).paragraphs[0].text == "The committee rejected the proposal."
 
 
-def test_a_suggestion_that_only_inserts_has_no_deletion():
+def test_a_proposal_that_only_inserts_has_no_deletion():
     model = model_of((DEFAULT_STYLE, "Hello world"))
-    model.suggestions["s1"] = Suggestion("s1", "Claudia AI", TextRange("b1", 5, 5), "", ", dear", "warmer")
+    model.proposals["s1"] = Proposal("s1", "Claudia AI", TextRange("b1", 5, 5), "", ", dear", "warmer")
     kinds = [r[0].tag.rpartition("}")[2] for r in body_of(text_to_odt(model)).iterfind(".//text:changed-region", NS)]
     assert kinds == ["insertion"]
 
 
-def test_two_suggestions_in_one_paragraph_keep_their_places():
+def test_two_proposals_in_one_paragraph_keep_their_places():
     model = model_of((DEFAULT_STYLE, "one two three"))
-    model.suggestions["s1"] = Suggestion("s1", "Claudia AI", TextRange("b1", 0, 3), "one", "1", "")
-    model.suggestions["s2"] = Suggestion("s2", "Claudia AI", TextRange("b1", 8, 13), "three", "3", "")
+    model.proposals["s1"] = Proposal("s1", "Claudia AI", TextRange("b1", 0, 3), "one", "1", "")
+    model.proposals["s2"] = Proposal("s2", "Claudia AI", TextRange("b1", 8, 13), "three", "3", "")
     assert odt_to_text(text_to_odt(model)).paragraphs[0].text == "1 two 3"
 
 
 def test_the_losses_of_an_export_name_what_the_file_cannot_hold():
     model = model_of(("remark", "x"), ("body", "y"), ("my-style", "z"))
-    model.suggestions["s1"] = Suggestion("s1", "Claudia AI", TextRange("b2", 0, 1), "y", None, "a remark")
+    model.proposals["s1"] = Proposal("s1", "Claudia AI", TextRange("b2", 0, 1), "y", None, "a remark")
     # "remark" is a defined style (written with its look); only the id the model does not define is lost
     assert odt_export_losses(model) == (Loss("style", "my-style"), Loss("remark", "", 1))
 
@@ -244,7 +234,7 @@ def test_an_empty_text_imports_as_an_empty_model():
         ('<text:h text:outline-level="2">x</text:h>', "heading-2"),
         ('<text:h text:style-name="Heading_20_4" text:outline-level="4">x</text:h>', "heading-4"),
         ('<text:h text:outline-level="5">x</text:h>', "heading-5"),
-        ('<text:p text:style-name="Fancy">x</text:p>', "body"),
+        ('<text:p text:style-name="Fancy">x</text:p>', "fancy"),  # a style of the file's own (CODE-138)
     ],
 )
 def test_styles_map_back_to_the_styles_of_the_text_app(markup, style):
@@ -312,6 +302,23 @@ def test_existing_tracked_changes_are_reported():
         "</text:tracked-changes><text:p>a</text:p>"
     )
     assert Loss("tracked-change", "", 1) in odt_import_losses(data)
+
+
+def test_a_paragraphs_own_formatting_is_a_loss():
+    """CODE-175: an automatic paragraph style that centres or indents a paragraph is not shown; the import says so."""
+    data = an_odt(
+        '<text:p text:style-name="P1">centred</text:p><text:p text:style-name="P2">indented</text:p>'
+        '<text:p text:style-name="P3">nothing of its own</text:p><text:p>plain</text:p>',
+        automatic=(
+            '<style:style style:name="P1" style:family="paragraph" style:parent-style-name="Standard">'
+            '<style:paragraph-properties fo:text-align="center"/></style:style>'
+            '<style:style style:name="P2" style:family="paragraph" style:parent-style-name="Standard">'
+            '<style:paragraph-properties fo:margin-left="2cm"/></style:style>'
+            '<style:style style:name="P3" style:family="paragraph" style:parent-style-name="Standard">'
+            "<style:paragraph-properties/></style:style>"
+        ),
+    )
+    assert odt_import_losses(data) == (Loss("paragraph-formatting", "", 2),)
 
 
 def test_an_unknown_style_is_body_text_and_named_in_the_losses():
@@ -527,11 +534,11 @@ def test_a_baseline_from_another_file_is_refused():
         apply_edits_to_odt(original, model_of(("body", "x")), model_of(("body", "y")))
 
 
-def test_a_suggestion_becomes_a_tracked_change_in_the_existing_paragraph():
+def test_a_proposal_becomes_a_tracked_change_in_the_existing_paragraph():
     original = an_odt(RICH)
     baseline = odt_to_text(original)
     current = odt_to_text(original)
-    current.suggestions["s1"] = Suggestion("s1", "Claudia AI", TextRange("b2", 6, 10), "bold", "plain", "")
+    current.proposals["s1"] = Proposal("s1", "Claudia AI", TextRange("b2", 6, 10), "bold", "plain", "")
     edited = apply_edits_to_odt(original, baseline, current)
     body = body_of(edited)
     assert len(body.findall("text:tracked-changes/text:changed-region", NS)) == 2
@@ -546,7 +553,7 @@ def test_new_change_ids_do_not_clash_with_the_ones_the_file_has():
         "<text:p>one two</text:p>"
     )
     baseline, current = odt_to_text(original), odt_to_text(original)
-    current.suggestions["s1"] = Suggestion("s1", "Claudia AI", TextRange("b1", 0, 3), "one", "1", "")
+    current.proposals["s1"] = Proposal("s1", "Claudia AI", TextRange("b1", 0, 3), "one", "1", "")
     body = body_of(apply_edits_to_odt(original, baseline, current))
     ids = [r.get(f"{{{NS['text']}}}id") for r in body.iterfind("text:tracked-changes/text:changed-region", NS)]
     assert len(ids) == len(set(ids)) == 3 and ids[0] == "ct1"
@@ -600,7 +607,7 @@ def change_dates(data: bytes) -> list[str | None]:
 
 
 def test_a_new_file_has_the_title_the_dates_and_the_people_of_the_document():
-    data = text_to_odt(suggestion_model(), info=INFO)
+    data = text_to_odt(proposal_model(), info=INFO)
     assert read_info(read_parts(data)["meta.xml"]) == INFO
     assert problems(data) == []
 
@@ -609,29 +616,29 @@ def test_a_new_file_without_information_has_no_dates_at_all():
     assert read_info(read_parts(text_to_odt(model_of(("body", "x"))))["meta.xml"]) == DocumentInfo()
 
 
-def test_a_tracked_change_has_the_time_its_suggestion_was_made():
-    data = text_to_odt(suggestion_model(), change_times={"s1": "2026-11-10T09:30:00+01:00"})
+def test_a_tracked_change_has_the_time_its_proposal_was_made():
+    data = text_to_odt(proposal_model(), change_times={"s1": "2026-11-10T09:30:00+01:00"})
     assert change_dates(data) == ["2026-11-10T08:30:00Z", "2026-11-10T08:30:00Z"]
 
 
-def test_a_suggestion_with_no_time_gets_the_day_the_document_was_last_changed():
-    assert change_dates(text_to_odt(suggestion_model(), info=INFO)) == ["2026-11-11T17:13:05Z"] * 2
+def test_a_proposal_with_no_time_gets_the_day_the_document_was_last_changed():
+    assert change_dates(text_to_odt(proposal_model(), info=INFO)) == ["2026-11-11T17:13:05Z"] * 2
     assert (
-        change_dates(text_to_odt(suggestion_model(), info=INFO, change_times={"other": "2020-01-01T00:00:00Z"}))
+        change_dates(text_to_odt(proposal_model(), info=INFO, change_times={"other": "2020-01-01T00:00:00Z"}))
         == ["2026-11-11T17:13:05Z"] * 2
     )
 
 
-def test_each_suggestion_has_its_own_time():
+def test_each_proposal_has_its_own_time():
     model = model_of((DEFAULT_STYLE, "one two three"))
-    model.suggestions["s1"] = Suggestion("s1", "A", TextRange("b1", 0, 3), "one", "1", "")
-    model.suggestions["s2"] = Suggestion("s2", "B", TextRange("b1", 8, 13), "three", "3", "")
+    model.proposals["s1"] = Proposal("s1", "A", TextRange("b1", 0, 3), "one", "1", "")
+    model.proposals["s2"] = Proposal("s2", "B", TextRange("b1", 8, 13), "three", "3", "")
     data = text_to_odt(model, change_times={"s1": "2026-01-01T00:00:00Z", "s2": "2026-02-02T00:00:00Z"})
     assert change_dates(data) == ["2026-01-01T00:00:00Z"] * 2 + ["2026-02-02T00:00:00Z"] * 2
 
 
 def test_the_losses_do_not_depend_on_the_dates():
-    model = suggestion_model()
+    model = proposal_model()
     assert odt_export_losses(model) == odt_export_losses(model)
 
 
@@ -693,7 +700,7 @@ def test_an_edited_file_with_no_metadata_gets_some():
 def test_tracked_changes_added_to_an_existing_file_have_their_times():
     original = an_odt(RICH)
     baseline, current = odt_to_text(original), odt_to_text(original)
-    current.suggestions["s1"] = Suggestion("s1", "Claudia AI", TextRange("b2", 6, 10), "bold", "plain", "")
+    current.proposals["s1"] = Proposal("s1", "Claudia AI", TextRange("b2", 6, 10), "bold", "plain", "")
     edited = apply_edits_to_odt(original, baseline, current, info=INFO, change_times={"s1": "2026-11-10T08:30:00Z"})
     assert change_dates(edited) == ["2026-11-10T08:30:00Z"] * 2
 

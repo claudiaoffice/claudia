@@ -295,18 +295,20 @@ def test_apply_edits_leaves_an_untouched_slides_media_part_byte_identical():
         assert before.read("ppt/slides/slide2.xml") == after.read("ppt/slides/slide2.xml")
 
 
-def test_apply_edits_raises_unsupported_edit_when_an_object_is_added():
+def test_apply_edits_writes_an_added_object_into_its_slide_and_leaves_the_other():  # CODE-166; D219 refused it
     model = two_slide_deck()
     original_bytes = slides_to_pptx(model)
     baseline = pptx_to_slides(original_bytes)
     current = pptx_to_slides(original_bytes)
     current.insert_object(_object("onew", "s1", "text", 100, 500, 300, 100, "body-text", "New"))
 
-    with pytest.raises(UnsupportedEdit):
-        apply_edits_to_pptx(original_bytes, baseline, current)
+    edited_bytes = apply_edits_to_pptx(original_bytes, baseline, current)
+    assert [o.body.paragraph.text for o in pptx_to_slides(edited_bytes).objects_on("s1")] == ["New", "Hello"]
+    with zipfile.ZipFile(BytesIO(original_bytes)) as before, zipfile.ZipFile(BytesIO(edited_bytes)) as after:
+        assert before.read("ppt/slides/slide2.xml") == after.read("ppt/slides/slide2.xml")
 
 
-def test_apply_edits_raises_unsupported_edit_when_an_object_is_removed():
+def test_apply_edits_takes_a_removed_object_out_of_its_slide():  # CODE-166; D219 refused it
     model = two_slide_deck()
     original_bytes = slides_to_pptx(model)
     baseline = pptx_to_slides(original_bytes)
@@ -314,11 +316,11 @@ def test_apply_edits_raises_unsupported_edit_when_an_object_is_removed():
     object_id = current.objects_on("s1")[0].id
     current.delete_object(object_id)
 
-    with pytest.raises(UnsupportedEdit):
-        apply_edits_to_pptx(original_bytes, baseline, current)
+    edited = pptx_to_slides(apply_edits_to_pptx(original_bytes, baseline, current))
+    assert edited.objects_on("s1") == [] and len(edited.objects_on("s2")) == 1
 
 
-def test_apply_edits_raises_unsupported_edit_when_objects_are_reordered():
+def test_apply_edits_writes_objects_in_another_order():  # D1755; D219 refused it
     prs = pptx.Presentation()
     prs.slide_width, prs.slide_height = _DECK_WIDTH, _DECK_HEIGHT
     slide = prs.slides.add_slide(prs.slide_layouts[6])
@@ -332,10 +334,10 @@ def test_apply_edits_raises_unsupported_edit_when_objects_are_reordered():
     current = pptx_to_slides(original_bytes)
     first, second = current.objects_on("s1")
     current.delete_object(first.id)
-    current.insert_object(first, at=1)  # same two objects, swapped stacking order -- not a per-object content change
+    current.insert_object(first, at=1)  # same two objects, swapped stacking order
 
-    with pytest.raises(UnsupportedEdit):
-        apply_edits_to_pptx(original_bytes, baseline, current)
+    patched = pptx_to_slides(apply_edits_to_pptx(original_bytes, baseline, current))
+    assert [o.body.paragraph.text for o in patched.objects_on("s1")] == ["One", "Two"]  # front first: "Two" went back
 
 
 def test_a_shapes_colours_reach_the_file_even_though_the_style_names_a_palette_role():
@@ -838,7 +840,7 @@ def _title_and_content_deck(title: str = "Quarterly", body: str = "First point\n
 
 def test_a_title_and_content_slide_imports_its_title_and_body_in_their_places():
     model = pptx_to_slides(_title_and_content_deck())
-    title, body = model.objects_on("s1")
+    title, body = model.painting_order("s1")
     assert (title.body.paragraph.text, body.body.paragraph.text) == ("Quarterly", "First point\nSecond point")
     # the layout's places, on the default 4:3 slide: 457200, 274638, 8229600 x 1143000 and 457200, 1600200, ...
     assert (title.anchor.x, title.anchor.y, title.body.w, title.body.h) == (80, 36, 1440, 150)
@@ -850,7 +852,7 @@ def test_a_title_and_content_slide_imports_its_title_and_body_in_their_places():
 
 def test_the_body_of_a_title_and_content_slide_has_the_bullet_of_its_master():
     model = pptx_to_slides(_title_and_content_deck())
-    title, body = model.objects_on("s1")
+    title, body = model.painting_order("s1")
     assert title.body.paragraph.item is None  # the master's titles have none
     assert model.labels()[body.body.paragraph.id].marker == "•"
 
@@ -868,22 +870,22 @@ def test_placeholders_with_words_are_no_import_loss_and_empty_ones_are_nothing()
 def test_an_edited_title_is_patched_into_its_placeholder():
     data = _title_and_content_deck()
     baseline = pptx_to_slides(data)
-    title = baseline.objects_on("s1")[0]
+    title = baseline.painting_order("s1")[0]
     current = pptx_to_slides(data)
     current.replace_object(title.with_body(paragraph=title.body.paragraph.with_text("Q4", ()).written_by("ana")))
     patched = apply_edits_to_pptx(data, baseline, current)
     shape = pptx.Presentation(BytesIO(patched)).slides[0].shapes[0]
     assert shape.is_placeholder and shape.text_frame.text == "Q4"
     again = pptx_to_slides(patched)
-    assert [o.body.paragraph.text for o in again.objects_on("s1")] == ["Q4", "First point\nSecond point"]
-    assert again.objects_on("s1")[1].body.paragraph.item is not None
+    assert [o.body.paragraph.text for o in again.painting_order("s1")] == ["Q4", "First point\nSecond point"]
+    assert again.painting_order("s1")[1].body.paragraph.item is not None, "the body keeps its bullet"
 
 
 def test_a_body_whose_bullet_was_taken_away_is_patched_without_the_masters_bullet():
     data = _title_and_content_deck()
     baseline = pptx_to_slides(data)
-    body = baseline.objects_on("s1")[1]
+    body = baseline.painting_order("s1")[1]
     current = pptx_to_slides(data)
     current.replace_object(body.with_body(paragraph=body.body.paragraph.with_item(None)))
     again = pptx_to_slides(apply_edits_to_pptx(data, baseline, current))
-    assert again.objects_on("s1")[1].body.paragraph.item is None
+    assert again.painting_order("s1")[1].body.paragraph.item is None

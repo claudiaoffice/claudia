@@ -12,12 +12,13 @@ from claudia_composes_io import (
     odt_to_text,
     text_to_odt,
 )
+from claudia_office_io import Loss, LossLog
 from lxml import etree
 from test_odt import RICH, an_odt, body_of, content, shown
 
 from claudia_composes import Paragraph, TextModel
 from claudia_core import ListBook, ListDef, ListItem
-from claudia_odf_io import NS, Loss, LossLog, problems
+from claudia_odf_io import NS, problems
 from claudia_opc_io import read_parts
 
 T = f"{{{NS['text']}}}"

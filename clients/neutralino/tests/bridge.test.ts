@@ -228,6 +228,53 @@ describe('to the page', () => {
   })
 })
 
+describe('signing (E2.14 #914, D2209)', () => {
+  function withSigning() {
+    const asked: unknown[] = []
+    return { ...make({ signing: (message) => void asked.push(message) }), asked }
+  }
+
+  it('offers signing only when the shell can sign', () => {
+    const signing = withSigning()
+    signing.hello()
+    expect(signing.sent[0]!.capabilities).toContain('signing')
+    const plain = make()
+    plain.hello()
+    expect(plain.sent[0]!.capabilities).not.toContain('signing')
+    plain.say({ type: 'signing_status', request: 's1' })
+    expect(plain.sent.at(-1)).toMatchObject({ type: 'error', message: 'this shell cannot sign' })
+  })
+
+  it('passes the checked requests on with their own fields only', () => {
+    const { hello, say, asked, sent } = withSigning()
+    hello()
+    sent.length = 0
+    say({ type: 'signing_status', request: 's1' })
+    say({ type: 'signing_import', request: 'i1', file: 'AAAA' })
+    say({ type: 'signing_create', request: 'c1', name: 'Anna', email: 'anna@example.org', passphrase: 'x' })
+    say({ type: 'signing_turn', request: 't1', on: false })
+    say({ type: 'signing_create', request: 'c2', name: 'Anna', email: 'not an address' })
+    expect(asked).toEqual([
+      { type: 'signing_status', request: 's1' },
+      { type: 'signing_import', request: 'i1' },
+      { type: 'signing_create', request: 'c1', name: 'Anna', email: 'anna@example.org' },
+      { type: 'signing_turn', request: 't1', on: false },
+    ])
+    expect(sent).toEqual([expect.objectContaining({ type: 'error', code: 'bad_message' })])
+  })
+
+  it('refuses signing before hello, and sends the answer only while the page is there', () => {
+    const { bridge, say, asked, sent, hello } = withSigning()
+    say({ type: 'signing_status', request: 's1' })
+    expect(asked).toEqual([])
+    expect(bridge.sendSigningState({ request: 's1', outcome: 'done', on: false })).toBe(false)
+    hello()
+    sent.length = 0
+    expect(bridge.sendSigningState({ request: 's1', outcome: 'refused', on: false, problem: 'busy', message: 'Another signing dialog is open.' })).toBe(true)
+    expect(sent).toEqual([{ type: 'signing_state', request: 's1', outcome: 'refused', on: false, problem: 'busy', message: 'Another signing dialog is open.' }])
+  })
+})
+
 describe('files (D501, D502)', () => {
   function withFiles() {
     const calls: unknown[][] = []

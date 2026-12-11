@@ -1,8 +1,9 @@
 // Opening a document: which app it belongs to decides which session shows it, and only the server knows.
 import type { SessionOptions } from './base-session'
-import type { LinkLike } from './protocol'
+import type { LinkLike, UntypedCall } from './protocol'
 import { parseNotes, type Span } from './notes-markdown'
 import { ProtocolError } from './protocol'
+import { isApp } from './shell-bridge'
 import { Session } from './session'
 import { SlideSession } from './slide-session'
 import { TextSession } from './text-session'
@@ -81,6 +82,13 @@ export async function fetchDocsListing(origin: string, fetchImpl: typeof fetch =
  */
 export function appOfServer(said: ServerListing | null | undefined): string {
   return said?.app || said?.documents?.[0]?.app || 'claudia'
+}
+
+/** The app that the address names (`?app=composes`, as `./start.sh composes` opens it, D433), or '' when it names none
+ * or one that does not exist. A server of several apps then starts a new document as that app (D1681). */
+export function appOfAddress(search: string): string {
+  const app = new URLSearchParams(search).get('app')
+  return isApp(app) ? app : ''
 }
 
 /** Connect, and give back the session of the document's app, loaded and open. A refused handshake is thrown.
@@ -204,11 +212,11 @@ export function deleteFromServer(makeLink: () => LinkLike, password: string): Pr
 }
 
 /** One request to a document that is not open: connect as the person, ask, close. A refusal is the server's sentence. */
-async function askOnce<T>(makeLink: () => LinkLike, method: string, params: Record<string, unknown>): Promise<T | { error: string }> {
+async function askOnce<T>(makeLink: () => LinkLike, ...call: UntypedCall): Promise<T | { error: string }> {
   const link = makeLink()
   try {
     await link.connect()
-    return await link.request<T>(method, params)
+    return await link.request<T>(...call)
   } catch (error) {
     if (error instanceof ProtocolError) return { error: error.message }
     return { error: t('The server cannot be reached.') }

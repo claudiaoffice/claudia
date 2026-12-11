@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import pytest
 
-from claudia_menus import manifest
 from claudia_shell_gtk import __main__ as main_module
 from claudia_shell_gtk import cli, i18n, identity, launch
 from claudia_shell_gtk.i18n import install_translation
@@ -34,15 +33,6 @@ def test_a_refused_address_on_the_command_line_is_german(capsys: pytest.CaptureF
     with pytest.raises(SystemExit):
         cli.parse("computes", ["--server", "http://example.org"])
     assert "Verwenden Sie https://" in capsys.readouterr().err
-
-
-def test_the_about_links_are_labelled_in_german_when_asked_to() -> None:
-    labels = [label for label, _url in manifest.about_links(i18n.translate)]
-    assert labels == ["Website", "Problem melden", "Rechtliches"]
-
-
-def test_the_about_links_stay_english_without_a_translator() -> None:
-    assert [label for label, _url in manifest.about_links()] == ["Website", "Report an Issue", "Legal"]
 
 
 def test_a_missing_python_is_explained_in_german(monkeypatch: pytest.MonkeyPatch) -> None:

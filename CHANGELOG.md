@@ -6,6 +6,85 @@ While the major version is 0, a minor version may break the API; every break is 
 
 ## [Unreleased]
 
+### Added
+- `ObjectModel.members_resize_command(frames)` (E10.37, D2504): several members of groups resized, each to
+  `(x, y, w, h)` in its group's plane, as one step, their groups refitted once around them (the arrange bar's *Same
+  size*).
+- `errors.Templated` (UX-121): the base of `Refusal` and now of `UndoConflict`, an error that keeps its `template` and
+  `params` so that the server says it in the reader's language; a refused undo or redo is one now, and a redo says
+  "Redoing" and "can no longer be redone". `UndoConflict(template, **params)`; a plain text still works.
+- `TakenNames` (PERF-23): the names taken so far, to work out many names one after the other by `distinct_name`'s rule
+  without building the set of taken names again for each; `distinct_name` uses it.
+- `CiteField` (kind `cite`, E9.16, D2186): a citation in the words, the ids of the bibliography entries it cites and
+  its `mode` (`CITE_MODES`: `paren` or `text`). `TextStructure.shown()` reads a field of a kind other than a reference
+  with the model's `field_resolver()` (a `FieldResolver`, made once per reading so a style can look at the whole
+  document), or as `broken` in a model without one. `Field` is now `RefField | CiteField`.
+- `FollowUp` (UX-129): a `Batch` the server runs as a consequence of a person's step, for that step, with `of` the id of
+  the thing it follows (a container's picture, drawn after its text was written). When that person's last undo step
+  concerns the thing, the two are one undo step; else the follow-up is a step of its own, as a batch is.
+- `WornGlasses` and `Scrapbook.glasses` / `Scrapbook.wearing` (E17.6, D1857): which glasses a person wears in a
+  document and the glosses she dismissed there, kept in the same record of her private notes as her scrapbook (the
+  key `glasses`, only when she wears any; the format's version is unchanged, and an older record wears none).
+- `Scrapbook`, `Note`, `Folder`, `Pin`, `ScrapbookRefusal`, `UnreadableScrapbook` and `MAX_NOTE_CHARS` (E16.8, D2121): a
+  person's scrapbook, its notes (a text, or an image with a text), her own folders and the pins that link a note to a
+  spot in the document. `Scrapbook.to_payloads` and `from_payloads` are its kept form in her private notes: one record,
+  then one block per image; a newer version is refused.
+- `Section` and `TextStructure.sections()` (E9.12, D1980): every heading of the main text with its level, the id of
+  its section's last paragraph and how many paragraphs the section holds, a section before the sections inside it; the
+  title starts none. What the outline panel lists and the corkboard (E16.4) will.
+- `css.COLOR_NAMES`, the 148 colour names of CSS Color 4 with the colour each stands for, and
+  `css.colour_and_alpha`, any literal colour a style may hold (hex, `rgb()`, `hsl()` in their spellings, a name) as
+  `#RRGGBB` and its alpha (E6.33 slice C, D1879).
+- `ObjectModel.fills_its_frame(obj)` (E10.27): a picture that fills its frame, cut to fill and never stretched, so the
+  frame need not keep the picture's proportions; by default none does (creates: a picture in a slide's picture box).
+- `Layout.parent` (E10.5): the layout a provisional one was copied from, so that its changes can be made there
+  instead; `""` for none, not written when empty.
+- `ObjectModel.planned(command, slide="")` (E10.5): what a change of one object a person asks for comes to in a model,
+  `slide` the slide it is seen on when that is not where it lies; by default the change itself. The object methods of
+  the server send their changes through it, so that creates can make a change of a box that takes a placeholder, or of
+  an object of a layout seen on a slide, a deviation of its layout (D1533).
+- `SlideAnchor.copied_from` (E10.5): on a layout copied from another, the object of the other one this one copies;
+  `""` for none, not written when empty, and kept by a move or a resize.
+- `ObjectModel.holds_a_place_for_a_picture(obj)` (E10.27, D1543): an app may let an image object stand without a picture
+  and its import record, as the place a picture goes; by default none may, and such an image is refused as before.
+
+### Changed
+- `InsertText.keep` and `DeleteText.keep` (UX-108, D2018): what floats and hangs exactly where a person types stays there.
+  Not written when false, so older logs read and replay as before.
+- `ImageAsset.from_data` sanitises an SVG and refuses data that is not of the format it names (SEC-30), so an asset of a
+  document file is as safe as one a person imports. What `decode_image` made comes back byte for byte.
+- **Breaking** — `ObjectModel.restack_object(object_id, place, under="")` returns `(was, under)`: the place the object
+  had and the object it lay right behind; `RestackObject` has `under`, so that an undo puts an object back behind
+  that one, whatever colleagues added or removed meanwhile (CODE-156).
+- **Breaking** — `ObjectModel.can_turn(body)` is gone: whether an object turns depends on what it holds (a group,
+  D1748), which `stiff_kind(object_id)` says (`None`: it turns).
+- **Breaking** — the parts of the object layer (`ObjectBody`, `VisualObject`, `ObjectSet`, the anchor protocols, the
+  events `ObjectsChanged`, `ThingRenamed`, `ThingDescribed`, the limits and `blank_body`) are in the new module
+  `claudia_core.object_parts`, which the model (`claudia_core.objects`) and the commands (`claudia_core.object_commands`)
+  are both built on, so that the two no longer import each other. What `claudia_core` exports is the same; an import
+  from `claudia_core.objects` of one of these moves to `claudia_core.object_parts`.
+- **Breaking** — `ObjectModel.member_command(object_id, x, y)` moves a member; `member_resize_command(object_id, x, y,
+  w, h)` resizes one (it was `member_command` with `w` and `h`). A command's `refit` holds `Refit`s and
+  `UngroupObject.members` `MemberPlace`s: named tuples, the same plain data as before.
+- **Breaking** — the object stack is front first (D1740, D1753): `ObjectModel.objects_on` and `stack_of` list a holder's
+  objects front first, `insert_object`'s `at` and `AddObject.at` / `MoveObject.at` count from the front, and
+  `ObjectsChanged.order` is the stack of the event's new `layer`, front first. `painting_order(holder)` and
+  `layer_painting_order(layer)` give the objects back to front, for painters and office files. The stacks are kept by
+  the new `ObjectStacks` (`ObjectModel.stacks`); `layer_of(holder)` says which stack a holder's objects lie in, and
+  `carry_object` puts an object the app itself carried to another holder. `AddObject` is schema 7 and `MoveObject`
+  schema 2; a log or snapshot written before is refused, not read: object bodies of older forms, `AddObject.legacy_names`
+  and the `shared_names` switch of `insert_object` and `check_object` are gone. State schemas: creates 19, composes 17,
+  computes 20.
+- **Breaking** — the what-if's `Proposal` is `WhatIfProposal` and `ProposalOutdated` is `WhatIfProposalOutdated`
+  (E1.18, D1430, D1439): the glossary's Proposal is composes'. The error's wire code `proposal_outdated` is unchanged.
+
+### Fixed
+- `SetText`, `SetParagraph` and `RemoveObject` (Taiga #958, D46): undoing new words of an object, or adding it, is
+  refused once a colleague typed or deleted in its words, set a field or made them a list item or a table of contents.
+  Before, the undo put back the old paragraph, or removed the object, with the colleague's words.
+- `ForgetTable.overwrites()` (Taiga #826, E1.4): every box. Undoing an inserted table is refused once a colleague
+  typed into it; before, the undo removed the table with the colleague's words.
+
 ### Security
 - **Breaking** — a picture's saved path is part of the document (SEC-27): everyone who can open it reads the same
   `source_path`, as `snapshot` and the export always gave it. `ImageImport.masked` and the per-person
@@ -13,11 +92,61 @@ While the major version is 0, a minor version may break the API; every break is 
   `ImageImport.from_data` keeps an empty `source_path` as `None`: the person asked not to save it.
 
 ### Added
+- `Command.moved_asset(kind, data)`: the definition of an asset as it must read after the command moved what it points at.
+  `DefineAsset` and `UpdateAsset` ask it when they are undone after a colleague's work, so that a chart's old cells are where
+  they are now (E6.33, D1874).
+- A theme and how it is given to a presentation (E10.4, E10.22, D1539): `Theme(name, styles, palette)` and
+  `theme_commands(styles, palette, theme)`, the commands that give a presentation the styles and the colours of a theme.
+  A built-in style is matched by its id, any other by its name in any letters; a matched style takes the theme's CSS and
+  keeps its parent, headings, numbering and name; the colours of the theme replace those with the same role id, new ones
+  are added, the presentation's own stay. Nothing is deleted. Empty when it looks like that already.
+- `ObjectModel.members_command(places)`: several members of groups moved as one step, their groups refitted once around
+  them (D1746, CODE-157).
+- `ARRANGE_TO`: where Arrange puts objects, `"front"` or `"back"` (D1741).
+- Object groups (E10.34, D1746 to D1749): the kind `"group"` in `OBJECT_KINDS` (`GROUP`), a member's `GroupAnchor`
+  (read by `ObjectModel.read_anchor` before the app's reader), `GroupObjects` and `UngroupObject`, and on
+  `ObjectModel` `group_command`, `ungroup_command`, `form_group`, `dissolve_group`, `delete_tree`, `insert_tree`,
+  `walk`, `all_on`, `drawn_on`, `outermost`, `depth_of`, `nesting_of`, `key_of`, `is_group`, `stiff_kind`, and the
+  seam `point_of` / `anchor_at` an app whose holders are planes brings (creates does).
+  `AddObject` carries a group's `members`; `RemoveObject` of a group takes them with it; `selection_of` a member is
+  the hold of its outermost group; groups nest `MAX_GROUP_DEPTH` (8) deep.
+- `RenameThing.was` (E10.35, D1752): the name a thing had, written only when known, so that the history says
+  "Rename Picture 1 → Logo"; the server's `rename_thing` fills it, and the undo carries the new name back. A log
+  written before has no `was` and reads as before.
+- `core.ChangeGroup` and, on `ObjectModel`, `drop_command`, `join_command`, `take_out_command` and `change_group`
+  (E10.34, D1750): an object goes into a group or out of it in one command with an exact inverse, carrying the refit of
+  the groups around it; `object_groups.into_turned_group` is the inverse of `out_of_group`. The server's `drop_object`
+  and `take_out_object` use them.
+- `ObjectModel.reorder_command(rows, fixed=())` (E10.33, D1742): objects of one stack put in a new order using only the
+  places they have among themselves, an object in `fixed` (held by a colleague) keeping its own; one `Batch` of
+  `RestackObject`s, none of which moves a fixed object. The server's `reorder_objects` uses it.
+- `ObjectModel.paste_anchors`, `kept_in` and `paste_step` (D1757): a paste over its original is shifted by
+  `paste_step` (creates: 50 units, one grid step) right and down, again for each copy there, each object kept on its
+  holder.
+- A group always fits its members (E10.34, D1746, D1751): `MoveObject`, `ResizeObject` and `RotateObject` carry the
+  `refit` of the groups around the object (written only when there is one, so older logs read as before), and on
+  `ObjectModel` `member_command` (a member moved or resized in its group's plane), `turn_member_command`,
+  `scale_command` (a group's members scaled with it), `remove_command` (a member taken away refits its group, and the
+  group goes when one member would be left), `frame_in_holder`, and `reframe`, which sets several frames as one
+  checked step. `object_groups` gains `refitted` and `scaled`.
+- `ObjectModel.arrange_command(object_ids, to)` (E10.34, D1745): several objects brought to the `"front"` of their
+  stacks or sent to the `"back"`, in the order they lie in among themselves, as one command (a `Batch` of
+  `RestackObject`s for several, `None` where they lie already).
+- `RestackObject` and `ObjectModel.restack_command(object_id, place)` / `restack_object(object_id, place)` (E10.33,
+  D1741): one command puts an object at another place of its stack, counted from the front; a place it already has is
+  no command (`None`), a place outside the stack a `ValueError`.
+- `RetiredSchema` (a `KernelError` and a `ValueError`) and `CommandRegistry.retire(kind, below, reason)` (D1753): a
+  command written in a form this version no longer reads is refused with a reason a person can read, so a document whose
+  log holds one cannot be opened and its file is left as it is.
+- `stand_ins.SAME_WIDTHS` has Segoe UI → Selawik (D1807): Selawik, which takes exactly the room of Segoe UI, ships in
+  claudia-fonts' starter set now.
+- `frame_changed(before, after)` and `FrameChange` (`moved`, `resized`, `turned`, `any`): what a person changed of an
+  object's frame, by its anchor's own place (D1720, E10.32).
 - `Document.now()`: the time as the document's clock says it, for what is dated outside the log (SEC-26, D2008).
-- `Command.sender` and `CommandRegistry.for_persons()` (SEC-25, D2007): a command kind says who may send it,
-  `"person"` (the default) or `"server"` (made only through the server's own methods: `Import`, `Setup`,
-  `Checkpoint`, `Redaction`, `Redacted`, `Restore`, `Switch`; claudia-computes adds `ApplyCalculated`). A registry `for_persons()` refuses a server-only kind
-  with the new `ServerOnly` error, at any depth (a `Batch` decodes its commands through the same registry).
+- `Command.sender` (SEC-25, D2007): a command kind says who may make it, `"person"` (the default) or `"server"` (made
+  only through the server's own methods: `Import`, `Setup`, `Checkpoint`, `Redaction`, `Redacted`, `Restore`,
+  `Switch`; claudia-computes adds `ApplyCalculated`). The `CommandRegistry.for_persons()` and `ServerOnly` error
+  added with it are gone again before a release (D2016): no method takes a command from outside any more.
 - `OriginalLine` and `Import.original` (PROC-37, D2005): the import of an owner's export carries the history and chat
   of the original as one read-only note, text only (`when`, `who`, `what`, `said`). It is stored only when there is one,
   so an import without it is written as before; blanking the whole import takes it away, blanking in parts keeps it.
@@ -51,6 +180,13 @@ While the major version is 0, a minor version may break the API; every break is 
 
 
 ### Added
+- Layouts of a presentation (E10.4, D1530): `Layout` (id, name, origin, purpose, hidden, to_name) and `Layouts`, the
+  layouts of a document in the order a person sees them (`first_visible`, `change`, `move`, `check_name`: no two have
+  the same name, whatever the case), `LAYOUT_ORIGINS`. `SlideAnchor.purpose` (what a placeholder is for) and
+  `SlideAnchor.bound_to_placeholder` (the placeholder whose place a slide's object keeps as its own), both written only
+  when set. `ObjectModel.layout_holders()` and `all_holders()`: holders of what content follows, stored with the
+  objects (none by default); `ObjectModel.placed_at(old, new)`: what a move or resize keeps of the anchor besides the
+  place.
 - The slide, shared by creates and computes (E6.31, D1470): `claudia_core.slides` with `SLIDE_WIDTH`, `SLIDE_HEIGHT`
   and `SlideAnchor` (until now creates'), the rule that keeps an object on a slide (`check_on_slide`,
   `turned_on_slide`, `room_on_slide`), `Slide` (id, name, description) and `Slides`, the slides of a document by id,

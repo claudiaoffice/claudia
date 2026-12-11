@@ -172,3 +172,25 @@ def test_a_question_whose_time_ran_out_before_it_began_is_not_asked():
         run(ask(runner))
     assert model.calls == []
     runner.close()
+
+
+def test_the_runner_tells_how_long_its_answer_has_been_running():
+    """What the AI server's watchdog reads (D1973): the time on the runner's clock since the model began, not since
+    the question was asked."""
+    clock = FakeTime()
+    model = FakeModel()
+    model.hold()
+    runner = ModelRunner(model, clock=clock)
+
+    async def main():
+        idle = runner.answering_for()
+        task = asyncio.create_task(ask(runner))
+        await model.begun()
+        clock.advance(7)
+        running = runner.answering_for()
+        model.let_go()
+        await task
+        return idle, running, runner.answering_for()
+
+    assert run(main()) == (None, 7, None)
+    runner.close()

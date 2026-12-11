@@ -2,10 +2,10 @@
 live document as one step if nobody has worked on the same places since.
 
 A :class:`WhatIf` is a :meth:`~claudia_core.Document.scratch` that remembers the commands it was given. What it
-remembers is a :class:`Proposal`: plain data (the step it started from, the commands, who made it) that can be shown,
-kept with a chat record, sent, and handed to :meth:`~claudia_core.Document.apply_proposal`. A what-if is never a line of
-the log (D48): there is no fork, no checkpoint and no merge, and a proposal that does not fit any more is refused with
-the places named (:class:`~claudia_core.ProposalOutdated`), never rebased.
+remembers is a :class:`WhatIfProposal`: plain data (the step it started from, the commands, who made it) that can be
+shown, kept with a chat record, sent, and handed to :meth:`~claudia_core.Document.apply_proposal`. A what-if is never a
+line of the log (D48): there is no fork, no checkpoint and no merge, and a proposal that does not fit any more is
+refused with the places named (:class:`~claudia_core.WhatIfProposalOutdated`), never rebased.
 
 The *places* of a proposal (``footprint``) are what its commands touch, read as ``Document.changes_since`` reads
 them: each command's own regions and its inverse's, against the state after it. A step that came after the proposal's
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True)
-class Proposal:
+class WhatIfProposal:
     """What a what-if would do, as plain data: ``commands`` to run on the state after ``base`` (``None``: the empty
     document), made by ``author``."""
 
@@ -48,7 +48,7 @@ class Proposal:
         }
 
     @classmethod
-    def from_data(cls, data: dict, registry: CommandRegistry) -> Proposal:
+    def from_data(cls, data: dict, registry: CommandRegistry) -> WhatIfProposal:
         """Inverse of :meth:`to_data`; the registry decodes the commands."""
         base = data.get("base")
         return cls(
@@ -111,9 +111,9 @@ class WhatIf:
             self._commands.pop()
         return applied
 
-    def proposal(self) -> Proposal:
+    def proposal(self) -> WhatIfProposal:
         """What this what-if would do, as plain data."""
-        return Proposal(self.base, tuple(self._commands), self.author)
+        return WhatIfProposal(self.base, tuple(self._commands), self.author)
 
     def changes(self) -> tuple[Region, ...]:
         """The places the commands would change: what a person is shown as "this would change"."""

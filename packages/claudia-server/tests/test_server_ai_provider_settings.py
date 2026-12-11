@@ -18,8 +18,8 @@ from claudia_server.admin_api import AdminContext, AiRuntime
 from claudia_server.admin_sessions import AdminSessions
 from claudia_server.ai_desk import Failure
 from claudia_server.app import create_app
+from claudia_server.apps.computes.methods import computes_methods
 from claudia_server.auth import ScryptDirectory
-from claudia_server.computes import computes_methods
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.server_settings import AiSettings, Changed, ServerSettings, load_settings, save_settings
 from claudia_server.setup_code import SetupCode
@@ -43,7 +43,7 @@ def serve(tmp_path, fake, *, operator_key=None):
         sessions=AdminSessions(),
         settings=settings,
         state_dir=tmp_path,
-        ai=AiRuntime(models=(WorkbookModel,), enabled=True, anthropic_key=operator_key, anthropic_url=fake.url),
+        ai_runtime=AiRuntime(models=(WorkbookModel,), enabled=True, anthropic_key=operator_key, anthropic_url=fake.url),
         exposed=True,
         setup_code=SetupCode.of(CODE),
     )
@@ -210,7 +210,7 @@ def test_claude_may_answer_at_length_by_default_and_the_local_model_keeps_its_sh
         headers = signed_in(client)
         assert apply_claude(client, headers).status_code == 200
         ai = client.get("/api/admin/settings", headers=headers).json()["ai"]
-    assert admin.ai.desk.claude.max_new_tokens == 4096
+    assert admin.ai_runtime.desk.claude.max_new_tokens == 4096
     assert ai["claude"]["max_tokens"] == 4096 and ai["max_tokens"] == 512
 
 
@@ -221,7 +221,7 @@ def test_the_administrator_sets_claudes_answer_length_and_the_local_one_is_not_t
         body = {"provider": "claude", "claude": {"key": KEY, "confirm": True, "max_tokens": 8192}}
         assert client.put("/api/admin/settings/ai", headers=headers, json=body).status_code == 200
         ai = client.get("/api/admin/settings", headers=headers).json()["ai"]
-    assert admin.ai.desk.claude.max_new_tokens == 8192
+    assert admin.ai_runtime.desk.claude.max_new_tokens == 8192
     assert ai["claude"]["max_tokens"] == 8192 and ai["max_tokens"] == 512
 
 
@@ -233,7 +233,7 @@ def test_an_answer_length_of_nothing_is_refused_and_nothing_changes(tmp_path, an
         body = {"provider": "claude", "claude": {"max_tokens": 0}}
         response = client.put("/api/admin/settings/ai", headers=headers, json=body)
     assert response.status_code == 400 and "at least 1" in response.json()["detail"]
-    assert admin.settings.ai.claude.max_tokens == 4096 and admin.ai.desk.claude.max_new_tokens == 4096
+    assert admin.settings.ai.claude.max_tokens == 4096 and admin.ai_runtime.desk.claude.max_new_tokens == 4096
 
 
 def test_settings_saved_before_claude_had_its_own_answer_length_read_as_4096(tmp_path):
@@ -290,7 +290,7 @@ def test_the_local_model_is_chosen_as_before(tmp_path, anthropic):
     with TestClient(app) as client:
         response = client.put("/api/admin/settings/ai", headers=signed_in(client), json={"model_dir": None})
     assert response.status_code == 200
-    assert response.json()["ai"]["provider"] == "stand-in" and admin.ai.runner is None
+    assert response.json()["ai"]["provider"] == "stand-in" and admin.ai_runtime.runner is None
 
 
 # -- what answers now, and what went wrong with it last
@@ -316,7 +316,7 @@ def test_the_page_gives_the_reason_of_the_last_failure_in_the_administrators_wor
     with TestClient(app) as client:
         headers = signed_in(client)
         apply_claude(client, headers, model="claude-x")
-        admin.ai.desk.health.failed(
+        admin.ai_runtime.desk.health.failed(
             Failure("claude", FailureReason.UNKNOWN_MODEL, "no such model", "2026-11-22T10:00:00Z")
         )
         ai = client.get("/api/admin/settings", headers=headers).json()["ai"]

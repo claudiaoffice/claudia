@@ -11,6 +11,7 @@ from claudia_document_file import KdfParams, parse_recovery_key, unlock_with_rec
 from claudia_server.app import create_app
 from claudia_server.auth import Credentials, ScryptDirectory
 from claudia_server.hub import Hub, MemoryProvider
+from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.sealed import SealedDocuments
 
 CHEAP = KdfParams(iterations=1, memory_kib=64, lanes=1)
@@ -124,7 +125,7 @@ def test_a_weak_new_password_is_explained_and_changes_nothing(tmp_path):
 
 def test_the_reserved_name_cannot_be_recovered_into(tmp_path):
     key = make_document(tmp_path).new_recovery_key("plan")
-    with pytest.raises(ValueError, match="AI assistant"):
+    with pytest.raises(ValueError, match="ai"):
         store_in(tmp_path).recover("plan", key, "AI", NEW_PW)
 
 
@@ -174,7 +175,13 @@ def hello_with_key(client, key, user, password, doc="plan"):
     peer = Peer.__new__(Peer)
     peer.socket = client.websocket_connect(f"/api/docs/{doc}/ws").__enter__()
     peer.socket.send_text(
-        json.dumps({"id": 1, "method": "hello", "params": {"user": user, "password": password, "recovery_key": key}})
+        json.dumps(
+            {
+                "id": 1,
+                "method": "hello",
+                "params": {"protocol": PROTOCOL_VERSION, "user": user, "password": password, "recovery_key": key},
+            }
+        )
     )
     peer.hello = peer.socket.receive_json()
     peer._next, peer.pushed = 1, []

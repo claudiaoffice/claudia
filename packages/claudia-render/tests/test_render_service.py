@@ -38,7 +38,7 @@ def boxer_manifest(**changes) -> dict:
     return {**base, **changes}
 
 
-def make(tmp_path, *, tool=True, policy=None, **changes):
+def make(tmp_path, *, tool=True, policy=None, keep_results=True, **changes):
     plugins = PluginRegistry()
     plugins.register(CliPlugin(parse_manifest(boxer_manifest(**changes)), tmp_path / "work"))
     if tool:
@@ -46,7 +46,8 @@ def make(tmp_path, *, tool=True, policy=None, **changes):
         tools = ToolRegistry({"boxer": str(program)})
     else:
         tools = ToolRegistry({"boxer": str(tmp_path / "nowhere" / "boxer")})
-    return RenderService(plugins, tools, tmp_path / "service", policy or RenderPolicy()), plugins
+    service = RenderService(plugins, tools, tmp_path / "service", policy or RenderPolicy(), keep_results=keep_results)
+    return service, plugins
 
 
 # -- the registry ----------------------------------------------------------------------------------------------------
@@ -127,6 +128,16 @@ async def test_the_same_text_is_found_in_the_cache_the_second_time_and_a_changed
     other = await service.render("boxer", "hello", {"theme": "dark"})
     assert (first.cached, again.cached, other.cached) == (False, True, False)
     assert again.svg == first.svg and (again.width, again.height) == (first.width, first.height)
+
+
+@runs_in_a_loop
+async def test_a_service_that_keeps_no_results_draws_again_and_leaves_no_picture_on_disk(tmp_path):
+    # SEC-42: a sealed server's pictures show its documents' content, so they are not kept in a shared folder
+    service, _ = make(tmp_path, keep_results=False)
+    first = await service.render("boxer", "hello", {})
+    again = await service.render("boxer", "hello", {})
+    assert (first.cached, again.cached) == (False, False)
+    assert list(tmp_path.rglob("*.svg")) == []
 
 
 @runs_in_a_loop
@@ -253,7 +264,7 @@ async def test_only_so_many_renders_run_at_once(tmp_path):
     assert asyncio.get_running_loop().time() - started >= 1.4, "three half-second jobs, one at a time"
 
 
-# -- what clients and the AI are told ----------------------------------------------------------------------------------
+# -- what clients and the ai are told ----------------------------------------------------------------------------------
 @runs_in_a_loop
 async def test_the_types_are_described_with_whether_their_tools_work(tmp_path):
     service, _ = make(tmp_path)
@@ -270,3 +281,15 @@ async def test_the_types_are_described_with_whether_their_tools_work(tmp_path):
 def test_a_policy_with_a_limit_of_nothing_is_refused(limit):
     with pytest.raises(ValueError, match="positive"):
         RenderPolicy(**{limit: 0})
+
+
+def test_a_failure_crosses_from_a_worker_with_what_it_says_and_where():
+    """A render runs in the document's worker (D1968): what it raises comes back pickled and must say the same."""
+    import pickle
+
+    from claudia_render import Diagnostic
+
+    failed = pickle.loads(pickle.dumps(RenderFailed("no such box", (Diagnostic("error", "no such box", 2, 5),))))
+    assert str(failed) == "no such box" and failed.diagnostics == (Diagnostic("error", "no such box", 2, 5),)
+    missing = pickle.loads(pickle.dumps(ToolUnavailable("boxer", "boxer is not installed")))
+    assert (missing.tool, str(missing)) == ("boxer", "boxer is not installed")

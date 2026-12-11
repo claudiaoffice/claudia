@@ -1,0 +1,11 @@
+# The examples of story E17.2 (specs/server/language-detector.feature); the first detector must get every word right.
+# One sentence per line: the stated language, a tab, then the words, each followed by /<its language> (/- for none).
+# A part without a mark (a number, a dash) is not scored. Claudia's own data: GPL-3.0-or-later, as Claudia.
+de	meine/de neue/de Adress/de ist/de in/de Berlin/de
+en	my/en adress/en is/en in/en London/en
+de	„Na/de dann“,/de meinte/de Klaus,/de „bye/en und/de take/en care.“/en
+de	Er/de hob/de die/de Hand/de und/de winkte/de
+de	Sie/de kam/de also/de doch/de nicht/de
+en	She/en raised/en her/en hand/en also/en
+de	Wir/de fahren/de nach/de Москва/- im/de Mai/de
+-	the/en house/en is/en small/en

@@ -3,7 +3,7 @@
 // with nothing left collapse, and a menu with nothing left is one greyed line saying why (D1603). An entry is judged
 // again when it runs, so an open menu that went stale, a shell's action and a key all get the notice of D1604 instead.
 // Plain data and functions, no Vue: `use-menus.ts` gives it the live facts.
-import type { Menu, MenuItem } from '../../components/MenuBar.vue'
+import type { Menu, MenuItem } from '../../components/document/MenuBar.vue'
 import type { Translate } from '../fits/conditions'
 import { REASONS, type Facts, type Reason } from '../fits/facts'
 import { judge } from '../fits/judge'
@@ -75,7 +75,7 @@ export interface ShortcutRow {
   /** The rule in plain words: "editors and owners, when something is selected". */
   when: string
   fits: boolean
-  /** Why not, in a few words: "not for you" (role), "not now" (document, selection), "not here" (server, client, ai). */
+  /** Why not, in a few words: "not for you" (role), "not now" (preview, document, selection), "not here" (server, client, ai). */
   tag: string | null
 }
 
@@ -138,7 +138,10 @@ export function assembleMenus(input: MenuInput): AssembledMenus {
       label: handler?.label?.() ?? word(entry.label),
       action: (target) => void attempt(entry, target, from),
     }
-    if (!verdict.enabled) made.disabled = true
+    if (!verdict.enabled) {
+      made.disabled = true
+      if (verdict.reason === null && verdict.why) made.why = verdict.why
+    }
     else if (handler?.items) made.items = handler.items()
     if (entry.checkable) made.checked = handler?.checked?.() ?? false
     return made
@@ -176,10 +179,12 @@ export function assembleMenus(input: MenuInput): AssembledMenus {
   const bar = definition.menus.map((menu): Menu => {
     const made = items(menu)
     const why = made.why as Judged | null
-    if (made.items.length || !why || why.enabled) return { label: word(menu.label), items: made.items }
+    // entries left out because the person may only look: the menu says so when she opens it (UX-69)
+    const told = why && !why.enabled && why.reason === 'role' ? { told: () => input.notice(why.why) } : {}
+    if (made.items.length || !why || why.enabled) return { label: word(menu.label), items: made.items, ...told }
     const line = emptyLine(menu.label, why.why, t, input.locale)
     empty[menu.id] = line
-    return { label: word(menu.label), items: [{ label: line, disabled: true }] }
+    return { label: word(menu.label), items: [{ label: line, disabled: true }], ...told }
   })
 
   function context(id: string, own: Handlers = {}): MenuItem[] {
@@ -261,6 +266,14 @@ function* entriesOf(definition: AppDef): Generator<EntryDef> {
     }
   }
   yield* definition.keysOnly
+}
+
+/** A thing's menu with a second one below it (a chart's own entry, D1475): a menu with nothing left is only the line
+ * that says why (D1603), which is not said twice nor below entries. */
+export function joinedMenus(menu: MenuItem[], below: MenuItem[]): MenuItem[] {
+  const has = (items: MenuItem[]) => items.some((item) => item.id || item.items)
+  if (!has(below)) return menu.length ? menu : below
+  return has(menu) ? [...menu, { label: '', separator: true }, ...below] : below
 }
 
 /** The order of D1642: who you are first. A workspace's own sentence comes after every reason. */

@@ -23,15 +23,17 @@ from claudia_computes_io import (
     xlsx_import_losses,
     xlsx_to_workbook,
 )
+from claudia_office_io import Loss
 from lxml import etree
 from test_ods_charts import a_range, a_workbook
 from test_pictures import a_png, an_import
 
-from claudia_computes import CellAnchor, ChartSpec, ObjectBody, VisualObject, WorkbookModel
+from claudia_computes import CellAnchor, ObjectBody, VisualObject, WorkbookModel
 from claudia_computes.model import Sheet
+from claudia_computes.testing import a_chart
 from claudia_core import Slide, SlideAnchor, paragraph_for, primitive
 from claudia_odf_io import NS as ODF
-from claudia_odf_io import Loss, problems, user_defined
+from claudia_odf_io import problems, user_defined
 from claudia_opc_io import read_parts, write_parts
 
 FORMATS = {
@@ -49,7 +51,7 @@ def with_a_slide(name: str = "Sales chart", *, at: int = 1) -> WorkbookModel:
     model = a_workbook()
     model.add_slide(Slide("p1", name), at)
     model.add_sheet(Sheet("s2", "Costs"), None)
-    model.charts.define(ChartSpec(id="c1", kind="bar", range=a_range()))
+    model.charts.define(a_chart("c1", range=a_range()))
     chart = ObjectBody("o1", "chart", 800, 450, "plain-image", ref="c1", name="Sales")
     model.insert_object(VisualObject(chart, SlideAnchor("p1", 100, 50)))
     words = ObjectBody(
@@ -151,7 +153,7 @@ def test_how_big_a_slide_is_on_its_tab_is_a_setting_of_the_export():
 
 def test_an_object_on_a_sheet_is_pinned_to_its_cell_as_before():
     model = a_workbook()
-    model.charts.define(ChartSpec(id="c1", kind="bar", range=a_range()))
+    model.charts.define(a_chart("c1", range=a_range()))
     model.insert_object(VisualObject(ObjectBody("o1", "chart", 300, 200, "plain-image", ref="c1"), _cell(4, 2)))
     assert xlsx_anchors(workbook_to_xlsx(model)) == [(2, 0, 4, 0, 300, 200)]
     assert ods_frames(workbook_to_ods(model), "Data") == [(cm(2 * 96), cm(4 * 26), cm(300), cm(200))]
@@ -165,7 +167,7 @@ def _cell(row: int, col: int):
 
 def placements(model: WorkbookModel, tab_id: str) -> list[tuple[str, int, int, int, int]]:
     """``(kind, x, y, w, h)`` of the objects on the slide ``tab_id``, bottom first."""
-    return [(obj.body.kind, obj.anchor.x, obj.anchor.y, obj.body.w, obj.body.h) for obj in model.objects_on(tab_id)]
+    return [(obj.body.kind, obj.anchor.x, obj.anchor.y, obj.body.w, obj.body.h) for obj in model.painting_order(tab_id)]
 
 
 @pytest.mark.parametrize("fmt", sorted(FORMATS))
@@ -180,7 +182,7 @@ def test_a_slide_comes_back_as_a_slide_with_its_objects_where_they_were(fmt, siz
         ("text", 1000, 100, 400, 100),
         ("image", 1200, 700, 200, 100),
     ]
-    chart, words, picture = again.objects_on(slide)
+    chart, words, picture = again.painting_order(slide)
     assert (chart.body.name, words.body.name, picture.body.name) == ("Sales", "East leads", "Logo")
     assert (words.body.style, words.body.paragraph.style, words.body.paragraph.text) == (
         "plain-box",
@@ -204,7 +206,7 @@ def test_a_tab_renamed_in_another_program_is_a_sheet_with_the_objects_at_their_c
     parts["xl/workbook.xml"] = parts["xl/workbook.xml"].replace(b'name="Sales chart"', b'name="Chart tab"')
     again = xlsx_to_workbook(write_parts(parts))
     assert tab_names(again) == [("sheet", "Data"), ("sheet", "Chart tab"), ("sheet", "Costs")]
-    chart, picture = again.objects_on(again.tabs[1].id)
+    chart, picture = again.painting_order(again.tabs[1].id)
     assert [(o.body.kind, o.anchor.row, o.anchor.col) for o in (chart, picture)] == [("chart", 1, 1), ("image", 26, 12)]
     assert Loss("shape", "", 1) in xlsx_import_losses(write_parts(parts))  # (the text box, as on any sheet)
 
@@ -222,7 +224,7 @@ def test_a_tab_someone_typed_into_is_a_sheet():
     assert tab_names(again)[1] == ("sheet", "Sales chart")
     sheet = again.sheets[again.tabs[1].id]
     assert sheet.cells[(0, 0)] == {"t": "text", "v": "note"}
-    assert [obj.body.kind for obj in again.objects_on(sheet.id)] == ["chart", "image"]
+    assert [obj.body.kind for obj in again.painting_order(sheet.id)] == ["chart", "image"]
 
 
 def test_a_slide_name_a_sheet_cannot_have_is_written_the_way_a_sheet_can_be_called():
@@ -337,10 +339,10 @@ def test_the_objects_of_a_slide_come_back_stacked_as_they_were(fmt):
     picture, chart = model.get_object("o2"), model.get_object("o1")
     for obj in (picture, chart):
         model.delete_object(obj.id)
-    model.insert_object(picture, 0)  # the picture at the back, the chart in front
-    model.insert_object(chart)
+    model.insert_object(picture, len(model.stack_of(picture.holder)))  # the picture at the back
+    model.insert_object(chart)  # the chart in front
     again = read(write(model))
-    assert [obj.body.kind for obj in again.objects_on(again.tabs[1].id)] == ["image", "text", "chart"]
+    assert [obj.body.kind for obj in again.objects_on(again.tabs[1].id)] == ["chart", "text", "image"], "front first"
 
 
 def test_a_box_restyled_in_another_program_says_its_look_is_lost_in_ods():

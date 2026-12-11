@@ -1,8 +1,8 @@
-// Text goes round a text box in the flowing editor (CODE-64, D1068), and the one key goes round the wrap modes (D1064), in a real browser (server: --model claudia_composes:TextModel).
+// Text goes round a text box in the flowing editor (CODE-64, D1068), and the one key goes round the wrap modes (D1064), in a real browser (server: the one of all three apps, URL names composes).
 const { launch } = require('./browser.cjs')
 const assert = require('node:assert/strict')
 
-const URL = process.env.URL ?? 'http://127.0.0.1:8766/'
+const URL = process.env.URL ?? 'http://127.0.0.1:8765/?app=composes'
 const SHOTS = process.env.SHOTS ?? '/tmp/shots'
 const DOC = `essay-${Date.now() % 100000}`
 const ANN = ['ann', 'Ann has a password 1']
@@ -31,7 +31,7 @@ async function open(browser, [user, password], create) {
   return page
 }
 
-// The text of the paragraphs: what the model holds, without what only the screen shows (carets, previews of suggestions)
+// The text of the paragraphs: what the model holds, without what only the screen shows (carets, previews of proposals)
 const textOf = () =>
   [...document.querySelectorAll('[data-testid=text] [data-paragraph]')].map((e) => {
     const copy = e.cloneNode(true)

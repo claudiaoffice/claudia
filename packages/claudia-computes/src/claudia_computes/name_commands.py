@@ -5,7 +5,7 @@ Like every command they carry final values and return their exact inverse."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import ClassVar
 
 from claudia_core import Batch, Command, Context, Refusal
@@ -54,8 +54,8 @@ class DefineName(Command):
         model = ctx.model
         named = self.name
         existing = model.names.get(named.key)
-        if existing is not None and existing.id != named.id:
-            named = replace(named, id=existing.id)  # (the same name pointed somewhere else is still the same thing)
+        if existing is not None:
+            named = named.taking_over(existing)  # (the same name pointed somewhere else is still the same thing)
         model.check_name(named, shared=not self.legacy_names)
         if named.anchor is None and named.scope is None and model.pivots.get(named.name) is not None:
             raise Refusal("{name} is a pivot table: change the pivot, not its name", name=named.name)

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import shutil
-import subprocess
 from dataclasses import replace
 from pathlib import Path
 
@@ -16,6 +14,7 @@ from claudia_computes_io import (
     ods_to_workbook,
     workbook_to_ods,
 )
+from claudia_office_io import LossLog
 from lxml import etree
 
 from claudia_computes import (
@@ -30,8 +29,10 @@ from claudia_computes import (
     VisualObject,
     WorkbookModel,
 )
-from claudia_odf_io import NS, LossLog, problems, read_manifest
+from claudia_computes.testing import a_chart
+from claudia_odf_io import NS, problems, read_manifest
 from claudia_opc_io import read_parts
+from claudia_test_documents.libreoffice import round_trip
 
 S1 = SheetId("s1")
 FOLDER_TYPE = "application/vnd.oasis.opendocument.chart"
@@ -59,8 +60,7 @@ def a_workbook() -> WorkbookModel:
 def put_chart(
     model: WorkbookModel, spec_id="c1", object_id="o1", *, at=(5, 1), size=(480, 300), description="", **spec
 ):
-    fields = {"id": spec_id, "kind": "bar", "range": a_range(), **spec}
-    model.charts.define(ChartSpec(**fields))
+    model.charts.define(a_chart(spec_id, **{"range": a_range(), **spec}))
     body = ObjectBody(object_id, "chart", *size, "plain-image", ref=spec_id, description=description)
     model.insert_object(VisualObject(body, CellAnchor(S1, *at)))
 
@@ -172,7 +172,7 @@ def test_the_charts_of_a_workbook_get_one_part_each_in_the_order_of_the_sheets()
     [
         {"title": "Sales", "x_title": "Region", "y_title": "Euro"},
         {"series_in": "rows"},
-        {"first": None, "range": a_range((1, 0), (3, 2)), "header_row": False, "legend": False, "gridlines": False},
+        {"range": a_range((1, 0), (3, 2)), "header_row": False, "legend": False, "gridlines": False},
         {"range": a_range((0, 1), (3, 1))},
         {"range": a_range((0, 0), (3, 2)), "title": "A & B <c>"},
     ],
@@ -218,7 +218,7 @@ def _edited(data: bytes, old: bytes, new: bytes) -> bytes:
 @pytest.mark.parametrize(
     ("old", "new"),
     [
-        (b'chart:class="chart:bar" chart:style-name="ch1"', b'chart:class="chart:line" chart:style-name="ch1"'),
+        (b'chart:class="chart:bar" chart:style-name="ch1"', b'chart:class="chart:radar" chart:style-name="ch1"'),
         (b'<chart:series chart:style-name="chs1"', b'<chart:series chart:class="chart:line" chart:style-name="chs1"'),
         (b"Data.C2:Data.C4", b"Data.C2:Data.C3"),  # a series that is not what the range makes of its column
         (b"Data.B1:Data.B1", b"Data.B2:Data.B2"),  # a name that is not the header
@@ -268,18 +268,18 @@ def test_a_chart_too_small_for_an_object_of_the_model_is_not_held():
 def test_a_chart_that_follows_a_name_is_written_as_the_cells_the_name_is_now():
     model = a_workbook()
     model.names.put(NamedRange("Sales", None, a_range(), header=True))
-    model.charts.define(ChartSpec(id="c1", kind="bar", source="Sales"))
+    model.charts.define(a_chart("c1", source="Sales"))
     body = ObjectBody("o1", "chart", 480, 300, "plain-image", ref="c1")
     model.insert_object(VisualObject(body, CellAnchor(S1, 5, 1)))
     back = ods_to_workbook(workbook_to_ods(model))
     spec, _ = the_chart(back)
-    assert (spec.range, spec.source) == (a_range(), "")
+    assert (spec.subplot.source.range, spec.subplot.source.named) == (a_range(), "")
     assert kinds(ods_export_losses(model)) == {"chart:source": 1}
 
 
 def test_a_chart_that_reads_nothing_is_not_written_and_that_is_said():
     model = a_workbook()
-    model.charts.define(ChartSpec(id="c1", kind="bar", source="Gone"))
+    model.charts.define(a_chart("c1", source="Gone"))
     model.insert_object(
         VisualObject(ObjectBody("o1", "chart", 480, 300, "plain-image", ref="c1"), CellAnchor(S1, 5, 1))
     )
@@ -308,27 +308,6 @@ def test_a_chart_is_no_unwritten_change_but_a_text_box_is_still_one():
 
 
 # -- a file somebody else made ---------------------------------------------------------------------------------------
-def _soffice(tmp_path, source: bytes, to: str) -> bytes:
-    (tmp_path / "in").mkdir()
-    (tmp_path / "in" / "chart.ods").write_bytes(source)
-    subprocess.run(
-        [
-            "soffice",
-            "--headless",
-            "--convert-to",
-            to,
-            "--outdir",
-            str(tmp_path / "out"),
-            str(tmp_path / "in" / "chart.ods"),
-        ],
-        check=True,
-        capture_output=True,
-        timeout=180,
-    )
-    return (tmp_path / "out" / f"chart.{to}").read_bytes()
-
-
-@pytest.mark.skipif(shutil.which("soffice") is None, reason="LibreOffice is not installed")
 @pytest.mark.parametrize(
     "spec",
     [
@@ -341,15 +320,14 @@ def _soffice(tmp_path, source: bytes, to: str) -> bytes:
 )
 def test_libreoffice_draws_our_chart_and_what_it_saves_of_it_is_the_same_chart(tmp_path, spec):
     model = a_chart_workbook(**spec)
-    saved = _soffice(tmp_path, workbook_to_ods(model), "ods")
+    saved = round_trip(workbook_to_ods(model), "chart.ods", "ods", tmp_path)
     back = ods_to_workbook(saved)
     assert replace(the_chart(back)[0], id="c1") == the_chart(model)[0]
     assert ods_import_losses(saved) == ()
 
 
-@pytest.mark.skipif(shutil.which("soffice") is None, reason="LibreOffice is not installed")
 def test_libreoffice_makes_a_picture_of_a_chart_of_ours(tmp_path):
-    pdf = _soffice(tmp_path, workbook_to_ods(a_chart_workbook(title="Sales")), "pdf")
+    pdf = round_trip(workbook_to_ods(a_chart_workbook(title="Sales")), "chart.ods", "pdf", tmp_path)
     assert pdf.startswith(b"%PDF")
     assert b"Sales" in pdf or len(pdf) > 3000  # (the title is in the picture, perhaps as outlines)
 
@@ -384,7 +362,7 @@ def test_a_new_chart_is_a_new_frame_and_a_new_part_in_a_kept_file():
     assert len(back.objects) == 2
     second = back.objects["o2"]
     assert (second.anchor, second.body.w, second.body.h) == (CellAnchor(S1, 12, 2), 300, 200)
-    assert back.charts["c2"].title == "Rows" and back.charts["c2"].series_in == "rows"
+    assert back.charts["c2"].title == "Rows" and back.charts["c2"].subplot.source.series_in == "rows"
 
 
 def test_a_chart_that_was_removed_is_taken_out_with_its_part():
@@ -445,7 +423,7 @@ def test_the_description_of_a_chart_is_patched_into_its_frame():
 def test_a_chart_on_a_sheet_that_was_added_comes_with_the_sheet():
     original, baseline, current = a_kept_file()
     current.add_sheet(Sheet(SheetId("s2"), "More"), None)
-    current.charts.define(ChartSpec(id="c7", kind="bar", range=a_range()))
+    current.charts.define(a_chart("c7", range=a_range()))
     current.insert_object(
         VisualObject(ObjectBody("o7", "chart", 300, 200, "plain-image", ref="c7"), CellAnchor(SheetId("s2"), 1, 1))
     )

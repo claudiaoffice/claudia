@@ -7,14 +7,15 @@ import asyncio
 import json
 
 import pytest
+from list_app import list_methods
 
 from claudia_core import Revision
 from claudia_core.testing import FakeClock, Insert, Interval, ListModel
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, HubError, MemoryProvider
-from claudia_server.protocol import Limits, core_methods
+from claudia_server.protocol import Effect, Limits, core_methods
 
-INSERT = {"k": "list.Insert", "s": 1, "d": {"index": 0, "value": 5}}
+INSERT = {"index": 0, "value": 5}
 
 
 class Client:
@@ -52,6 +53,7 @@ def provider(clock):
 def make_hub(provider, clock):
     def make(**options):
         options.setdefault("clock", clock.lock_time)
+        options.setdefault("methods", list_methods)
         return Hub(provider, **options)
 
     return make
@@ -109,7 +111,7 @@ def test_a_reopened_document_has_its_state_and_history(provider, make_hub, ann):
     async def scenario():
         first = make_hub()
         hosted = await first.open("plan", create=True)
-        Client(hosted, ann).request("apply", {"command": INSERT})
+        Client(hosted, ann).request("insert", INSERT)
         return await make_hub().open("plan")  # another hub on the same storage, as after a restart
 
     again = asyncio.run(scenario())
@@ -132,7 +134,7 @@ def test_the_welcome_describes_the_document_and_the_people_in_it(hosted):
     ann, ben = Account("ann", "owner"), Account("ben", "editor")
     first = Client(hosted, ann)
     second = Client(hosted, ben)
-    first.request("apply", {"command": INSERT})
+    first.request("insert", INSERT)
     first.request("save_checkpoint", {"label": "start"})
     welcome = Client(hosted, Account("cleo", "viewer")).connection.welcome()
     assert (welcome["user"], welcome["role"], welcome["doc"], welcome["app"]) == ("cleo", "viewer", "plan", "test-list")
@@ -156,7 +158,7 @@ def test_welcome_carries_the_connections_own_locale_and_falls_back_on_a_malforme
 def test_internal_errors_do_not_leak_details(hosted, ann):
     table = core_methods.extended()
 
-    @table.method("boom")
+    @table.method("boom", effect=Effect.READ)
     def _boom(ctx):
         """Fails."""
         raise RuntimeError("secret path /srv/keys")
@@ -171,7 +173,7 @@ def test_internal_errors_do_not_leak_details(hosted, ann):
 def test_a_result_that_cannot_be_sent_becomes_an_internal_error(hosted, ann):
     table = core_methods.extended()
 
-    @table.method("nan")
+    @table.method("nan", effect=Effect.READ)
     def _nan(ctx):
         """Returns a value JSON cannot carry."""
         return {"x": float("nan")}
@@ -184,7 +186,7 @@ def test_a_result_that_cannot_be_sent_becomes_an_internal_error(hosted, ann):
 def test_events_reach_everyone_and_arrive_before_the_response(hosted):
     ann, ben = Client(hosted, Account("ann", "owner")), Client(hosted, Account("ben", "editor"))
     ann.forget(), ben.forget()
-    response = ann.request("apply", {"command": INSERT})
+    response = ann.request("insert", INSERT)
     assert response["ok"] and ann.frames[-1] is response, "the response is last"
     assert [e["revision"] for e in ann.events("command")] == ["main:1"] and ben.events("command")[0]["author"] == "ann"
     assert ann.frames.index(next(f for f in ann.frames if f.get("event") == "command")) < len(ann.frames) - 1
@@ -193,23 +195,23 @@ def test_events_reach_everyone_and_arrive_before_the_response(hosted):
 def test_history_events_go_to_their_author_only(hosted):
     ann, ben = Client(hosted, Account("ann", "owner")), Client(hosted, Account("ben", "editor"))
     ann.forget(), ben.forget()
-    ann.request("apply", {"command": INSERT})
+    ann.request("insert", INSERT)
     assert ann.events("history")[-1]["undo_label"] == "Insert 5" and ben.events("history") == []
 
 
 def test_each_user_has_their_own_undo_history(hosted):
     ann, ben = Client(hosted, Account("ann", "owner")), Client(hosted, Account("ben", "editor"))
-    ann.request("apply", {"command": INSERT})
-    ben.request("apply", {"command": {"k": "list.Insert", "s": 1, "d": {"index": 1, "value": 6}}})
+    ann.request("insert", INSERT)
+    ben.request("insert", {"index": 1, "value": 6})
     assert ann.request("undo")["result"]["applied"] and hosted.document.model.items == [6]
     assert ben.request("history")["result"]["can_undo"] is True
 
 
 def test_viewers_see_everything_but_cannot_write(hosted):
     ann, vera = Client(hosted, Account("ann", "owner")), Client(hosted, Account("vera", "viewer"))
-    ann.request("apply", {"command": INSERT})
+    ann.request("insert", INSERT)
     assert vera.events("command")
-    assert vera.request("apply", {"command": INSERT})["error"]["code"] == "forbidden"
+    assert vera.request("insert", INSERT)["error"]["code"] == "forbidden"
 
 
 def test_a_broken_client_never_breaks_the_edit(hosted):
@@ -219,9 +221,9 @@ def test_a_broken_client_never_breaks_the_edit(hosted):
         raise BrokenPipeError
 
     broken = hosted.connect(Account("ben", "editor"), dead)
-    assert ann.request("apply", {"command": INSERT})["ok"]
+    assert ann.request("insert", INSERT)["ok"]
     assert broken.broken, "the transport is told to drop it"
-    assert ann.request("apply", {"command": INSERT})["ok"]
+    assert ann.request("insert", INSERT)["ok"]
 
 
 def test_chat_for_one_person_reaches_only_sender_and_recipient(hosted):
@@ -235,18 +237,18 @@ def test_chat_for_one_person_reaches_only_sender_and_recipient(hosted):
 
 def test_a_restore_moves_everybody_and_edits_in_flight_are_refused(hosted):
     ann, ben = Client(hosted, Account("ann", "owner")), Client(hosted, Account("ben", "editor"))
-    ann.request("apply", {"command": INSERT})
+    ann.request("insert", INSERT)
     ann.request("save_checkpoint", {"label": "good"})
-    ann.request("apply", {"command": INSERT})
+    ann.request("insert", INSERT)
     seen_by_ben = ben.request("ping")["result"]["revision"]  # main:3
     ann.forget(), ben.forget()
     hosted.document.restore_checkpoint(1, author="ann")  # the server-side act (the wire method waits for the rules)
     for client in (ann, ben):
         assert [e["new"] for e in client.events("branch")] == ["restore-1"] and client.events("rebuilt")
-    stale = ben.request("apply", {"command": INSERT, "base": seen_by_ben})
+    stale = ben.request("insert", {**INSERT, "base": seen_by_ben})
     assert stale["error"]["code"] == "stale" and hosted.document.model.items == [5]
     assert ben.request("snapshot")["result"]["branch"] == "restore-1"
-    assert ben.request("apply", {"command": INSERT, "base": ben.request("ping")["result"]["revision"]})["ok"]
+    assert ben.request("insert", {**INSERT, "base": ben.request("ping")["result"]["revision"]})["ok"]
 
 
 # ------------------------------------------------------------------------------------------ people
@@ -262,7 +264,7 @@ def test_joining_and_leaving_are_announced(hosted):
 
 def test_closing_unsubscribes_but_keeps_the_undo_steps(hosted):
     ann = Client(hosted, Account("ann", "owner"))
-    ann.request("apply", {"command": INSERT})
+    ann.request("insert", INSERT)
     ann.connection.close()
     ann.forget()
     hosted.document.execute(Insert(0, 1), author="ben")
@@ -277,7 +279,7 @@ def test_connection_limit_counts_people(make_hub):
     with pytest.raises(HubError) as refused:
         hosted.connect(Account("cleo", "editor"), lambda text: None)
     assert refused.value.code == "unavailable"
-    hosted.connect(Account.assistant(), lambda text: None)  # the assistant is not a person
+    hosted.connect(Account.for_ai(), lambda text: None)  # the ai is not a person
 
 
 def test_limits_come_from_the_hub(make_hub):
@@ -307,12 +309,12 @@ def test_presence_is_shared_but_not_echoed(hosted):
 def test_a_lock_rejects_everybody_else_and_ends_with_the_last_connection_of_its_owner(hosted):
     ann, ben = Client(hosted, Account("ann", "owner")), Client(hosted, Account("ben", "editor"))
     ben.request("lock", {"regions": [{"kind": "interval", "start": 0, "end": 1}]})
-    assert ann.request("apply", {"command": INSERT})["error"]["code"] == "locked"
+    assert ann.request("insert", INSERT)["error"]["code"] == "locked"
     second_window = Client(hosted, Account("ben", "editor"))
     ben.connection.close()
-    assert ann.request("apply", {"command": INSERT})["error"]["code"] == "locked", "his other window keeps it"
+    assert ann.request("insert", INSERT)["error"]["code"] == "locked", "his other window keeps it"
     second_window.connection.close()
-    assert ann.request("apply", {"command": INSERT})["ok"]
+    assert ann.request("insert", INSERT)["ok"]
     assert hosted.document.presence.of("ben") is None
 
 
@@ -324,20 +326,20 @@ def test_a_lock_lapses_when_its_owner_goes_quiet(make_hub, clock):
     ann.forget()
     clock.advance(29)
     hub.sweep()
-    assert ann.request("apply", {"command": INSERT})["error"]["code"] == "locked"
+    assert ann.request("insert", INSERT)["error"]["code"] == "locked"
     clock.advance(2)
     hub.sweep()
     assert ann.events("ephemeral")[-1]["data"]["locked"] is False, "others are told the lock is gone"
-    assert ann.request("apply", {"command": INSERT})["ok"]
+    assert ann.request("insert", INSERT)["ok"]
     assert hosted.document.presence.of("ben") is not None, "his presence stays"
 
 
 def test_a_lock_moves_with_the_edits_of_others(hosted):
     ann, ben = Client(hosted, Account("ann", "owner")), Client(hosted, Account("ben", "editor"))
-    ann.request("apply", {"command": INSERT})
-    ann.request("apply", {"command": {"k": "list.Insert", "s": 1, "d": {"index": 1, "value": 6}}})
+    ann.request("insert", INSERT)
+    ann.request("insert", {"index": 1, "value": 6})
     ben.request("lock", {"regions": [{"kind": "interval", "start": 1, "end": 2}]})
-    assert ann.request("apply", {"command": INSERT})["ok"]  # inserted in front of his element
+    assert ann.request("insert", INSERT)["ok"]  # inserted in front of his element
     assert hosted.document.presence.of("ben").regions == (Interval(2, 3),)
 
 
@@ -378,22 +380,80 @@ def test_start_and_stop_run_the_housekeeping(make_hub, clock):
     assert asyncio.run(scenario()), "the housekeeping let go of the idle document"
 
 
-def test_the_worker_pool_is_reachable_and_stopped_with_the_hub(make_hub):
+def test_a_documents_worker_is_reachable_and_stopped_with_the_hub(make_hub):
     async def scenario():
-        hub = make_hub(max_workers=2)
-        assert await hub.workers.submit(pow, 2, 10) == 1024
-        await hub.stop()  # lets the pool's processes go; harmless to call again
+        hub = make_hub()
+        jobs = hub.executor_for("plan")
+        assert await jobs.snapshot("export", pow, 2, 10) == 1024
+        assert hub.executor_for("plan") is jobs and hub.executor_for("other") is not jobs
+        await hub.stop()  # ends every document's worker; harmless to call again
         await hub.stop()
 
     asyncio.run(scenario())
 
 
-def test_the_hub_bounds_its_worker_pool_queue(make_hub):
-    hub = make_hub(max_waiting=3)
-    assert hub.workers.max_waiting == 3
+def test_the_hub_ends_a_documents_worker_before_it_lets_the_document_go(make_hub, provider):
+    """CODE-141: a heavy result that came back while the documents were being let go was committed to a store
+    already closed, and lost. Stopping the workers first fails the jobs still running instead, before any store
+    closes; what they would have made is computed again after the restart."""
+    happened = []
+
+    async def scenario():
+        hub = make_hub()
+        await hub.open("plan", create=True)
+        jobs = hub.executor_for("plan")
+        stop = jobs.stop
+
+        async def stopped():
+            happened.append("worker stopped")
+            await stop()
+
+        jobs.stop = stopped
+        release = provider.release
+        provider.release = lambda doc_id: (happened.append(f"{doc_id} let go"), release(doc_id))[1]
+        await hub.stop()
+
+    asyncio.run(scenario())
+    assert happened == ["worker stopped", "plan let go"]
 
 
-def test_a_workbook_document_gets_a_heavy_dispatcher_sharing_the_hubs_pool():
+def test_a_worker_made_while_the_hub_stops_is_stopped_too(make_hub, provider):
+    """CODE-141, from the review: a request that made a document's worker while the documents were being let go of
+    (an import) left a worker that nothing stopped."""
+    stopped = []
+
+    async def scenario():
+        hub = make_hub()
+        await hub.open("plan", create=True)
+        release = provider.release
+
+        def releasing(doc_id):
+            late = hub.executor_for("imported")
+            stop = late.stop
+
+            async def recorded():
+                stopped.append("imported")
+                await stop()
+
+            late.stop = recorded
+            release(doc_id)
+
+        provider.release = releasing
+        await hub.stop()
+
+    asyncio.run(scenario())
+    assert stopped == ["imported"]
+
+
+def test_the_hub_bounds_the_heavy_jobs_of_its_documents_by_its_tokens(make_hub):
+    from claudia_server.document_executor import LocalTokens
+
+    tokens = LocalTokens(3)
+    hub = make_hub(tokens=tokens)
+    assert hub.executor_for("plan").tokens is tokens
+
+
+def test_a_workbook_document_gets_a_heavy_dispatcher_on_its_own_executor():
     """Only a workbook has heavy formula calls to dispatch (D37, D1314); ``ListModel`` (every other test in this
     file) has no ``calc`` at all, so this one builds its own hub on ``WorkbookModel`` instead."""
     from claudia_computes import WorkbookModel
@@ -402,7 +462,7 @@ def test_a_workbook_document_gets_a_heavy_dispatcher_sharing_the_hubs_pool():
         hub = Hub(MemoryProvider(WorkbookModel))
         hosted = await hub.open("book", create=True)
         assert hosted.heavy_dispatch is not None
-        assert hosted.heavy_dispatch.workers is hub.workers
+        assert hosted.heavy_dispatch.executor is hosted.executor is hub.executor_for("book")
 
     asyncio.run(scenario())
 
@@ -421,7 +481,7 @@ def _picture_everyone_reads(source_path):
 
     from claudia_creates import SlideModel
     from claudia_document_file import read_export
-    from claudia_server.creates import creates_methods
+    from claudia_server.apps.creates.methods import creates_methods
 
     header = b"GIF89a" + struct.pack("<HHBBB", 20, 10, 0, 0, 0)
     frame = b"\x2c" + struct.pack("<HHHH", 0, 0, 20, 10) + b"\x00" + b"\x02\x01\x00\x00"
@@ -473,3 +533,48 @@ def test_a_picture_imported_without_its_path_has_no_path_anywhere():
             text = (part if isinstance(part, str) else json.dumps(part)).replace(" ", "")
             assert '"source_path":""' not in text, (name, where)
     assert "source_path" in seen["ann"]["history"], "the history does hold the picture's import record"
+
+
+def test_a_late_answer_is_written_as_json_once(make_hub, monkeypatch):
+    """PERF-31: a late answer was turned into JSON to check that it can be sent, and then again to send it; an
+    export's answer can be large. It is written once, and the text checked is the text sent."""
+    import claudia_server.hub as hub_module
+    from claudia_server.protocol import Later
+
+    written = []
+    as_text = hub_module._as_text
+    monkeypatch.setattr(hub_module, "_as_text", lambda frame: written.append(frame) or as_text(frame))
+
+    async def scenario():
+        hosted = await make_hub().open("plan", create=True)
+        frames = []
+        connection = hosted.connect(Account("ann", "owner"), lambda text: frames.append(json.loads(text)))
+        written.clear()
+
+        async def work():
+            return {"file": "x" * 1000}
+
+        connection._answer_later(7, Later(work()))
+        await asyncio.gather(*connection._late)
+        return frames
+
+    frames = asyncio.run(scenario())
+    assert frames[-1] == {"id": 7, "ok": True, "result": {"file": "x" * 1000}}
+    assert [frame.get("id") for frame in written] == [7]
+
+
+def test_the_hub_stops_noticing_heavy_formulas_before_it_ends_the_workers():
+    """CODE-141, "the hub stops taking heavy results": a workbook's dispatcher no longer watches for heavy work."""
+    from claudia_computes import WorkbookModel
+
+    closed = []
+
+    async def scenario():
+        hub = Hub(MemoryProvider(WorkbookModel))
+        hosted = await hub.open("book", create=True)
+        close = hosted.heavy_dispatch.close
+        hosted.heavy_dispatch.close = lambda: (closed.append("book"), close())[1]
+        await hub.stop()
+
+    asyncio.run(scenario())
+    assert closed == ["book"]

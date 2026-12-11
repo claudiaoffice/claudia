@@ -5,7 +5,8 @@ import zipfile
 
 import pytest
 
-from claudia_server.formats import CLAUDIA, FORMATS, UnknownFormat, import_state, sniff
+from claudia_server.formats import CLAUDIA, UnknownFormat, import_state, sniff, zip_of
+from claudia_server.office_formats import FORMATS
 
 
 def made(fmt: str) -> bytes:
@@ -37,8 +38,8 @@ def made(fmt: str) -> bytes:
 @pytest.mark.parametrize("fmt", sorted(FORMATS))
 def test_every_format_is_recognised_by_its_bytes_and_imports_into_its_app(fmt):
     data = made(fmt)
-    found = sniff(data)
-    assert (found.fmt, found.app) == (fmt, FORMATS[fmt][0])
+    found = sniff(zip_of(data))
+    assert (found.fmt, found.app) == (fmt, FORMATS[fmt].app)
     imported = import_state(fmt, data)
     assert isinstance(imported.state, dict) and isinstance(imported.losses, list)
 
@@ -55,7 +56,7 @@ def test_a_claudia_document_is_recognised_by_its_first_entry(tmp_path):
         password="Correct-Horse-9",
         kdf=KdfParams(iterations=1, memory_kib=64, lanes=1),
     )
-    assert sniff(path.read_bytes()).fmt == CLAUDIA
+    assert sniff(zip_of(path.read_bytes())).fmt == CLAUDIA
 
 
 @pytest.mark.parametrize(
@@ -69,12 +70,12 @@ def test_anything_else_is_refused(data):
             archive.writestr("readme.txt", "a zip, but not a document")
         data = buffer.getvalue()
     with pytest.raises(UnknownFormat):
-        sniff(data)
+        sniff(zip_of(data))
 
 
 def test_the_name_does_not_decide():
     """A workbook called report.docx is still a workbook: the bytes decide."""
-    assert sniff(made("xlsx")).fmt == "xlsx"
+    assert sniff(zip_of(made("xlsx"))).fmt == "xlsx"
 
 
 @pytest.mark.parametrize("fmt", ["docx", "xlsx", "pptx", "odt", "ods", "odp"])

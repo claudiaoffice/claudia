@@ -64,6 +64,21 @@ function lookWords(detail: string, t: Translate): string {
 }
 
 /** The words of every kind of loss a converter reports, by its code. */
+/** What a file does not keep of charts, each thing in a sentence. */
+function chartHint(details: string[], t: Translate): string {
+  const said: string[] = []
+  if (details.includes('cells')) said.push(t('A chart that is split, or whose columns do not lie together, is not in the file.'))
+  if (details.includes('source')) said.push(t('A chart that follows a name is written with the cells it reads now.'))
+  if (details.includes('titles')) said.push(t('The titles of the axes in the file no longer follow the headers.'))
+  // (E6.33 #607, D1941, D1942)
+  if (details.includes('picture')) said.push(t('A chart this format has no chart for is a picture in the file, and comes back as a picture.'))
+  if (details.includes('unseen')) said.push(t('A chart this format has no chart for could not be drawn for the file and is not in it.'))
+  if (details.includes('bins')) said.push(t('A histogram holds its own numbers in the file and does not follow the cells.'))
+  if (details.includes('newer')) said.push(t('Excel draws a histogram and a box chart of this file as they are; LibreOffice draws them as lines.'))
+  if (details.includes('shown-as')) said.push(t('Excel’s histogram counts: one shown as percent or density is written as counts.'))
+  return said.join(' ') || t('The format cannot hold all of what these charts show or how they are turned.')
+}
+
 const WORDS: Record<string, Words> = {
   authorship: (count, _, t) => ({
     title: counted(t('Who typed which words'), count),
@@ -81,12 +96,12 @@ const WORDS: Record<string, Words> = {
     title: counted(t('Remarks are not in the file'), count),
     hint: t('A remark proposes no change, so there is nothing to track.'),
   }),
-  suggestion: (count, _, t) => ({
-    title: counted(t('Open suggestions are not in the file'), count),
+  proposal: (count, _, t) => ({
+    title: counted(t('Open proposals are not in the file'), count),
     hint: t('Accept or reject them first to have the words you want in the file.'),
   }),
-  'suggestion-anchor': (count, _, t) => ({
-    title: counted(t('Suggestions that no longer match their words'), count),
+  'proposal-anchor': (count, _, t) => ({
+    title: counted(t('Proposals that no longer match their words'), count),
     hint: t('They are left out of the file.'),
   }),
   decorative: (count, _, t) => ({
@@ -111,7 +126,7 @@ const WORDS: Record<string, Words> = {
   }),
   'rendering-pending': (count, _, t) => ({
     title: counted(t('Containers that are not drawn yet'), count),
-    hint: t('They are empty in the file. Export again once they are drawn.'),
+    hint: t('They are left out of the file. Export again once they are drawn.'),
   }),
   'image-missing': (count, _, t) => ({
     title: counted(t('Pictures without their image'), count),
@@ -121,15 +136,17 @@ const WORDS: Record<string, Words> = {
     title: counted(t('Vector pictures without a plain picture beside them'), count),
     hint: t('A program that cannot draw vector pictures shows nothing there.'),
   }),
+  'group-turn': (count, _, t) => ({
+    title: counted(t('Turned groups'), count),
+    hint: t('The objects in them are turned where they lie; the group itself comes back upright.'),
+  }),
   'svg-picture': (count, _, t) => ({
     title: counted(t('Vector pictures'), count),
     hint: t('Some programs cannot show them.'),
   }),
   chart: (count, details, t) => ({
     title: counted(t('Parts of charts'), count),
-    hint: details.includes('source')
-      ? t('A chart that follows a name is written with the cells it reads now.')
-      : t('The format cannot hold all of what these charts show or how they are turned.'),
+    hint: chartHint(details, t),
   }),
   look: (count, details, t) =>
     details.includes('too-many-cells')

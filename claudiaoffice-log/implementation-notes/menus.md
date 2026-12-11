@@ -73,8 +73,9 @@ GTK client registers it once and the bridge knows the ids of the context menus.
 
 **Not built yet.** Entries whose feature does not exist yet are listed in the test and stay out of the definition.
 Both lists only shrink:
-- `NOT_BUILT_YET`: My Role…, Select Next/Previous Object, the shapes and the text box in computes, New Page, Citation…,
-  Quiet Mode, Corkboard, Scrapbook, Bibliography…, Names… in composes and creates;
+- `NOT_BUILT_YET`: My Role…, Select Next/Previous Object, the shapes and the text box in computes, New Page,
+  Quiet Mode, Corkboard, Scrapbook, Names… in composes and creates (Tools ▸ Bibliography… is built: E9.15, D2181;
+  Insert ▸ Citation… too: E9.16, D2186);
 - `CONTEXT_NOT_BUILT_YET`: Edit Text in computes and composes.
 
 **Follow-ups to keep the branch working until slice 4:**
@@ -99,7 +100,7 @@ Both lists only shrink:
   keeps its own rule. The web's `help.ask` goes in slice 4.
 - **About** is "About", as the workbook's words say, not "About Claudia Composes".
 - **The context menus' names** for Preferences ▸ Shortcuts: Object, Cell, Paragraph, List, Table, Heading, Sheet Tab or
-  Slide Tab, Slide, Row Header, Column Header, Chart on a Sheet, Pivot Table, Reference.
+  Slide Tab, Slide, Row Header, Column Header, Chart on a Sheet, Chart on a Slide, Pivot Table, Reference.
 
 **Run:**
 - the workbook test;
@@ -198,7 +199,7 @@ facts in, menus out.
   listens for every action's key from the definition (`actionShortcuts`). The workspaces keep only the keys with rules
   of their own: the table's keys in a box, Ctrl+H, the steps between objects, Present's Mac keys.
 - The context menus come from the definition: the object's (all three apps), the cell's and the pivot table's
-  (computes, the pivot's first, D1612), the row and column headers' (computes), the chart's Move to Slide (computes),
+  (computes, the pivot's first, D1612), the row and column headers' (computes), the chart's Move to Slide and Move to Sheet (computes),
   the table's (composes), the paragraph's, a heading's or a list's on a right press in a text (composes, D1603), a
   reference's (composes), the slide's away from any object (creates, D1619) and a sheet's or slide's tab (computes,
   creates).
@@ -224,7 +225,7 @@ condition):
 - computes: Rename Sheet… with no sheet shown; Style ▸ Apply… and Edit… with neither cells nor an object; List ▸ (cells
   hold no lists); Go to Target (no references on a sheet);
 - composes: Go to Target with no reference at the caret, or one whose target is gone; the non-breaking hyphen,
-  Table of Contents, Cross Reference…, Table…, Image… and Text Box with no caret, Table… in a table; a shape the server
+  Table of Contents, Cross Reference…, Citation…, Table…, Image… and Text Box with no caret, Table… in a table; a shape the server
   does not offer; Continue Previous List with no list before; Number Headings with no heading style; a table's
   entries where they have nothing to do or no box has the caret; Row Height… and Column Width… of a table (not built);
 - creates: Rename Slide…, Agenda and Plan Time for Slide… with no slide shown; Go to Target; a shape the server does not

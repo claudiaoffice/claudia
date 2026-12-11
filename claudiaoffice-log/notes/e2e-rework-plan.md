@@ -61,7 +61,7 @@ Each has a proposed default; the owner only vetoes. The orchestrator records the
 | O3 | Which new scenario text needs the owner's approval before step code? | (a) Binding an already approved file: no review. (b) A new row in the `Examples` of the invariants: no review (the file says new kinds are added as rows). (c) Rewording or moving an approved scenario into the cross-app invariants file: review (G2). (d) A new feature file (WP7): review (G2). |
 | O4 | What happens to product bugs the new tests find? | Logged, not fixed: a `bugtracker.md` entry with size 1–3, and the failing scenario tagged `@pending:<BUG-ID>` (strict xfail, so the day the bug is fixed the tag has to come off). The run stops and asks if it finds a size-1 bug. |
 | O5 | May workers change product code for testability? | Only attributes (`data-testid`, ARIA roles and names that are missing anyway); no behaviour, no layout, no strings. Each one listed in the patch notes. |
-| O6 | Firefox in CI: when? | `@firefox` scenarios on every push (they are few); every `@core` scenario in Firefox nightly. |
+| O6 | Firefox in CI: when? | `@firefox` scenarios on every push (they are few); every `@core` scenario in Firefox nightly. *Replaced by D2020 (2026-12-04): every `@core` scenario on every push; the nightly run was never built.* |
 | O7 | The invariants: today's object kinds per app (the `KINDS` table of `web/e2e/objects.cjs`), or the target of `claudia-menus.xlsx` (which promises text boxes and shapes in computes too)? | Today's kinds as rows that must pass; kinds the workbook promises but the app lacks as rows tagged `@pending:<story>`. |
 | O8 | The invariants: one file for all apps, or one per app? | One file, `specs/invariants/objects.feature`, with columns `app` and `kind`; the old `objects-in-composes.feature` is folded into it (its approved scenarios keep their words; only `<app>` is added). |
 | O9 | Which export formats do the invariants round-trip? | Per app: the Claudia file, one Office format and one OpenDocument format (composes docx + odt, computes xlsx + ods, creates pptx + odp). |
@@ -175,6 +175,9 @@ WP.
 browsers the specs report "skipped: no chromium …"; CI is green with the new job.
 
 ### WP3: Firefox in CI (worker, about half a day, after WP2)
+
+*Since D2020 (2026-12-04) the Firefox job runs every `@core` scenario and the `@extended` ones tagged `@firefox`, on
+every push; step 2 below was never built.*
 
 1. A `End to end specs (Firefox)` job: `uv run playwright install --with-deps firefox`, then
    `CLAUDIA_E2E_BROWSER=firefox uv run pytest tests/e2e/specs` (which runs `@firefox` only). It runs on every push (O6).

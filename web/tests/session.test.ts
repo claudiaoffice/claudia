@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { STYLE_MODEL } from './style-model.fixture'
-import { ProtocolError, type CloseHandler, type EventHandler, type LinkLike, type Welcome } from '~/lib/protocol'
+import { ProtocolError, type Welcome } from '~/lib/protocol'
 import { chartRange, Session } from '~/lib/session'
+import { TextSession } from '~/lib/text-session'
+import { FakeServer } from './support/fake-server'
 
 const ASSET = { id: 'a'.repeat(64), format: 'gif', width: 20, height: 10, animated: false, data: 'AA==', first_frame: null }
 const IMPORT = { asset: ASSET.id, alt: 'a chart', imported_by: 'ann', imported_at: '2026-11-07T10:00:00.000Z', source: 'disk', source_name: 'chart.gif', source_path: '/Users/ann/chart.gif' }
@@ -40,45 +42,7 @@ const WELCOME: Welcome = {
   returned: null,
 }
 
-class FakeLink implements LinkLike {
-  calls: { method: string; params: any }[] = []
-  handlers: Record<string, (params: any) => any> = {}
-  events: EventHandler[] = []
-  closers: CloseHandler[] = []
-  welcome = WELCOME
-  failConnect: ProtocolError | null = null
-  async connect() {
-    if (this.failConnect) throw this.failConnect
-    return this.welcome
-  }
-  async request(method: string, params: any = {}) {
-    this.calls.push({ method, params })
-    const handler = this.handlers[method]
-    if (!handler) throw new ProtocolError('unknown_method', method)
-    return handler(params)
-  }
-  onEvent(h: EventHandler) {
-    this.events.push(h)
-  }
-  onClose(h: CloseHandler) {
-    this.closers.push(h)
-  }
-  close() {}
-  push(name: string, data: any) {
-    for (const h of this.events) h(name, data)
-  }
-  drop(code = 1006) {
-    for (const h of this.closers) h(code, false)
-  }
-  count(method: string) {
-    return this.calls.filter((c) => c.method === method).length
-  }
-  last(method: string) {
-    return this.calls.filter((c) => c.method === method).at(-1)?.params
-  }
-}
-
-function server(link: FakeLink) {
+function server(link: FakeServer) {
   const cells: Record<string, any> = { '0,0': { t: 'text', v: 'Item' }, '1,1': { t: 'int', v: 40 } }
   link.handlers = {
     sheets: () => [{ id: 's1', name: 'Budget', rows: 2, cols: 2 }],
@@ -146,7 +110,7 @@ function memoryStorage() {
 }
 
 async function opened(options: { storage?: ReturnType<typeof memoryStorage>; doc?: string } = {}) {
-  const link = new FakeLink()
+  const link = new FakeServer('computes', { welcome: WELCOME })
   server(link)
   if (options.doc) link.welcome = { ...WELCOME, doc: options.doc }
   const links = [link]
@@ -172,7 +136,7 @@ describe('opening', () => {
   })
 
   it('asks a viewer for no history and no chat, which the server keeps from her (D1261)', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.welcome = { ...WELCOME, user: 'vera', role: 'viewer' }
     for (const refused of ['log', 'chat_log', 'checkpoints', 'history', 'branches', 'restore_policy']) {
@@ -191,7 +155,7 @@ describe('opening', () => {
   })
 
   it('follows the revision of a viewer\'s document from the commands it is told of, which carry the revision alone', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.welcome = { ...WELCOME, user: 'vera', role: 'viewer', revision: 'main:3' }
     const session = new Session(() => link, { retryDelays: [0], storage: memoryStorage() })
@@ -202,8 +166,19 @@ describe('opening', () => {
     expect(session.state.entries).toEqual([])
   })
 
+  it('lists no half a step when a command comes without what the history shows of it (E3.2)', async () => {
+    const link = new FakeServer('computes', { welcome: WELCOME })
+    server(link)
+    const session = new Session(() => link, { retryDelays: [0], storage: memoryStorage() })
+    await session.open()
+    const before = session.state.entries.length
+    link.push('command', { type: 'command', revision: 'main:9' })
+    expect(session.state.revision).toBe('main:9')
+    expect(session.state.entries).toHaveLength(before)
+  })
+
   it('reports a refused handshake and stays closed', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     link.failConnect = new ProtocolError('unauthorized', 'missing or wrong credentials')
     const session = new Session(() => link)
     await expect(session.open()).rejects.toMatchObject({ code: 'unauthorized' })
@@ -213,7 +188,7 @@ describe('opening', () => {
 
 describe('host', () => {
   it('is blank when nothing was asked to connect to a particular server', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     const session = new Session(() => link)
     await session.open()
@@ -221,7 +196,7 @@ describe('host', () => {
   })
 
   it('carries the server address the caller connected to (E3.11, "knowing which server you\'re on")', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     const session = new Session(() => link, { host: 'demo.claudiaoffice.de:8420' })
     await session.open()
@@ -231,7 +206,7 @@ describe('host', () => {
 
 describe('ping', () => {
   it('is null before anything has connected', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     const session = new Session(() => link)
     expect(await session.ping()).toBeNull()
@@ -245,9 +220,9 @@ describe('ping', () => {
   })
 
   it('is null if the request fails', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
-    delete link.handlers.ping
+    link.without('ping')
     const session = new Session(() => link)
     await session.open()
     expect(await session.ping()).toBeNull()
@@ -273,6 +248,50 @@ describe('cells', () => {
     expect(session.cell('s1', 1, 1)).toBeNull()
   })
 
+  // E11.6 (debt review 2026-12-06, Q5): the grid used to drop a failed load without a word, so the cells stayed blank
+  // and nothing said why. Now the person is told once; scrolling, which loads again, does not repeat it.
+  it('tells the person once when what is in view cannot be loaded', async () => {
+    const { session, link } = await opened()
+    link.on('cell_styles', { revision: 'main:3', ranges: [] }) // only the cells fail
+    link.on('cells', () => {
+      throw new ProtocolError('internal', 'the cells are not there')
+    })
+    await session.loadView('s1', 0, 10, 0, 5)
+    expect(session.state.notice).toMatchObject({ kind: 'warning', text: 'Part of the sheet could not be loaded. Scroll to try again.' })
+    session.state.notice = null
+    await session.loadView('s1', 0, 10, 0, 5)
+    expect(session.state.notice).toBeNull()
+  })
+
+  it('tells again after a load worked in between', async () => {
+    const { session, link } = await opened()
+    link.on('cell_styles', { revision: 'main:3', ranges: [] })
+    let fail = true
+    const cells = link.handlers.cells!
+    link.on('cells', (params: unknown) => {
+      if (fail) throw new ProtocolError('internal', 'the cells are not there')
+      return cells(params)
+    })
+    await session.loadView('s1', 0, 10, 0, 5)
+    session.state.notice = null
+    fail = false
+    await session.loadView('s1', 0, 10, 0, 5)
+    fail = true
+    await session.loadView('s1', 5000, 5010, 0, 5) // another chunk, not loaded yet
+    expect(session.state.notice?.text).toBe('Part of the sheet could not be loaded. Scroll to try again.')
+  })
+
+  it('says nothing about a failed load while the connection is not open: the window says that already', async () => {
+    const { session, link } = await opened()
+    link.on('cell_styles', { revision: 'main:3', ranges: [] }) // only the cells fail
+    link.on('cells', () => {
+      throw new ProtocolError('internal', 'the cells are not there')
+    })
+    session.state.status = 'reconnecting'
+    await session.loadView('s1', 0, 10, 0, 5)
+    expect(session.state.notice).toBeNull()
+  })
+
   it('reloads the window when rows or columns moved', async () => {
     const { session, link } = await opened()
     await session.ensure('s1', 0, 10, 0, 5)
@@ -286,7 +305,7 @@ describe('cells', () => {
 
 describe('cell styles (E6.13, D307, D317)', () => {
   const INPUT = { slot: 'box', layer: 'range', area: [1, 1, 2, 3], style: 'input' }
-  function styled(link: FakeLink) {
+  function styled(link: FakeServer) {
     link.handlers.cell_styles = () => ({ revision: 'main:3', ranges: [INPUT, { ...INPUT, slot: 'words' }] })
     link.handlers.style_uses = () => ({ uses: { input: 2 } })
     link.handlers.apply_style = () => ({ revision: 'main:4' })
@@ -352,7 +371,7 @@ describe('cell styles (E6.13, D307, D317)', () => {
 
 describe('floating objects (images, E6.17)', () => {
   it('loads the decoded pictures and the objects of every sheet, on top of the cells', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.images = () => [ASSET]
     link.handlers.objects = ({ sheet }: any) => ({ revision: 'main:3', sheet, objects: sheet === 's1' ? [image('i1')] : [] })
@@ -367,11 +386,12 @@ describe('floating objects (images, E6.17)', () => {
 
   it('follows the stacking order the server sends, and takes objects away', async () => {
     const { link, session } = await opened()
-    link.push('objects', { type: 'objects', holder: 's1', changed: [image('a'), image('b')], removed: [], order: ['a', 'b'] })
+    // the server sends the stack front first (D1740); the sheet paints it back to front, the one in front last
+    link.push('objects', { type: 'objects', holder: 's1', layer: 's1', changed: [image('a'), image('b')], removed: [], order: ['b', 'a'] })
     expect(session.sheetObjects('s1').map((o) => o.id)).toEqual(['a', 'b'])
-    link.push('objects', { type: 'objects', holder: 's1', changed: [image('a', { anchor: { kind: 'cell', holder: 's1', row: 3, col: 2 } })], removed: [], order: ['a', 'b'] })
+    link.push('objects', { type: 'objects', holder: 's1', layer: 's1', changed: [image('a', { anchor: { kind: 'cell', holder: 's1', row: 3, col: 2 } })], removed: [], order: ['b', 'a'] })
     expect(session.sheetObjects('s1')[0]?.anchor).toMatchObject({ row: 3, col: 2 })
-    link.push('objects', { type: 'objects', holder: 's1', changed: [], removed: ['a'], order: ['b'] })
+    link.push('objects', { type: 'objects', holder: 's1', layer: 's1', changed: [], removed: ['a'], order: ['b'] })
     expect(session.sheetObjects('s1').map((o) => o.id)).toEqual(['b'])
     expect(session.state.objects.a).toBeUndefined()
   })
@@ -463,10 +483,10 @@ describe('floating objects (images, E6.17)', () => {
 })
 
 describe('selecting a floating object locks it, as in creates (D1223)', () => {
-  const count = (link: FakeLink, method: string) => link.calls.filter((c) => c.method === method).length
+  const count = (link: FakeServer, method: string) => link.count(method)
   async function withPicture() {
     const opened_ = await opened()
-    opened_.link.push('objects', { type: 'objects', holder: 's1', changed: [image('i1')], removed: [], order: ['i1'] })
+    opened_.link.push('objects', { type: 'objects', holder: 's1', layer: 's1', changed: [image('i1')], removed: [], order: ['i1'] })
     return opened_
   }
   it('locks the selected object of a sheet, and unlocks it back to the cells', async () => {
@@ -552,7 +572,7 @@ describe('row and column sizes', () => {
 })
 
 describe('events', () => {
-  it('keeps the history, the revision and the undo state', async () => {
+  it('[must not break: E5.6] keeps the history, the revision and the undo state', async () => {
     const { session, link } = await opened()
     link.push('command', { revision: 'main:4', author: 'ai', origin: 'do', time: 't2', label: 'Edit cells', summary: '3 cells in A1:A3' })
     expect(session.state.entries.at(-1)).toMatchObject({ author: 'ai', summary: '3 cells in A1:A3' })
@@ -572,7 +592,7 @@ describe('events', () => {
     expect(session.state.checkpoints.map((c) => c.label)).toEqual(['first'])
   })
 
-  it('knows who is here, where they are, and who is typing', async () => {
+  it('[must not break: E5.9] knows who is here, where they are, and who is typing', async () => {
     const { session, link } = await opened()
     link.push('joined', { id: 2, user: 'ben', color: '#3cb44b' })
     expect(session.state.people.map((p) => p.user)).toEqual(['ai', 'ben'])
@@ -604,7 +624,7 @@ describe('events', () => {
 
   it('reloads the sheets when they changed', async () => {
     const { session, link } = await opened()
-    link.push('sheets', {})
+    link.push('tabs', {})
     await session.settled()
     expect(link.count('sheets')).toBe(2)
   })
@@ -670,15 +690,15 @@ describe('doing things', () => {
     expect(session.state.notice?.text).toMatch(/ben/)
   })
 
-  it('sends chat as it is typed, with how the person wants the AI to treat it', async () => {
+  it('sends chat as it is typed, with how the person wants the ai to treat it', async () => {
     const { session, link } = await opened()
     await session.say('@ai hello')
-    expect(link.calls.find((c) => c.method === 'chat')!.params).toEqual({ text: '@ai hello', ai_mode: 'suggest' })
+    expect(link.calls.find((c) => c.method === 'chat')!.params).toEqual({ text: '@ai hello', ai_mode: 'propose' })
   })
 
   it('lets the person choose act, from then on, and tells the server with every message', async () => {
     const { session, link } = await opened()
-    expect(session.state.aiMode).toBe('suggest')
+    expect(session.state.aiMode).toBe('propose')
     session.setAiMode('act')
     expect(session.state.aiMode).toBe('act')
     await session.say('@ai fill A1')
@@ -697,7 +717,7 @@ describe('doing things', () => {
     const again = await opened({ storage })
     expect(again.session.state.aiMode).toBe('act')
     const elsewhere = await opened({ storage, doc: 'budget' })
-    expect(elsewhere.session.state.aiMode).toBe('suggest')
+    expect(elsewhere.session.state.aiMode).toBe('propose')
   })
 
   it('keeps the choice across a reconnect', async () => {
@@ -712,8 +732,8 @@ describe('doing things', () => {
 
 describe('losing the connection', () => {
   it('opens a new one and reloads', async () => {
-    const first = new FakeLink()
-    const second = new FakeLink()
+    const first = new FakeServer('computes', { welcome: WELCOME })
+    const second = new FakeServer('computes', { welcome: WELCOME })
     server(first)
     server(second)
     const links = [first, second]
@@ -727,9 +747,9 @@ describe('losing the connection', () => {
   })
 
   it('keeps trying while the document is sealed (an editor has not opened it since the server started)', async () => {
-    const first = new FakeLink()
-    const sealed = new FakeLink()
-    const second = new FakeLink()
+    const first = new FakeServer('computes', { welcome: WELCOME })
+    const sealed = new FakeServer('computes', { welcome: WELCOME })
+    const second = new FakeServer('computes', { welcome: WELCOME })
     server(first)
     server(second)
     sealed.failConnect = new ProtocolError('sealed', 'this document is sealed: an owner or editor has to open it first')
@@ -743,8 +763,8 @@ describe('losing the connection', () => {
   })
 
   it('waits, and says so, when it is the first to ask and the document is sealed (D1262)', async () => {
-    const sealed = new FakeLink()
-    const ready = new FakeLink()
+    const sealed = new FakeServer('computes', { welcome: WELCOME })
+    const ready = new FakeServer('computes', { welcome: WELCOME })
     server(ready)
     sealed.failConnect = new ProtocolError('sealed', 'this document is sealed: an owner or editor has to open it first')
     const links = [sealed, ready]
@@ -759,9 +779,9 @@ describe('losing the connection', () => {
   })
 
   it('says in the words of the decision what a viewer who opens first waits for', async () => {
-    const sealed = new FakeLink()
+    const sealed = new FakeServer('computes', { welcome: WELCOME })
     sealed.failConnect = new ProtocolError('sealed', 'x')
-    const stuck = new FakeLink()
+    const stuck = new FakeServer('computes', { welcome: WELCOME })
     stuck.failConnect = new ProtocolError('sealed', 'x')
     const session = new Session(() => (session.state.status === 'connecting' ? sealed : stuck), { retryDelays: [20] })
     await session.open()
@@ -771,8 +791,8 @@ describe('losing the connection', () => {
   })
 
   it('gives up for good on a refusal that will not change', async () => {
-    const first = new FakeLink()
-    const refused = new FakeLink()
+    const first = new FakeServer('computes', { welcome: WELCOME })
+    const refused = new FakeServer('computes', { welcome: WELCOME })
     server(first)
     refused.failConnect = new ProtocolError('unauthorized', 'missing or wrong credentials')
     const links = [first, refused]
@@ -784,8 +804,8 @@ describe('losing the connection', () => {
   })
 
   it('loads the cells again on the new connection, even if a request was left hanging on the old one', async () => {
-    const first = new FakeLink()
-    const second = new FakeLink()
+    const first = new FakeServer('computes', { welcome: WELCOME })
+    const second = new FakeServer('computes', { welcome: WELCOME })
     server(first)
     server(second)
     first.handlers.cells = () => new Promise(() => undefined) // never answered
@@ -798,6 +818,84 @@ describe('losing the connection', () => {
     await session.ensure('s1', 0, 10, 0, 5)
     expect(second.count('cells')).toBe(1)
     expect(session.cell('s1', 1, 1)).toEqual({ t: 'int', v: 40 })
+  })
+
+  it('says that the last edit was not saved, and connects again, when the server could not write it (D2013)', async () => {
+    const first = new FakeServer('computes', { welcome: WELCOME })
+    const second = new FakeServer('computes', { welcome: WELCOME })
+    server(first)
+    server(second)
+    const links = [first, second]
+    const session = new Session(() => links.shift()!, { retryDelays: [0] })
+    await session.open()
+    first.drop(4507)
+    expect(session.state.status).toBe('reconnecting')
+    expect(session.state.notice).toMatchObject({ kind: 'warning', text: 'Your last edit was not saved: the server could not write it to its disk. This window connects again.' })
+    await session.settled()
+    expect(session.state.status).toBe('open')
+    expect(second.count('sheets')).toBe(1)
+  })
+
+  it('says that the document was restarted, and connects again, when its process on the server died (D1886)', async () => {
+    const first = new FakeServer('computes', { welcome: WELCOME })
+    const second = new FakeServer('computes', { welcome: WELCOME })
+    server(first)
+    server(second)
+    const links = [first, second]
+    const session = new Session(() => links.shift()!, { retryDelays: [0] })
+    await session.open()
+    first.drop(4512)
+    expect(session.state.status).toBe('reconnecting')
+    expect(session.state.notice).toMatchObject({ kind: 'warning', text: 'The document was restarted on the server. Everything that was saved is there; your last change may not have been.' })
+    await session.settled()
+    expect(session.state.status).toBe('open')
+    expect(second.count('sheets')).toBe(1)
+  })
+
+  it('keeps trying while the document is being started again', async () => {
+    const first = new FakeServer('computes', { welcome: WELCOME })
+    const restarting = new FakeServer('computes', { welcome: WELCOME })
+    const second = new FakeServer('computes', { welcome: WELCOME })
+    server(first)
+    server(second)
+    restarting.failConnect = new ProtocolError('restarted', 'plan had to be started again: connect again')
+    const links = [first, restarting, second]
+    const session = new Session(() => links.shift()!, { retryDelays: [0] })
+    await session.open()
+    first.drop(4512)
+    await session.settled()
+    expect(session.state.status).toBe('open')
+  })
+
+  it('tries again when the document had to be started again while it opened', async () => {
+    const restarting = new FakeServer('computes', { welcome: WELCOME })
+    const ready = new FakeServer('computes', { welcome: WELCOME })
+    server(ready)
+    restarting.failConnect = new ProtocolError('restarted', 'plan had to be started again: connect again')
+    const links = [restarting, ready]
+    const session = new Session(() => links.shift()!, { retryDelays: [0] })
+    await session.open()
+    await session.settled()
+    expect(session.state.status).toBe('open')
+    expect(ready.count('sheets')).toBe(1)
+  })
+
+  it('stops, and says why, when the server holds the document closed (D1886)', async () => {
+    const first = new FakeServer('computes', { welcome: WELCOME })
+    const held = new FakeServer('computes', { welcome: WELCOME })
+    server(first)
+    held.failConnect = new ProtocolError('held', 'this document cannot be opened right now; the administrator has been told')
+    const links = [first, held]
+    const session = new Session(() => links.shift()!, { retryDelays: [0] })
+    await session.open()
+    first.drop(4512)
+    await session.settled()
+    expect(session.state.status).toBe('closed')
+    expect(session.state.error).toBe('this document cannot be opened right now; the administrator has been told')
+    const { session: other, link } = await opened()
+    link.drop(4513)
+    expect(other.state.status).toBe('closed')
+    expect(other.state.error).toBe('This document cannot be opened right now; the administrator has been told.')
   })
 
   it('does not retry when the server refused us', async () => {
@@ -826,7 +924,7 @@ describe('reading what is loaded', () => {
 
 describe('the recovery key', () => {
   it('asks the server for a new one and hands it over', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.new_recovery_key = () => ({ recovery_key: 'ABCD-EFGH' })
     const session = new Session(() => link)
@@ -836,7 +934,7 @@ describe('the recovery key', () => {
   })
 
   it('gives nothing back, and says why, if the server will not make one', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.new_recovery_key = () => {
       throw new ProtocolError('forbidden', 'only the owner of a document makes a recovery key')
@@ -848,7 +946,7 @@ describe('the recovery key', () => {
   })
 
   it('stays quiet when the server simply keeps no recovery keys (that is not the person’s doing)', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.new_recovery_key = () => {
       throw new ProtocolError('unavailable', 'this server does not keep recovery keys')
@@ -869,7 +967,7 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('lists everybody, not just who is connected', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.roster = () => [
       { user: 'ann', role: 'owner' },
@@ -877,36 +975,36 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
     ]
     const session = new Session(() => link)
     await session.open()
-    expect(await session.roster()).toEqual([
+    expect(await session.account.roster()).toEqual([
       { user: 'ann', role: 'owner' },
       { user: 'ben', role: 'editor' },
     ])
   })
 
   it('leaves with a password, and closes for nobody but us', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.leave = () => ({ left: true })
     const session = new Session(() => link)
     await session.open()
-    expect(await session.leave('Correct-Horse-9')).toBe(true)
+    expect(await session.account.leave('Correct-Horse-9')).toBe(true)
     expect(session.state.status).toBe('open')
   })
 
   it('reports why leaving did not work', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.leave = () => {
       throw new ProtocolError('unauthorized', 'that is not your current password')
     }
     const session = new Session(() => link)
     await session.open()
-    expect(await session.leave('wrong')).toBe(false)
+    expect(await session.account.leave('wrong')).toBe(false)
     expect(session.state.notice?.text).toBe('that is not your current password')
   })
 
   it('changes our own password, and says why it did not in the words of the server (D448)', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     const asked: unknown[] = []
     link.handlers.change_password = (params: unknown) => {
@@ -918,39 +1016,39 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
     }
     const session = new Session(() => link)
     await session.open()
-    expect(await session.changePassword('Correct-Horse-9', 'Blue-Kettle-77')).toBe(true)
+    expect(await session.account.changePassword('Correct-Horse-9', 'Blue-Kettle-77')).toBe(true)
     expect(asked[0]).toEqual({ old_password: 'Correct-Horse-9', new_password: 'Blue-Kettle-77' })
-    expect(await session.changePassword('wrong', 'Blue-Kettle-77')).toBe('that is not your current password')
+    expect(await session.account.changePassword('wrong', 'Blue-Kettle-77')).toBe('that is not your current password')
     expect(session.state.notice).toBeNull() // the dialog says it, not a toast behind it
   })
 
   it('proposes a new owner with our own password', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.propose_owner = (p) => ({ proposed: p.name })
     const session = new Session(() => link)
     await session.open()
-    expect(await session.proposeOwner('ben', 'Correct-Horse-9')).toBe(true)
+    expect(await session.account.proposeOwner('ben', 'Correct-Horse-9')).toBe(true)
     expect(link.calls.at(-1)).toMatchObject({ method: 'propose_owner', params: { name: 'ben', password: 'Correct-Horse-9' } })
   })
 
   it('accepting ownership reconnects so the new role is recognised', async () => {
-    const first = new FakeLink()
-    const second = new FakeLink()
+    const first = new FakeServer('computes', { welcome: WELCOME })
+    const second = new FakeServer('computes', { welcome: WELCOME })
     server(first)
     server(second)
     first.handlers.accept_owner = () => ({ accepted: true })
     const links = [first, second]
     const session = new Session(() => links.shift()!)
     await session.open()
-    expect(await session.acceptOwner('Battery-Staple-7')).toBe(true)
+    expect(await session.account.acceptOwner('Battery-Staple-7')).toBe(true)
     expect(session.state.status).toBe('open')
     expect(second.count('sheets')).toBe(1)
   })
 
 
   it('exports the current content as plain data', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     const exported = { format: 'claudia-export 1', app: 'computes', exported_at: 't', state_schema: 1, state: {} }
     link.handlers.export_content = () => exported
@@ -960,7 +1058,7 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('downloads the document as a sealed Claudia file, confirming it with the person\'s own password', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     const file = {
       format: 'claudia',
@@ -981,7 +1079,7 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('says why a download did not work and gives no file', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.download_claudia = () => {
       throw new ProtocolError('unauthorized', 'that is not your current password')
@@ -992,7 +1090,7 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('exports the unencrypted zip, with the history only when asked for', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     const asked: unknown[] = []
     const file = { format: 'claudia-unencrypted', filename: 'plan.claudia-export.zip', content_type: 'application/zip', data: 'AAAA', parts: ['content'] }
@@ -1008,7 +1106,7 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('says why the unencrypted export was refused and gives no file', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.export_claudia = () => {
       throw new ProtocolError('forbidden', 'only an owner may export the history and the chat')
@@ -1020,7 +1118,7 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('reports a print or a PDF with its pages, and nothing the client could use to name somebody else', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.report_output = () => ({ recorded: true })
     const session = new Session(() => link)
@@ -1030,7 +1128,7 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('knows what has left the document, and hears of the next one as it happens', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     const first = { kind: 'export', who: 'anna', when: '2026-11-19T14:02:00.000Z', format: 'docx', parts: ['content'], pages: null }
     link.handlers.audit_log = () => [first]
@@ -1043,7 +1141,7 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('reads the record again after its own export or PDF, because the server tells only the other windows', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     const mine = { kind: 'pdf', who: 'anna', when: '2026-11-19T14:02:00.000Z', format: 'pdf', parts: ['content'], pages: 2 }
     let rows: unknown[] = []
@@ -1060,7 +1158,7 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('does not ask a viewer for the record, and an older server without it is no trouble', async () => {
-    const viewer = new FakeLink()
+    const viewer = new FakeServer('computes', { welcome: WELCOME })
     server(viewer)
     viewer.welcome = { ...WELCOME, role: 'viewer' }
     viewer.handlers.audit_log = () => {
@@ -1071,7 +1169,7 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
     await seen.open()
     expect(viewer.count('audit_log')).toBe(0)
     expect(seen.state.audit).toEqual([])
-    const old = new FakeLink()
+    const old = new FakeServer('computes', { welcome: WELCOME })
     server(old)
     const session = new Session(() => old)
     await session.open()
@@ -1079,7 +1177,7 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('knows whether Claude is allowed, who decided, and hears of a change as it happens', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     const off = { provider: 'claude', allowed: false, by: null, at: null, owners: ['ann'], history: [], answering: { provider: 'local', label: 'Qwen', remote: false, note: '' } }
     const on = { ...off, allowed: true, by: 'ann', at: '2026-11-22T09:40:00Z', history: [{ allowed: true, who: 'ann', when: '2026-11-22T09:40:00Z' }], answering: { provider: 'claude', label: 'Claude', remote: true, note: '' } }
@@ -1094,7 +1192,7 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('lets an owner allow or withdraw Claude, and takes what the server says back as the state', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     const on = { provider: 'claude', allowed: true, by: 'ann', at: '2026-11-22T09:40:00Z', owners: ['ann'], history: [], answering: null }
     link.handlers.ai_consent = () => ({ ...on, allowed: false })
@@ -1107,7 +1205,7 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('is no trouble for a server that does not know the consent', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME }).without('ai_consent')
     server(link)
     const session = new Session(() => link)
     await session.open()
@@ -1115,7 +1213,7 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('exports the current content as a Word, Excel or PowerPoint file', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     const exported = { format: 'xlsx', content_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', data: 'AAAA' }
     link.handlers.export_office = (params) => {
@@ -1128,14 +1226,13 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('asks for tracked changes only when told to, so apps without them see no new parameter', async () => {
-    const link = new FakeLink()
-    server(link)
+    const link = new FakeServer('composes') // only a text takes the option: the others' `export_office` has `format` alone
     const seen: unknown[] = []
     link.handlers.export_office = (params) => {
       seen.push(params)
       return { format: 'odt', content_type: 'application/vnd.oasis.opendocument.text', data: 'AAAA' }
     }
-    const session = new Session(() => link)
+    const session = new TextSession(() => link)
     await session.open()
     await session.exportOffice('odt', { trackedChanges: true })
     await session.exportOffice('odt', { trackedChanges: false })
@@ -1143,15 +1240,14 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('asks for the descriptions as comments only when told to, and asks how many there are (A4)', async () => {
-    const link = new FakeLink()
-    server(link)
+    const link = new FakeServer('composes')
     const seen: unknown[] = []
     link.handlers.export_office = (params) => {
       seen.push(params)
       return { format: 'docx', content_type: 'x', data: 'AAAA' }
     }
     link.handlers.export_choices = () => ({ descriptions: 2 })
-    const session = new Session(() => link)
+    const session = new TextSession(() => link)
     await session.open()
     await session.exportOffice('docx', { descriptionComments: true })
     await session.exportOffice('docx')
@@ -1168,8 +1264,8 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('reconnects when the ownership of the document changed under us', async () => {
-    const first = new FakeLink()
-    const second = new FakeLink()
+    const first = new FakeServer('computes', { welcome: WELCOME })
+    const second = new FakeServer('computes', { welcome: WELCOME })
     server(first)
     server(second)
     const links = [first, second]
@@ -1183,8 +1279,8 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
   })
 
   it('reconnects with what it may see now when its own role changed, and tells the person', async () => {
-    const first = new FakeLink()
-    const second = new FakeLink()
+    const first = new FakeServer('computes', { welcome: WELCOME })
+    const second = new FakeServer('computes', { welcome: WELCOME })
     server(first)
     server(second)
     second.welcome = { ...WELCOME, role: 'viewer' }
@@ -1222,9 +1318,9 @@ describe('the Manage menu (leaving, handing over ownership, deleting, exporting)
     const { session, link } = await opened()
     link.handlers.change_role = (p: any) => ({ user: p.name, role: p.role, renewed: true })
     link.handlers.remove_person = (p: any) => ({ user: p.name })
-    expect(await session.changeRole('ben', 'viewer')).toEqual({ user: 'ben', role: 'viewer', renewed: true })
+    expect(await session.account.changeRole('ben', 'viewer')).toEqual({ user: 'ben', role: 'viewer', renewed: true })
     expect(link.last('change_role')).toEqual({ name: 'ben', role: 'viewer' })
-    expect(await session.removePerson('ben')).toBe(true)
+    expect(await session.account.removePerson('ben')).toBe(true)
     expect(link.last('remove_person')).toEqual({ name: 'ben' })
   })
 
@@ -1259,26 +1355,26 @@ describe('branches, and restoring with consent', () => {
     expect(link.calls.find((c) => c.method === 'peek_branch')!.params).toEqual({ branch: 'main' })
   })
 
-  it('suggests a restore; the server may carry it out at once', async () => {
+  it('proposes a restore; the server may carry it out at once', async () => {
     const { session, link } = await opened()
     expect(await session.proposeRestore(1)).toBe(true)
     expect(link.calls.find((c) => c.method === 'propose_restore')!.params).toEqual({ checkpoint: 1 })
-    expect(session.state.proposal).toBeNull()
+    expect(session.state.restoreProposal).toBeNull()
   })
 
-  it('suggests switching to another branch', async () => {
+  it('proposes switching to another branch', async () => {
     const { session, link } = await opened()
     expect(await session.proposeSwitch('restore-1')).toBe(true)
     expect(link.calls.find((c) => c.method === 'propose_switch')!.params).toEqual({ branch: 'restore-1' })
   })
 
-  it('tracks an open suggestion from the restore_proposed event', async () => {
+  it('tracks an open proposal from the restore_proposed event', async () => {
     const { session, link } = await opened()
     link.push('restore_proposed', PROPOSAL)
-    expect(session.state.proposal).toEqual(PROPOSAL)
+    expect(session.state.restoreProposal).toEqual(PROPOSAL)
   })
 
-  it('answers the open suggestion', async () => {
+  it('answers the open proposal', async () => {
     const { session, link } = await opened()
     link.push('restore_proposed', PROPOSAL)
     expect(await session.answerRestore(true)).toBe(true)
@@ -1289,26 +1385,26 @@ describe('branches, and restoring with consent', () => {
     const { session, link } = await opened()
     link.push('restore_proposed', PROPOSAL)
     link.push('restore_resolved', { outcome: 'agreed' })
-    expect(session.state.proposal).toBeNull()
+    expect(session.state.restoreProposal).toBeNull()
     expect(session.state.notice).toMatchObject({ kind: 'info', text: expect.stringContaining('checkpoint “good”') })
   })
 
-  it('warns when the suggestion was declined', async () => {
+  it('warns when the proposal was declined', async () => {
     const { session, link } = await opened()
     link.push('restore_proposed', PROPOSAL)
     link.push('restore_resolved', { outcome: 'declined' })
-    expect(session.state.proposal).toBeNull()
+    expect(session.state.restoreProposal).toBeNull()
     expect(session.state.notice).toMatchObject({ kind: 'warning', text: expect.stringMatching(/declined/i) })
   })
 
-  it('says when the suggestion was withdrawn', async () => {
+  it('says when the proposal was withdrawn', async () => {
     const { session, link } = await opened()
     link.push('restore_proposed', PROPOSAL)
     link.push('restore_resolved', { outcome: 'withdrawn' })
     expect(session.state.notice?.text).toMatch(/withdrawn/i)
   })
 
-  it('takes back the open suggestion', async () => {
+  it('takes back the open proposal', async () => {
     const { session, link } = await opened()
     expect(await session.withdrawRestore()).toBe(true)
     expect(link.count('withdraw_restore')).toBe(1)
@@ -1330,7 +1426,7 @@ describe('branches, and restoring with consent', () => {
   })
 
   it('tells a returning person what happened to the branch they were on', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.welcome = { ...link.welcome, returned: { by: 'ben', kind: 'restore', label: 'checkpoint “good”', agreed: ['ann', 'ben'] } }
     const session = new Session(() => link)
@@ -1359,7 +1455,7 @@ describe('renaming a sheet (E6.24, D550)', () => {
   it('shows the new name on the sheet tab once the server says the sheets changed', async () => {
     const { session, link } = await opened()
     link.handlers.sheets = () => [{ id: 's1', name: 'Takings', rows: 2, cols: 2 }]
-    link.push('sheets', { type: 'sheets' })
+    link.push('tabs', { type: 'tabs' })
     await session.settled()
     expect(session.state.sheets.map((x) => x.name)).toEqual(['Takings'])
   })
@@ -1367,7 +1463,7 @@ describe('renaming a sheet (E6.24, D550)', () => {
 
 describe('the name a new sheet is offered (UX-76, D550)', () => {
   it('is the next free "Sheet<n>", past the name of every sheet, slide, object and named range', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.tabs = () => [
       { kind: 'sheet', id: 's1', name: 'Sheet1' },
@@ -1425,7 +1521,7 @@ describe('names, tables and queries (E6.5)', () => {
   })
 
   it('names and describes cells that have no name yet, in one request (D1317)', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.name_and_describe_range = () => ({ revision: 'main:4', id: 'r9', name: 'Costs' })
     const session = new Session(() => link, { retryDelays: [0], storage: memoryStorage() })
@@ -1436,7 +1532,8 @@ describe('names, tables and queries (E6.5)', () => {
     link.handlers.name_and_describe_range = () => {
       throw new ProtocolError('command_error', 'somebody else has that name')
     }
-    expect(await session.nameAndDescribeRange(region, 'Costs', '')).toBe(false)
+    expect(await session.nameAndDescribeRange(region, 'Costs', '')).toEqual({ refused: 'somebody else has that name' })
+    expect(session.state.notice).toBeNull() // the dialog says it, where she typed the name
   })
   it('says why a name was refused and answers false', async () => {
     const { session, link } = await opened()
@@ -1460,7 +1557,7 @@ describe('names, tables and queries (E6.5)', () => {
   it('asks again for the figure of a chart that reads a name when any cell changes', async () => {
     const { session, link } = await opened()
     link.handlers.chart_figure = () => ({ revision: 'main:3', figure: { data: [], layout: {} } })
-    link.push('chart', { id: 'c1', definition: { format: 1, id: 'c1', kind: 'bar', source: 'Sales', source_scope: null } })
+    link.push('chart', { id: 'c1', definition: { format: 3, id: 'c1', title: '', legend: true, subplots: [{ source: { named: 'r1', series_in: 'columns', header_row: true }, kind: 'bar', channels: {}, options: { gridlines: true }, axis_titles: { x: '', y: '' } }] } })
     await session.ensureFigure('c1')
     expect(session.figureOf('c1')).not.toBeNull()
     link.push('cells', { sheet: 's2', positions: [[40, 40]], cells: [] })
@@ -1505,7 +1602,7 @@ describe('pivot tables (E6.30)', () => {
   })
 
   it('opens a document whose server does not know pivot tables', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     delete link.handlers.pivots
     const session = new Session(() => link, { retryDelays: [0], storage: memoryStorage() })
@@ -1650,7 +1747,7 @@ describe('random numbers, alternatives and following a computation (E6.21–E6.2
   }
 
   it('starts with the random state the server has', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.random_state = () => ({ revision: 'main:3', seed: 7, draw: 3 })
     const session = new Session(() => link, { retryDelays: [0], storage: memoryStorage() })
@@ -1659,7 +1756,7 @@ describe('random numbers, alternatives and following a computation (E6.21–E6.2
   })
 
   it('opens a server that does not know random numbers yet', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     delete link.handlers.random_state
     const session = new Session(() => link, { retryDelays: [0], storage: memoryStorage() })
@@ -1771,14 +1868,14 @@ describe('random numbers, alternatives and following a computation (E6.21–E6.2
     link.handlers.trace = () => {
       throw new ProtocolError('command_error', 'there is no such sheet')
     }
-    link.push('sheets', {})
+    link.push('tabs', {})
     await vi.waitFor(() => expect(session.state.trace).toBeNull())
   })
 })
 
 describe('the language of the server’s own messages (D323)', () => {
   const openWith = async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     link.handlers.set_locale = (params) => ({ locale: params.locale })
     link.handlers.snapshot = () => ({ state: { sheets: [], order: [] }, revision: 'main:3', app: 'computes' })
     const session = new Session(() => link, {})
@@ -1809,9 +1906,9 @@ describe('the language of the server’s own messages (D323)', () => {
   })
 })
 
-describe('tags to things in a workbook (E5.20, D551)', () => {
+describe('references to things in a workbook (E5.20, D551)', () => {
   it('offers the sheet in sight and the named things floating on the sheet', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.sheets = () => [
       { id: 's1', name: 'Budget', rows: 2, cols: 2 },
@@ -1826,7 +1923,7 @@ describe('tags to things in a workbook (E5.20, D551)', () => {
     })
     const session = new Session(() => link, { retryDelays: [0], storage: memoryStorage() })
     await session.open()
-    expect((await session.taggableThings()).map((t) => t.name).sort()).toEqual(['Budget', 'Logo s1'])
+    expect((await session.thingsToReference()).map((t) => t.name).sort()).toEqual(['Budget', 'Logo s1'])
     await session.goToThing('s2-pic')
     expect(session.state.activeSheet).toBe('s2')
     expect(session.state.pointed).toMatchObject({ id: 's2-pic', holder: 's2' })
@@ -1834,7 +1931,7 @@ describe('tags to things in a workbook (E5.20, D551)', () => {
   })
 
   it('offers the named ranges on the sheet in sight, and goes to one on another sheet (D552)', async () => {
-    const link = new FakeLink()
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     link.handlers.sheets = () => [
       { id: 's1', name: 'Budget', rows: 2, cols: 2 },
@@ -1860,7 +1957,7 @@ describe('tags to things in a workbook (E5.20, D551)', () => {
     link.handlers.names = () => ({ revision: 'main:3', names: [range('r1', 'Revenue', 's1'), range('r2', 'Costs', 's2')] })
     const session = new Session(() => link, { retryDelays: [0], storage: memoryStorage() })
     await session.open()
-    const offered = await session.taggableThings()
+    const offered = await session.thingsToReference()
     expect(offered.filter((t) => t.kind === 'range')).toEqual([{ id: 'r1', name: 'Revenue', kind: 'range' }])
     await session.goToThing('r2')
     expect(session.state.activeSheet).toBe('s2')
@@ -1868,8 +1965,8 @@ describe('tags to things in a workbook (E5.20, D551)', () => {
     expect(session.state.wayBack).toEqual({ holder: 's1', anchor: null })
   })
 
-  it('knows a range is gone once its name is, and keeps the name a tag was written with current', async () => {
-    const link = new FakeLink()
+  it('knows a range is gone once its name is, and keeps the name a reference was written with current', async () => {
+    const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     const named = { id: 'r1', name: 'Revenue', scope: null, kind: 'range', header: false, grows: false, purpose: 'data', column_purposes: [], sheet: 's1', sheet_name: 'Sheet1', region: null, a1: null, anchor: null, columns: [], rows: 0 }
     link.handlers.names = () => ({ revision: 'main:3', names: [named] })
@@ -2007,6 +2104,20 @@ describe('slides among the sheets (E6.31, D1471, D1473)', () => {
     expect(link.last('add_image')).toMatchObject({ sheet: 's1', row: 1, col: 2 })
   })
 
+  it('puts a new container on the slide on show, not on the sheet behind it', async () => {
+    const { session, link } = await withASlide()
+    session.state.containerTypes = [{ type: 'latex', title: 'LaTeX', example: 'x^2' }]
+    link.handlers.add_container = () => ({ revision: 'main:4', object: 'o9', container: 'r9' })
+    await session.addContainer('latex', { row: 3, col: 2, w: 420, h: 240 })
+    expect(link.last('add_container')).toMatchObject({ sheet: 's1', row: 3, col: 2 })
+    await session.showSlide('p1')
+    expect(await session.addContainer('latex', { row: 3, col: 2, w: 420, h: 240 })).toBe('o9')
+    const sent = link.last('add_container')
+    expect(sent).toMatchObject({ slide: 'p1', type: 'latex', fit: true })
+    expect(sent).not.toHaveProperty('sheet')
+    expect(session.state.selected).toBe('o9')
+  })
+
   it('keeps working with a server from before slides: the tabs are its sheets', async () => {
     const { session } = await opened()
     expect(session.state.tabs).toEqual([{ kind: 'sheet', id: 's1', name: 'Budget' }])
@@ -2014,13 +2125,17 @@ describe('slides among the sheets (E6.31, D1471, D1473)', () => {
 })
 
 describe('a chart becomes a slide (E6.31, D1475)', () => {
-  const DRAFT = { range: chartRange('s1', 0, 0, 3, 1), series_in: 'columns' as const, header_row: true, title: '', x_title: '', y_title: '', legend: true, gridlines: true }
+  const DRAFT = {
+    title: '',
+    legend: true,
+    subplots: [{ source: { range: chartRange('s1', 0, 0, 3, 1), series_in: 'columns' as const, header_row: true }, kind: 'bar', channels: {}, options: { gridlines: true }, axis_titles: { x: null, y: null } }],
+  }
 
   it('makes a chart as a new slide after the tab shown, on the slide shown or on the sheet shown, in one call', async () => {
     const { session, link } = await opened()
     link.handlers.insert_chart = (p: any) => ({ revision: 'main:4', object: 'o9', slide: p.show_as === 'sheet' ? null : 'p1', chart: 'g1' })
     expect(await session.insertChart(DRAFT, 'slide', 'Sales')).toEqual({ object: 'o9', slide: 'p1' })
-    expect(link.last('insert_chart')).toMatchObject({ definition: { kind: 'bar', ...DRAFT }, show_as: 'slide', place: { after: 's1' }, name: 'Sales' })
+    expect(link.last('insert_chart')).toMatchObject({ definition: DRAFT, show_as: 'slide', place: { after: 's1' }, name: 'Sales' })
     session.state.activeSlide = 'p1'
     await session.insertChart(DRAFT, 'slide', '')
     expect(link.last('insert_chart')).toMatchObject({ place: { after: 'p1' } })
@@ -2029,6 +2144,82 @@ describe('a chart becomes a slide (E6.31, D1475)', () => {
     session.state.activeSlide = ''
     expect(await session.insertChart(DRAFT, 'sheet', 'Sales 3', { row: 5, col: 1, w: 480, h: 300 })).toEqual({ object: 'o9', slide: null })
     expect(link.last('insert_chart')).toMatchObject({ show_as: 'sheet', place: { sheet: 's1', row: 5, col: 1, w: 480, h: 300 } })
+  })
+
+  it('previews a draft, or says why it cannot be a chart (D1863)', async () => {
+    const { session, link } = await opened()
+    const figure = { data: [], layout: {} }
+    const READING = { columns: [], channels: {}, left_out: [], axis_titles: {}, options: {}, problems: [] }
+    link.handlers.preview_figure = () => ({ revision: 'main:3', figure, reading: READING })
+    expect(await session.previewFigure(DRAFT)).toEqual({ figure, reading: READING })
+    expect(link.last('preview_figure')).toEqual({ draft: DRAFT })
+    link.handlers.preview_figure = () => {
+      throw new ProtocolError('command_error', "a chart's range must be inside the sheet")
+    }
+    expect(await session.previewFigure(DRAFT)).toEqual({ problem: "a chart's range must be inside the sheet" })
+  })
+
+  it('changes a chart, says what it knows of it, and says when somebody else has changed it (D1876)', async () => {
+    const { session, link } = await opened()
+    link.handlers.update_chart = () => ({ revision: 'main:4' })
+    const mine = { ...DRAFT, title: 'Mine' }
+    expect(await session.updateChart('g1', mine, DRAFT, 'Regions')).toBe(true)
+    expect(link.last('update_chart')).toEqual({ id: 'g1', definition: mine, was: DRAFT, name: 'Regions', base: 'main:3' })
+    await session.updateChart('g1', mine, DRAFT)
+    expect(link.last('update_chart')).not.toHaveProperty('name')
+    link.handlers.update_chart = () => {
+      throw new ProtocolError('conflict', 'This chart has been changed by someone else')
+    }
+    expect(await session.updateChart('g1', mine, DRAFT)).toBe('changed')
+    expect(session.state.notice).toBeNull() // (the panel says it, and what can be done)
+    link.handlers.update_chart = () => {
+      throw new ProtocolError('command_error', 'There is already a chart called “Regions”')
+    }
+    expect(await session.updateChart('g1', mine, DRAFT)).toBe(false)
+    expect(session.state.notice?.text).toMatch(/already/)
+  })
+
+  it('tells who listens of inserted rows before anything else is read again', async () => {
+    const { session, link } = await opened()
+    const heard: unknown[] = []
+    const listen = (edit: unknown) => heard.push(edit)
+    session.onStructure.add(listen)
+    link.push('structure', { sheet: 's1', axis: 'row', insert: true, at: 2, count: 1 })
+    expect(heard).toMatchObject([{ sheet: 's1', axis: 'row', insert: true, at: 2, count: 1 }])
+    session.onStructure.delete(listen)
+    link.push('structure', { sheet: 's1', axis: 'row', insert: true, at: 2, count: 1 })
+    expect(heard).toHaveLength(1)
+  })
+
+  it('draws charts again when the look of cells or of a style changes: they show dates as cells do (D1872)', async () => {
+    const { session, link } = await opened()
+    link.handlers.chart_figure = () => ({ revision: 'main:3', figure: { data: [], layout: {} } })
+    for (const [event, data] of [['cell_styles', { sheet: 's1', area: [0, 0, 1, 1] }], ['styles', { type: 'styles', styles: [] }]] as const) {
+      await session.ensureFigure('c1')
+      const before = session.state.contentChanges
+      link.push(event, data)
+      await vi.waitFor(() => expect(session.figureOf('c1')).toBeNull())
+      expect(session.state.contentChanges).toBeGreaterThan(before) // (a preview asks again too)
+    }
+  })
+
+  it('asks for the catalogue of chart kinds once, and again after it could not be had', async () => {
+    const { session, link } = await opened()
+    link.handlers.chart_kinds = () => {
+      throw new ProtocolError('unknown_method', 'chart_kinds')
+    }
+    expect(await session.chartKinds()).toEqual([])
+    link.handlers.chart_kinds = () => [{ id: 'bar' }]
+    expect(await session.chartKinds()).toEqual([{ id: 'bar' }])
+    link.handlers.chart_kinds = () => []
+    expect(await session.chartKinds()).toEqual([{ id: 'bar' }])
+  })
+
+  it('counts every change of cells, for a preview to ask again', async () => {
+    const { session, link } = await opened()
+    const before = session.state.contentChanges
+    link.push('cells', { sheet: 's2', positions: [[40, 40]], cells: [] })
+    expect(session.state.contentChanges).toBe(before + 1)
   })
 
   it('says why a chart was not made, and makes nothing', async () => {
@@ -2045,6 +2236,22 @@ describe('a chart becomes a slide (E6.31, D1475)', () => {
     link.handlers.move_to_slide = () => ({ revision: 'main:4', slide: 'p1' })
     expect(await session.moveToSlide('o9')).toBe('p1')
     expect(link.last('move_to_slide')).toMatchObject({ object: 'o9' })
+  })
+
+  it('moves a chart of a slide to a sheet and gives the sheet', async () => {
+    const { session, link } = await opened()
+    link.handlers.move_to_sheet = () => ({ revision: 'main:4', sheet: 's1' })
+    expect(await session.moveToSheet('o9')).toBe('s1')
+    expect(link.last('move_to_sheet')).toMatchObject({ object: 'o9' })
+  })
+
+  it('says why a chart was not moved to a sheet', async () => {
+    const { session, link } = await opened()
+    link.handlers.move_to_sheet = () => {
+      throw new ProtocolError('locked', 'ben is working there right now. Try again when they are done.')
+    }
+    expect(await session.moveToSheet('o9')).toBeNull()
+    expect(session.state.notice?.text).toContain('ben is working there')
   })
 
   it('asks the server for the next free name, and has none from an older one', async () => {

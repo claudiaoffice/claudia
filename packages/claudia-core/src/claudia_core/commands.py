@@ -22,7 +22,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, ClassVar, Literal
 
-from .errors import MissingUpcaster, SchemaTooNew, ServerOnly, UnknownCommand
+from .errors import MissingUpcaster, RetiredSchema, SchemaTooNew, UnknownCommand
 from .revision import Revision
 
 if TYPE_CHECKING:
@@ -47,8 +47,9 @@ class Command(ABC):
     schema: ClassVar[int] = 1
     undoable = True  # False for commands that are nobody's undo step (chat-like, checkpoints, ...)
     meta: ClassVar[bool] = False  # True: changes no model state, only the log (checkpoint, redaction)
-    #: Who may send this command (D2007). ``"person"``, the default, is the app or a script; ``"server"`` makes it only
-    #: through its own methods and their checks, and :meth:`CommandRegistry.for_persons` refuses it.
+    #: Who may make this command (D2007). ``"person"``, the default: an app's method makes it for a person;
+    #: ``"server"``: only the server's own methods make it, after their checks. No method takes one from
+    #: outside (D2016).
     sender: ClassVar[Sender] = "person"
 
     @property
@@ -98,6 +99,11 @@ class Command(ABC):
         this command meaningless or would make it undo someone else's work: the undo is then refused (E1.4)."""
         return self
 
+    def moved_asset(self, kind: str, data: dict) -> dict | None:
+        """The definition ``data`` of an asset of ``kind`` as it must read after this command moved what it points at
+        (the cells a chart reads, when rows are inserted); ``None`` when that cannot be said. Default: unchanged."""
+        return data
+
     def ends_paragraph(self, paragraph_id: str) -> bool:
         """Does this command make the paragraph ``paragraph_id`` part of another one, or take it away? A command that
         names a paragraph by id (one that makes it a list item) cannot be undone past one that does. Default: no."""
@@ -141,7 +147,7 @@ class CommandRegistry:
     def __init__(self):
         self._classes: dict[str, type[Command]] = {}
         self._upcasters: dict[tuple[str, int], Callable[[dict], dict]] = {}
-        self._persons_only = False
+        self._retired: dict[str, tuple[int, str]] = {}  # kind -> (the oldest schema still read, why)
 
     def register(self, cls: type[Command]) -> type[Command]:
         """Class decorator. Extensions (UserFunction/plugin commands) register the same way."""
@@ -162,6 +168,11 @@ class CommandRegistry:
 
         return wrap
 
+    def retire(self, kind: str, below: int, reason: str) -> None:
+        """A command of ``kind`` written with a schema below ``below`` is not read any more, for ``reason``: decoding
+        it raises ``RetiredSchema`` (a document whose log holds one cannot be opened) instead of guessing."""
+        self._retired[kind] = (below, reason)
+
     def known(self, kind: str) -> bool:
         """Does the registry know this command kind?"""
         return kind in self._classes
@@ -171,23 +182,11 @@ class CommandRegistry:
         return {kind: cls.schema for kind, cls in self._classes.items()}
 
     def class_of(self, kind: str) -> type[Command]:
-        """The class registered for ``kind``; raises ``UnknownCommand``, or ``ServerOnly`` in a registry
-        :meth:`for_persons` for a kind only the server makes."""
+        """The class registered for ``kind``; raises ``UnknownCommand``."""
         try:
-            cls = self._classes[kind]
+            return self._classes[kind]
         except KeyError:
             raise UnknownCommand(kind) from None
-        if self._persons_only and cls.sender != "person":
-            raise ServerOnly(kind)
-        return cls
-
-    def for_persons(self) -> CommandRegistry:
-        """This registry as it decodes what a person sends (SEC-25, D2007): a command only the server makes is refused
-        with ``ServerOnly``, at any depth, since a command that holds commands decodes them through the same
-        registry."""
-        persons = CommandRegistry()
-        persons._classes, persons._upcasters, persons._persons_only = dict(self._classes), dict(self._upcasters), True
-        return persons
 
     def decode(self, envelope: dict) -> Command:
         """Turn a stored envelope into a command, upcasting old schemas; ``SchemaTooNew`` if it is from the future."""
@@ -195,6 +194,9 @@ class CommandRegistry:
         cls = self.class_of(kind)
         if schema > cls.schema:
             raise SchemaTooNew(kind, schema, cls.schema)
+        oldest, reason = self._retired.get(kind, (0, ""))
+        if schema < oldest:
+            raise RetiredSchema(kind, schema, reason)
         while schema < cls.schema:
             step = self._upcasters.get((kind, schema))
             if step is None:
@@ -208,6 +210,7 @@ class CommandRegistry:
         both = CommandRegistry()
         both._classes = {**self._classes, **other._classes}
         both._upcasters = {**self._upcasters, **other._upcasters}
+        both._retired = {**self._retired, **other._retired}
         return both
 
 
@@ -273,6 +276,36 @@ class Batch(Command):
 
     def redacted_in(self, model: type[DocumentModel]) -> Command:
         return Batch(tuple(c.redacted_in(model) for c in self.commands), self.name)
+
+
+@core_commands.register
+@dataclass(frozen=True)
+class FollowUp(Batch):
+    """What the server does as a consequence of a person's step, for that step (UX-129): a container's picture, drawn
+    after its text was written. It is one undo step with the step it follows, when that is the person's last one and
+    concerns ``of`` (the id of the thing it follows); else it is a step of its own, as a plain batch is. It is in the
+    history as itself."""
+
+    kind: ClassVar[str] = "core.FollowUp"
+    sender: ClassVar[Sender] = "server"  # what a person's step brought about: no window sends one
+    of: str = ""
+
+    def to_data(self) -> dict:
+        return {**super().to_data(), "of": self.of}
+
+    @classmethod
+    def from_data(cls, data: dict, registry: CommandRegistry) -> FollowUp:
+        return cls(tuple(registry.decode(item) for item in data["items"]), data.get("name"), data.get("of", ""))
+
+    def shifted_by(self, other: Command) -> Command | None:
+        shifted = super().shifted_by(other)
+        return None if shifted is None else FollowUp(shifted.commands, self.name, self.of)  # type: ignore[attr-defined]
+
+    def redacted(self) -> Command:
+        return FollowUp(tuple(c.redacted() for c in self.commands), self.name, self.of)
+
+    def redacted_in(self, model: type[DocumentModel]) -> Command:
+        return FollowUp(tuple(c.redacted_in(model) for c in self.commands), self.name, self.of)
 
 
 @core_commands.register

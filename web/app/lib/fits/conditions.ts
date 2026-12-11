@@ -21,12 +21,49 @@ export function lookOnlyWords(t: Translate): string {
   return t('You can only look at this document.')
 }
 
+/** What someone who tries a change while her print preview is open is told (D1760): written here once, said by the
+ * session too. */
+export function previewWords(t: Translate): string {
+  return t('Not while the print preview is open.')
+}
+
+/** What an entry that acts on one object says while several are selected (D1745), or `null` while one is. */
+export function oneObjectOnly(several: boolean, t: Translate): string | null {
+  return several ? t('Select one object for this.') : null
+}
+
+/** The marker of an entry that stays while the print preview is open (D1760). It always holds: what it changes is that
+ * the entry escapes `NOT_IN_PREVIEW`, which `judge` adds to every rule without it. */
+export const ALSO_IN_PREVIEW: Condition = {
+  words: 'preview: also in the print preview',
+  reason: 'preview',
+  holds: () => true,
+  why: previewWords,
+  plain: (t) => t('also in the print preview'),
+}
+
+/** What every entry without the marker must also meet: no print preview open. Never written in the workbook. */
+export const NOT_IN_PREVIEW: Condition = {
+  words: 'preview: not in the print preview',
+  reason: 'preview',
+  holds: (f) => !f.previewing,
+  why: previewWords,
+  plain: (t) => t('not in the print preview'),
+}
+
 /** Each selected thing fits, and there is at least one. */
 function each(facts: Facts, fits: (thing: Thing) => boolean): boolean {
   return facts.selection.length > 0 && facts.selection.every(fits)
 }
 
+/** Exactly one thing is selected, and it fits: "an object …" in a rule is one object. Several objects are turned or
+ * written in as a group (D1745); Arrange's two rules take several (`each`). */
+function one(facts: Facts, fits: (thing: Thing) => boolean): boolean {
+  return facts.selection.length === 1 && fits(facts.selection[0]!)
+}
+
 const LIST: readonly Condition[] = [
+  ALSO_IN_PREVIEW,
   { words: 'role: anyone', reason: 'role', holds: () => true, why: lookOnlyWords, plain: (t) => t('everyone') },
   {
     words: 'role: editor or owner',
@@ -96,6 +133,27 @@ const LIST: readonly Condition[] = [
     plain: (t) => t('when there is more than one slide'),
   },
   {
+    words: 'document: the slide you are on is not the first',
+    reason: 'document',
+    holds: (f) => f.document.slideHere > 0,
+    why: (t) => t('This is the first slide already.'),
+    plain: (t) => t('when the slide you are on is not the first'),
+  },
+  {
+    words: 'document: the slide you are on is not the last',
+    reason: 'document',
+    holds: (f) => f.document.slideHere >= 0 && f.document.slideHere < f.document.slides - 1,
+    why: (t) => t('This is the last slide already.'),
+    plain: (t) => t('when the slide you are on is not the last'),
+  },
+  {
+    words: 'document: has objects here',
+    reason: 'document',
+    holds: (f) => f.document.objectsHere > 0,
+    why: (t) => t('There are no objects here.'),
+    plain: (t) => t('when there are objects here'),
+  },
+  {
     words: 'selection: something',
     reason: 'selection',
     holds: (f) => each(f, (x) => x.kind !== 'text' || x.range),
@@ -132,6 +190,14 @@ const LIST: readonly Condition[] = [
     plain: (t) => t('when cells are selected'),
   },
   {
+    // E6.33 slice C (D1927): the cell pressed for its menu has a text that is the name of a style to apply
+    words: 'selection: a cell whose text names a style',
+    reason: 'selection',
+    holds: (f) => each(f, (x) => x.kind === 'cells' && !!x.namesStyle),
+    why: (t) => t('The text of this cell is the name of no style to apply.'),
+    plain: (t) => t('when the text of the cell is the name of a style'),
+  },
+  {
     words: 'selection: more than one cell of the table',
     reason: 'selection',
     holds: (f) => each(f, (x) => x.kind === 'table-cells' && x.count > 1),
@@ -146,24 +212,66 @@ const LIST: readonly Condition[] = [
     plain: (t) => t('when a merged box of a table is selected'),
   },
   {
+    words: 'selection: an object',
+    reason: 'selection',
+    holds: (f) => one(f, (x) => x.kind === 'object'),
+    why: (t) => t('Select one object first.'),
+    plain: (t) => t('when one object is selected'),
+  },
+  {
     words: 'selection: an object that holds text',
     reason: 'selection',
-    holds: (f) => each(f, (x) => x.kind === 'object' && x.holdsText),
-    why: (t) => t('Select an object with words in it first.'),
+    holds: (f) => one(f, (x) => x.kind === 'object' && x.holdsText),
+    why: (t) => t('Select one object with words in it first.'),
     plain: (t) => t('when an object with words is selected'),
   },
   {
     words: 'selection: an object that can turn',
     reason: 'selection',
-    holds: (f) => each(f, (x) => x.kind === 'object' && x.canTurn),
-    why: (t) => t('Select an object that can turn first.'),
+    holds: (f) => one(f, (x) => x.kind === 'object' && x.canTurn),
+    why: (t) => t('Select one object that can turn first.'),
     plain: (t) => t('when an object that can turn is selected'),
+  },
+  {
+    words: 'selection: an object with something in front of it',
+    reason: 'selection',
+    holds: (f) => each(f, (x) => x.kind === 'object' && x.front === false),
+    why: (t) => t('Select an object with something in front of it first.'),
+    plain: (t) => t('when an object with something in front of it is selected'),
+  },
+  {
+    words: 'selection: an object with something behind it',
+    reason: 'selection',
+    holds: (f) => each(f, (x) => x.kind === 'object' && x.back === false),
+    why: (t) => t('Select an object with something behind it first.'),
+    plain: (t) => t('when an object with something behind it is selected'),
+  },
+  {
+    words: 'selection: two or more objects',
+    reason: 'selection',
+    holds: (f) => f.selection.length >= 2 && each(f, (x) => x.kind === 'object'),
+    why: (t) => t('Select two or more objects first.'),
+    plain: (t) => t('when two or more objects are selected'),
+  },
+  {
+    words: 'selection: a free text box or picture of a layout',
+    reason: 'selection',
+    holds: (f) => one(f, (x) => x.kind === 'object' && !!x.free),
+    why: (t) => t('Edit a layout and select a text box or picture on it that is not a placeholder yet.'),
+    plain: (t) => t('when a text box or picture of a layout is selected'),
+  },
+  {
+    words: 'selection: an object group',
+    reason: 'selection',
+    holds: (f) => one(f, (x) => x.kind === 'object' && !!x.group),
+    why: (t) => t('Select a group first.'),
+    plain: (t) => t('when a group is selected'),
   },
   {
     words: 'selection: an object on the grid',
     reason: 'selection',
-    holds: (f) => each(f, (x) => x.kind === 'object' && x.onGrid),
-    why: (t) => t('Select an object on the grid first.'),
+    holds: (f) => one(f, (x) => x.kind === 'object' && x.onGrid),
+    why: (t) => t('Select one object on the grid first.'),
     plain: (t) => t('when an object on the grid is selected'),
   },
 ]

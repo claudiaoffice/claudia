@@ -2,7 +2,8 @@
 // views themselves draw the past from the same read requests they always make, answered "as of" a step
 // (`BaseSession.replayAt`); this module is only the logic of the playhead, so it is tested without a window.
 import type { ChatMessage, Step } from './base-session'
-import { ProtocolError, type CloseHandler, type EventHandler, type LinkLike, type Region, type WireData } from './protocol'
+import { EFFECTS } from './protocol.generated'
+import { ProtocolError, type Call, type CloseHandler, type DeclaredMethod, type ParamsOf, type Result, type UntypedCall, type EventHandler, type LinkLike, type Region } from './protocol'
 
 /** Which rows the history shows, and so which the wheel visits: the changes, the conversation, or both. */
 export type Filter = 'all' | 'chat' | 'steps'
@@ -125,7 +126,7 @@ export function holderOf(region: Region | null): string | null {
   return region.paragraph
 }
 
-/** What a replay may still ask the server live: the panel's own reading, the conversation and the suggestions to go
+/** What a replay may still ask the server live: the panel's own reading, the conversation and the proposals to go
  * back, which go on in the present. */
 export const LIVE_REQUESTS: ReadonlySet<string> = new Set([
   'log',
@@ -142,43 +143,10 @@ export const LIVE_REQUESTS: ReadonlySet<string> = new Set([
   // working a redaction out changes nothing (D721)
   'redaction_plan',
   'changes_since',
-  // a suggestion changes nothing until everybody has agreed: it may be made, answered and taken back from the past
+  // a proposal changes nothing until everybody has agreed: it may be made, answered and taken back from the past
   'propose_restore_step',
   'answer_restore',
   'withdraw_restore',
-])
-
-/** What a view reads the document with; asked "as of" a step while replaying. The same list the server answers (`VIEW_READS`). */
-export const VIEW_READS: ReadonlySet<string> = new Set([
-  'snapshot',
-  'palette',
-  'styles',
-  'style_model',
-  'style_uses',
-  'images',
-  'containers',
-  'container_types',
-  'shapes',
-  'print_setup',
-  'slides',
-  'slide',
-  'sheets',
-  'cells',
-  'sizes',
-  'charts',
-  'charts',
-  'chart_figure',
-  'names',
-  'number_formats',
-  'cell_styles',
-  'cell_style_at',
-  'outcome_table',
-  'random_state',
-  'objects',
-  'paragraphs',
-  'page',
-  'look',
-  'suggestions',
 ])
 
 /** A link whose reads of the document are answered for a document other than the live one, while the conversation
@@ -187,14 +155,19 @@ abstract class LookingLink implements LinkLike {
   constructor(private inner: LinkLike) {}
 
   /** The request a view's read becomes. */
-  protected abstract looked(method: string, params: Record<string, unknown>): [string, Record<string, unknown>]
+  protected abstract looked(method: string, params: object): Call
 
   connect() {
     return this.inner.connect()
   }
-  async request<T = WireData>(method: string, params: Record<string, unknown> = {}): Promise<T> {
-    if (LIVE_REQUESTS.has(method)) return this.inner.request<T>(method, params)
-    if (VIEW_READS.has(method)) return this.inner.request<T>(...this.looked(method, params))
+  request<M extends DeclaredMethod>(method: M, ...params: ParamsOf<M>): Promise<Result<M>>
+  request<T>(...call: UntypedCall): Promise<T>
+  request(...call: Call): Promise<unknown>
+  async request(...call: Call): Promise<unknown> {
+    const [method, params = {}] = call
+    if (LIVE_REQUESTS.has(method)) return this.inner.request(...call)
+    // what a view reads the document with is asked for the other document: the methods whose effect is a view (D2026)
+    if (EFFECTS[method] === 'view') return this.inner.request(...this.looked(method, params))
     throw new ProtocolError('forbidden', method)
   }
   onEvent(handler: EventHandler) {
@@ -216,7 +189,7 @@ export class PastLink extends LookingLink {
   ) {
     super(inner)
   }
-  protected looked(method: string, params: Record<string, unknown>): [string, Record<string, unknown>] {
+  protected looked(method: string, params: object): Call {
     return ['as_of', { revision: this.revision(), method, params }]
   }
 }
@@ -230,7 +203,7 @@ export class PlannedLink extends LookingLink {
   ) {
     super(inner)
   }
-  protected looked(method: string, params: Record<string, unknown>): [string, Record<string, unknown>] {
+  protected looked(method: string, params: object): Call {
     return ['as_planned', { plan: this.plan(), method, params }]
   }
 }

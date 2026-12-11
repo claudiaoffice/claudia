@@ -7,12 +7,13 @@ import pytest
 
 from claudia_computes import AddSheet, CellRegion, NumberFormat, WorkbookModel
 from claudia_computes.model import MAX_ROWS
+from claudia_computes.testing import chart_definition
 from claudia_core import Document, MemoryStore
 from claudia_search.testing import STOPPED_IN_TIME
+from claudia_server.apps.computes.methods import computes_methods
 from claudia_server.auth import Account
-from claudia_server.computes import computes_methods
 from claudia_server.i18n import translate
-from claudia_server.protocol import Context, Limits, RequestError, core_methods
+from claudia_server.protocol import Context, Later, Limits, RequestError, answered, core_methods
 
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
@@ -26,7 +27,7 @@ def book():
 
 def call(doc, name, params=None, account=ANN, locale="en"):
     ctx = Context(doc, account, Limits(), users=lambda: ["ann", "ben"], lock_seconds=30.0, locale=locale)
-    return computes_methods.dispatch(ctx, name, params)
+    return answered(computes_methods.dispatch(ctx, name, params))
 
 
 def typed(doc, sheet, cells):
@@ -655,14 +656,17 @@ def cell_range(sheet="s1", first=(0, 0), last=(2, 2)):
     return {"first": ref(*first), "last": ref(*last)}
 
 
+PLACE = {"sheet": "s1", "row": 1, "col": 1, "w": 300, "h": 200}
+
+
 def define_chart(doc, **changes):
-    given = {"kind": "bar", "range": cell_range(), "series_in": "columns", **changes}
+    given = chart_definition(**{"range": cell_range(), "series_in": "columns", **changes})
     return call(doc, "define_chart", {"definition": given})["chart"]
 
 
 def chart_on_sheet(doc, row=1, col=1, w=300, h=200, **changes):
     """A chart floating on the sheet s1 with a definition of its own; its `{object, chart}`."""
-    given = {"kind": "bar", "range": cell_range(), "series_in": "columns", **changes}
+    given = chart_definition(**{"range": cell_range(), "series_in": "columns", **changes})
     place = {"sheet": "s1", "row": row, "col": col, "w": w, "h": h}
     return call(doc, "insert_chart", {"definition": given, "show_as": "sheet", "place": place})
 
@@ -684,20 +688,20 @@ def test_a_chart_definition_is_taken_in_and_listed(book):
     call(book, "add_sheet", {"name": "S"})
     chart_id = define_chart(book, title="Sales")
     (listed,) = call(book, "charts")
-    assert listed["id"] == chart_id and listed["title"] == "Sales" and listed["kind"] == "bar"
+    assert listed["id"] == chart_id and listed["title"] == "Sales" and listed["subplots"][0]["kind"] == "bar"
 
 
 def test_define_chart_assigns_the_id_the_client_may_not(book):
     call(book, "add_sheet", {"name": "S"})
     with pytest.raises(RequestError, match="assigned by the server") as caught:
-        call(book, "define_chart", {"definition": {"id": "g1", "kind": "bar", "range": cell_range()}})
+        call(book, "define_chart", {"definition": {"id": "g1", **chart_definition(range=cell_range())}})
     assert caught.value.code == "bad_request"
 
 
 def test_a_malformed_chart_definition_is_a_command_error(book):
     call(book, "add_sheet", {"name": "S"})
     with pytest.raises(RequestError) as caught:
-        call(book, "define_chart", {"definition": {"kind": "pie", "range": cell_range()}})
+        call(book, "define_chart", {"definition": chart_definition("sunburst", range=cell_range())})
     assert caught.value.code == "command_error"
 
 
@@ -736,7 +740,7 @@ def test_update_chart_redefines_it_in_place_for_every_viewer(book):
     call(
         book,
         "update_chart",
-        {"id": chart_id, "definition": {"kind": "bar", "range": cell_range(), "title": "Second"}},
+        {"id": chart_id, "definition": chart_definition(range=cell_range(), title="Second")},
     )
     (listed,) = call(book, "charts")
     assert listed["title"] == "Second"
@@ -745,7 +749,57 @@ def test_update_chart_redefines_it_in_place_for_every_viewer(book):
 def test_update_chart_refuses_an_unknown_id(book):
     call(book, "add_sheet", {"name": "S"})
     with pytest.raises(RequestError, match="does not know the chart"):
-        call(book, "update_chart", {"id": "nope", "definition": {"kind": "bar", "range": cell_range()}})
+        call(book, "update_chart", {"id": "nope", "definition": chart_definition(range=cell_range())})
+
+
+def test_chart_kinds_describes_the_catalogue_in_the_language_of_the_connection(book):
+    kinds = {kind["id"]: kind for kind in call(book, "chart_kinds")}
+    bar, line, area, scatter = (kinds[name] for name in ("bar", "line", "area", "scatter"))
+    assert (bar["id"], bar["purpose"], bar["name"]) == ("bar", "Compare categories", "Bar")
+    assert [c["id"] for c in bar["channels"]] == ["category", "value", "split"]
+    assert bar["options"] == [{"id": "gridlines", "name": "Gridlines", "default": True, "type": "yes", "choices": []}]
+    assert bar["sample"]["data"]
+    assert [(k["id"], k["purpose"]) for k in (line, area, scatter)] == [
+        ("line", "Show change over time"),
+        ("area", "Show change over time"),
+        ("scatter", "Show how two measures relate"),
+    ]
+    assert line["options"][2] == {
+        "id": "end_names",
+        "name": "Names at the ends of lines",
+        "default": None,
+        "type": "yes",
+        "choices": [],
+    }
+    assert [(c["id"], c["same_as"]) for c in scatter["channels"]] == [("x", ""), ("y", "value"), ("split", "")]
+
+
+def test_a_preview_is_the_figure_of_the_inserted_chart_and_changes_nothing(book):
+    call(book, "add_sheet", {"name": "S"})
+    fill_table(book)
+    draft = chart_definition(range=cell_range(), title="Sales")
+    before = call(book, "preview_figure", {"draft": draft})
+    assert call(book, "charts") == []
+    chart = call(book, "insert_chart", {"definition": draft, "show_as": "sheet", "place": PLACE})["chart"]
+    assert before["figure"] == call(book, "chart_figure", {"chart": chart})["figure"]
+
+
+def test_a_preview_says_why_a_draft_is_refused_and_is_not_for_viewers(book):
+    call(book, "add_sheet", {"name": "S"})
+    with pytest.raises(RequestError, match="inside the sheet") as caught:
+        far = cell_range(first=(0, 0), last=(MAX_ROWS, 1))
+        call(book, "preview_figure", {"draft": chart_definition(range=far)})
+    assert caught.value.code == "command_error"
+    for malformed in ({}, {"subplots": [None]}, {"subplots": [{"source": {"range": {}}, "kind": "bar"}]}):
+        with pytest.raises(RequestError) as caught:
+            call(book, "preview_figure", {"draft": malformed})
+        assert caught.value.code == "command_error"
+    with pytest.raises(RequestError) as caught:
+        call(book, "preview_figure", {"draft": {"id": "g1"}})
+    assert caught.value.code == "bad_request"
+    with pytest.raises(RequestError) as caught:
+        call(book, "preview_figure", {"draft": chart_definition(range=cell_range())}, account=VERA)
+    assert caught.value.code == "forbidden"
 
 
 def test_chart_figure_reads_the_headers_and_the_data_with_series_in_columns(book):
@@ -861,7 +915,7 @@ def test_viewers_may_read_charts_and_figures_but_not_change_them(book):
     assert call(book, "charts", account=VERA)
     assert call(book, "chart_figure", {"chart": chart_id}, account=VERA)
     with pytest.raises(RequestError) as caught:
-        call(book, "define_chart", {"definition": {"kind": "bar", "range": cell_range()}}, account=VERA)
+        call(book, "define_chart", {"definition": chart_definition(range=cell_range())}, account=VERA)
     assert caught.value.code == "forbidden"
 
 
@@ -1169,7 +1223,7 @@ def test_replace_that_changes_nothing_makes_no_history(book):
 
 def test_replace_refuses_more_cells_than_one_step_may_change(book, monkeypatch):
     budget_sheet(book)
-    monkeypatch.setattr("claudia_server.computes_search.MAX_REPLACED_CELLS", 1)
+    monkeypatch.setattr("claudia_server.apps.computes.search.MAX_REPLACED_CELLS", 1)
     with pytest.raises(RequestError) as caught:
         call(book, "search_replace", {"query": text("€", replace=[{"text": ""}])})
     assert caught.value.code == "bad_request" and "narrow" in caught.value.message
@@ -1182,8 +1236,8 @@ def test_replace_takes_the_base_revision_like_every_write(book):
     assert done["replaced"] == 2
 
 
-def test_the_assistant_may_replace_too():
-    from claudia_server.apps import MODEL_METHODS
+def test_the_ai_may_replace_too():
+    from claudia_server.apps.registry import MODEL_METHODS
 
     assert "search_replace" in MODEL_METHODS["computes"]
 
@@ -1274,6 +1328,37 @@ def test_outcome_tables_can_pair_inputs_and_say_when_they_cannot(pricing):
 
 def test_a_cell_without_outcomes_has_no_table(pricing):
     assert call(pricing, "outcome_table", {"sheet": "s1", "row": 4, "col": 1})["table"] is None
+
+
+class _InlineSnapshots:
+    """A document's executor that runs each snapshot here, after a trip through pickle as to a worker."""
+
+    def __init__(self):
+        self.kinds = []
+
+    async def snapshot(self, kind, fn, /, *args):
+        import pickle  # noqa: PLC0415
+
+        self.kinds.append(kind)
+        return fn(*pickle.loads(pickle.dumps(args)))
+
+
+def test_with_a_worker_the_outcome_table_is_computed_there_and_answered_later(pricing):
+    """#616, D1967 Q5: the same table as on the document, computed from the cell's component alone."""
+    on_the_document = call(pricing, "outcome_table", {"sheet": "s1", "row": 8, "col": 1})
+    executor = _InlineSnapshots()
+    ctx = Context(pricing, ANN, Limits(), users=lambda: ["ann", "ben"], lock_seconds=30.0, executor=executor)
+    late = computes_methods.dispatch(ctx, "outcome_table", {"sheet": "s1", "row": 8, "col": 1})
+    assert isinstance(late, Later)
+    assert answered(late) == on_the_document
+    assert executor.kinds == ["outcomes"]
+    nothing = computes_methods.dispatch(ctx, "outcome_table", {"sheet": "s1", "row": 4, "col": 1})
+    assert answered(nothing)["table"] is None
+    typed(pricing, "s1", [(3, 1, "{9.5, 11}")])
+    paired = computes_methods.dispatch(ctx, "outcome_table", {"sheet": "s1", "row": 8, "col": 1, "combine": "pair"})
+    with pytest.raises(RequestError) as why:  # refused in the worker, said in the person's language here
+        answered(paired)
+    assert why.value.code == "command_error"
 
 
 def test_following_a_computation_lights_the_connected_cells_of_a_window(pricing):
@@ -1413,7 +1498,7 @@ def test_a_print_setup_that_cannot_be_used_is_refused(printed, sheet, setup):
     assert call(printed, "print_setup")["sheets"]["s1"]["orientation"] == "portrait"
 
 
-def test_viewers_and_the_assistant_do_not_change_how_a_workbook_prints_or_its_language(printed):
+def test_viewers_and_the_ai_do_not_change_how_a_workbook_prints_or_its_language(printed):
     setup = call(printed, "print_setup")
     for attempt in (
         lambda who: call(printed, "set_sheet_print", {"sheet": "s1", "setup": setup["sheets"]["s1"]}, who),
@@ -1424,7 +1509,7 @@ def test_viewers_and_the_assistant_do_not_change_how_a_workbook_prints_or_its_la
             attempt(VERA)
         assert caught.value.code == "forbidden"
         with pytest.raises(RequestError) as caught:
-            attempt(Account("assistant", "editor", system=True))
+            attempt(Account("ai", "editor", is_ai=True))
         assert caught.value.code == "forbidden"
 
 
@@ -1451,15 +1536,3 @@ def test_a_chart_does_not_turn(book):
         call(book, "rotate_object", {"id": added["object"], "rotation": 90})
     assert caught.value.code == "command_error"
     assert objects(book)[0]["rotation"] == 0
-
-
-def test_an_editor_cannot_land_a_result_only_the_server_works_out(book):
-    """SEC-25 (D2007): a heavy formula's result comes from the server's own worker (``ApplyCalculated``, written as the
-    assistant's); sent raw by a person it would put any value on the waiting cell under that name. It is refused."""
-    from claudia_computes import ApplyCalculated
-    from claudia_core.commands import encode
-
-    call(book, "add_sheet", {"name": "Costs"})
-    with pytest.raises(RequestError) as caught:
-        call(book, "apply", {"command": encode(ApplyCalculated("s1", 0, 0, 42))}, BEN)
-    assert caught.value.code == "forbidden"

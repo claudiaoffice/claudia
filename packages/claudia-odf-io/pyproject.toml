@@ -3,7 +3,7 @@ name = "claudia-odf-io"
 dynamic = ["version"]
 description = "claudia-odf-io"
 requires-python = ">=3.14"
-dependencies = ["claudia-core", "claudia-opc-io", "lxml>=5"]
+dependencies = ["claudia-core", "claudia-opc-io", "lxml>=5", "claudia-office-io"]
 
 [build-system]
 requires = ["hatchling"]
@@ -16,4 +16,5 @@ path = "src/claudia_odf_io/_version.py"
 packages = ["src/claudia_odf_io"]
 
 [tool.uv.sources]
+claudia-office-io = { workspace = true }
 claudia-opc-io = { workspace = true }

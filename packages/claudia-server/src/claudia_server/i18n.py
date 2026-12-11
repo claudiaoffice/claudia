@@ -14,11 +14,12 @@ debt check), the same way the Linux shell carries its own.
 from __future__ import annotations
 
 import gettext
+from collections.abc import Sequence
 from functools import cache
 from importlib import resources
 from typing import Any
 
-from claudia_core import Refusal
+from claudia_core import Refusal, UndoConflict
 
 DOMAIN = "claudia"
 DEFAULT_LOCALE = "en"
@@ -38,6 +39,10 @@ class Message(str):
         message.params = params
         return message
 
+    def __getnewargs__(self) -> tuple[str, dict[str, Any]]:  # type: ignore[override]
+        """What it is made again of in another process (an export's reasons travel with its job, E3.17)."""
+        return self.template, self.params
+
 
 def msg(template: str, **params: Any) -> Message:
     """A message of the server: ``template`` is the English source text (and the key of its translations), with
@@ -48,10 +53,14 @@ def msg(template: str, **params: Any) -> Message:
 
 def message_of(error: BaseException) -> str:
     """What ``error`` says, as a message that :func:`localized` can say in another language: the template of a
-    :class:`~claudia_core.Refusal` of a model (CODE-78, D1510), the message an error of the server's own was raised
-    with, anything else as its English text."""
-    if isinstance(error, Refusal):
-        return Message(error.template, error.params)
+    :class:`~claudia_core.Refusal` of a model (CODE-78, D1510) or of the kernel's refused undo or redo
+    (:class:`~claudia_core.UndoConflict`, UX-121), with a parameter that is an error said the same way; the message
+    an error of the server's own was raised with; anything else as its English text."""
+    if isinstance(error, (Refusal, UndoConflict)):  # (a refused undo's reason is an error, said in turn: UX-121)
+        params = {
+            key: message_of(value) if isinstance(value, BaseException) else value for key, value in error.params.items()
+        }
+        return Message(error.template, params)
     if error.args and isinstance(error.args[0], Message):
         return error.args[0]  # a ValueError of the server's own, raised with a msg(...) (CODE-92)
     return str(error)
@@ -102,3 +111,9 @@ def localized(text: str, locale: str) -> str:
         return translated.format(**params)
     except (KeyError, IndexError, ValueError):
         return text.template.format(**params)
+
+
+def listed_in_english(names: Sequence[str]) -> str:
+    """ "Lato", "Lato and Lora", "Lato, Lora and Roboto": a list in a line that stays English whatever the page's
+    language, as a history line does (D1060)."""
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"

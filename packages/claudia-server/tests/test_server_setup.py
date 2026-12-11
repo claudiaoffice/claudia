@@ -19,13 +19,14 @@ from claudia_creates import SlideModel
 from claudia_server.app import create_app
 from claudia_server.auth import ScryptDirectory
 from claudia_server.hub import Hub, MemoryProvider
+from claudia_server.protocol import PROTOCOL_VERSION
 
 PASSWORD = "correct horse battery"
 
 
 def hello(client, *, create=True, locale=None, doc="plan"):
     socket = client.websocket_connect(f"/api/docs/{doc}/ws").__enter__()
-    params = {"user": "ann", "password": PASSWORD, "create": create}
+    params = {"protocol": PROTOCOL_VERSION, "user": "ann", "password": PASSWORD, "create": create}
     if locale is not None:
         params["locale"] = locale
     socket.send_text(json.dumps({"id": 1, "method": "hello", "params": params}))

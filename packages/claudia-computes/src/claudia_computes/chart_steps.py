@@ -26,14 +26,20 @@ from claudia_core import (
     RemoveObject,
     ResizeObject,
     SlideAnchor,
+    UpdateAsset,
 )
 from claudia_core.asset_store import CHART
 
+from .chart_places import beside_its_cells
+from .charts import FORMAT
 from .commands import AddSlide, RemoveSlide
 from .model import CellAnchor, WorkbookModel
 
 #: The style a chart object has; it carries its own colours, as a picture does.
 CHART_STYLE = "plain-image"
+
+#: The size a chart has that comes off a slide, the one an inserted chart has (D1867).
+SHEET_WIDTH, SHEET_HEIGHT = 480, 300
 
 
 @dataclass(frozen=True)
@@ -49,7 +55,7 @@ class NewChart:
     def made(self, anchor: dict, w: int, h: int) -> tuple[Command, Command]:
         """Its definition and its object at ``anchor``, ``w`` by ``h``."""
         body = ObjectBody(self.object_id, "chart", w, h, CHART_STYLE, ref=self.spec_id, name=self.name)
-        definition = DefineAsset(CHART.name, {**self.definition, "id": self.spec_id, "format": 1})
+        definition = DefineAsset(CHART.name, {**self.definition, "id": self.spec_id, "format": FORMAT})
         return definition, AddObject(body, anchor)
 
 
@@ -75,6 +81,16 @@ def on_sheet(model: WorkbookModel, chart: NewChart, anchor: CellAnchor, w: int, 
     return Batch(chart.made(anchor.to_data(), w, h), "Insert chart")
 
 
+def changed(model: WorkbookModel, spec_id: str, definition: dict, name: str = "") -> Command:
+    """The chart ``spec_id`` with another definition, and with ``name`` (``""``: the one it has) another name, in one
+    step (D1876)."""
+    steps: list[Command] = [UpdateAsset(CHART.name, spec_id, {**definition, "id": spec_id, "format": FORMAT})]
+    shown_by = model.users_of(CHART, spec_id)
+    if name and shown_by and model.thing_name(shown_by[0]) != name:
+        steps.append(model.rename_command(shown_by[0], name))
+    return Batch(tuple(steps), "Change chart")
+
+
 def to_new_slide(model: WorkbookModel, object_id: str, *, slide_id: str, slide_name: str) -> Batch:
     """ "Move to Slide": a new slide right after the sheet the chart ``object_id`` is on, the chart moved onto it and
     filling the frame. The chart keeps its name and its definition. Undo puts it back; the slide goes with the undo
@@ -91,6 +107,19 @@ def to_new_slide(model: WorkbookModel, object_id: str, *, slide_id: str, slide_n
         ),
         "Move to slide",
     )
+
+
+def to_sheet(model: WorkbookModel, object_id: str) -> Batch:
+    """ "Move to Sheet" (D1867): the chart ``object_id`` of a slide beside the cells it reads, with its name and its
+    definition; the slide goes when it is left empty, and comes back with the undo."""
+    obj = model.get_object(object_id)
+    if obj.body.chart is None or not isinstance(obj.anchor, SlideAnchor):
+        raise Refusal("Only a chart on a slide moves to a sheet.")
+    at = beside_its_cells(model, object_id, SHEET_WIDTH, SHEET_HEIGHT).to_data()
+    steps: list[Command] = [MoveObject(object_id, at), ResizeObject(object_id, at, SHEET_WIDTH, SHEET_HEIGHT)]
+    if model.stack_of(obj.holder) == (object_id,):
+        steps.append(RemoveSlide(obj.holder))
+    return Batch(tuple(steps), "Move to sheet")
 
 
 def removal(model: WorkbookModel, object_ids: Iterable[str]) -> Batch:

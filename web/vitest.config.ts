@@ -6,6 +6,9 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    // E11.7: the fake server every session test talks to is held to the server's own description of its protocol;
+    // this makes a test fail afterwards if it was asked for what the real server would refuse.
+    setupFiles: ['tests/support/setup.ts'],
     // CODE-01: `npm run coverage`. Only `app/lib` is measured: the tests run in Node without a DOM and test the
     // logic the components call, never a mounted component (the e2e scripts see those). The thresholds are what the
     // tests reached when they were set, rounded down; raise them by hand when a change lifts them, never lower them
@@ -17,11 +20,13 @@ export default defineConfig({
     // differently, so the figures are not comparable. These are the new ones, rounded down.
     //
     // 2026-11-24 (CODE-36): raised to what the tests reach now, rounded down (90.2 / 87.1 / 86.2 / 91.5).
+    // 2026-12-06 (E11.6): raised to what the tests reach now, rounded down (90.8 / 87.3 / 88.4 / 92.3).
+    // 2026-12-09 (E11.10): raised to what the tests reach now, rounded down (91.8 / 87.7 / 89.7 / 93.3).
     coverage: {
       provider: 'v8',
       include: ['app/lib/**'],
       reporter: ['text-summary'],
-      thresholds: { statements: 90, branches: 87, functions: 86, lines: 91 },
+      thresholds: { statements: 91, branches: 87, functions: 89, lines: 93 },
     },
   },
 })

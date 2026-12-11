@@ -4,14 +4,14 @@ import pytest
 
 from claudia_composes import InsertText, ParagraphAnchor, SetStyle, SplitParagraph, TextModel
 from claudia_core import Document, MemoryStore, ObjectBody, TableRegion, VisualObject, paragraph_for
-from claudia_server.apps import MODEL_METHODS
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
 from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
-AI = Account.assistant(MODEL_METHODS["composes"])  # as a server gives it (SEC-10, D640)
+AI = Account.for_ai(MODEL_METHODS["composes"])  # as a server gives it (SEC-10, D640)
 
 
 @pytest.fixture
@@ -152,7 +152,7 @@ def test_a_stretch_somebody_holds_is_skipped_and_named(paper):
     assert words(paper)[:2] == ["A blue start", "The red fox met the red hen."]
 
 
-def test_the_assistant_may_look_but_not_replace(paper):
+def test_the_ai_may_look_but_not_replace(paper):
     ctx = Context(paper, AI, Limits(), users=lambda: ["ann"])
     assert composes_methods.dispatch(ctx, "search_find", {"query": text("red")})["total"] == 2
     with pytest.raises(RequestError) as caught:
@@ -167,7 +167,7 @@ def test_a_viewer_cannot_replace(paper):
 
 
 def test_a_replacement_that_would_change_too_much_is_refused(paper, monkeypatch):
-    monkeypatch.setattr("claudia_server.composes_search.MAX_REPLACED_TEXTS", 1)
+    monkeypatch.setattr("claudia_server.apps.composes.search.MAX_REPLACED_TEXTS", 1)
     with pytest.raises(RequestError) as caught:
         call(paper, "search_replace", {"query": text("red", "blue"), "kinds": ["text", "heading"]})
     assert caught.value.code == "bad_request" and words(paper)[0] == "A red start"

@@ -19,7 +19,10 @@ class DocumentStore(Protocol):
     """What the kernel needs from storage: log entries, lines, chat records and snapshot caches. E2 implements it."""
 
     def append_entry(self, entry: Step) -> None:
-        """Persist one log entry. Raise if it cannot be made durable: the change then did not happen."""
+        """Persist one log entry, or queue it to be persisted. Raise if it cannot be made durable, or queued: the
+        change then did not happen. A store that queues (the server's, D2011) answers for the rest: nothing about the
+        change may be acknowledged before it is durable (D2010), and a queued entry that then fails to be written is
+        not the kernel's to undo (D2013)."""
 
     def rewrite(self, log: CommandLog, chat: Sequence[ChatRecord]) -> None:
         """Redaction (D725): from now on the store holds exactly this log and this chat, and **nothing of what it held

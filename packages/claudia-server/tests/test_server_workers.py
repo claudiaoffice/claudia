@@ -4,12 +4,13 @@ per task, not per server (E3.5, D37, D134).
 
 import asyncio
 import os
+import time
 from concurrent.futures import Executor, Future
 from concurrent.futures.process import BrokenProcessPool
 
 import pytest
 
-from claudia_server.workers import PoolBusy, WorkerPool
+from claudia_server.workers import JobFailed, PoolBusy, WorkerPool
 
 
 def _add(a, b):
@@ -22,6 +23,12 @@ def _pid():
 
 def _boom():
     raise ValueError("boom")
+
+
+def _broken_xml():
+    from lxml import etree
+
+    etree.fromstring(b"<sheetData>")  # XMLSyntaxError, whose error log cannot be pickled (CODE-159)
 
 
 def _die():
@@ -70,6 +77,25 @@ def test_an_exception_in_the_worker_surfaces_to_the_caller():
     asyncio.run(scenario())
 
 
+def test_an_error_that_cannot_be_pickled_comes_back_by_its_type_and_message():
+    """CODE-159: lxml's ``XMLSyntaxError`` cannot be pickled; it came back as a ``TypeError`` about pickling, so the
+    log named the wrong error. An error that can be pickled still comes back as itself."""
+
+    async def scenario():
+        pool = WorkerPool()
+        try:
+            with pytest.raises(JobFailed) as failed:
+                await pool.submit(_broken_xml)
+            assert failed.value.kind == "lxml.etree.XMLSyntaxError"
+            assert "lxml.etree.XMLSyntaxError: Premature end of data" in str(failed.value)
+            with pytest.raises(ValueError, match="boom"):
+                await pool.submit(_boom)
+        finally:
+            await pool.stop()
+
+    asyncio.run(scenario())
+
+
 def test_two_submissions_run_at_the_same_time_in_different_processes():
     async def scenario():
         pool = WorkerPool(max_workers=2)
@@ -97,7 +123,7 @@ def test_a_worker_process_dying_fails_only_that_task_not_the_pool():
 
 
 def test_max_waiting_refuses_a_submission_once_that_many_are_already_in_flight():
-    """Mirrors Assistant.max_waiting: a bound document must not pile an unbounded queue behind the one pool every
+    """Mirrors Ai.max_waiting: a bound document must not pile an unbounded queue behind the one pool every
     document on this server shares. Refused immediately (``PoolBusy``), not queued and not run inline."""
 
     async def scenario():
@@ -190,11 +216,11 @@ def test_a_crash_answered_late_does_not_lose_the_pool_that_replaced_the_broken_o
         pool = WorkerPool(make_executor=make)
         late = asyncio.ensure_future(pool.submit(_add, 1, 1))
         early = asyncio.ensure_future(pool.submit(_add, 2, 2))
-        await asyncio.sleep(0)  # a yield: both submissions reach the first pool
+        await _until(lambda: made and len(made[0].futures) == 2)  # both submissions reach the first pool
         made[0].futures[1].set_exception(BrokenProcessPool())
         await asyncio.wait({early})
         fresh = asyncio.ensure_future(pool.submit(_add, 3, 3))  # the next submission starts a fresh pool
-        await asyncio.sleep(0)
+        await _until(lambda: len(made) == 2 and made[1].futures)
         made[0].futures[0].set_exception(BrokenProcessPool())  # the late answer of the broken pool
         await asyncio.wait({late})
         made[1].futures[0].set_result(6)
@@ -204,3 +230,40 @@ def test_a_crash_answered_late_does_not_lose_the_pool_that_replaced_the_broken_o
 
     made = asyncio.run(scenario())
     assert len(made) == 2 and all(executor.let_go for executor in made), "every pool of processes is let go"
+
+
+async def _until(condition) -> None:
+    """Wait for ``condition``: a submission reaches its pool from a thread (``WorkerPool.submit``)."""
+    async with asyncio.timeout(5):
+        while not condition():
+            await asyncio.sleep(0.001)
+
+
+def _child_pid_then_wait(queue):
+    import time  # noqa: PLC0415
+
+    from claudia_server.workers import _make_pool  # noqa: PLC0415
+
+    pool = _make_pool(1)
+    queue.put(pool.submit(os.getpid).result())
+    pool.submit(time.sleep, 300)
+    time.sleep(300)  # work: a parent that lives until it is killed
+
+
+def test_a_worker_ends_with_the_process_that_started_it_even_during_a_job():
+    """#744 Q2: a killed parent (a document process) takes its worker with it, also where it spawns it (Windows)."""
+    import multiprocessing  # noqa: PLC0415
+
+    import process_tools  # noqa: PLC0415
+
+    context = multiprocessing.get_context("spawn")
+    queue = context.Queue()
+    parent = context.Process(target=_child_pid_then_wait, args=(queue,))
+    parent.start()
+    worker = queue.get(timeout=60)
+    process_tools.kill(parent.pid)
+    parent.join()
+    deadline = time.monotonic() + 10
+    while process_tools.alive(worker):
+        assert time.monotonic() < deadline, "the worker outlived its parent"
+        time.sleep(0.05)

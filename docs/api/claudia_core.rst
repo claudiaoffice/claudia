@@ -27,9 +27,9 @@ D1308).
 
 .. autoclass:: claudia_core.WhatIf
    :members:
-.. autoclass:: claudia_core.Proposal
+.. autoclass:: claudia_core.WhatIfProposal
    :members:
-.. autoexception:: claudia_core.ProposalOutdated
+.. autoexception:: claudia_core.WhatIfProposalOutdated
 
 Names of things
 ---------------
@@ -49,6 +49,7 @@ Commands
 .. autoclass:: claudia_core.Command
 .. autoclass:: claudia_core.Batch
 .. autoclass:: claudia_core.Setup
+.. autoclass:: claudia_core.FollowUp
 .. autoclass:: claudia_core.CommandRegistry
 .. autofunction:: claudia_core.encode
 .. autofunction:: claudia_core.new_registry
@@ -131,6 +132,7 @@ Text structure
 
 .. autoclass:: claudia_core.ParagraphHost
 .. autoclass:: claudia_core.Placed
+.. autoclass:: claudia_core.Section
 .. autoclass:: claudia_core.TextStructure
 .. autoclass:: claudia_core.LabelsChanged
 .. autoclass:: claudia_core.Emitter
@@ -158,6 +160,7 @@ References
 .. currentmodule:: claudia_core
 
 .. autoclass:: claudia_core.RefField
+.. autoclass:: claudia_core.CiteField
 .. autoclass:: claudia_core.Shown
 .. autoclass:: claudia_core.FieldsChanged
 .. autoclass:: claudia_core.FieldHost
@@ -167,6 +170,7 @@ References
 .. autofunction:: claudia_core.plain
 .. autodata:: claudia_core.FIELD_CHAR
 .. autodata:: claudia_core.SHOWS
+.. autodata:: claudia_core.CITE_MODES
 
 Tables of contents
 ------------------
@@ -253,6 +257,11 @@ An object is a shared body and a per-app anchor; everything but the anchor is wr
 .. autoclass:: claudia_core.Anchor
 .. autoclass:: claudia_core.ObjectModel
 .. autoclass:: claudia_core.ObjectSet
+.. autoclass:: claudia_core.ObjectStacks
+.. autoclass:: claudia_core.GroupAnchor
+.. autoclass:: claudia_core.object_groups.Frame
+.. autodata:: claudia_core.GROUP
+.. autodata:: claudia_core.MAX_GROUP_DEPTH
 .. autoclass:: claudia_core.ObjectsChanged
 .. autoclass:: claudia_core.ChartDefinition
 
@@ -263,6 +272,10 @@ The object commands, the same in all three apps:
 .. autoclass:: claudia_core.MoveObject
 .. autoclass:: claudia_core.ResizeObject
 .. autoclass:: claudia_core.RotateObject
+.. autoclass:: claudia_core.RestackObject
+.. autoclass:: claudia_core.GroupObjects
+.. autoclass:: claudia_core.UngroupObject
+.. autoclass:: claudia_core.ChangeGroup
 .. autoclass:: claudia_core.SetText
 .. autoclass:: claudia_core.SetParagraph
 .. autoclass:: claudia_core.SetObjectStyle
@@ -301,6 +314,12 @@ outline, worked out in whole numbers from a table of sines (D910, D1022).
 .. autodata:: claudia_core.SINE_MILLIONTHS
 .. autofunction:: claudia_core.turned_extent
 .. autofunction:: claudia_core.nudge_into
+
+What a person changed of an object's frame is the one rule a kept office file's turn and place follow (D1720):
+
+.. autofunction:: claudia_core.frame_changed
+.. autoclass:: claudia_core.FrameChange
+   :members:
 
 Slides
 ------
@@ -343,7 +362,7 @@ Shape outlines
 
 .. autoclass:: claudia_core.ShapeDefinition
 .. autofunction:: claudia_core.parse_shape
-.. autoclass:: claudia_core.objects.ReadAnchor
+.. autoclass:: claudia_core.object_parts.ReadAnchor
 
 The model an app implements
 ---------------------------
@@ -452,6 +471,27 @@ reaches a browser is always literal.
 .. autofunction:: claudia_core.plan_delete_style
 .. autofunction:: claudia_core.assign_changes_look
 .. autofunction:: claudia_core.held_look
+.. autoclass:: claudia_core.FontUse
+.. autofunction:: claudia_core.plan_replace_font
+
+Fonts in the document
+---------------------
+
+Which font files a document was written with, and the fonts it keeps itself (E3.13, D1042, D1043). The step that first
+asks for a family pins it, inside that same step; a kept font's bytes are in the document file, beside the history.
+
+.. autodata:: claudia_core.MAX_KEPT_FONT_BYTES
+.. autodata:: claudia_core.MAX_KEPT_FONTS_BYTES
+.. autoclass:: claudia_core.PinnedFile
+.. autoclass:: claudia_core.FontPin
+.. autoclass:: claudia_core.FontPins
+.. autoclass:: claudia_core.FontPinsChanged
+.. autoclass:: claudia_core.FontPinner
+.. autoclass:: claudia_core.PinFonts
+.. autoclass:: claudia_core.KeepFont
+.. autoclass:: claudia_core.KeepServerFonts
+.. autoclass:: claudia_core.WithFontPins
+.. autofunction:: claudia_core.pins_wanted
 
 Facets, kinds and slots
 -----------------------
@@ -514,6 +554,24 @@ colour *means*; change the role and everything that meant it follows, across all
 .. autodata:: claudia_core.UI_FLOOR
 .. autodata:: claudia_core.MAX_ROLES
 
+Scrapbook
+---------
+
+A person's notes beside a document, kept in her private notes (E16.8, D2121): notes, her own folders, and pins that
+link a note to a spot in the document. A value: every change returns a new scrapbook.
+
+.. autoclass:: claudia_core.Scrapbook
+   :members:
+.. autoclass:: claudia_core.Note
+   :members:
+.. autoclass:: claudia_core.Folder
+.. autoclass:: claudia_core.Pin
+.. autoclass:: claudia_core.ScrapbookRefusal
+.. autoclass:: claudia_core.WornGlasses
+   :members:
+.. autoclass:: claudia_core.UnreadableScrapbook
+.. autodata:: claudia_core.MAX_NOTE_CHARS
+
 Images
 ------
 
@@ -534,6 +592,7 @@ Errors
 .. autoexception:: claudia_core.UnknownCommand
 .. autoexception:: claudia_core.SchemaTooNew
 .. autoexception:: claudia_core.MissingUpcaster
+.. autoexception:: claudia_core.RetiredSchema
 .. autoexception:: claudia_core.RevisionMismatch
 .. autoexception:: claudia_core.RegionHeld
 .. autoexception:: claudia_core.UndoRefused
@@ -544,5 +603,148 @@ Errors
 
 A document's refusal of what a person asked, said in her language by whoever tells her (CODE-78, D1510):
 
+.. autoexception:: claudia_core.errors.Templated
 .. autoexception:: claudia_core.Refusal
 .. autofunction:: claudia_core.N_
+
+Layouts and themes
+------------------
+
+.. currentmodule:: claudia_core
+
+The layouts of a presentation, in the order a person sees them (E10.4, D1530), and a theme: styles and colours that can
+exist outside a document, and what giving one to a document comes to (D1539).
+
+.. autoclass:: claudia_core.Layout
+.. autoclass:: claudia_core.Layouts
+.. autodata:: claudia_core.LAYOUT_ORIGINS
+.. autoclass:: claudia_core.Theme
+.. autofunction:: claudia_core.theme_commands
+
+Further names
+-------------
+
+The rest of what ``claudia_core.__all__`` lists, by the module that defines it.
+
+.. rubric:: ``claudia_core.commands``
+
+.. autoclass:: claudia_core.Import
+.. autoclass:: claudia_core.OriginalLine
+
+.. rubric:: ``claudia_core.containers``
+
+.. autodata:: claudia_core.FORMAT
+.. autodata:: claudia_core.MAX_CONTAINER_SOURCE
+
+.. rubric:: ``claudia_core.events``
+
+.. autoclass:: claudia_core.RedactedEvent
+
+.. rubric:: ``claudia_core.fields``
+
+.. autodata:: claudia_core.Field
+.. autodata:: claudia_core.Show
+.. autodata:: claudia_core.CiteMode
+.. autodata:: claudia_core.FieldResolver
+
+.. rubric:: ``claudia_core.file_boxes``
+
+.. autodata:: claudia_core.SHAPE_LABEL_STYLE
+.. autodata:: claudia_core.SHAPE_STYLE
+.. autodata:: claudia_core.TEXT_BOX_STYLE
+.. autofunction:: claudia_core.box_body
+
+.. rubric:: ``claudia_core.file_pictures``
+
+.. autodata:: claudia_core.FILE_IMPORTER
+.. autodata:: claudia_core.IMAGE_STYLE
+.. autodata:: claudia_core.UNKNOWN_TIME
+.. autofunction:: claudia_core.asset_of
+.. autofunction:: claudia_core.keeps_proportions
+.. autofunction:: claudia_core.picture_body
+
+.. rubric:: ``claudia_core.generated``
+
+.. autodata:: claudia_core.Generated
+
+.. rubric:: ``claudia_core.looks``
+
+.. autofunction:: claudia_core.colour_of
+.. autofunction:: claudia_core.parse_colour
+.. autofunction:: claudia_core.points_of
+
+.. rubric:: ``claudia_core.names``
+
+.. autofunction:: claudia_core.distinct_name
+.. autoclass:: claudia_core.TakenNames
+.. autofunction:: claudia_core.free_names
+.. autodata:: claudia_core.MAX_THING_NAME
+
+.. rubric:: ``claudia_core.object_texts``
+
+.. autodata:: claudia_core.BOX
+.. autofunction:: claudia_core.edit_object_text
+.. autofunction:: claudia_core.object_texts
+.. autoclass:: claudia_core.ObjectText
+
+.. rubric:: ``claudia_core.object_commands``
+
+.. autoclass:: claudia_core.DescribeThing
+
+.. rubric:: ``claudia_core.object_parts``
+
+.. autodata:: claudia_core.ARRANGE_TO
+.. autoclass:: claudia_core.MemberPlace
+.. autoclass:: claudia_core.Refit
+.. autodata:: claudia_core.ASPECT_TOLERANCE
+.. autodata:: claudia_core.MAX_OBJECTS_PER_HOLDER
+.. autodata:: claudia_core.MAX_SELECTION
+.. autodata:: claudia_core.MIN_OBJECT_SIZE
+.. autodata:: claudia_core.OBJECT_KINDS
+.. autofunction:: claudia_core.paragraph_for
+.. autoclass:: claudia_core.ThingDescribed
+
+.. rubric:: ``claudia_core.paragraphs``
+
+.. autodata:: claudia_core.MAX_LIST_LEVEL
+.. autofunction:: claudia_core.delete_runs
+.. autofunction:: claudia_core.insert_runs
+.. autodata:: claudia_core.MAX_PARAGRAPH_TEXT
+.. autofunction:: claudia_core.normalized
+.. autofunction:: claudia_core.replace_spans
+.. autofunction:: claudia_core.runs_from_data
+.. autofunction:: claudia_core.runs_to_data
+.. autofunction:: claudia_core.slice_runs
+.. autofunction:: claudia_core.total
+
+.. rubric:: ``claudia_core.raster``
+
+.. autodata:: claudia_core.FALLBACK_SIDE
+.. autodata:: claudia_core.Rasterise
+.. autofunction:: claudia_core.blank_png
+
+.. rubric:: ``claudia_core.shapes``
+
+.. autodata:: claudia_core.PRIMITIVES
+.. autofunction:: claudia_core.primitive
+
+.. rubric:: ``claudia_core.sizing``
+
+.. autodata:: claudia_core.BASE_FONT_PX
+.. autofunction:: claudia_core.font_size_px
+.. autofunction:: claudia_core.new_object_size
+
+.. rubric:: ``claudia_core.styles``
+
+.. autodata:: claudia_core.HeadingLevel
+
+.. rubric:: ``claudia_core.tables``
+
+.. autodata:: claudia_core.MAX_COLUMNS
+.. autodata:: claudia_core.MAX_ROWS
+.. autodata:: claudia_core.MAX_WIDTH
+.. autodata:: claudia_core.MIN_WIDTH
+
+.. rubric:: ``claudia_core.writing``
+
+.. autodata:: claudia_core.Span

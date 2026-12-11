@@ -1,5 +1,5 @@
 {
- "version": "0.10.1",
+ "version": "0.11.0",
  "BoxLook": {
   "class": [
    "object"
@@ -16,14 +16,6 @@
  "CM_PER_PIXEL": {
   "value": "0.026458333333333334"
  },
- "DocumentInfo": {
-  "class": [
-   "object"
-  ],
-  "init": "(title: 'str | None' = None, created: 'str | None' = None, creator: 'str | None' = None, modified: 'str | None' = None, modifier: 'str | None' = None) -> None",
-  "methods": {},
-  "properties": []
- },
  "GENERATOR": {
   "value": "'Claudia'"
  },
@@ -33,30 +25,8 @@
  "LEVEL_NUMBER": {
   "value": "'{urn:oasis:names:tc:opendocument:xmlns:text:1.0}list-level-style-number'"
  },
- "Loss": {
-  "class": [
-   "object"
-  ],
-  "init": "(kind: 'str', detail: 'str' = '', count: 'int' = 1) -> None",
-  "methods": {},
-  "properties": []
- },
- "LossLog": {
-  "class": [
-   "object"
-  ],
-  "init": "() -> 'None'",
-  "methods": {
-   "add": "(self, kind: 'str', detail: 'str' = '', count: 'int' = 1) -> 'None'",
-   "result": "(self) -> 'tuple[Loss, ...]'"
-  },
-  "properties": []
- },
  "MIME": {
   "value": "{'text': 'application/vnd.oasis.opendocument.text', 'spreadsheet': 'application/vnd.oasis.opendocument.spreadsheet', 'presentation': 'application/vnd.oasis.opendocument.presentation'}"
- },
- "NOT_WRITTEN": {
-  "value": "'not-written'"
  },
  "NO_LANGUAGE": {
   "value": "('zxx', 'none')"
@@ -77,6 +47,29 @@
   "init": "(...)",
   "methods": {},
   "properties": []
+ },
+ "OdfFonts": {
+  "class": [
+   "object"
+  ],
+  "init": "()",
+  "methods": {
+   "fonts_in": "(self, data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
+  },
+  "properties": []
+ },
+ "OwnBox": {
+  "class": [
+   "object"
+  ],
+  "init": "(x: 'float | None', y: 'float | None', w: 'float | None', h: 'float | None', angle: 'float | None') -> None",
+  "methods": {},
+  "properties": [
+   "degrees"
+  ]
+ },
+ "Placing": {
+  "function": "(iterable=(), /)"
  },
  "Span": {
   "class": [
@@ -108,11 +101,13 @@
    "insert_before": "(self, element: 'etree._Element', new: 'etree._Element | bytes') -> 'None'",
    "insert_into": "(self, parent: 'etree._Element', *new: 'etree._Element | bytes', at_start: 'bool' = False) -> 'None'",
    "make": "(self, tag: 'str', attrib: 'Mapping[str, str] | None' = None, text: 'str | None' = None) -> 'etree._Element'",
+   "markup": "(self, new: 'etree._Element | bytes') -> 'bytes'",
    "remove": "(self, element: 'etree._Element') -> 'None'",
    "replace": "(self, element: 'etree._Element', new: 'etree._Element | bytes', *more: 'etree._Element | bytes') -> 'None'",
    "result": "(self) -> 'bytes'",
    "set_attributes": "(self, element: 'etree._Element', values: 'Mapping[str, str]', *, remove: 'Iterable[str]' = ()) -> 'None'",
-   "span": "(self, element: 'etree._Element') -> 'tuple[int, int]'"
+   "span": "(self, element: 'etree._Element') -> 'tuple[int, int]'",
+   "tags": "(self, element: 'etree._Element') -> 'tuple[bytes, bytes]'"
   },
   "properties": []
  },
@@ -215,6 +210,12 @@
  "odf_date": {
   "function": "(moment: 'str') -> 'str'"
  },
+ "odf_fonts": {
+  "function": "(data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
+ },
+ "odf_fonts_in": {
+  "function": "(parts: 'Mapping[str, bytes]') -> 'tuple[EmbeddedFont, ...]'"
+ },
  "odf_properties": {
   "function": "(element: 'etree._Element', graphics: 'Mapping[str, etree._Element]') -> 'dict[str, str]'"
  },
@@ -223,6 +224,9 @@
  },
  "outline_element": {
   "function": "(shape: 'str | None') -> 'etree._Element'"
+ },
+ "own_box": {
+  "function": "(element: 'etree._Element') -> 'OwnBox'"
  },
  "parts_of_language": {
   "function": "(tag: 'str | None') -> 'tuple[str, str | None, str | None]'"
@@ -235,6 +239,9 @@
  },
  "pixels": {
   "function": "(value: 'str | None') -> 'float | None'"
+ },
+ "place_on": {
+  "function": "(element: 'etree._Element', placing: 'Placing') -> 'None'"
  },
  "problems": {
   "function": "(data: 'bytes') -> 'list[str]'"
@@ -269,14 +276,17 @@
  "stamp_office_meta": {
   "function": "(data: 'bytes', info: 'DocumentInfo | None') -> 'bytes'"
  },
+ "text_holders": {
+  "function": "(paragraph: 'etree._Element') -> 'list[etree._Element]'"
+ },
  "transform_of": {
   "function": "(degrees: 'int', box: 'tuple[float, float, float, float]') -> 'str | None'"
  },
  "turned_box": {
   "function": "(transform: 'str', w: 'float', h: 'float') -> 'tuple[float, float, float] | None'"
  },
- "unwritten_changes": {
-  "function": "(before: 'Mapping[str, object]', after: 'Mapping[str, object]', *, written: 'Collection[str]', kinds: 'Mapping[str, str] | None' = None) -> 'tuple[Loss, ...]'"
+ "turned_in_place": {
+  "function": "(element: 'etree._Element', rotation: 'int', size: 'tuple[float, float] | None' = None) -> 'Placing'"
  },
  "update_manifest": {
   "function": "(parts: 'dict[str, bytes]', *, add: 'dict[str, str] | None' = None, remove: 'tuple[str, ...]' = ()) -> 'None'"
@@ -289,6 +299,9 @@
  },
  "user_defined": {
   "function": "(meta_xml: 'bytes') -> 'dict[str, str]'"
+ },
+ "with_odf_fonts": {
+  "function": "(data: 'bytes', fonts: 'Iterable[EmbeddedFont]') -> 'bytes'"
  },
  "xml_safe": {
   "function": "(text: 'str') -> 'str'"

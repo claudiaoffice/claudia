@@ -15,6 +15,7 @@ from claudia_server.admin import AdminDirectory
 from claudia_server.admin_api import AdminContext, AiRuntime
 from claudia_server.admin_sessions import AdminSessions
 from claudia_server.login_throttle import LoginThrottle
+from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.sealed import SealedDocuments
 from claudia_server.server_settings import ServerSettings
 from claudia_server.setup_code import SetupCode
@@ -49,7 +50,11 @@ def serve(clock, *, directory=None, throttle=None, **options):
 
 def hello(user="ann", password=PASSWORD, create=False, **extra):
     return json.dumps(
-        {"id": 1, "method": "hello", "params": {"user": user, "password": password, "create": create, **extra}}
+        {
+            "id": 1,
+            "method": "hello",
+            "params": {"protocol": PROTOCOL_VERSION, "user": user, "password": password, "create": create, **extra},
+        }
     )
 
 
@@ -174,7 +179,11 @@ def test_garbage_in_the_credentials_is_refused_and_does_not_break_the_counting(m
     client, _ = made
     for _ in range(5):
         with client.websocket_connect("/api/docs/plan/ws") as ws:
-            ws.send_text(json.dumps({"id": 1, "method": "hello", "params": {"user": 7, "password": None}}))
+            ws.send_text(
+                json.dumps(
+                    {"id": 1, "method": "hello", "params": {"protocol": PROTOCOL_VERSION, "user": 7, "password": None}}
+                )
+            )
             assert ws.receive_json()["ok"] is False
 
 
@@ -197,7 +206,7 @@ def admin_server(clock, tmp_path):
         sessions=AdminSessions(),
         settings=ServerSettings(max_documents=100),
         state_dir=tmp_path,
-        ai=AiRuntime(models=(ListModel,), enabled=False),
+        ai_runtime=AiRuntime(models=(ListModel,), enabled=False),
         exposed=True,
         setup_code=SetupCode.of(CODE),
     )

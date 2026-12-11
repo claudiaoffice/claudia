@@ -6,6 +6,8 @@ import { join } from 'node:path'
 import type { HostPlatform } from './host.js'
 import { ensureAppBundle } from './macos-app-bundle.js'
 import { macDialogs } from './macos-dialogs.js'
+import { macPassphrase } from './macos-passphrase.js'
+import { macKeychain } from '../signing/key-store.js'
 import { SetupProblem } from './setup-problem.js'
 import type { AppIdentity } from '../identity.js'
 
@@ -41,6 +43,8 @@ export const MACOS_HOST: HostPlatform = {
   runFolderWithSpace: 'Your home folder has a space in its path, which the window cannot be started from.',
   linkNodeIntoRun: true,
   dialogs: (log) => macDialogs(log),
+  // E2.14: the login keychain and AppKit's own passphrase window.
+  signing: () => ({ store: macKeychain(), askPassphrase: macPassphrase() }),
   // No killTree: a detached server is the leader of its own process group, and signals reach it (server.ts sends them).
   // A Mac has no short names; a path with a space in it cannot go on the core's command line.
   shortPath: () => null,

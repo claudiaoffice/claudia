@@ -6,7 +6,8 @@
 // Field names are kept exactly as the wire sends them (snake_case), the same choice protocol.ts makes for the
 // document socket: one less mapping layer, and the tests can compare directly against what the server returns.
 
-import type { CheckAnswer, FontsPage, MayGo } from './admin-fonts'
+import type { CheckAnswer, FontsPage, MayGo, RemovalPreview } from './admin-fonts'
+import type { TemplateCheck, TemplatesPage } from './admin-templates'
 import { languageNow, translate as t } from './i18n'
 
 export class AdminApiError extends Error {
@@ -17,6 +18,8 @@ export class AdminApiError extends Error {
     public retryAfter?: number,
     /** For a provider that refused what the administrator applied (E7.11): the cause, like `key_refused`. */
     public reason?: string,
+    /** The whole answer, for a refusal that carries more than its sentence (a removal whose counts changed). */
+    public answer?: unknown,
   ) {
     super(message)
   }
@@ -28,6 +31,9 @@ export interface AdminStatus {
   /** The earliest-added administrator's name, or `null` if there is none yet. A hint for a default label
    *  (server-bookmarks.ts), never a credential and never required to be signed in. */
   administrator: string | null
+  /** The server's own name (D1060), `null` while nobody named it; missing from an older server. The pages' label
+   *  prefers it to the administrator's (server-bookmarks.ts, D168). */
+  name?: string | null
   /** Does `setup` ask for the setup code (SEC-12, D1371)? Never the code itself. Missing from an older server. */
   setup_code?: boolean
 }
@@ -126,8 +132,27 @@ export interface KdfView {
   measured: boolean
 }
 
+/** Server settings ▸ Writing tools (E17.2, D1856): the language detector the glasses read words with, by name. */
+export interface WritingSettings {
+  detector: string
+}
+
+/** The language detectors the server has (Claudia's own, then those of its detectors folder), the one in use, and the
+ *  detector files it left out at start with why. */
+export interface DetectorsView {
+  available: { name: string; version: string }[]
+  in_use: string | null
+  left_out: { file: string; why: string }[]
+}
+
 export interface ServerSettingsView {
   max_documents: number
+  /** The most documents open at once (D1888). */
+  most_open_documents: number
+  /** How the supervisor watches the document processes (D1886). */
+  processes: ProcessSettings
+  /** The server's own name (D1060); `null` while nobody named it, and a document's history says "this server". */
+  name: string | null
   access_secret_set: boolean
   ai: AiSettings & AiState
   typeset: TypesetSettings
@@ -135,7 +160,75 @@ export interface ServerSettingsView {
   security: SecuritySettings
   /** `null` for a server that keeps no sealed documents. */
   kdf: KdfView | null
+  writing: WritingSettings
+  detectors: DetectorsView
   changed: Record<string, Changed>
+}
+
+/** How the supervisor watches the document processes (D1886): when a document that does not answer is logged and
+ *  stopped, and the most memory its process may take (`0`: no limit). */
+export interface ProcessSettings {
+  stall_log_seconds: number
+  stall_kill_seconds: number
+  memory_mib: number
+}
+
+/** Server settings ▸ Documents, what the server keeps (E3.15 S8): by app, the largest, the free disk (`null` for a
+ *  server keeping its documents in memory). */
+export interface DocumentsKept {
+  documents: number
+  max_documents: number
+  bytes: number
+  apps: { app: string; documents: number; bytes: number; modified: string | null }[]
+  largest: { app: string; id: string; bytes: number }[]
+  disk: { free: number; total: number } | null
+}
+
+/** One open document's process (E3.15 S8): `memory` is the bytes it and its workers hold in RAM. */
+export interface RunningDocument {
+  app: string
+  id: string
+  people: number
+  state: 'running' | 'starting' | 'idle'
+  idle_seconds: number | null
+  memory: number | null
+  /** How often its process died in the last five minutes; three hold it closed (D1886). */
+  deaths: number
+}
+
+export interface HeldDocument {
+  app: string
+  id: string
+  since: string
+  last_end: string
+}
+
+/** Server settings ▸ Documents, what runs now (E3.15 S8). `separate` is false on a server whose documents run in
+ *  its own process: it has no processes to list. */
+export interface DocumentsInUse {
+  separate: boolean
+  documents: RunningDocument[]
+  held: HeldDocument[]
+  memory: number | null
+  most_open: number | null
+}
+
+/** How the AI server of the local model is (E3.15 S8, D1970, D1973), for the AI page. */
+export interface AiServerStatus {
+  state: 'not_started' | 'starting' | 'ready' | 'failed' | 'stopped' | 'held'
+  /** Its ends in the last five minutes; three hold it down. */
+  ends: number
+  pid: number | null
+  since: string | null
+  /** The seconds it has run: while it starts, how long the model has been loading. */
+  seconds: number | null
+  /** Why the model cannot be loaded (`failed`). */
+  sentence: string | null
+  /** The questions it has: the one it answers and those that wait. */
+  questions: number
+  /** For how many seconds it has been answering the present question; `null` while it answers none. */
+  answering: number | null
+  window: number | null
 }
 
 export type AdminApi = ReturnType<typeof createAdminApi>
@@ -175,6 +268,7 @@ export function createAdminApi(fetchImpl: typeof fetch = fetch, language: () => 
         typeof detail === 'string' ? detail : t('The server answered with an error ({status}).', { status: response.status }),
         typeof wait === 'number' ? wait : undefined,
         typeof (parsed as { reason?: unknown })?.reason === 'string' ? (parsed as { reason: string }).reason : undefined,
+        parsed,
       )
     }
     return parsed as T
@@ -199,15 +293,29 @@ export function createAdminApi(fetchImpl: typeof fetch = fetch, language: () => 
       call('POST', `/admins/${encodeURIComponent(name)}/password`, { password }, token),
 
     getSettings: (token: string): Promise<ServerSettingsView> => call('GET', '/settings', undefined, token),
+    setServerName: (token: string, name: string): Promise<ServerSettingsView> => call('PUT', '/settings/name', { name }, token),
     setMaxDocuments: (token: string, maxDocuments: number): Promise<ServerSettingsView> =>
       call('PUT', '/settings/max-documents', { max_documents: maxDocuments }, token),
+    setMostOpenDocuments: (token: string, mostOpen: number): Promise<ServerSettingsView> =>
+      call('PUT', '/settings/most-open-documents', { most_open_documents: mostOpen }, token),
+    setProcesses: (token: string, processes: ProcessSettings): Promise<ServerSettingsView> => call('PUT', '/settings/processes', processes, token),
+
+    // Server settings ▸ Documents (E3.15 S8): what is kept, what runs now, and opening a document held closed again.
+    documentsKept: (token: string): Promise<DocumentsKept> => call('GET', '/documents/kept', undefined, token),
+    documentsInUse: (token: string): Promise<DocumentsInUse> => call('GET', '/documents/in-use', undefined, token),
+    reopenDocument: (token: string, app: string, id: string): Promise<void> =>
+      call('POST', `/documents/held/${encodeURIComponent(app)}/${encodeURIComponent(id)}/reopen`, undefined, token),
     revealAccessSecret: (token: string): Promise<{ access_secret: string | null }> => call('GET', '/settings/access-secret', undefined, token),
     putAccessSecret: (token: string, accessSecret: string | null): Promise<ServerSettingsView> =>
       call('PUT', '/settings/access-secret', { access_secret: accessSecret }, token),
     rotateAccessSecret: (token: string): Promise<ServerSettingsView & { access_secret: string }> =>
       call('POST', '/settings/access-secret/rotate', undefined, token),
+    /** The AI server of the local model (E3.15 S8); `null` where the local model does not run in one. */
+    aiServer: (token: string): Promise<{ server: AiServerStatus | null }> => call('GET', '/ai/server', undefined, token),
+    startAiServerAgain: (token: string): Promise<{ server: AiServerStatus }> => call('POST', '/ai/server/start-again', undefined, token),
     setAi: (token: string, settings: AiRequest): Promise<ServerSettingsView> => call('PUT', '/settings/ai', settings, token),
     setSecurity: (token: string, settings: SecuritySettings): Promise<ServerSettingsView> => call('PUT', '/settings/security', settings, token),
+    setWriting: (token: string, settings: WritingSettings): Promise<ServerSettingsView> => call('PUT', '/settings/writing', settings, token),
     setTypeset: (token: string, settings: TypesetSettings): Promise<ServerSettingsView> => call('PUT', '/settings/typeset', settings, token),
 
     // Server settings ▸ Fonts (E3.13 f, D1041): every change answers the whole page.
@@ -221,7 +329,24 @@ export function createAdminApi(fetchImpl: typeof fetch = fetch, language: () => 
     addFontCollection: (token: string, collection: NewFontCollection): Promise<FontsPage> => call('POST', '/fonts/collections', collection, token),
     renameFontCollection: (token: string, id: string, name: string): Promise<FontsPage> =>
       call('PATCH', `/fonts/collections/${encodeURIComponent(id)}`, { name }, token),
-    removeFontCollection: (token: string, id: string): Promise<FontsPage> => call('DELETE', `/fonts/collections/${encodeURIComponent(id)}`, undefined, token),
+    /** Remove a collection, saying what the page showed would be deleted (`removal`): when that changed meanwhile the
+     *  server removes nothing and refuses with the new counts (edge case 22; `changedRemoval`). */
+    removeFontCollection: (token: string, id: string, removal: RemovalPreview): Promise<FontsPage> =>
+      call('DELETE', `/fonts/collections/${encodeURIComponent(id)}`, { removal }, token),
+    /** What removing a collection deletes, and how many documents open now ask for its fonts (D1805). */
+    fontCollectionRemoval: (token: string, id: string): Promise<RemovalPreview> =>
+      call('GET', `/fonts/collections/${encodeURIComponent(id)}/removal`, undefined, token),
+    /** The switch "Get open fonts when a document asks for them" and the limit for fonts got, in bytes (D1803). */
+    changeGetting: (token: string, change: { on?: boolean; limit?: number }): Promise<FontsPage> => call('PATCH', '/fonts/getting', change, token),
+
+    // Server settings ▸ Templates (E10.22, D1537): the file is the body, sent to check it and sent again to add it.
+    templatesPage: (token: string): Promise<TemplatesPage> => call('GET', '/templates', undefined, token),
+    checkTemplate: (token: string, data: Blob, name: string): Promise<TemplateCheck> =>
+      call('POST', '/templates/check', undefined, token, { data, name }),
+    addTemplate: (token: string, data: Blob, name: string): Promise<TemplatesPage> =>
+      call('POST', '/templates', undefined, token, { data, name }),
+    removeTemplate: (token: string, id: string): Promise<TemplatesPage> =>
+      call('DELETE', `/templates/${encodeURIComponent(id)}`, undefined, token),
   }
 }
 

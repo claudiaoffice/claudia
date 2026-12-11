@@ -22,10 +22,13 @@ import { drawSlide, fittedSlide, placedSlide, slideFrame, type SlideObject } fro
 
 export { SLIDE, type SlideObject } from './slides'
 import {
+  assetsOf,
+  type ContainerInfo,
   cssOf,
   type ImageInfo,
   type Note,
   objectFonts,
+  type ObjectContext,
   PAGE_NUMBER_BAND,
   type PageSetupData,
   pageNumberItems,
@@ -51,6 +54,8 @@ export interface SlideDocument {
   styles: readonly TextStyle[]
   shapes?: readonly ShapeOutline[]
   images?: readonly ImageInfo[]
+  /** the containers the objects point at, with the picture last drawn of each (D390, D1701) */
+  containers?: readonly ContainerInfo[]
   print: PrintSetupData
   /** BCP 47 language of the presentation (D915, D917), for shaping and hyphenation */
   language?: string | null
@@ -84,7 +89,7 @@ export function slideFontsNeeded(doc: SlideDocument, resolver: FontResolver): st
   const out = objectFonts(
     doc.slides.flatMap((s) => s.objects),
     styles,
-    doc.images ?? [],
+    assetsOf(doc),
     resolver,
     BODY,
   )
@@ -116,10 +121,8 @@ export function layoutSlides(doc: SlideDocument, fonts: FontSet, resolver: FontR
   const notes: Note[] = []
   const sheet = new Styles(doc.styles, fonts, resolver, doc.language, BODY, notes)
   const hyphenator = options.hyphenator ?? null
-  const shapes = new Map((doc.shapes ?? []).map((s) => [s.id, s]))
-  const images = new Map((doc.images ?? []).map((i) => [i.id, i]))
   const embedded = new Map<string, Uint8Array>()
-  const context = { fonts, resolver, styles: sheet, shapes, images, notes, embedded, paragraphOptions: { hyphenator }, chartNote: 'charts cannot be printed from a presentation yet' }
+  const context: ObjectContext = { ...assetsOf(doc), fonts, resolver, styles: sheet, notes, embedded, paragraphOptions: { hyphenator }, chartNote: 'charts cannot be printed from a presentation yet' }
 
   // the content box, with room kept for page numbers when the bottom margin has none
   const area: Rect = contentBox(geometry)
@@ -128,11 +131,13 @@ export function layoutSlides(doc: SlideDocument, fonts: FontSet, resolver: FontR
 
   // every slide drawn once, in its own coordinates (0, 0 to 1200 × 675 pt), cut at its edge
   const wantsHyphens = doc.slides.some((slide) => slide.objects.some((o) => o.paragraph?.text && sheet.paragraph(o.paragraph.style).style.hyphens === 'auto'))
-  const drawn = doc.slides.map((slide) => drawSlide(slide.objects, context))
+  // an image with no picture is the place of one (a layout's placeholder, or a slide's box not filled yet, D1543): it
+  // shows only while a person edits, so a printed slide has nothing there and nothing to say about it
+  const drawn = doc.slides.map((slide) => drawSlide(slide.objects.filter((o) => o.kind !== 'image' || o.ref), context))
   if (wantsHyphens && !hyphenator) {
     notes.push({
       kind: 'hyphenation',
-      reason: doc.language ? `there are no hyphenation patterns for ${doc.language}, so words are not hyphenated` : 'the presentation has no language set, so words are not hyphenated',
+      ...(doc.language ? { reason: 'there are no hyphenation patterns for {language}', values: { language: doc.language } } : { reason: 'the presentation has no language set' }),
     })
   }
 

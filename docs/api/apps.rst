@@ -23,6 +23,22 @@ computes
 .. autoclass:: claudia_computes.CellAnchor
 .. autoclass:: claudia_computes.ChartSpec
 .. autoclass:: claudia_computes.ChartError
+.. autoclass:: claudia_computes.RestoreCharts
+.. autoclass:: claudia_computes.chart_commands.ChartReads
+.. autoclass:: claudia_computes.charts.Reader
+.. autoclass:: claudia_computes.charts.Drawing
+.. automodule:: claudia_computes.chart_reader
+   :members:
+.. automodule:: claudia_computes.chart_kinds.columns
+   :members:
+.. automodule:: claudia_computes.chart_kinds.binder
+   :members:
+.. automodule:: claudia_computes.chart_kinds.along
+   :members:
+.. automodule:: claudia_computes.chart_colours
+   :members:
+.. autoclass:: claudia_computes.model.Restructured
+.. autoclass:: claudia_computes.numformats.Symbols
 .. automodule:: claudia_computes.chart_steps
    :members:
 .. autoclass:: claudia_computes.NamedRange
@@ -137,6 +153,76 @@ Types that appear in the signatures above:
 .. autoclass:: claudia_computes.refs.StructuralEdit
 .. autoclass:: claudia_computes.model.Sheet
 
+Further names
+~~~~~~~~~~~~~
+
+The rest of what ``claudia_computes.__all__`` lists, by the module that defines it.
+
+.. rubric:: ``claudia_computes``
+
+.. autodata:: claudia_computes.OBJECT_KINDS
+
+.. rubric:: ``claudia_computes.cellstyles``
+
+.. autodata:: claudia_computes.CELL_SLOTS
+.. autodata:: claudia_computes.DEFAULT_CELL_STYLE
+.. autodata:: claudia_computes.LAYERS
+.. autodata:: claudia_computes.MAX_STYLE_RANGES
+
+.. rubric:: ``claudia_computes.charts``
+
+.. autodata:: claudia_computes.CHART_KINDS
+.. autoclass:: claudia_computes.ChartSource
+.. autoclass:: claudia_computes.Subplot
+
+.. rubric:: ``claudia_computes.commands``
+
+.. autoclass:: claudia_computes.SetPrintPage
+.. autoclass:: claudia_computes.SetSheetPrint
+.. autoclass:: claudia_computes.ApplyCalculated
+.. autoclass:: claudia_computes.ResizeLines
+
+.. rubric:: ``claudia_computes.entry``
+
+.. autofunction:: claudia_computes.parse_input
+
+.. rubric:: ``claudia_computes.events``
+
+.. autoclass:: claudia_computes.NamesChanged
+
+.. rubric:: ``claudia_computes.functions.help``
+
+.. autofunction:: claudia_computes.translatable_texts
+
+.. rubric:: ``claudia_computes.model``
+
+.. autodata:: claudia_computes.Content
+.. autofunction:: claudia_computes.content_of
+.. autodata:: claudia_computes.MAX_OBJECTS_PER_SHEET
+.. autodata:: claudia_computes.MIN_OBJECT_SIZE
+
+.. rubric:: ``claudia_computes.names``
+
+.. autodata:: claudia_computes.PURPOSES
+
+.. rubric:: ``claudia_computes.numformats``
+
+.. autoclass:: claudia_computes.NumberFormat
+.. autoclass:: claudia_computes.NumberFormatBook
+
+.. rubric:: ``claudia_computes.printing``
+
+.. autodata:: claudia_computes.MAX_PERCENT
+.. autodata:: claudia_computes.MIN_PERCENT
+
+.. rubric:: ``claudia_computes.refs``
+
+.. autofunction:: claudia_computes.column_name
+.. autoclass:: claudia_computes.DeleteCols
+.. autoclass:: claudia_computes.InsertCols
+.. autofunction:: claudia_computes.parse_range_ref
+.. autoexception:: claudia_computes.RefParseError
+
 Import/export
 ~~~~~~~~~~~~~~
 
@@ -144,10 +230,18 @@ Every format package shares the Open Packaging Conventions mechanics of ``claudi
 
 .. automodule:: claudia_opc_io
    :members:
+.. autodata:: claudia_opc_io.MAX_EMBEDDED_FONTS
+
+Every format is one ``OfficeFormat`` of ``claudia_office_io`` (E3.17, D1820): it reads a file and writes one, and
+whether the kept original is changed in place, the fonts the file carries and what it says it does not hold are
+decided the same way for every format, in ``FormatTemplate`` (D1821). The server reaches the formats only through it:
+
+.. automodule:: claudia_office_io
+   :members:
 
 and the OpenDocument formats (odt, ods, odp) share ``claudia_odf_io``: a package from its parts, a part edited
-by splicing bytes so that everything outside the edit stays the original's, the text of one paragraph changed in
-place, and the list of what a file could not hold (D401):
+by splicing bytes so that everything outside the edit stays the original's, and the text of one paragraph changed in
+place (D401):
 
 .. automodule:: claudia_odf_io
    :members:
@@ -180,7 +274,7 @@ re-exported here (D917). ``ParagraphAnchor`` is documented with the rest of the 
 Import/export
 ~~~~~~~~~~~~~~
 
-A base docx export, with open suggestions written as native Word tracked changes (D135), and odt import, export and
+A base docx export, with open proposals written as native Word tracked changes (D135), and odt import, export and
 edit-and-reexport that keeps everything the text app does not model (D401):
 
 .. automodule:: claudia_composes_io

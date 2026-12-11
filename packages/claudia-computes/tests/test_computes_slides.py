@@ -183,7 +183,10 @@ def test_the_clients_hear_when_the_tabs_change(doc, command):
 
 
 # -- kept ----------------------------------------------------------------------------------------------------------
+@pytest.mark.must_not_break("E6.31")
 def test_slides_and_their_objects_survive_being_stored_loaded_and_replayed(doc):
+    """The key risk of slides in computes: a workbook's slide, or what is on it, is lost or moved to another place in
+    the tabs once the workbook is stored and opened again."""
     doc.execute(AddSlide("p1", "Slide 1", index=0), author="ana")
     doc.execute(DescribeThing("p1", "Opening"), author="ana")
     doc.execute(text_box(), author="ana")
@@ -197,7 +200,7 @@ def test_slides_and_their_objects_survive_being_stored_loaded_and_replayed(doc):
     assert replayed.model.serialize() == state
     # 17: tabs, one order of sheets and slides, and the slides as records (E6.31, D1471); 18: no chart tabs (D1475);
     # 19: the chart names (D1476)
-    assert WorkbookModel.state_schema == 19
+    assert WorkbookModel.state_schema == 21  # 21: objects stored front first (D1740); 20: charts as subplots (D1861)
 
 
 def test_a_stored_state_whose_tabs_miss_a_sheet_or_a_slide_is_refused(doc):

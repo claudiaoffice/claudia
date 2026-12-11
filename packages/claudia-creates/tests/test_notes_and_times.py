@@ -141,7 +141,9 @@ def test_a_presentation_survives_being_stored_and_loaded(doc):
     assert again.serialize() == state
     # 9: notes, times; 10: containers; 11: names; 12: headings; 13: lists; 14: schemes; 15: agendas
     # 16: one ``ref``; 17: slide descriptions; 18: slides as records in the order of the presentation (D1470)
-    assert SlideModel.state_schema == 18
+    # 19: objects stored front first (D1740); 20: layouts, and the layout every slide follows (E10.4, D1530)
+    # 21: the note of the template a presentation came from, or is (E10.4)
+    assert SlideModel.state_schema == 21
 
 
 def test_undoing_my_notes_after_a_colleague_changed_them_is_refused(doc):
@@ -158,3 +160,29 @@ def test_a_colleague_changing_another_slides_notes_does_not_stop_my_undo(doc):
     doc.execute(SetSlideTime("s2", 90), author="bob")
     doc.undo("ann")
     assert (doc.model.time_of("s1"), doc.model.time_of("s2")) == (None, 90)
+
+
+@pytest.mark.parametrize(
+    "colleagues",
+    [
+        SetSlideNotes("s2", "Ben's notes"),
+        SetSlideTime("s2", 45),
+        DescribeThing("s2", "Ben's description"),
+    ],
+    ids=["notes", "time", "description"],
+)
+def test_undoing_a_slide_a_colleague_worked_on_is_refused(doc, colleagues):
+    """E1.4: an undo never destroys a colleague's work. Ann added the slide, Ben gave it notes, a time or a description:
+    Ann's Ctrl+Z would take Ben's work away with the slide, so it is refused."""
+    doc.execute(AddSlide("s2"), author="ann")
+    doc.execute(colleagues, author="ben")
+    with pytest.raises(UndoConflict):
+        doc.undo("ann")
+    assert "s2" in doc.model.slides
+
+
+def test_undoing_a_slide_nobody_else_touched_takes_it_away(doc):
+    doc.execute(AddSlide("s2"), author="ann")
+    doc.execute(SetSlideNotes("s1", "elsewhere"), author="ben")
+    doc.undo("ann")
+    assert "s2" not in doc.model.slides

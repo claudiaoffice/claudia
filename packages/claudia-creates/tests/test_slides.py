@@ -10,8 +10,10 @@ from claudia_core import (
     AssetsChanged,
     Batch,
     CreateStyle,
+    DeleteText,
     Document,
     ForgetAsset,
+    InsertText,
     MemoryStore,
     RegionHeld,
     RemoveStyle,
@@ -92,11 +94,12 @@ def test_redo_brings_a_step_back(doc):
 def test_objects_keep_their_stacking_order_even_through_remove_and_undo(doc):
     for name in ("a", "b", "c"):
         put(doc, text_box(name, y=100 + 10 * (ord(name) - ord("a"))))
-    assert ids(doc) == ["a", "b", "c"], "the one added last is on top"
+    assert ids(doc) == ["c", "b", "a"], "the one added last is in front, and the stack is front first (D1740)"
     doc.execute(RemoveObject("b"), author="ana")
-    assert ids(doc) == ["a", "c"]
+    assert ids(doc) == ["c", "a"]
     doc.undo("ana")
-    assert ids(doc) == ["a", "b", "c"], "undo puts it back where it was, not on top"
+    assert ids(doc) == ["c", "b", "a"], "undo puts it back where it was, not in front"
+    assert ids(reopen(doc)) == ["c", "b", "a"], "a reopened document keeps the order"
 
 
 def test_a_shape_is_added_with_its_definition_and_undo_takes_both_away(doc):
@@ -298,12 +301,51 @@ def test_taking_back_my_new_box_is_refused_when_a_colleague_worked_on_it(doc):
     assert doc.model.get("t1").body.paragraph.text == "ben's idea"
 
 
+def test_undo_of_my_words_is_refused_when_a_colleague_typed_into_them(doc):
+    """#958: the undo puts back the whole old paragraph, so it would take ben's typing with it."""
+    put(doc, text_box(text="Hello"))
+    doc.execute(SetText("t1", "Hi there"), author="ana")
+    doc.execute(InsertText("t1", 8, " Bob"), author="ben")
+    with pytest.raises(UndoConflict) as caught:
+        doc.undo("ana")
+    assert "ben" in str(caught.value)
+    assert doc.model.get("t1").body.paragraph.text == "Hi there Bob"
+
+
+def test_undo_of_my_words_is_refused_when_a_colleague_deleted_some_of_them(doc):
+    put(doc, text_box(text="Hello"))
+    doc.execute(SetText("t1", "Hi there"), author="ana")
+    doc.execute(DeleteText("t1", 2, 6), author="ben")
+    with pytest.raises(UndoConflict):
+        doc.undo("ana")
+    assert doc.model.get("t1").body.paragraph.text == "Hi"
+
+
+def test_undo_of_my_words_goes_through_when_a_colleague_only_moved_the_box(doc):
+    put(doc, text_box(text="Hello"))
+    doc.execute(SetText("t1", "Hi there"), author="ana")
+    doc.execute(move("t1", 300, 300), author="ben")
+    doc.undo("ana")
+    assert doc.model.get("t1").body.paragraph.text == "Hello"
+    assert (doc.model.get("t1").anchor.x, doc.model.get("t1").anchor.y) == (300, 300), "ben's move stays"
+
+
+def test_taking_back_my_new_box_is_refused_when_a_colleague_typed_into_it(doc):
+    """#958: removing the box would remove ben's words with it."""
+    put(doc, text_box())
+    doc.execute(InsertText("t1", 0, "ben's notes"), author="ben")
+    with pytest.raises(UndoConflict) as caught:
+        doc.undo("ana")
+    assert "ben" in str(caught.value)
+    assert doc.model.get("t1").body.paragraph.text == "ben's notes"
+
+
 def test_taking_back_my_new_shape_is_refused_while_a_colleague_uses_the_same_outline(doc):
     put(doc, shape_object("r1"))
     put(doc, shape_object("r2", y=500), author="ben")
     with pytest.raises(UndoConflict):
         doc.undo("ana")
-    assert ids(doc) == ["r1", "r2"]
+    assert ids(doc) == ["r2", "r1"]
 
 
 def test_undo_of_a_removal_comes_back_even_if_a_colleague_worked_elsewhere(doc):
@@ -312,7 +354,7 @@ def test_undo_of_a_removal_comes_back_even_if_a_colleague_worked_elsewhere(doc):
     doc.execute(RemoveObject("a"), author="ana")
     doc.execute(move("b", 700, 400), author="ben")
     doc.undo("ana")
-    assert ids(doc) == ["a", "b"]
+    assert ids(doc) == ["b", "a"]
 
 
 def test_a_colleagues_lock_stops_an_edit_of_that_object_only(doc):
@@ -394,12 +436,12 @@ def test_views_are_told_what_changed_and_the_new_stacking_order(doc):
     told = [e for e in seen if isinstance(e, ObjectsChanged)]
     assert [(e.holder, [o.id for o in e.changed], list(e.removed), list(e.order)) for e in told] == [
         (SLIDE, ["a"], [], ["a"]),
-        (SLIDE, ["b"], [], ["a", "b"]),
-        (SLIDE, ["a"], [], ["a", "b"]),
+        (SLIDE, ["b"], [], ["b", "a"]),
+        (SLIDE, ["a"], [], ["b", "a"]),
         (SLIDE, [], ["b"], ["a"]),
     ]
     data = told[2].to_data()
-    assert data["type"] == "objects" and data["holder"] == SLIDE and data["order"] == ["a", "b"]
+    assert data["type"] == "objects" and data["holder"] == SLIDE and data["order"] == ["b", "a"]
     assert data["changed"][0]["anchor"]["x"] == 20 and data["removed"] == []
 
 
@@ -675,3 +717,9 @@ def test_a_style_only_an_objects_words_use_is_still_in_use(doc):
     doc.execute(SetParagraphStyle("r1", "loud"), author="ana")
     with pytest.raises(ValueError, match="in use"):
         doc.execute(RemoveStyle("loud"), author="ana")
+
+
+def test_files_and_painters_get_the_objects_back_to_front(doc):
+    for name in ("a", "b", "c"):
+        put(doc, text_box(name, y=100 + 10 * (ord(name) - ord("a"))))
+    assert [o.id for o in doc.model.painting_order(SLIDE)] == ["a", "b", "c"], "what lies in front is painted last"

@@ -17,16 +17,32 @@ import re
 from dataclasses import dataclass, replace
 from typing import ClassVar
 
-from claudia_core import N_, SLOTS, AddObject, Batch, Command, Context, PageSetup, Refusal, fits
+from claudia_core import (
+    N_,
+    SLOTS,
+    AddObject,
+    AssetsChanged,
+    Batch,
+    Command,
+    Context,
+    DescribeThing,
+    PageSetup,
+    Refusal,
+    RenameThing,
+    fits,
+)
+from claudia_core.asset_store import CHART
 from claudia_core.commands import Sender
 from claudia_core.slides import Slide
 
 from .cellstyles import CELL_SLOTS, LAYERS, Area, Piece, check_area, layer_of
+from .charts import ChartSpec, moved, points_by_position
 from .events import (
     CellsChanged,
     CellStylesChanged,
     LinesResized,
     NamesChanged,
+    PivotsChanged,
     PrintSetupChanged,
     RandomChanged,
     StructureChanged,
@@ -58,6 +74,7 @@ from .refs import (
     column_name,
 )
 from .region import CellRegion
+from .spill import Matrix
 from .values import ErrorValue, Value
 
 register = WorkbookModel.registry.register
@@ -170,6 +187,17 @@ class AddSheet(Command):
         return AddSheet(self.id, self.id, self.index, legacy_names=True)
 
 
+def _still_read(model: WorkbookModel, sheet: str, specs: list[str]) -> Refusal:
+    """Why a sheet cannot be removed whose cells the charts ``specs`` read, by the names people know them by."""
+    names = [model.thing_name(object_id) for spec in specs for object_id in model.users_of(CHART, spec)]
+    if not names:
+        return Refusal("the sheet “{name}” still has the data of a chart that is shown nowhere", name=sheet)
+    if len(names) == 1:
+        return Refusal("the sheet “{name}” still has the data of the chart “{chart}” on it", name=sheet, chart=names[0])
+    quoted = ", ".join(f"“{name}”" for name in names)
+    return Refusal("the sheet “{name}” still has the data of these charts on it: {charts}", name=sheet, charts=quoted)
+
+
 @register
 @dataclass(frozen=True)
 class RemoveSheet(Command):
@@ -184,26 +212,40 @@ class RemoveSheet(Command):
     def summary(self) -> str:
         return "remove a sheet"
 
+    def shifted_by(self, other: Command) -> Command | None:
+        """A colleague worked on the sheet meanwhile (its cells, their looks, its lines, its print setup, an object on
+        it, its name): it is no longer mine to take away, as an undo never destroys a colleague's work (E1.4). What the
+        engine calculated (:class:`ApplyCalculated`) is nobody's work."""
+        if isinstance(other, ApplyCalculated):
+            return self
+        if isinstance(other, AddObject):
+            return None if other.anchor.get("holder") == self.id else self
+        about = getattr(other, "sheet", None) or (other.id if isinstance(other, RenameThing | DescribeThing) else None)
+        if isinstance(other, Structure):
+            about = getattr(other.edit, "sheet", None)
+        return None if about == self.id else self
+
     def apply(self, ctx: Context[WorkbookModel]) -> Command:
         model = ctx.model
         sheet = model.sheet(self.id)
         blocking = model.charts_reading(self.id)
         if blocking:
-            # A chart's range is frozen at the cells it names (E6.6, same policy as an object's anchor) — it
-            # does not follow the sheet elsewhere the way a formula reference would, so removing the sheet
-            # would leave it pointing nowhere. Refusing is the same answer ``forget_shape``/``forget_image``
-            # give while something still uses them.
-            raise Refusal(
-                "the sheet “{name}” still has the data of the chart “{chart}” on it", name=sheet.name, chart=blocking[0]
-            )
+            # Removing the sheet would leave the chart reading nothing. Refusing is the same answer ``forget_shape`` and
+            # ``forget_image`` give while something still uses them (E6.6; UX-120: by the name a person knows).
+            raise _still_read(model, sheet.name, blocking)
         index = model.tab_index(self.id)
         cells = tuple((r, c, content) for (r, c), content in sorted(sheet.cells.items()))
         row_heights = tuple(sorted(sheet.row_heights.items()))
         col_widths = tuple(sorted(sheet.col_widths.items()))
-        objects = tuple(model.objects_on(self.id))  # bottom first; a removed sheet takes its objects with it
+        objects = tuple(model.objects_on(self.id))  # front first; a removed sheet takes its objects with it
         for obj in objects:
             model.delete_object(obj.id)
         model.close_holder(str(self.id))
+        pivots = model.pivots_on(self.id)  # a removed sheet takes the pivots it shows along (CODE-178)
+        for entry in pivots:
+            model.put_pivot(entry.name, None)
+        if pivots:
+            ctx.emit(PivotsChanged())
         restores, name_restores = model.drop_sheet(
             self.id
         )  # formulas elsewhere that pointed here, and names, as they were
@@ -214,6 +256,10 @@ class RemoveSheet(Command):
         undo: list[Command] = [
             AddSheet(sheet.id, sheet.name, index, legacy_names=model.name_holder(sheet.id, sheet.name) is not None)
         ]
+        if pivots:  # (before the cells: a PIVOT() cell finds its pivot)
+            from .pivot_commands import SetPivot
+
+            undo.extend(SetPivot(entry.name, entry) for entry in pivots)
         if cells:
             undo.append(SetCells(sheet.id, cells))
         if row_heights:
@@ -437,10 +483,11 @@ class SetCells(Command):
 @register
 @dataclass(frozen=True)
 class ApplyCalculated(Command):
-    """A worker's result for one heavy formula call (``UserFunction.heavy``), landing on the cell that deferred
-    it exactly like any other change -- recalculated readers, an event, a log entry -- except undo: this is the
-    server's own continuation of a formula the person already typed, not a new edit of theirs, so nobody undoes
-    it (PERF review 2026-11-08, D37, D1314).
+    """A worker's result for a formula whose heavy call (``UserFunction.heavy``) deferred, landing on the cell that
+    deferred it exactly like any other change -- recalculated readers, an event, a log entry -- except undo: this is
+    the server's own continuation of a formula the person already typed, not a new edit of theirs, so nobody undoes
+    it (PERF review 2026-11-08, D37, D1314). The result is the whole formula's (D1884): one value, or a ``Matrix`` that
+    fills the cells below and beside it.
 
     Applying is a no-op if the cell is not (or is no longer) waiting for this call -- edited away, its sheet
     removed, or already answered -- so a result computed from a stale snapshot can never land (``Calculator
@@ -453,7 +500,7 @@ class ApplyCalculated(Command):
     sheet: SheetId
     row: int
     col: int
-    value: Value
+    value: Value | Matrix
 
     @property
     def label(self) -> str:
@@ -461,26 +508,38 @@ class ApplyCalculated(Command):
 
     @property
     def summary(self) -> str:
-        return _one(self.row, self.col, content_of(self.value))
+        shown = self.value.value_at(0, 0) if isinstance(self.value, Matrix) else self.value
+        return _one(self.row, self.col, content_of(shown))
 
     def apply(self, ctx: Context[WorkbookModel]) -> Command:
         ctx.model.calc.resolve_heavy((self.sheet, self.row, self.col), self.value)
         return self  # nobody undoes this (undoable = False); the inverse is never asked for
 
     def to_data(self) -> dict:
-        return {"sheet": self.sheet, "row": self.row, "col": self.col, "value": content_of(self.value)}
+        if isinstance(self.value, Matrix):
+            content: dict | None = {"t": "matrix", "v": [[content_of(v) for v in row] for row in self.value.rows]}
+        else:
+            content = content_of(self.value)
+        return {"sheet": self.sheet, "row": self.row, "col": self.col, "value": content}
 
     @classmethod
     def from_data(cls, data, registry) -> ApplyCalculated:
         content = data["value"]
-        if content is not None and content["t"] == "error":
-            value: Value = ErrorValue(content["v"], content.get("d", ""))
+        if content is not None and content["t"] == "matrix":
+            value: Value | Matrix = Matrix(tuple(tuple(_calculated(c) for c in row) for row in content["v"]))
         else:
-            value = value_of(content)
+            value = _calculated(content)
         return cls(SheetId(data["sheet"]), data["row"], data["col"], value)
 
     def redacted(self) -> Command:
         return ApplyCalculated(self.sheet, self.row, self.col, None)
+
+
+def _calculated(content: dict | None) -> Value:
+    """The value a calculated content stands for: a constant's, or the error it says."""
+    if content is not None and content["t"] == "error":
+        return ErrorValue(content["v"], content.get("d", ""))
+    return value_of(content)
 
 
 # ------------------------------------------------------------------------------ structure
@@ -518,28 +577,44 @@ class Structure(Command):
 
     def apply(self, ctx: Context[WorkbookModel]) -> Command:
         edit = self.edit
-        destroyed, restores, destroyed_sizes, cut_styles, name_restores = ctx.model.restructure(edit)
+        was = ctx.model.restructure(edit)
+        restores, cut_styles = was.formulas, was.styles
         ctx.emit(StructureChanged(edit))
-        undo = Structure(_OPPOSITE[type(edit)](edit.sheet, edit.at, edit.count))
+        back = _OPPOSITE[type(edit)](edit.sheet, edit.at, edit.count)
+        undo = Structure(back)
         # Deleted cells come back, and so do the formulas that pointed at them, as they were typed.
-        restores[edit.sheet] = [*restores.get(edit.sheet, []), *destroyed]
+        restores[edit.sheet] = [*restores.get(edit.sheet, []), *was.destroyed]
         sets: list[Command] = [
             SetCells(sheet, tuple(sorted(items, key=lambda t: t[:2]))) for sheet, items in restores.items() if items
         ]
-        if destroyed_sizes:  # the deleted lines' own sizes, which a reference can't bring back
-            sets.append(ResizeLines(edit.sheet, edit.axis, destroyed_sizes))
+        if was.sizes:  # the deleted lines' own sizes, which a reference can't bring back
+            sets.append(ResizeLines(edit.sheet, edit.axis, was.sizes))
         # The style ranges that lay on the deleted lines, put back where the lines come back (E6.13, D307).
         sets.extend(
             SetCellStyle(edit.sheet, slot, layer, area, ((area, style),)) for slot, layer, (area, style) in cut_styles
         )
         if cut_styles:
             ctx.emit(CellStylesChanged(edit.sheet, (0, 0, MAX_ROWS - 1, MAX_COLS - 1)))
-        if name_restores:  # names that moved or went, as they were (last: they are about the cells put back above)
+        if was.names:  # names that moved or went, as they were (last: they are about the cells put back above)
             from .name_commands import RestoreNames
 
             ctx.emit(NamesChanged())
-            sets.append(RestoreNames(tuple(reversed(name_restores))))
+            sets.append(RestoreNames(tuple(reversed(was.names))))
+        if was.charts:  # what a chart read before lines of it were deleted
+            from .chart_commands import RestoreCharts
+
+            for chart in was.charts:
+                ctx.emit(AssetsChanged(CHART, chart.id, ctx.model.charts[chart.id]))
+            sets.append(RestoreCharts.after(back, was.charts, ctx.model))
         return Batch((undo, *sets)) if sets else undo
+
+    def moved_asset(self, kind: str, data: dict) -> dict | None:
+        """A chart's definition as it reads after this edit (D1874); ``None`` for one that points to rows of a table,
+        whose cells only the model knows."""
+        if kind != CHART.name:
+            return data
+        spec = ChartSpec.from_data(data)
+        return None if points_by_position(spec, self.edit.axis) else moved(spec, self.edit).to_data()
 
     def to_data(self) -> dict:
         e = self.edit

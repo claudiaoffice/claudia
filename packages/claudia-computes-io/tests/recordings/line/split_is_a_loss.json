@@ -1,0 +1,110 @@
+{
+ "figure": {
+  "data": [
+   {
+    "connectgaps": false,
+    "line": {
+     "color": "#13917F",
+     "width": 2
+    },
+    "mode": "lines",
+    "name": "East",
+    "type": "scatter",
+    "x": [
+     "Jan",
+     "Feb",
+     "Mar"
+    ],
+    "y": [
+     300.0,
+     70.0,
+     null
+    ]
+   },
+   {
+    "connectgaps": false,
+    "line": {
+     "color": "#5B4BC4",
+     "width": 2
+    },
+    "marker": {
+     "color": "#5B4BC4",
+     "size": [
+      6,
+      0,
+      6
+     ]
+    },
+    "mode": "lines+markers",
+    "name": "West",
+    "type": "scatter",
+    "x": [
+     "Jan",
+     "Feb",
+     "Mar"
+    ],
+    "y": [
+     120.0,
+     null,
+     90.0
+    ]
+   }
+  ],
+  "layout": {
+   "annotations": [
+    {
+     "hovertext": "East",
+     "showarrow": false,
+     "text": "East",
+     "x": "Feb",
+     "xanchor": "left",
+     "xref": "x",
+     "xshift": 6,
+     "y": 70.0,
+     "yref": "y"
+    },
+    {
+     "hovertext": "West",
+     "showarrow": false,
+     "text": "West",
+     "x": "Mar",
+     "xanchor": "left",
+     "xref": "x",
+     "xshift": 6,
+     "y": 90.0,
+     "yref": "y"
+    }
+   ],
+   "margin": {
+    "r": 44
+   },
+   "showlegend": false,
+   "title": {
+    "text": ""
+   },
+   "xaxis": {
+    "categoryarray": [
+     "Jan",
+     "Feb",
+     "Mar"
+    ],
+    "categoryorder": "array",
+    "showgrid": false,
+    "title": {
+     "text": ""
+    },
+    "type": "category"
+   },
+   "yaxis": {
+    "showgrid": true,
+    "title": {
+     "text": ""
+    }
+   }
+  }
+ },
+ "ods": null,
+ "ods_back": [],
+ "xlsx": null,
+ "xlsx_back": []
+}

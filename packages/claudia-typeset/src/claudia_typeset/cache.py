@@ -34,19 +34,22 @@ def cache_key(job: Job, *, engine: str, fonts: str) -> str:
 
 
 class ResultCache:
-    """SVG results in a folder, one file per key, written atomically."""
+    """SVG results in a folder, one file per key, written atomically. Without a folder nothing is kept: every ``get``
+    misses, for results that must not lie on disk (SEC-42)."""
 
-    def __init__(self, directory: str | Path) -> None:
-        self._directory = Path(directory)
+    def __init__(self, directory: str | Path | None) -> None:
+        self._directory = None if directory is None else Path(directory)
 
-    def _path(self, key: str) -> Path:
+    def _path(self, key: str) -> Path | None:
         if not _KEY.fullmatch(key):
             raise ValueError("a cache key is a lower-case sha256 digest")
-        return self._directory / f"{key}.svg"
+        return None if self._directory is None else self._directory / f"{key}.svg"
 
     def get(self, key: str) -> str | None:
         """The result kept under ``key``, or None."""
         path = self._path(key)
+        if path is None:
+            return None
         try:
             return path.read_text(encoding="utf-8")
         except (FileNotFoundError, UnicodeDecodeError):
@@ -55,6 +58,8 @@ class ResultCache:
     def put(self, key: str, svg: str) -> None:
         """Keep ``svg`` under ``key``."""
         path = self._path(key)
-        self._directory.mkdir(parents=True, exist_ok=True)
+        if path is None:
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
         # Not ``write_once``: a result is put after ``get`` missed, and a garbled file counts as missing (CODE-34).
         write_atomically(path, svg.encode("utf-8"))

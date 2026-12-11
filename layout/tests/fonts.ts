@@ -1,5 +1,6 @@
 // Fonts for the tests: the starter set of claudia-fonts (packages/claudia-fonts/src/claudia_fonts/starter.lock.json),
-// fetched once into layout/.fonts by tests/setup.ts and checked by SHA-256. No font file is committed (D93).
+// fetched once into layout/.fonts by tests/setup.ts and checked by SHA-256; a file with no URL of its own (Selawik) is
+// copied from the files claudia-fonts ships in its `builtin` folder, which are committed since D500.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Hyphenator } from '../src/text/hyphenate'
@@ -7,6 +8,8 @@ import { here } from './helpers'
 
 export const LOCK = join(here, '..', '..', 'packages', 'claudia-fonts', 'src', 'claudia_fonts', 'starter.lock.json')
 export const CACHE = join(here, '..', '.fonts')
+/** The starter set as claudia-fonts ships it (D500). */
+export const BUILTIN = join(here, '..', '..', 'packages', 'claudia-fonts', 'src', 'claudia_fonts', 'builtin')
 
 export interface LockFile {
   name: string
@@ -14,10 +17,12 @@ export interface LockFile {
   sha256: string
   size: number
 }
+/** A file of the starter set: fetched from its URL, or (no URL) taken out of a release archive. */
+export type StarterFile = Omit<LockFile, 'url'> & { url?: string }
 export interface LockCollection {
   name: string
   folder: string
-  files: LockFile[]
+  files: StarterFile[]
 }
 export const lock = (): LockCollection[] => JSON.parse(readFileSync(LOCK, 'utf8')).collections
 

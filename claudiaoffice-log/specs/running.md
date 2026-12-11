@@ -35,7 +35,8 @@ marked `@draft`.
 
 **One list (D1452).** The browser scripts are listed once, in `SCRIPTS` in `scripts/run_e2e.py`. CI runs
 `./run-e2e.sh setup` and `./run-e2e.sh regression`, so what passes here and what passes in CI are the same scripts. A
-second job runs `./run-e2e.sh specs --browser firefox`: the scenarios tagged `@firefox`, in Firefox (PROC-59). A new
+second job runs `./run-e2e.sh specs --browser firefox`: every `@core` scenario and the `@extended` ones tagged
+`@firefox`, in Firefox (PROC-59, D2020). A new
 script goes into `web/package.json` and into `SCRIPTS`; `tests/test_ci_workflow.py` fails if the two differ.
 `$CLAUDIA_CHROMIUM` points at a Chromium that is already installed (a machine that cannot download Playwright's), for
 the Python tests and the Node scripts alike (D1453); `BROWSER=firefox` starts a Node script in Firefox.
@@ -44,13 +45,21 @@ the Python tests and the Node scripts alike (D1453); `BROWSER=firefox` starts a 
 
 - Screenshots: `.claudia/e2e/shots/` (one per script or scenario).
 - Full output of every script: `.claudia/e2e/logs/`. When one fails, the last lines are shown on screen.
+- What every server said that a pytest run started: `.claudia/e2e/logs/servers/<run>/`, one file each, named after the
+  test that started it; kept also when the run failed, hung or was stopped (PROC-93).
+- A test that has not ended after five minutes is stuck: the run prints where every thread is waiting, names the test,
+  and ends as failed (PROC-93). A run that is stopped (Ctrl-C, a killed terminal) takes its servers with it on Linux.
+- `--browser both` runs the specs twice, once in each browser, each with its own log (`specs-extended-chromium.log`,
+  `specs-extended-firefox.log`) and its own line in the summary.
+- After each pytest run that passed, the reasons it skipped tests for, one a line with how many, most first (PROC-79):
+  `not automated yet: <step>` is a step without code. CI's log shows the same lines.
 - The summary at the end lists every script with `ok` or `FAILED`, and says when tests were skipped (a skip is not a pass:
   for instance when no browser is installed).
 - Exit status: `0` all passed, `1` something failed, `2` setup failed or a wrong option.
 
 ## When something goes wrong
 
-- *"port 8766 is in use"*: a server is running (`./start.sh`?). Stop it.
+- *"port 8765 is in use"* (or 8766, 8768): a server is running (`./start.sh`?). Stop it.
 - *Every scenario says "skipped: no chromium for playwright"*: the browser is not installed; run `./run-e2e.sh setup`, or
   set `$CLAUDIA_CHROMIUM`.
 - *A browser does not start on Linux*: it lacks system libraries. Run once the line the setup printed

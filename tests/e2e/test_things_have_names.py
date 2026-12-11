@@ -3,7 +3,7 @@ kind of thing added over the wire as the web client adds it, and read back the w
 
 The kernel and the server test each kind on its own. This test is the list: when a new kind of thing becomes addable,
 it belongs here, and a kind that comes without a name (or with one that clashes with another thing's) fails here. It
-also checks the one namespace across kinds and the tag's way back to a thing that is gone (`thing_last_seen`).
+also checks the one namespace across kinds and the reference's way back to a thing that is gone (`thing_last_seen`).
 
 A text's paragraphs (headings, list items, paragraphs) are things too (D554), named when somebody first points at one
 (`name_thing`). Not in the list: the styles of every app, which have names of their own outside the namespace.
@@ -18,6 +18,8 @@ from collections.abc import Iterator
 
 import pytest
 from live import Live, Session, server
+
+from claudia_computes.testing import chart_definition
 
 
 def tiny_png() -> str:
@@ -108,7 +110,7 @@ def test_a_slide_and_an_object_cannot_share_a_name(live: Live) -> None:
         assert creates_things(session)[box] != "intro"
 
 
-def test_a_tag_finds_a_thing_that_is_gone(live: Live) -> None:
+def test_a_reference_finds_a_thing_that_is_gone(live: Live) -> None:
     with live.socket("creates", "gone") as session:
         session.hello(create=True)
         slide = session.ok("slides")[0]["id"]
@@ -141,7 +143,7 @@ def test_everything_added_to_a_workbook_has_a_name(live: Live) -> None:
         sheet = session.ok("sheets")[0]["id"]
         session.ok("set_cells", sheet=sheet, cells=[{"row": r, "col": 0, "input": str(r + 1)} for r in range(3)])
         costs = session.ok("add_sheet", name="Costs")["sheet"]
-        definition = {"kind": "bar", "range": cells(sheet, 3), "series_in": "columns"}
+        definition = chart_definition(range=cells(sheet, 3), series_in="columns")
         floating = {"sheet": sheet, "row": 4, "col": 2, "w": 200, "h": 120}
         as_slide = session.ok(
             "insert_chart", definition=definition, show_as="slide", place={"after": sheet}, name="Sales chart"

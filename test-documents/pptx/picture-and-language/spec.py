@@ -12,7 +12,7 @@ from claudia_test_documents.case import Case
 
 def import_checks(model: SlideModel) -> None:
     assert model.language == "de-DE"
-    assert [(o.body.kind, o.body.rotation, o.body.description) for o in model.objects_on("s1")] == [
+    assert [(o.body.kind, o.body.rotation, o.body.description) for o in model.painting_order("s1")] == [
         ("text", 0, ""),
         ("image", 30, "Ein roter Kasten"),
     ]

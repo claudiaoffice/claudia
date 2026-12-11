@@ -14,8 +14,9 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Protocol
 
-from claudia_ai import FailureReason, ModelRunner
+from claudia_ai import FailureReason, Request, Turn
 from claudia_core import Via
 
 from .ai_consent import AiConsent
@@ -57,11 +58,34 @@ class ProviderHealth:
             self.last = None
 
 
+class Runner(Protocol):
+    """What answers for a provider of the desk: a ``Runner`` in this process (Claude, or the local model when
+    documents run in one process), or an ``AiServerRunner`` that asks the AI server (D1970)."""
+
+    @property
+    def name(self) -> str:
+        """What model this is, for the operator."""
+        ...
+
+    @property
+    def remote(self) -> bool:
+        """Does what is asked leave this computer?"""
+        ...
+
+    async def answer(self, request: Request) -> Turn:
+        """The model's answer to ``request``. Raises ``ModelError``."""
+        ...
+
+    def close(self) -> None:
+        """Stop it: a question running on it stops."""
+        ...
+
+
 @dataclass(frozen=True)
 class Decision:
     """Who answers one question: a runner of a language model, or the scripted stand-in (``runner`` is ``None``)."""
 
-    runner: ModelRunner | None
+    runner: Runner | None
     via: Via
 
 
@@ -70,8 +94,8 @@ class ProviderDesk:
 
     def __init__(self, clock: Callable[[], str] = _now):
         self.provider = STAND_IN
-        self.local: ModelRunner | None = None
-        self.claude: ModelRunner | None = None
+        self.local: Runner | None = None
+        self.claude: Runner | None = None
         self.approved = False
         self.health = ProviderHealth()
         self.now = clock
@@ -80,10 +104,10 @@ class ProviderDesk:
         self,
         *,
         provider: str,
-        local: ModelRunner | None = None,
-        claude: ModelRunner | None = None,
+        local: Runner | None = None,
+        claude: Runner | None = None,
         approved: bool = False,
-    ) -> tuple[ModelRunner, ...]:
+    ) -> tuple[Runner, ...]:
         """From now on answer as ``provider`` says, with these runners. Returns the runners this replaced, for the
         caller to close (it can take a while, so it is not done here); a question that is running on one of them
         stops (``AiRouter``)."""
@@ -122,7 +146,7 @@ class ProviderDesk:
             return Via(CLAUDE, self.claude.name, True)
         return self._own().via
 
-    def may_ask_claude(self, runner: ModelRunner, consent: AiConsent) -> bool:
+    def may_ask_claude(self, runner: Runner, consent: AiConsent) -> bool:
         """Is ``runner`` still the one Claude is asked through, and do the owners still allow it? A running question
         asks before each of its steps."""
         return runner is self.claude and self.offers_claude and consent.allowed(CLAUDE)

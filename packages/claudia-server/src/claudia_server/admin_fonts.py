@@ -16,16 +16,30 @@ Adding is check first, then add, and nothing on the server changes before the se
 * ``POST /api/admin/fonts/collections`` ``{"files", "name", "licence", "may_go"}`` adds them as a collection under
   ``STATE_DIR/fonts``, uses the held files up, reads the catalogue again, and answers the page (201).
 * ``PATCH`` and ``DELETE /api/admin/fonts/collections/{id}`` rename and remove a collection added here; the starter set
-  and the operator's folders are answered with 409.
+  and the operator's folders are answered with 409. Removing deletes the collection's folder and the WOFF2 copies made
+  of its files for browsers, each only if no font the server still has is the same file (D1805).
+* ``GET /api/admin/fonts/collections/{id}/removal`` says before that what removing deletes: ``{files, bytes,
+  open_documents}``, the font files and their bytes on the disk, and how many documents open now, in any app, have a
+  style that asks for one of its families. A count, never which documents (D1804).
+* ``PATCH /api/admin/fonts/getting`` ``{on?, limit?}``: the switch "Get open fonts when a document asks for them" and
+  the limit for fonts got from font sources, in bytes (D1803); the page's ``getting`` is ``{on, limit, used}``.
+
+A collection got from a font source (D1804) is an added collection whose card says ``got``, with its ``source``,
+``version`` and the day it was got (``added``); it names no person and no document.
 
 Every answer but the check and the upload is the whole page (``GET /api/admin/fonts``), so the page never works out a
 change itself. ``format`` rises when a field changes meaning or goes away.
+
+A document's window adds to the server too (E3.13 slice k, D1057): :class:`ServerFonts` is the same check-and-add for
+Add font… ▸ Add to <server> and Add to server…, for the holder of an administrator's sign-in only.
 """
 
 import asyncio
+import contextlib
+import hashlib
 import secrets
 import time
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Annotated
 
@@ -45,8 +59,12 @@ from claudia_fonts import (
 from claudia_fonts import rename_collection as rename_in_record
 from claudia_fonts.adding import MAX_BYTES, MAX_FILES
 
-from .fonts import FontService, Origin
+from .admin_sessions import AdminSessions
+from .font_changes import change_fonts
+from .fonts import FontService, Origin, font_files_of
+from .http_refusal import Refused
 from .i18n import message_of, msg
+from .server_settings import ServerSettings, checked_got_fonts_limit
 from .uploads import file_name, read_body
 
 #: The format of ``GET /api/admin/fonts``.
@@ -56,8 +74,49 @@ HOLD_SECONDS = 30 * 60
 SHIPPED_ID = "shipped"
 SHIPPED_NAME = "Shipped with Claudia"
 JsonBody = Annotated[dict, Body()]
-#: One change of a catalogue at a time (a server has one).
-_CHANGING = asyncio.Lock()
+#: One change of a catalogue at a time (a server has one), from the settings or from a document.
+
+
+class ServerFonts:
+    """Adding fonts to this server from a document (D1057): only for the holder of an administrator's sign-in (D153),
+    whose token the window sends; a name in a document is never an administrator (D151). The fonts go in as a
+    collection of their own, for this server's people only (*This server*, D1041), through the same check and add as
+    Server settings ▸ Fonts."""
+
+    def __init__(self, sessions: AdminSessions, service: FontService, name: Callable[[], str | None]) -> None:
+        self._sessions = sessions
+        self._service = service
+        self._name = name
+
+    def name(self) -> str:
+        """The server as a document's history names it: its own name, or "this server" while it has none (D1060;
+        never a name made from an account, D151). History lines are English, like every other step's."""
+        return self._name() or "this server"
+
+    def administrator(self, token: str) -> str | None:
+        """The administrator ``token`` signs in, ``None`` if it signs in nobody."""
+        return self._sessions.resolve(token)
+
+    def add(self, files: Sequence[tuple[str, bytes]], *, family: str, licence: str, admin: str) -> None:
+        """Add ``files`` (name, bytes) as the collection ``family``, for this server only, with ``licence`` in words.
+        :class:`~claudia_fonts.AddRefused` when none of them can be added, or the server has no folder to add to."""
+        root = self._service.added_root
+        if root is None:
+            raise AddRefused("this server has no folder to add fonts to")
+        change_fonts(
+            self._service,
+            lambda: add_collection(
+                root,
+                files,
+                self._service.catalogue,
+                name=family,
+                licence=licence,
+                redistributable=False,
+                added_by=admin,
+                added=utc_now()[:10],
+            ),
+        )
+        self._service.changed()
 
 
 @dataclass
@@ -168,7 +227,7 @@ class _Page:
     def owner(self, path) -> Collection | None:  # noqa: ANN001 - a Path
         return next((c for c in self.collections if path == c.folder or path.is_relative_to(c.folder)), None)
 
-    def body(self, *, access_secret_set: bool) -> dict:
+    def body(self, settings: ServerSettings) -> dict:
         fonts_by_card: dict[str, list[FontFile]] = {}
         for font in self.catalogue.fonts():
             owner = self.owner(font.path)
@@ -192,9 +251,14 @@ class _Page:
             ],
             "families": self._families(),
             "problems": [_problem(p) | {"collection": p.collection} for p in not_usable],
-            "access_secret_set": access_secret_set,
+            "access_secret_set": settings.access_secret is not None,
             "can_add": self.service.added_root is not None,
             "limits": {"files": MAX_FILES, "bytes": MAX_BYTES},
+            "getting": {
+                "on": settings.fonts.get_open_fonts,
+                "limit": settings.fonts.got_fonts_limit,
+                "used": self.service.got_bytes(),
+            },
         }
 
     def cards(self) -> dict[str, list[Collection]]:
@@ -220,6 +284,8 @@ class _Page:
             "added_by": first.added_by,
             "added": first.added,
             "source": first.source,
+            "version": first.version,
+            "got": first.got,
         }
 
     def _families(self) -> list[dict]:
@@ -248,31 +314,78 @@ class _Page:
         return out
 
 
+@contextlib.asynccontextmanager
+async def _nothing_to_hold(_families: set[str]) -> AsyncIterator[None]:
+    yield
+
+
+@dataclass(frozen=True)
+class FontsPageServer:
+    """What Server settings ▸ Fonts needs of the server besides its fonts: its settings, how to save them, how many
+    documents open now ask for some families (``open_documents_asking_for``, over every app), and a hold on some
+    families while their collection is removed (``removing``: no Get of them runs meanwhile, edge case 22)."""
+
+    settings: Callable[[], ServerSettings]
+    save_settings: Callable[[], None]
+    open_documents_asking_for: Callable[[set[str]], Awaitable[int]]
+    removing: Callable[[set[str]], contextlib.AbstractAsyncContextManager[None]] = _nothing_to_hold
+
+
 def font_admin_routes(
-    router: APIRouter,
-    service: FontService,
-    require_admin: Callable,
-    access_secret_set: Callable[[], bool],
+    router: APIRouter, service: FontService, require_admin: Callable, server: FontsPageServer
 ) -> None:
     """The ``/api/admin/fonts`` routes, on the admin router (whose ``require_admin`` signs every one of them in)."""
     uploads = FontUploads()
 
-    def page() -> dict:
-        return _Page(service).body(access_secret_set=access_secret_set())
+    async def page() -> dict:
+        # The page counts the bytes got fonts take, which walks the disk: in a thread, not on the event loop.
+        return await asyncio.to_thread(lambda: _Page(service).body(server.settings()))
 
     _adding_routes(router, service, require_admin, uploads, page)
-    _collection_routes(router, service, require_admin, page)
+    _collection_routes(router, service, require_admin, page, server)
+    _getting_routes(router, service, require_admin, page, server)
+
+
+def _getting_routes(
+    router: APIRouter,
+    service: FontService,
+    require_admin: Callable,
+    page: Callable[[], Awaitable[dict]],
+    server: FontsPageServer,
+) -> None:
+    """The switch "Get open fonts when a document asks for them" and the limit for fonts got (D1803)."""
+    Signedin = Annotated[str, Depends(require_admin)]
+
+    @router.patch("/fonts/getting")
+    async def change_getting(admin: Signedin, body: JsonBody):
+        fonts = server.settings().fonts
+        on = body.get("on", fonts.get_open_fonts)
+        if not isinstance(on, bool):
+            raise HTTPException(400, msg("on must be true or false"))
+        try:
+            limit = checked_got_fonts_limit(body.get("limit", fonts.got_fonts_limit))
+        except ValueError as exc:
+            raise HTTPException(400, message_of(exc)) from exc
+        fonts.get_open_fonts, fonts.got_fonts_limit = on, limit
+        server.settings().note_changed("fonts", admin)
+        server.save_settings()
+        service.changed()  # the Get buttons go or come back in every open document (edge case 21)
+        return await page()
 
 
 def _adding_routes(
-    router: APIRouter, service: FontService, require_admin: Callable, uploads: FontUploads, page: Callable[[], dict]
+    router: APIRouter,
+    service: FontService,
+    require_admin: Callable,
+    uploads: FontUploads,
+    page: Callable[[], Awaitable[dict]],
 ) -> None:
     """The page itself, and Add fonts…: hold a file, check, add."""
     Signedin = Annotated[str, Depends(require_admin)]
 
     @router.get("/fonts")
     async def fonts_page(admin: Signedin):
-        return page()
+        return await page()
 
     @router.post("/fonts/files")
     async def hold_file(request: Request, admin: Signedin):
@@ -302,7 +415,8 @@ def _adding_routes(
 
     @router.post("/fonts/collections", status_code=201)
     async def add(admin: Signedin, body: JsonBody):
-        if service.added_root is None:
+        root = service.added_root
+        if root is None:
             raise HTTPException(409, msg("this server has no folder to add fonts to"))
         may_go = body.get("may_go")
         if may_go not in ("anywhere", "this-server"):
@@ -312,28 +426,34 @@ def _adding_routes(
             raise HTTPException(400, msg("a collection needs a name and a licence"))
         tokens = body.get("files")
         files = uploads.files(admin, tokens)
-        async with _CHANGING:
-            try:
-                await asyncio.to_thread(
-                    add_collection,
-                    service.added_root,
-                    files,
-                    service.catalogue,
-                    name=name,
-                    licence=licence,
-                    redistributable=may_go == "anywhere",
-                    added_by=admin,
-                    added=utc_now()[:10],
-                )
-            except AddRefused as exc:
-                raise HTTPException(400, message_of(exc)) from exc
-            uploads.drop(admin, tokens)
-            await asyncio.to_thread(service.reload)
-        return page()
+
+        def added() -> None:
+            add_collection(
+                root,
+                files,
+                service.catalogue,
+                name=name,
+                licence=licence,
+                redistributable=may_go == "anywhere",
+                added_by=admin,
+                added=utc_now()[:10],
+            )
+
+        try:
+            await asyncio.to_thread(change_fonts, service, added)
+        except AddRefused as exc:
+            raise HTTPException(400, message_of(exc)) from exc
+        uploads.drop(admin, tokens)
+        service.changed()
+        return await page()
 
 
 def _collection_routes(
-    router: APIRouter, service: FontService, require_admin: Callable, page: Callable[[], dict]
+    router: APIRouter,
+    service: FontService,
+    require_admin: Callable,
+    page: Callable[[], Awaitable[dict]],
+    server: FontsPageServer,
 ) -> None:
     """Rename and remove a collection added in the server settings."""
     Signedin = Annotated[str, Depends(require_admin)]
@@ -352,20 +472,46 @@ def _collection_routes(
         name = body.get("name")
         if not isinstance(name, str):
             raise HTTPException(400, msg("a collection needs a name"))
-        async with _CHANGING:
-            collection = editable(card)
-            try:
-                await asyncio.to_thread(rename_in_record, collection.folder, name)
-            except AddRefused as exc:
-                raise HTTPException(400, message_of(exc)) from exc
-            await asyncio.to_thread(service.reload)
-        return page()
+        try:
+            await asyncio.to_thread(change_fonts, service, lambda: rename_in_record(editable(card).folder, name))
+        except AddRefused as exc:
+            raise HTTPException(400, message_of(exc)) from exc
+        service.changed()
+        return await page()
+
+    def families_in(collection: Collection) -> set[str]:
+        return {f.family for f in service.catalogue.fonts() if f.path.is_relative_to(collection.folder)}
+
+    async def removal_of(collection: Collection) -> dict:
+        """What removing ``collection`` deletes and whom it touches: ``{files, bytes, open_documents}``."""
+        files = await asyncio.to_thread(font_files_of, collection)
+        size = await asyncio.to_thread(lambda: sum(path.stat().st_size for path in files))
+        documents = await server.open_documents_asking_for(families_in(collection))
+        return {"files": len(files), "bytes": size, "open_documents": documents}
+
+    @router.get("/fonts/collections/{card}/removal")
+    async def removal(card: str, admin: Signedin):
+        return await removal_of(editable(card))
 
     @router.delete("/fonts/collections/{card}")
-    async def remove(card: str, admin: Signedin):
-        async with _CHANGING:
+    async def remove(card: str, admin: Signedin, request: Request):
+        """Remove a collection added here. The body may carry the counts the page showed (``removal``); when they
+        changed meanwhile (a Get of one of its families ran, edge case 22), nothing is removed and the answer, 409, has
+        the new ones for the page to show and ask again."""
+        shown = (await request.json() if await request.body() else {}).get("removal")
+        hashes: list[str] = []
+        async with server.removing(families_in(editable(card))):
             collection = editable(card)
-            assert service.added_root is not None  # an added collection has a root
-            await asyncio.to_thread(remove_collection, service.added_root, collection.folder)
-            await asyncio.to_thread(service.reload)
-        return page()
+            now = await removal_of(collection)
+            if shown is not None and shown != now:
+                raise Refused(409, msg("what removing this collection deletes has changed; look again"), removal=now)
+
+            def removed() -> None:
+                assert service.added_root is not None  # an added collection has a root
+                hashes.extend(hashlib.sha256(path.read_bytes()).hexdigest() for path in font_files_of(collection))
+                remove_collection(service.added_root, collection.folder)
+
+            await asyncio.to_thread(change_fonts, service, removed)
+        await asyncio.to_thread(service.forget_copies, hashes)  # D1805
+        service.changed()
+        return await page()

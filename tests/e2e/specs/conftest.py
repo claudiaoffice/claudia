@@ -11,7 +11,8 @@ How a scenario becomes a test, and what is on purpose:
   the run fails and the tag has to be taken off.
 * After every scenario, whatever it did: no error in the browser's console, and a screenshot of the end state in
   ``$CLAUDIA_E2E_SHOTS`` for a person to look at (the "obvious to a human" check that a table drawn twice would fail).
-* ``$CLAUDIA_E2E_BROWSER`` is ``chromium`` (default) or ``firefox``; with ``firefox`` only ``@firefox`` scenarios run.
+* ``$CLAUDIA_E2E_BROWSER`` is ``chromium`` (default) or ``firefox``; with ``firefox`` the ``@core`` scenarios and
+  the ``@extended`` ones tagged ``@firefox`` run (D2020).
   ``$CLAUDIA_CHROMIUM`` points at a Chromium that is already there; ``$CLAUDIA_E2E_HEADED`` shows the window.
 """
 
@@ -30,6 +31,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from pytest_bdd import given
 from pytest_bdd.scenario import get_step_function
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # tests/e2e: live.py and test_greeting.py
@@ -100,7 +102,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     keep = []
     for item in items:
         tags = _tags(item)
-        if BROWSER == "firefox" and "firefox" not in tags:
+        if BROWSER == "firefox" and not {"core", "firefox"} & set(tags):  # every @core journey, in Firefox too (D2020)
             continue
         elsewhere = [t for t in tags if t.startswith(("unit:", "io:", "e2e:"))]
         if elsewhere:  # a scenario that no browser is needed for: its test is the file the tag names
@@ -189,13 +191,24 @@ _counter = itertools.count(1)
 class Person:
     """One person with one page in one document: what the steps drive."""
 
-    def __init__(self, browser, url: str, document: str, name: str, app: str = "composes", query: str = ""):
+    def __init__(  # noqa: PLR0913 - who, where, and the browser's language
+        self,
+        browser,
+        url: str,
+        document: str,
+        name: str,
+        app: str = "composes",
+        query: str = "",
+        locale: str | None = None,
+    ):
         self.name = name
         self.query = query  # the page's address after its path: the menus' trial setting (D1647), say
         self.app = app
         self.password = PASSWORDS.get(name, PASSWORD)
         self.document = document
-        self.context = browser.new_context(viewport={"width": 1360, "height": 900})
+        # `locale`: the browser's language, which a new document is stated in (D915, UX-33); the browser's own otherwise
+        options = {"locale": locale} if locale else {}
+        self.context = browser.new_context(viewport={"width": 1360, "height": 900}, **options)
         self.page = self.context.new_page()
         self.errors: list[str] = []
         self.page.on("pageerror", lambda e: self.errors.append(f"pageerror: {e}"))
@@ -364,13 +377,13 @@ class World:
         self.last_error: str | None = None
         self.query = ""  # what every page of the scenario adds to its address (the menus' trial setting, D1647)
 
-    def join(self, name: str, app: str | None = None) -> Person:
+    def join(self, name: str, app: str | None = None, locale: str | None = None) -> Person:
         """A person with a page of their own; the second person and later share the first one's document (and app)."""
         if self.me is not None:
             assert app in (None, self.me.app), f"{name} joins a {self.me.app} document, not a {app} one"
         document = self.me.document if self.me is not None else f"spec-{next(_counter)}-{os.getpid()}"
         app = self.me.app if self.me is not None else (app or "composes")
-        person = Person(self.browser, self.url, document, name, app, self.query)
+        person = Person(self.browser, self.url, document, name, app, self.query, locale)
         self.people[name] = person
         self.me = self.me or person
         return person
@@ -421,3 +434,22 @@ def looked_after(made: World, request) -> Iterator[World]:
     for person in made.people.values():
         person.close()
     assert not errors, "the browser reported errors:\n" + "\n".join(errors)
+
+
+# ------------------------------------------------------------------------------- steps shared by the spec files
+@given('the text has an empty paragraph after "After", the last of the text')
+def _empty_last_paragraph(world: World) -> None:
+    page = world.ann.page
+    page.click('[data-testid=text] [data-paragraph]:has-text("After")')
+    page.keyboard.press("End")
+    page.keyboard.press("Enter")
+    eventually(lambda: _same(world.ann.paragraphs(), ["Before", "After", ""]))
+
+
+@given("my caret is in that empty paragraph")
+def _caret_in_empty(world: World) -> None:
+    eventually(lambda: _same(world.ann.caret(), ("", 0)))
+
+
+def _same(got, want) -> None:
+    assert got == want, f"expected {want!r}, the page shows {got!r}"

@@ -11,14 +11,14 @@ import json
 from importlib import resources
 
 import pytest
-from test_server_assistant import ANN, Person
+from test_server_ai import ANN, Person
 
 from claudia_composes import TextModel
 from claudia_computes import WorkbookModel
 from claudia_core.testing import ListModel
 from claudia_creates import SlideModel
 from claudia_server.ai_guidance import Guidance, Skill, load_guidance, parse_skills
-from claudia_server.apps import MODEL_METHODS, NOT_FOR_A_MODEL, _model_parts, methods_for
+from claudia_server.apps.registry import MODEL_METHODS, NOT_FOR_A_MODEL, _model_parts, methods_for
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.model_engine import HIDDEN_PARAMS
@@ -164,7 +164,7 @@ def test_the_examples_of_a_skill_give_the_parameters_the_request_takes_and_all_i
                 assert needed <= given, f"{app}: {skill.title} leaves out {sorted(needed - given)}"
 
 
-# -- the examples really work: each is made as the assistant, on a document that holds what it names
+# -- the examples really work: each is made as the ai, on a document that holds what it names
 def _workbook(ai):
     ai.request("set_cells", {"sheet": "s1", "cells": [{"row": 0, "col": 0, "input": "EUR"}]})
     return {}
@@ -190,7 +190,7 @@ def test_every_example_of_a_skill_is_accepted_by_the_server_as_it_stands(app, pr
         hosted = await hub.open("plan", create=True)
         if app == "computes":
             Person(hosted, ANN).request("add_sheet", {"name": "First"})
-        ai = Person(hosted, Account("ai", "editor", system=True))
+        ai = Person(hosted, Account("ai", "editor", is_ai=True))
         ids = prepare(ai)
         refused = []
         for skill in load_guidance(model_cls).skills:

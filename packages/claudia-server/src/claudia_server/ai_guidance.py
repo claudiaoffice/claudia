@@ -1,6 +1,6 @@
-"""How the AI is taught to work in an app: its persona and its skills (E7.2, D1560–D1563).
+"""How the ai is taught to work in an app: its persona and its skills (E7.2, D1560–D1563).
 
-Each app ships two Markdown files in its own package, next to its help: ``ai/persona.md`` (who the AI is there) and
+Each app ships two Markdown files in its own package, next to its help: ``ai/persona.md`` (who the ai is there) and
 ``ai/skills.md`` (skills: how to do one kind of task with the app's requests). The server knows no skill. It finds the
 files of the app of a document, and gives a model only the skills whose requests it may use, so that it is never told
 how to do what it may not do.
@@ -36,14 +36,14 @@ class Skill:
 
 @dataclass(frozen=True)
 class Guidance:
-    """What one app teaches the AI: who it is there, and how to do the app's usual tasks."""
+    """What one app teaches the ai: who it is there, and how to do the app's usual tasks."""
 
     persona: str = ""
     skills: tuple[Skill, ...] = ()
 
     def skills_for(self, offered: Collection[str]) -> str:
         """The skills whose requests are all in ``offered``, in the order of the file, under one heading; empty when
-        there is none. A request that is not offered to this asker (a viewer, a person who chose *suggest*) takes its
+        there is none. A request that is not offered to this asker (a viewer, a person who chose *propose*) takes its
         skill away: telling a model how to use it only invites a refused request."""
         usable = [skill for skill in self.skills if set(skill.uses) <= set(offered)]
         if not usable:

@@ -20,6 +20,9 @@ for _name, _value in {
 
 
 # No session bus in tests: applications register locally, so several can be created one after another in one process.
+# The bus the tests were started with is kept aside for the ones that need a real desktop service in a child process
+# (the Secret Service, test_signing_store.py).
+os.environ.setdefault("CLAUDIA_TEST_SESSION_BUS", os.environ.get("DBUS_SESSION_BUS_ADDRESS", ""))
 os.environ["DBUS_SESSION_BUS_ADDRESS"] = "disabled:"
 
 

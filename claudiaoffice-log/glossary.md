@@ -158,7 +158,7 @@ _avoid_: encrypted, locked
 
 **Part**
 One of the sealed parts of a document (its content, its history, its chat), each with a key of its own; a viewer can read only the content.
-_avoid_: domain, section, layer
+_avoid_: domain, layer
 
 **Key slot**
 One user's way into a document: opened by her name and password, it holds the keys to the parts her role may read. The recovery key has one too.
@@ -197,9 +197,25 @@ _German_: Export-Log (the owner's word, 2026-11-24; the English "export log" sta
 The file an imported document was made from, kept sealed inside the document if the person chose to keep it.
 _avoid_: source file, attachment
 
+**Import**
+Making a new document from a file of another program (Word, Excel, PowerPoint, OpenDocument); the person may keep the file as the document's original.
+_avoid_: open (a file), convert, upload
+
+**Loss**
+Something of a document that a file in another format cannot hold, said to the person when she imports or exports, so that nothing goes silently.
+_avoid_: warning, dropped content, lost data
+
 **Scrapbook**
-A person's own place beside a document for notes, sources and images, each linked to one or more places in the document; what is in it are her private notes.
+A person's own collection of notes beside a document, sorted into her folders and pinned to spots in the document; what is in it are her private notes.
 _avoid_: binder, notebook, parking lot
+
+**Note**
+One thing in a person's scrapbook: a text, or an image with an optional text.
+_avoid_: item, entry, clipping
+
+**Pin**
+A link from a note to a spot in the document: an element, and optionally the words it was pinned to.
+_avoid_: place, link
 
 **Private notes**
 A person's own notes in a document, kept in her scrapbook. Nobody else can read them, not an owner and not the recovery key; sharing one makes an independent copy, and they are deleted when she leaves the document or is removed from it.
@@ -231,6 +247,14 @@ _avoid_: revert, roll back, undo
 The permanent removal, by an owner, of what past steps or chat messages contained, leaving behind that they happened.
 _avoid_: delete, erase, censor, remove
 
+**Signed step**
+A step that its author signed with their own PGP key, so that anybody can check who made it without trusting the server. What is signed is the step's signed statement: its document, place, author, time, kind and a salted digest of its command (D2204).
+_avoid_: verified step, certified change
+
+**Signing key**
+A person's PGP private key, kept on one device and never on the server; the server keeps only its public key (D2201).
+_avoid_: signature key, certificate
+
 **Checkpoint**
 A named point in a document's history that a person set on purpose and can go back to.
 _avoid_: save, version, snapshot
@@ -246,20 +270,48 @@ Anything in a document that has a name, unique in that document, by which a user
 _avoid_: entity, element, item
 
 **Object**
-A text box, shape, image, chart, container or table placed in a page, a slide or a sheet; every object is a thing.
+A text box, shape, image, chart, container, table or object group placed in a page, a slide or a sheet; every object is a thing.
 _avoid_: element, figure, shape (for objects of other kinds)
 
 **Holder**
-The slide, layout, sheet or paragraph that an object is at.
+The slide, layout, sheet, paragraph or object group that an object is at.
 _avoid_: container, parent, owner
 
 **Object layer**
 The invisible layer of a page, a slide, a layout or a sheet that floating objects sit on, the same in all three apps.
 _avoid_: canvas, overlay, drawing layer
 
+**Object stack**
+The objects of an object layer, or of an object group, in the order in which they lie over one another, front first. The text of a page and the cells of a sheet lie beneath it.
+_avoid_: z-order, layers, depth
+
+**Object group**
+Two or more objects put together so that they move, scale, are held and are copied as one. It is itself an object, and so a thing, with a name of its own. Its objects are its members, which keep their own names and their own stack inside it; it can be a member of another group.
+_avoid_: container (an object kind of its own), bundle, set
+
+**Turning angle**
+The angle, in whole degrees, by which an object is turned about its centre; a chart and a table have none, and neither has an object group that holds one.
+_avoid_: rotation, angle (on its own), turn (for the angle)
+
 **Chart**
 A picture drawn from a document's data, specified by its data, kind and titles; an object on a sheet or a slide.
 _avoid_: diagram, graph, plot
+
+**Chart kind**
+One way of drawing data, such as a bar chart, known by its purpose.
+_avoid_: chart type, plot type, trace
+
+**Catalogue of chart kinds**
+All the chart kinds a person can choose from, arranged by purpose.
+_avoid_: chart library, gallery
+
+**Channel**
+A role that a column or row of the source plays in a chart, such as x, y, size or colour; which channels there are depends on the chart kind.
+_avoid_: encoding, dimension, mapping
+
+**Subplot**
+One of the pictures a chart is made of, with a source, a chart kind and channels of its own.
+_avoid_: panel (part of the window), facet (a side of a look), small chart
 
 **Table**
 A named grid of cells whose first row names its columns: a named range in computes, an object in composes and creates.
@@ -278,7 +330,7 @@ One of four sides of a look, naming what can be set for it: text (how characters
 _avoid_: property group, aspect, CSS
 
 **Style kind**
-Which facets a style may hold, and so which slots it fits: a paragraph style (text, paragraph and box), a box style or an outline style. A style and the style it is based on are always of the same kind.
+Which facets a style may hold, and so which slots it fits: a paragraph style (text, paragraph and box), a word style (part of text), a box style or an outline style. A style and the style it is based on are always of the same kind.
 _avoid_: style type, category
 
 **Palette**
@@ -293,6 +345,30 @@ _avoid_: colour role, swatch
 A named set of styles together with the palette they refer to, which can exist without a document.
 _avoid_: skin, look
 
+**Stand-in font**
+The font a document is shown in while the font it asks for is not here. The document keeps asking for its own font; the stand-in is temporary and is never written into the document or into an export. A stand-in with the same letter widths keeps the line breaks, but not the look.
+_avoid_: substitute, replacement, fallback
+
+**Missing font**
+A font a document asks for that is not here and for which no stand-in with the same letter widths exists. It is shown in a stand-in anyway, so lines and pages may break differently from how the document was written.
+_avoid_: unavailable font
+
+**As written**
+The state of a font the document asks for when the very font file it was written with is here.
+_avoid_: installed, available
+
+**Kept font**
+A font file stored inside the document, so that it is shown the same on any server. A font that may only stay on one server is never kept.
+_avoid_: embedded font (that is what an office file does when it is written), bundled font
+
+**Font collection**
+A group of font files added to a server together, with one licence record that says who may receive them.
+_avoid_: font set, font package, font library
+
+**Font source**
+A place on the internet where Claudia knows an open font can be got, always in the same version, checked when it arrives. A person *gets* a font from a font source for the server, with one click, when a document asks for it.
+_avoid_: font provider, download site; and for the verb: download, fetch, install
+
 **Template**
 A named combination of layouts and a theme, made for a purpose; a new presentation starts as a copy of it and keeps no link to it.
 _avoid_: master, POTX, design
@@ -301,13 +377,26 @@ _avoid_: master, POTX, design
 A named arrangement of placeholders and other objects that a slide follows.
 _avoid_: slide master, slide type
 
+**Layout object**
+An object on a layout that is not a placeholder, such as a logo or a footer line; every slide that follows the layout shows it, and a slide cannot change it without changing the layout.
+_avoid_: master object, background element
+
 **Placeholder**
 An object on a layout, labelled by its purpose, that an object on a slide can take.
 _avoid_: slot, frame
 
+**Provisional layout**
+A layout that a slide follows at once when a change to what the slide takes from its layout is made on that slide; it is named after the layout it came from, with a number, until a person names it. When no slide follows it any more and nobody named it, it goes away.
+_avoid_: temporary layout, draft layout, copy of a layout
+
 **Number format**
 How the value of a cell reads (a percentage, an amount in euros, a date, a number of decimals), chosen for the cell itself, apart from its style, and never changing the value.
 _avoid_: format (on its own), cell format, number style
+
+**Language**
+What a text is written in, stated by a person for the whole document, a paragraph, a cell, or a few words, apart from
+its style; the most specific statement wins. "No language" means the words are never checked.
+_avoid_: locale (that is the interface's language), dictionary language
 
 **Container**
 An object whose content is supplied and drawn by software outside claudia, such as LaTeX or Mermaid; its drawing is kept in the document, so that anyone can open it without that software.
@@ -326,12 +415,24 @@ One box of a sheet or a table holding one value, with a style and a number forma
 _avoid_: field, box
 
 **Paragraph**
-A stretch of text that takes one style.
+A stretch of text that takes one paragraph style; some of its words may take a word style besides.
 _avoid_: block, line
+
+**Word style**
+A style for some words inside a paragraph, named by purpose (Emphasis, Strong, Code): it changes only how those characters look, never their size, and stands out from the paragraph around it. A character has at most one word style.
+_avoid_: character style, inline style, mark, markup, direct formatting; bold or italic as names of what words are
+
+**Styled words**
+A stretch of a paragraph that takes one word style; a slot of its own.
+_avoid_: run, span, marked words, formatted text
 
 **Heading**
 A paragraph whose style gives it a level in the outline of the document; the title is the top level.
 _avoid_: title (except for the top level), caption, header
+
+**Section**
+A heading with everything after it up to the next heading of the same or a higher level, its lower headings included; it moves as a whole. The title starts no section.
+_avoid_: chapter (except as the reader's word for a top-level section), part, block
 
 **Run**
 A stretch of a paragraph written by one author, whatever its style.
@@ -361,6 +462,50 @@ _avoid_: link, field, cross-reference, tag
 The @ in a chat message that addresses it to one user.
 _avoid_: ping, address
 
+### Bibliographies
+
+**Bibliography**
+The bibliography entries a document holds, in the document itself, so that it reads the same wherever it is opened.
+_avoid_: references, library, literature list
+
+**Bibliography entry**
+One work in a bibliography, kept as the BibTeX it was given; it has a name people find it by, which is worked out from its authors and year (with a letter after the year where two would be the same) until someone renames it, and a citation key.
+_avoid_: reference, source, item, record
+
+**Citation key**
+The BibTeX name of a bibliography entry, unique in its bibliography and written out unchanged when the document is exported.
+_avoid_: key (on its own), id, label
+
+**Citation**
+Words in a document's text that point at one or more bibliography entries and are shown as its citation style says.
+_avoid_: reference, cite mark
+
+**Citation style**
+How a document writes its citations and its list of the works it cites.
+_avoid_: format, template, citation format
+
+### Writing tools
+
+**Glasses**
+A writing tool a person puts on for herself to see her text in one way (for spelling, readability, prose, or
+alternative words) in the text's language; they leave glosses, change nothing in the document, and only she sees what
+they show.
+_avoid_: reader, checker, annotator, lens; "style" for the prose glasses (a Style is a named look)
+
+**Gloss**
+What glasses leave at a word or several words in a row, like a proofreader's mark or note in the margin: it says what is
+worth a second look and why, sometimes with alternatives; she takes an alternative or dismisses the gloss.
+_avoid_: finding, hint, annotation, suggestion; Remark (that is the ai's); run (for the words it covers)
+
+**Alternative**
+A word or words a gloss offers in place of the marked ones; taking one is the person's own edit.
+_avoid_: suggestion, proposal, correction
+
+**Document-specific dictionary**
+Words a document accepts as correct for everyone working on it (names, terms of its subject), each with its
+hyphenation if needed; owners and editors add to it.
+_avoid_: own words, custom dictionary, user dictionary, exception list
+
 ### Menus
 
 **Menu entry**
@@ -379,6 +524,23 @@ _avoid_: key (alone: a key opens a document, see Key slot), hotkey, accelerator,
 Said of a menu entry that is shown but cannot be used right now.
 _avoid_: disabled, inactive, insensitive
 
+### Window types
+
+**Modal dialog**
+Modal, movable, stays on top within the app window. Design: claudia
+
+**Floating panel**
+Non-modal, movable, stays above its document. Design: claudia.
+
+**Docked panel**
+Non-modal, attached to an edge of the window. Design: claudia
+
+**Native dialog**
+Window made by a desktop client through Neutralino or GTK.
+Design: native OS
+Example: File picking dialogs for import from disk.
+
+
 ### The ai at work
 
 **Action**
@@ -392,6 +554,10 @@ _avoid_: feature list, capability matrix
 **AI mode**
 How one person wants the ai to treat her requests in one document: act (it makes the change) or propose (it offers the change).
 _avoid_: autopilot, review mode, permission, suggest
+
+**AI server**
+The program that runs a local model and answers questions to it over the network; a claudia server starts its own, and later one may serve several.
+_avoid_: AI host, model process
 
 **AI provider**
 What answers when someone asks the ai: the scripted stand-in, a model on the server's own machine, or Claude. The administrator chooses it in the server's settings.

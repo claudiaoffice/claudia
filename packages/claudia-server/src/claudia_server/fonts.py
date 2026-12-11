@@ -27,6 +27,7 @@ and style: the starter set shipped with ``claudia_fonts`` (D500, *shipped*), the
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
@@ -43,9 +44,11 @@ from claudia_fonts import (
     FontFile,
     NotServable,
     WebFontCache,
+    clear_unfinished,
     collection_folders,
     to_woff2,
 )
+from claudia_fonts.font import FONT_SUFFIXES
 
 #: The format of ``GET /api/fonts``; it rises when a field changes meaning or goes away.
 FONTS_FORMAT = 1
@@ -55,6 +58,9 @@ _MEDIA = {".ttf": "font/ttf", ".otf": "font/otf"}
 
 Origin = Literal["shipped", "operator", "added"]
 """Where a collection comes from, the starter set (D500), the operator's ``--fonts`` or the server settings (D1041)."""
+
+
+log = logging.getLogger(__name__)
 
 
 @dataclass
@@ -71,6 +77,7 @@ class FontService:
     make_webfont: Callable[[bytes], bytes] = to_woff2
     """How a WOFF2 file is made of a font file (a test gives a slow one, CODE-106)."""
     _origins: dict[Path, Origin] = field(default_factory=dict, repr=False)
+    _watchers: list[Callable[[], None]] = field(default_factory=list, repr=False)
 
     @classmethod
     def from_folders(
@@ -87,6 +94,8 @@ class FontService:
         sources += [(Path(f), "operator") for f in folders]
         if added_root is not None:
             sources.append((Path(added_root), "added"))
+            for folder in clear_unfinished(added_root):  # an add the server was stopped in (CODE-154)
+                log.info("deleted %s, which an add that never finished left", folder)
         service = cls(Catalogue.from_collections([]), Path(webfont_dir), tuple(sources), _path(added_root))
         service.reload()
         return service
@@ -101,9 +110,37 @@ class FontService:
         self._origins = origins
         self.catalogue = Catalogue.from_folders(origins)
 
+    def watch(self, tell: Callable[[], None]) -> None:
+        """Have ``tell`` called whenever :meth:`changed` is: the server tells its open documents (E3.13 slice d)."""
+        self._watchers.append(tell)
+
+    def changed(self) -> None:
+        """Say that the server's fonts changed (a collection added, got, renamed or removed) or the getting of fonts
+        did (its switch, its limit): every watcher is told. On the event loop, after the change."""
+        for tell in self._watchers:
+            tell()
+
     def origin_of(self, collection: Collection) -> Origin:
         """Where a collection of the catalogue comes from (*operator* for one the service was not built with)."""
         return self._origins.get(collection.folder, "operator")
+
+    def got_bytes(self) -> int:
+        """The bytes the font files of every collection got from a font source take on the disk (D1803: what the
+        limit for fonts got from font sources counts). It walks the disk: call it in a thread."""
+        return sum(
+            path.stat().st_size
+            for collection in self.catalogue.collections
+            if collection.record.got
+            for path in font_files_of(collection)
+        )
+
+    def forget_copies(self, sha256s: Iterable[str]) -> None:
+        """Delete the WOFF2 copies made for browsers of the font files with these hashes, each only if no font of the
+        catalogue has the same file any more (D1805). Call it after :meth:`reload`."""
+        cache = WebFontCache(self.webfont_dir)
+        for sha256 in set(sha256s):
+            if self.catalogue.by_hash(sha256) is None:
+                cache.forget(sha256)
 
     def servable(self, *, local: bool = False) -> list[FontFile]:
         """The fonts that may be handed out, by family, weight and slant: those that may go anywhere, and with
@@ -132,6 +169,11 @@ class FontService:
             )
         families = len({f.family.casefold() for f in fonts})
         return f"fonts: {len(fonts)} files in {families} families for clients (/api/fonts)"
+
+
+def font_files_of(collection: Collection) -> list[Path]:
+    """The font files in a collection's folder and its subfolders, used or not: what removing it deletes."""
+    return sorted(p for p in collection.folder.rglob("*") if p.is_file() and p.suffix.lower() in FONT_SUFFIXES)
 
 
 def _path(value: str | Path | None) -> Path | None:

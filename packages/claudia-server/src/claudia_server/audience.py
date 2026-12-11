@@ -52,10 +52,13 @@ _CONTENT = Rule(CONTENT)
 EVENT_RULES: dict[str, Rule] = {
     **dict.fromkeys(
         (
+            "bibliography",
             "paragraph_fields",
+            "glosses",  # a window's own glasses read the content (E17.6): sent only to it, a viewer's too (D1840)
             "paragraph_generated",
             "cell_styles",
             "cells",
+            "font_pins",
             "chart",
             "fields",
             "generated",
@@ -63,11 +66,14 @@ EVENT_RULES: dict[str, Rule] = {
             "item",
             "join",
             "labels",
+            "layouts",
             "language",
             "lists",
+            "move",
             "names",
             "objects",
             "page",
+            "languages",
             "palette",
             "pivots",
             "print_setup",
@@ -76,6 +82,7 @@ EVENT_RULES: dict[str, Rule] = {
             "schemes",
             "shape",
             "sizes",
+            "slide_layout",
             "slide_notes",
             "slide_time",
             "slides",
@@ -83,9 +90,10 @@ EVENT_RULES: dict[str, Rule] = {
             "structure",
             "style",
             "styles",
-            "suggestions",
+            "proposals",
             "table",
             "tabs",
+            "template",
             "text",
             "thing_described",
             "thing_renamed",
@@ -96,6 +104,7 @@ EVENT_RULES: dict[str, Rule] = {
     "rebuilt": _CONTENT,  # "reload": the state was rebuilt (no word of why)
     "stale": _CONTENT,  # functions the document uses changed
     "render_result": _CONTENT,  # what the last try to draw a container said
+    "fonts_getting": _CONTENT,  # how a Get of a font the document asks for goes (D1802): a viewer sees the row too
     "joined": _CONTENT,  # the names of the people in the document (D111) and presence
     "left": _CONTENT,
     "ephemeral": _CONTENT,  # by its ``kind``, below
@@ -121,6 +130,7 @@ EPHEMERAL_RULES: dict[str, Part] = {
     "document_deleted": CONTENT,
     "details_changed": CONTENT,
     "ai_consent_changed": CONTENT,  # the owners allowed or withdrew a remote AI provider (E7.11): all may know
+    "server_fonts_changed": CONTENT,  # the server's fonts or the getting of fonts changed: Fonts… asks again
     "audit_recorded": HISTORY,  # somebody exported, printed or saved a PDF (D1271): the record is history
     "typing": CHAT,  # somebody is writing a chat message
 }

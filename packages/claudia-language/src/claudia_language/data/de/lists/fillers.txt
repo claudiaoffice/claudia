@@ -1,0 +1,15 @@
+# Claudia's own data (E17.9, D1846): GPL-3.0-or-later, as Claudia. One entry per line; '#' starts a comment.
+# Filler and hedge words (written by hand; grows with E17.5).
+auch
+eben
+eigentlich
+einfach
+gewissermaßen
+gleichsam
+halt
+irgendwie
+natürlich
+quasi
+sozusagen
+wirklich
+ziemlich

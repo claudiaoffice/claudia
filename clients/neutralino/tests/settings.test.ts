@@ -13,6 +13,18 @@ describe('Settings', () => {
   })
   afterEach(() => rmSync(directory, { recursive: true, force: true }))
 
+  it('keeps whether signing is on as the Linux shell does, off until it is turned on (E2.14)', () => {
+    const settings = new Settings(file)
+    expect(settings.loadSigningOn()).toBe(false)
+    settings.saveServers('creates', [{ origin: 'https://a.example', label: 'A', custom: true }])
+    settings.saveSigningOn(true)
+    expect(new Settings(file).loadSigningOn()).toBe(true)
+    expect(JSON.parse(readFileSync(file, 'utf8')).signing).toEqual({ on: true })
+    expect(new Settings(file).loadServers('creates')).toHaveLength(1)
+    writeFileSync(file, JSON.stringify({ signing: { on: 'yes' } }))
+    expect(new Settings(file).loadSigningOn()).toBe(false)
+  })
+
   it('has no servers before anything was saved, and no file', () => {
     expect(new Settings(file).loadServers('creates')).toEqual([])
   })

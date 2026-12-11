@@ -133,6 +133,9 @@ jobs:
             kill -0 "$window"
             pgrep -af "/opt/claudia/venv/bin/python.* -m claudia_server" | grep -q -- "--port $port"
             /opt/claudia/venv/bin/python packaging/smoke_server.py "http://127.0.0.1:$port" --expect-version "$server_version"
+            # it has the German and English packages the package brings (D1855)
+            curl -fsS "http://127.0.0.1:$port/api/languages" \
+              | python3 -c 'import json, sys; tags = [l["tag"] for l in json.load(sys.stdin)["languages"]]; assert tags == ["de", "en"], tags'
             # The window goes first. A window whose server has gone starts it again (D445), and that server would hold the
             # suite's one folder of documents (D435) when the next app starts. Then the server is ended, and awaited until it
             # has let go of the folder.

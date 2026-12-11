@@ -18,6 +18,7 @@ from io import BytesIO
 from typing import Any
 from xml.sax.saxutils import escape
 
+from claudia_office_io import LossLog
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.opc.part import Part
 from docx.oxml import parse_xml
@@ -27,23 +28,39 @@ from lxml import etree
 from claudia_composes import DEFAULT_WRAP_GAP, TextModel
 from claudia_core import (
     MIN_OBJECT_SIZE,
+    FrameChange,
     ImageAsset,
     ObjectBody,
     Rasterise,
     VisualObject,
     asset_of,
     blank_png,
+    frame_changed,
     keeps_proportions,
     picture_body,
 )
-from claudia_odf_io import LossLog
-from claudia_opc_io import ANGLE, DECORATIVE_URI, EMU_PER_PIXEL, SVG_URI, cropped, is_decorative, shown_part, turn_of
+from claudia_opc_io import (
+    ANGLE,
+    DECORATIVE_URI,
+    EMU_PER_PIXEL,
+    SVG_URI,
+    cropped,
+    is_decorative,
+    look_in,
+    set_turn,
+    shown_part,
+    transform_in,
+    turn_of,
+)
 
 from ._pictures import all_pictures
 from ._wrap import (
+    docx_effect_extent,
+    docx_effect_extent_element,
     docx_frame_open,
     docx_offset_of,
     docx_position,
+    docx_set_effect_extent,
     docx_set_position,
     docx_set_wrap,
     docx_wrap_element,
@@ -73,6 +90,7 @@ _FRAME = _xpath("./wp:inline | ./wp:anchor")
 _BLIP = _xpath("./pic:blipFill/a:blip")
 _CROP = _xpath("./pic:blipFill/a:srcRect")
 _TRANSFORM = _xpath("./pic:spPr/a:xfrm")
+_SHAPE_PROPERTIES = _xpath("./pic:spPr")
 _DOC_PR = _xpath("./wp:docPr")
 _ALL_DOC_PR = _xpath("//wp:docPr/@id")
 
@@ -263,7 +281,8 @@ class PictureWriter:
             f"{docx_frame_open(obj.anchor, number)}"
             '<wp:simplePos x="0" y="0"/>'
             f"{docx_position(obj.anchor)}"
-            f'<wp:extent cx="{width}" cy="{height}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'
+            f'<wp:extent cx="{width}" cy="{height}"/>'
+            f"{docx_effect_extent_element(docx_effect_extent(width, height, body.rotation))}"
             f"{docx_wrap_element(obj.anchor)}"
             f'<wp:docPr id="{number}" name="{title}" descr="{alt}">{decorative}</wp:docPr>'
             '<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>'
@@ -349,8 +368,8 @@ def interleave(paragraph: Any, marks: list[tuple[int, Any]]) -> None:  # noqa: A
 
 # ------------------------------------------------------------------------------------------------------ changing
 def restyle(picture: FilePicture, before: ObjectBody, after: ObjectBody) -> None:
-    """Give the drawing of ``picture`` the description, the decorative mark, the size and the turn of ``after`` (what
-    changed from ``before``; what did not stays as the file has it)."""
+    """Give the drawing of ``picture`` the description and the decorative mark of ``after`` (what changed from
+    ``before``; what did not stays as the file has it). Its frame: :func:`reframe`."""
     frame = _FRAME(picture.drawing)[0]
     properties = _first(_DOC_PR(frame))
     shown = _graphic_of(picture.drawing)
@@ -361,21 +380,28 @@ def restyle(picture: FilePicture, before: ObjectBody, after: ObjectBody) -> None
                 each.set("descr", "" if after.decorative else after.description)
         if properties is not None:
             _mark_decorative(properties, after.decorative)
-    if (before.w, before.h) != (after.w, after.h):
-        cx, cy = str(after.w * EMU_PER_PIXEL), str(after.h * EMU_PER_PIXEL)
-        frame.find(qn("wp:extent")).set("cx", cx)
-        frame.find(qn("wp:extent")).set("cy", cy)
-        transform = _first(_TRANSFORM(shown))
+
+
+def reframe(frame: Any, properties: Any, change: FrameChange, after: VisualObject) -> None:  # noqa: ANN401
+    """Give a drawing of a kept file (its ``wp:anchor`` or ``wp:inline`` ``frame``, the ``spPr`` ``properties`` of its
+    shape or picture) what the person changed of it (D1720): its place (from its character and line, D1067), its size,
+    its turn. A drawing without an ``a:xfrm`` gets one to be turned (D1725), and a turned one the box Word wraps the
+    words round, with half its line (D1226)."""
+    anchor, body = after.anchor, after.body
+    if change.moved:
+        docx_set_position(frame, anchor)
+    cx, cy = body.w * EMU_PER_PIXEL, body.h * EMU_PER_PIXEL
+    if change.resized:
+        frame.find(qn("wp:extent")).set("cx", str(cx))
+        frame.find(qn("wp:extent")).set("cy", str(cy))
+        transform = properties.find(qn("a:xfrm"))
         if transform is not None and (extent := transform.find(qn("a:ext"))) is not None:
-            extent.set("cx", cx)
-            extent.set("cy", cy)
-    if before.rotation != after.rotation:
-        transform = _first(_TRANSFORM(shown))
-        if transform is not None:
-            if after.rotation:
-                transform.set("rot", str(after.rotation * ANGLE))
-            elif "rot" in transform.attrib:
-                del transform.attrib["rot"]
+            extent.set("cx", str(cx))
+            extent.set("cy", str(cy))
+    if change.turned:
+        set_turn(transform_in(properties, cx, cy), body.rotation)
+    if change.turned or (change.resized and body.rotation):
+        docx_set_effect_extent(frame, docx_effect_extent(cx, cy, body.rotation, look_in(properties, styled=False)[2]))
 
 
 def _mark_decorative(properties: Any, decorative: bool) -> None:  # noqa: ANN401
@@ -462,10 +488,10 @@ class PictureEdits:
             self.changed = True
             return
         restyle(picture, before.body, obj.body)
+        frame = _FRAME(picture.drawing)[0]
         if (obj.anchor.wrap, obj.anchor.gap) != (before.anchor.wrap, before.anchor.gap):
-            docx_set_wrap(_FRAME(picture.drawing)[0], obj.anchor)
-        if (obj.anchor.dx, obj.anchor.dy) != (before.anchor.dx, before.anchor.dy):
-            docx_set_position(_FRAME(picture.drawing)[0], obj.anchor)
+            docx_set_wrap(frame, obj.anchor)
+        reframe(frame, _first(_SHAPE_PROPERTIES(_graphic_of(picture.drawing))), frame_changed(before, obj), obj)
         if obj.anchor.paragraph in self.rewritten or obj.anchor != before.anchor:
             picture.run.getparent().remove(picture.run)
             self._route(obj, picture.run)

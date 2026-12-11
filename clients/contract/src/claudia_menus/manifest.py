@@ -46,6 +46,8 @@ from typing import Any
 
 __all__ = [
     "Action",
+    "ContextMenu",
+    "Keys",
     "Kind",
     "KeyOwner",
     "LANGUAGES",
@@ -60,7 +62,6 @@ __all__ = [
     "for_app",
     "for_start",
     "on_start",
-    "about_links",
     "visible_only",
 ]
 
@@ -80,23 +81,6 @@ LANGUAGES: tuple[tuple[str, str], ...] = (("en", "English"), ("de", "Deutsch"))
 guard, ``tests/test_manifest.py``). Not a directory scan: two catalogs do not justify one, and an explicit list
 can never show a half-finished catalog nobody meant to ship yet."""
 
-WEBSITE = "https://www.claudia-office.de"
-ISSUES = "https://github.com/claudiaoffice/claudia/issues"
-LEGAL = "https://github.com/claudiaoffice/claudia/blob/main/LICENSE"
-
-
-def about_links(translate: Translate = lambda text: text) -> tuple[tuple[str, str], ...]:
-    """The three outbound links every About dialog shows, in this order (D28, the owner's 2026-11-06 report that the
-    web and Linux About dialogs had drifted apart): data, so both can be tested without GTK (``window.py``'s
-    ``_show_about`` is what actually builds the dialog). The licence is linked rather than shown in full here, for
-    the same reason ``claudiaoffice-log/notes/README.md`` gives for not duplicating generated content elsewhere: a
-    second copy of the licence text cannot be kept true and competes with the one in the repository.
-
-    Web's own copy of this list is ``AboutDialog.vue``'s ``LINKS`` — there is no shared manifest for the two shells
-    to read this from, so a change here needs the same change made there by hand.
-    """
-    return ((translate("Website"), WEBSITE), (translate("Report an Issue"), ISSUES), (translate("Legal"), LEGAL))
-
 
 class Kind(enum.Enum):
     """Who carries an action out."""
@@ -104,7 +88,7 @@ class Kind(enum.Enum):
     PAGE = "page"
     """The web page does it, when the shell sends it an ``action`` message (shell contract)."""
     SHELL = "shell"
-    """The shell does it itself (quit, About)."""
+    """The shell does it itself (Quit)."""
     EDITING = "editing"
     """The web view's own editing machinery does it (WebKit editing commands such as cut, copy, paste)."""
 
@@ -162,8 +146,9 @@ class Action:
     key_owner: KeyOwner = KeyOwner.PAGE
     """Who listens for :attr:`keys`: see :class:`KeyOwner`."""
     fits: str = ""
-    """When the entry fits, in the workbook's words, word for word (D1601, D1605, D1646): ``"role: editor or owner ·
-    selection: something"``. The page judges it; ``scripts``' workbook test holds it to the workbook."""
+    """The workbook's words for when the entry fits, word for word, such as
+    ``"role: editor or owner · selection: something"`` (D1601, D1605, D1646). The page judges it; the workbook test
+    holds it to the workbook."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -243,8 +228,8 @@ class Manifest:
 
     @property
     def actions(self) -> tuple[Action, ...]:
-        """Every action once, where it first stands: the menus, the header-bar toggles, the context menus, then the
-        keys without an entry."""
+        """Each action once, in the place where it first stands, in this order of places — the menus, the header-bar
+        toggles, the context menus, then the keys without an entry."""
         seen: dict[str, Action] = {}
         everywhere = (
             *(a for menu in self.menus for a in menu.all_actions()),
@@ -386,6 +371,9 @@ CELLS = f"{EDITORS} · selection: a cell or range"
 # what is selected, or the paragraph the cursor is in: what a style is for (a caret is not "something", D1601; D1654)
 HERE = f"{EDITORS} · selection: something, or the cursor in a text"
 LIST_ITEM = f"{EDITORS} · selection: a list item"
+# What stays while the print preview is open (UX-103, D1760): only what belongs to printing, leaving and the window.
+IN_PREVIEW = "preview: also in the print preview"
+ANYONE_IN_PREVIEW = f"{ANYONE} · {IN_PREVIEW}"
 
 # --------------------------------------------------------------------------------------------- shared across apps
 # The menus follow the workbook ``claudiaoffice-log/notes/claudia-menus.xlsx`` (D1605): its rows, groups, words,
@@ -395,7 +383,9 @@ LIST_ITEM = f"{EDITORS} · selection: a list item"
 # The keys (UX-35, D360, D1617) are one table for the three apps and every client. They keep out of the way of what a
 # browser keeps for itself (Ctrl+N, Ctrl+W, Ctrl+T, Ctrl+Q never reach a page), of what Ctrl+Alt types on a German
 # Windows keyboard (AltGr: Q, E, M and the digits), and of the desktop's own (Ctrl+Alt+T, Ctrl+Alt+L on Ubuntu). An
-# app's own commands are Ctrl+Alt+letter, the rare and weighty ones Ctrl+Shift+Alt+letter.
+# app's own commands are Ctrl+Alt+letter, the rare and weighty ones Ctrl+Shift+Alt+letter. A tool or panel used often
+# may have Alt and the letter of its name, never D, F, E or an arrow (the browser's) nor a menu's own first letter, and
+# on a Mac Cmd+Ctrl and the letter, because Option and a letter types a character there (D2141).
 
 UNDO = _page(
     "edit.undo",
@@ -424,7 +414,7 @@ DESCRIBE = _page(
 REFERENCE = _page(
     "edit.reference",
     "Reference in Chat",
-    "Write a tag for this thing into the chat, so that everybody can go to it",
+    "Write a reference to this thing into the chat, so that everybody can go to it",
     key="<Primary><Alt>x",
     fits=EDITORS,
 )
@@ -442,6 +432,125 @@ ROTATE_BY = _page(
     key="<Primary><Alt><Shift>z",  # Ctrl+Alt+Z is Replay's
     fits=f"{EDITORS} · selection: an object that can turn",
 )
+#: Arrange (E10.33, D1741): an object in front of the others or behind them. One step forward or back does not exist:
+#: the objects list reaches any place. Each is not shown where it would change nothing (D1600).
+ARRANGE = Submenu(
+    "Arrange",
+    (
+        _page(
+            "format.bring-to-front",
+            "Bring to Front",
+            "Put the object you have selected in front of all the others",
+            key="<Primary><Shift>Up",  # as in Google Slides (D2141)
+            fits=f"{EDITORS} · selection: an object with something in front of it",
+        ),
+        _page(
+            "format.send-to-back",
+            "Send to Back",
+            "Put the object you have selected behind all the others",
+            key="<Primary><Shift>Down",
+            fits=f"{EDITORS} · selection: an object with something behind it",
+        ),
+        _page(
+            "format.objects-here",
+            "Objects Here…",
+            "List the objects that lie where the one you have selected lies, front first, to change their order",
+            key="<Primary><Alt><Shift>4",
+            # Arrange is for editors (a viewer's object menu stays empty); a viewer reaches the list by a right press
+            fits=f"{EDITORS} · selection: an object",
+        ),
+    ),
+)
+GROUP_ENTRY = _page(
+    "format.group",
+    "Group",
+    "Make one object of the objects you have selected: they move, turn and are held as one",
+    key="<Primary>g",  # as in PowerPoint (D2141)
+    fits=f"{EDITORS} · selection: two or more objects",
+)
+UNGROUP = _page(
+    "format.ungroup",
+    "Ungroup",
+    "Let the group you have selected go: its objects come back as they lie",
+    key="<Primary><Shift>g",
+    fits=f"{EDITORS} · selection: an object group",
+)
+#: What an app has to put its objects in order and in groups: Format ▸ Arrange ▸, Group and Ungroup (creates).
+ARRANGING = (ARRANGE, GROUP_ENTRY, UNGROUP)
+#: Format ▸ Template ▸ (E10.4, E10.22, E10.23, D1537, D1539): give the presentation the look of a template of the
+#: server, or the whole template; Save as Template… is the other way round, an export anyone may make. Provisional
+#: keys: the obvious Ctrl+Alt+E and M are AltGr keys on a German keyboard and Ctrl+Alt+T a terminal on GNOME, so the
+#: two changes take two free Ctrl+Shift+Alt letters, and saving takes Ctrl+Shift+F12 (F12 is Save As in the Office
+#: programs).
+TEMPLATE = Submenu(
+    "Template",
+    (
+        _page(
+            "format.change-theme",
+            "Change Theme…",
+            "Give the presentation the styles and colours of a template, and leave its layouts and slides as they are",
+            key="<Primary><Alt><Shift>u",
+            fits=EDITORS,
+        ),
+        _page(
+            "format.change-template",
+            "Change Template…",
+            "Give the presentation the styles, colours and layouts of a template, matched by name",
+            key="<Primary><Alt><Shift>v",
+            fits=EDITORS,
+        ),
+        _page(
+            "format.save-as-template",
+            "Save as Template…",
+            "Save the layouts, styles and colours of this presentation, without its slides, as a template file",
+            key="<Primary><Shift>F12",
+            fits=ANYONE,
+        ),
+    ),
+)
+#: Format ▸ Layout ▸ (E10.27, D1545): open the layout of the slide shown in place of the slide, and make a free text
+#: box or picture on it a placeholder (also in the object's context menu). Provisional key: the mock's Ctrl+Shift+Alt+L
+#: and N are My Role… and Start At…, so Edit This Layout… takes the free O (it opens the layout); every other
+#: Ctrl+Shift+Alt letter is taken in creates, so New Layout… takes the free 5, after Arrange's 1 to 4, and Make
+#: Placeholder 9, as 6 is View ▸ Scrapbook in every app (D1119; the owner, 2026-12-06). Every menu entry has a key
+#: (D1614).
+MAKE_PLACEHOLDER = _page(
+    "format.make-placeholder",
+    "Make Placeholder",
+    "Make the text box or picture you have selected on a layout a placeholder: every slide that follows the layout "
+    "gets an empty box in its place",
+    key="<Primary><Alt><Shift>9",
+    fits=f"{EDITORS} · selection: a free text box or picture of a layout",
+)
+#: Choose Layout… (E10.5) opens the layout chip's list from the keyboard; provisional key 7, after New Layout…'s 5 and
+#: Make Placeholder's 6 (the owner's answer of 2026-12-05).
+LAYOUT = Submenu(
+    "Layout",
+    (
+        _page(
+            "format.choose-layout",
+            "Choose Layout…",
+            "Choose the layout this slide follows: its boxes go to the places with the same purpose on the new layout",
+            key="<Primary><Alt><Shift>7",
+            fits=EDITORS,
+        ),
+        _page(
+            "format.edit-layout",
+            "Edit This Layout…",
+            "Open the layout of this slide to change it for every slide that follows it",
+            key="<Primary><Alt><Shift>o",
+            fits=EDITORS,
+        ),
+        _page(
+            "format.new-layout",
+            "New Layout…",
+            "Make a layout of your own as a copy of the layout of this slide, and open it to change it",
+            key="<Primary><Alt><Shift>5",
+            fits=EDITORS,
+        ),
+        MAKE_PLACEHOLDER,
+    ),
+)
 DELETE = _page(
     "edit.delete",
     "Delete",
@@ -454,7 +563,8 @@ ASK = _page(
     "tools.ask",
     "Ask ai…",
     "Ask the ai in the chat",
-    key="<Primary>F1",
+    key="<Alt>a",
+    mac="<Primary><Control>a",  # Option+A types "å" (D2141)
     fits=f"{ANYONE} · ai: the ai can really answer",
 )
 
@@ -544,7 +654,7 @@ def _file_menu(*, title: str) -> Menu:
                     fits=ANYONE,
                 ),
             ),
-            (_page("file.print", "Print…", "See the pages and print them", key="<Primary>p", fits=ANYONE),),
+            (_page("file.print", "Print…", "See the pages and print them", key="<Primary>p", fits=ANYONE_IN_PREVIEW),),
             (
                 Submenu(
                     "Manage",
@@ -587,15 +697,74 @@ def _file_menu(*, title: str) -> Menu:
                     ),
                 ),
             ),
-            (_page("file.close", "Close", "Back to the list of documents", key="<Primary><Alt>w", fits=ANYONE),),
-            (_shell("file.quit", "Quit", f"Close {title}", key="<Primary>q", fits="client: desktop only"),),
+            (
+                _page(
+                    "file.close",
+                    "Close",
+                    "Back to the list of documents",
+                    key="<Primary><Alt>w",
+                    fits=ANYONE_IN_PREVIEW,
+                ),
+            ),
+            (
+                _shell(
+                    "file.quit", "Quit", f"Close {title}", key="<Primary>q", fits=f"client: desktop only · {IN_PREVIEW}"
+                ),
+            ),
         ),
     )
 
 
+# Step through the objects where I am, front first (D1740, D1743): how an object is reached without a pointer, the same
+# entries and keys in every app (the owner, 2026-12-01). Next goes toward the back and wraps round.
+SELECT_NEXT_OBJECT = _page(
+    "edit.select-next-object",
+    "Select Next Object",
+    "Select the object behind the one selected; with none selected, the one in front",
+    key="<Primary><Alt>Page_Down",
+    fits=f"{ANYONE} · document: has objects here",
+)
+SELECT_PREVIOUS_OBJECT = _page(
+    "edit.select-previous-object",
+    "Select Previous Object",
+    "Select the object in front of the one selected; with none selected, the one at the back",
+    key="<Primary><Alt>Page_Up",
+    fits=f"{ANYONE} · document: has objects here",
+)
+
+
+# The scrapbook (E16.7): a person's private notes in a floating panel, the same entries and keys in every app (D1119,
+# D2101). Only owners and editors have one (D1118), so a viewer sees none of them.
+JOT = _page(
+    "edit.jot",
+    "Jot to Scrapbook…",
+    "Write a note into your scrapbook; only you see it",
+    key="<Primary><Alt>j",
+    fits=EDITORS,
+)
+PIN = _page(
+    "edit.pin",
+    "Pin to Selection",
+    "Pin the note selected in your scrapbook to the words you selected",
+    key="<Alt>p",
+    mac="<Primary><Control>p",  # Option+P types "π"; Control+Option+P is Present from the beginning (D2101)
+    fits=EDITORS,
+)
+SCRAPBOOK = _page(
+    "view.scrapbook",
+    "Scrapbook",
+    "Show or hide your scrapbook: your private notes in this document",
+    key="<Alt>s",
+    mac="<Primary><Control>s",  # Option+S types "ß" (D2141)
+    checkable=True,
+    fits=EDITORS,
+)
+
+
 def _edit_menu(*, native: bool, own: tuple[MenuEntry, ...] = ()) -> Menu:
-    """Undo, Redo · Copy, Cut, Paste, Paste As ▸ · Name & Describe… and the app's own (``own``). What adds something
-    went to Insert; Search and Replace… to Tools; Reference in Chat and Go to Target to the context menus (D1607)."""
+    """Undo, Redo · Copy, Cut, Paste, Paste As ▸ · Name & Describe… and the app's own (``own``) · Jot to Scrapbook…,
+    Pin to Selection · Select Next and Previous Object. What adds something went to Insert; Search and Replace… to
+    Tools; Reference in Chat and Go to Target to the context menus (D1607)."""
     copy, cut, paste, plain = _clipboard(native=native)
     return Menu(
         "Edit",
@@ -603,6 +772,8 @@ def _edit_menu(*, native: bool, own: tuple[MenuEntry, ...] = ()) -> Menu:
             (UNDO, REDO),
             (copy, cut, paste, Submenu("Paste As", (plain,))),
             (DESCRIBE, *own),
+            (JOT, PIN),
+            (SELECT_NEXT_OBJECT, SELECT_PREVIOUS_OBJECT),
         ),
     )
 
@@ -668,10 +839,65 @@ def _contents(label: str, tooltip: str) -> Action:
     return _page("insert.contents", label, tooltip, key="<Primary><Alt><Shift>i", fits=EDITORS)
 
 
-def _format_menu(*, look: str, clear_cell_style: bool = False, headings: tuple[str, str, str]) -> Menu:
-    """Style ▸, List ▸ and Palette…, one shape in every app (D300). Computes adds Style ▸ Clear. ``headings`` is what
+#: The language of words (E17.7, D1843, D1858): stated apart from style, for the document, a paragraph or a few words.
+#: The lists differ from server to server (its language packages), so each entry opens a popover of the page (D300).
+#: Alt+L for Language (a quotation's words are stated most), on a Mac Cmd+Ctrl, since Option and a letter types (D2141).
+TEXT = f"{EDITORS} · selection: text"
+WORDS_LANGUAGE = _page(
+    "format.language.words",
+    "These Words…",
+    "State the language of the words selected: they are checked and hyphenated by it",
+    key="<Alt>l",
+    mac="<Primary><Control>l",
+    fits=TEXT,
+)
+LANGUAGE = Submenu(
+    "Language",
+    (
+        _page(
+            "format.language.document",
+            "Document…",
+            "The language the whole document is written in, unless a paragraph or a few words say otherwise",
+            key="<Alt><Shift>d",
+            mac="<Primary><Control><Shift>d",
+            fits=EDITORS,
+        ),
+        _page(
+            "format.language.paragraph",
+            "This Paragraph…",
+            "State the language of the paragraphs selected, or of the one the cursor is in",
+            key="<Alt><Shift>l",
+            mac="<Primary><Control><Shift>l",
+            fits=TEXT,
+        ),
+        WORDS_LANGUAGE,
+        _page(
+            "format.language.none",
+            "No Language",
+            "Never check the words selected, or the word at the cursor: a name, code, a made-up word",
+            key="<Primary><Alt>u",
+            fits=TEXT,
+        ),
+    ),
+)
+
+
+def _format_menu(
+    *,
+    look: str,
+    clear_cell_style: bool = False,
+    headings: tuple[str, str, str],
+    arranging: tuple[MenuEntry, ...] = (),
+    templates: tuple[MenuEntry, ...] = (),
+    language: tuple[MenuEntry, ...] = (),
+) -> Menu:
+    """Style ▸, List ▸ and Palette…, one shape in every app (D300). Style ▸ Fonts… lists the document's fonts for
+    anyone who can open it (E3.13). Computes adds Style ▸ Clear. ``headings`` is what
     Number Headings is called, says and needs in this app (creates: Number All Slide Titles, E9.22). Name & Describe…
-    went to Edit, Rotate and Wrap Text to the object's context menu (D1602)."""
+    went to Edit, Rotate and Wrap Text to the object's context menu (D1602). ``arranging``: what the app has to put
+    objects in order and in groups (creates: :data:`ARRANGING`, E10.33, E10.34). ``templates``: what the app has to
+    give a document the look of a template or make one of it (creates: :data:`TEMPLATE`, E10.4). ``language``: how the
+    app states the language of words (composes: :data:`LANGUAGE`, E17.7)."""
     clear = (
         (
             _page(
@@ -698,6 +924,13 @@ def _format_menu(*, look: str, clear_cell_style: bool = False, headings: tuple[s
                 "List, rename, delete and hide the styles of this document",
                 key="<Primary><Alt><Shift>a",
                 fits=EDITORS,
+            ),
+            _page(
+                "format.fonts",
+                "Fonts…",
+                "The fonts the styles of this document ask for, and whether it looks as it was written",
+                key="<Primary><Shift>f",
+                fits=ANYONE,
             ),
         ),
     )
@@ -755,7 +988,9 @@ def _format_menu(*, look: str, clear_cell_style: bool = False, headings: tuple[s
                 "format.all-numbering",
                 "All Numbering…",
                 "The numbering schemes of this document: how each level of a list is drawn",
-                key="<Primary><Alt><Shift>j",
+                key="<Alt>n",
+                # Option+N is the "~" dead key, and Cmd+Ctrl+N is Name & Describe… on a Mac (D2141)
+                mac="<Primary><Alt><Shift>j",
                 fits=EDITORS,
             ),
         ),
@@ -767,7 +1002,7 @@ def _format_menu(*, look: str, clear_cell_style: bool = False, headings: tuple[s
         key="<Primary><Alt>k",
         fits=EDITORS,
     )
-    return Menu("Format", ((style, lists, palette),))
+    return Menu("Format", ((style, lists, palette, *language, *arranging, *templates),))
 
 
 HEADINGS = ("Number Headings", "Number every heading style: 1, 1.1, 1.2, 2 …", EDITORS)
@@ -778,8 +1013,9 @@ SLIDE_TITLES = (
 )
 
 
-def _view_menu(*, authors: bool, own: tuple[Action, ...] = ()) -> Menu:
-    """Who Wrote What, History & Chat, Replay…, Back Where I Was, Dark Mode and the app's own views, one group.
+def _view_menu(*, authors: bool, own: tuple[MenuEntry, ...] = ()) -> Menu:
+    """Who Wrote What, History & Chat, Scrapbook, Replay…, Back Where I Was, Dark Mode and the app's own views, one
+    group.
     ``authors=False`` for computes and creates, which track no authorship yet: the page reports it disabled (D125)."""
     return Menu(
         "View",
@@ -789,7 +1025,8 @@ def _view_menu(*, authors: bool, own: tuple[Action, ...] = ()) -> Menu:
                     "view.authors",
                     "Who Wrote What",
                     "Colour the text by the person who wrote it" if authors else "Not available yet",
-                    key="<Primary><Alt>u",
+                    key="<Alt>w",
+                    mac="<Primary><Control>w",  # Option+W types "∑" (D2141)
                     checkable=True,
                     fits=EDITORS,
                 ),
@@ -802,6 +1039,7 @@ def _view_menu(*, authors: bool, own: tuple[Action, ...] = ()) -> Menu:
                     checkable=True,
                     fits=ANYONE,
                 ),
+                SCRAPBOOK,
                 _page(
                     "view.replay",
                     "Replay…",
@@ -812,7 +1050,7 @@ def _view_menu(*, authors: bool, own: tuple[Action, ...] = ()) -> Menu:
                 _page(
                     "view.back",
                     "Back Where I Was",
-                    "Go back to where you were before a tag in the chat took you somewhere else",
+                    "Go back to where you were before a reference in the chat took you somewhere else",
                     key="<Primary><Shift>b",
                     fits=f"{ANYONE} · document: a place to go back to",
                 ),
@@ -822,7 +1060,7 @@ def _view_menu(*, authors: bool, own: tuple[Action, ...] = ()) -> Menu:
                     "Follow or override the system's light/dark setting",
                     key="<Primary><Alt><Shift>d",
                     checkable=True,
-                    fits=ANYONE,
+                    fits=ANYONE_IN_PREVIEW,
                 ),
                 *own,
             ),
@@ -860,19 +1098,26 @@ def _preferences_menu() -> Menu:
                     "Shortcuts",
                     "The keyboard shortcuts of this app, and when each fits",
                     key="<Primary>question",
-                    fits=ANYONE,
+                    fits=ANYONE_IN_PREVIEW,
                 ),
                 _page(
                     "config.ai",
                     "AI…",
                     "Who may answer @ai in this document, and what is sent to Anthropic if Claude does (E7.11)",
                     key="<Primary><Shift><Alt>e",
-                    fits=ANYONE,
+                    fits=ANYONE_IN_PREVIEW,
+                ),
+                _page(
+                    "config.signing",
+                    "Signing…",
+                    "Sign your changes with your own PGP key, kept on this computer (E2.14)",
+                    key="<Primary><Shift>s",
+                    fits=ANYONE_IN_PREVIEW,
                 ),
                 Submenu(
                     "App Language",
                     tuple(
-                        _page(f"config.language.{tag}", label, "", checkable=True, fits=ANYONE)
+                        _page(f"config.language.{tag}", label, "", checkable=True, fits=ANYONE_IN_PREVIEW)
                         for tag, label in LANGUAGES
                     ),
                 ),
@@ -888,16 +1133,30 @@ def _help_menu() -> Menu:
         "Help",
         (
             (
-                _here(ASK, fits="ai: the ai can really answer"),
-                _page("help.how-to", "How Do I…?", "Answers to what people often want to do", key="F1", fits=ANYONE),
+                _here(ASK, fits=f"ai: the ai can really answer · {IN_PREVIEW}"),
+                _page(
+                    "help.how-to",
+                    "How Do I…?",
+                    "Answers to what people often want to do",
+                    key="F1",
+                    fits=ANYONE_IN_PREVIEW,
+                ),
                 _page(
                     "help.docs",
                     "Documentation",
                     "Every function and feature, to look up",
                     key="<Shift>F1",
-                    fits=ANYONE,
+                    fits=ANYONE_IN_PREVIEW,
                 ),
-                _shell("help.about", "About", "Version, authors and licence", key="<Primary><Shift>F1", fits=ANYONE),
+                # The page's dialog in every client (D1854); the shell binds its key, as it did when it had its own.
+                _page(
+                    "help.about",
+                    "About",
+                    "Version, authors and licence",
+                    key="<Primary><Shift>F1",
+                    fits=ANYONE_IN_PREVIEW,
+                    key_owner=KeyOwner.SHELL,
+                ),
             ),
         ),
     )
@@ -935,9 +1194,45 @@ def _thing(context: str, label: str, *more: tuple[MenuEntry, ...], style: bool =
     return ContextMenu(context, label, (first, *more))
 
 
-def _object_menu(*, native: bool, edit_text: bool, wrap: bool, grid: bool) -> ContextMenu:
+def _section_entries() -> tuple[tuple[Action, ...], ...]:
+    """A heading's section in composes (E9.12, D1980, D1984): move it past the section before or after it, and promote
+    or demote the heading one level. Context-only, so without a key (D1614); in the Document Outline the chosen heading
+    does the same with Alt+Shift+arrows, which only the panel listens for."""
+    move = (
+        _page("edit.move-section-up", "Move Section Up", "Put this section before the section above it", fits=EDITORS),
+        _page(
+            "edit.move-section-down", "Move Section Down", "Put this section after the section below it", fits=EDITORS
+        ),
+    )
+    level = (
+        _page(
+            "format.promote-heading",
+            "Promote",
+            "Give the heading the heading style one level up; the headings under it keep theirs",
+            fits=EDITORS,
+        ),
+        _page(
+            "format.demote-heading",
+            "Demote",
+            "Give the heading the heading style one level down; the headings under it keep theirs",
+            fits=EDITORS,
+        ),
+    )
+    return (move, level)
+
+
+def _object_menu(  # noqa: PLR0913 - one switch for each thing an app's objects can do
+    *,
+    native: bool,
+    edit_text: bool,
+    wrap: bool,
+    grid: bool,
+    arranging: tuple[MenuEntry, ...] = (),
+    layouts: tuple[MenuEntry, ...] = (),
+) -> ContextMenu:
     """A picture, text box, shape, container or chart (D1229, D1024, D1064). Its Cut and Copy are Edit's: in composes
-    WebKit's, whose clipboard events the page's object clipboard hears (``object-clipboard.ts``)."""
+    WebKit's, whose clipboard events the page's object clipboard hears (``object-clipboard.ts``). ``arranging``: as in
+    the Format menu; ``layouts``: what an object of a layout can become (creates: Make Placeholder, E10.27)."""
     copy, cut, _, _ = _clipboard(native=native)
     first: tuple[MenuEntry, ...] = (
         _here(DESCRIBE, fits=EDITORS),
@@ -958,6 +1253,8 @@ def _object_menu(*, native: bool, edit_text: bool, wrap: bool, grid: bool) -> Co
         ),
         _here(STYLE, "Style…", fits=EDITORS),
         ROTATE_BY,
+        *arranging,
+        *layouts,
         *(
             (
                 _page(
@@ -984,9 +1281,9 @@ def _object_menu(*, native: bool, edit_text: bool, wrap: bool, grid: bool) -> Co
     return ContextMenu("object", "Object", (first, (_here(cut, fits=EDITORS), _here(copy, fits=EDITORS)), last))
 
 
-def _paragraph_menus() -> tuple[ContextMenu, ...]:
-    """A paragraph and a list, in a text and in a text box (D1619)."""
-    return (_thing("paragraph", "Paragraph", style=True), _thing("list", "List"))
+def _paragraph_menus(*more: tuple[MenuEntry, ...]) -> tuple[ContextMenu, ...]:
+    """A paragraph and a list, in a text and in a text box (D1619); ``more``: what the app adds to both."""
+    return (_thing("paragraph", "Paragraph", *more, style=True), _thing("list", "List", *more))
 
 
 #: The ways a reference can show (E9.31 step H, ``references.ts``): id, words in its Show As submenu.
@@ -1073,6 +1370,8 @@ def _header_menus() -> tuple[ContextMenu, ...]:
 
 def composes() -> Manifest:
     """The menus of claudia composes."""
+    # a right press on the words states their language (E17.7): the same action as Format ▸ Language ▸ These Words…
+    words_language = (_here(WORDS_LANGUAGE, "Language of These Words…", fits=TEXT),)
     insert = Menu(
         "Insert",
         (
@@ -1087,11 +1386,20 @@ def composes() -> Manifest:
                     "insert.table",
                     "Table…",
                     "Put a table into the text at the caret",
-                    key="<Primary><Alt><Shift>t",
+                    key="<Primary>F12",  # as in LibreOffice Writer (D2141)
                     fits=EDITORS,
                 ),
             ),
             (_image("in the text"), _text_box("to the text"), _shapes(), _containers()),
+            (
+                _page(
+                    "insert.citation",
+                    "Citation…",
+                    "Cite an entry of the bibliography at the caret; it reads as the text's citation style says",
+                    key="<Primary><Alt><Shift>k",  # D1617; Style ▸ Clear in computes has it too
+                    fits=EDITORS,
+                ),
+            ),
         ),
     )
     view = _view_menu(
@@ -1105,10 +1413,59 @@ def composes() -> Manifest:
                 checkable=True,
                 fits=ANYONE,
             ),
+            _page(
+                "view.outline",
+                "Document Outline",
+                "Show the headings of the text in a panel, to go to a section or drag it elsewhere",
+                key="<Primary><Alt>o",
+                checkable=True,
+                fits=ANYONE,
+            ),
+            # Her own glasses (E17.6, D1851, D1857): only the pairs that are built; readability, prose and the
+            # thesaurus come with their stories. Everybody may wear glasses, viewers too (D1840).
+            Submenu(
+                "Writing",
+                (
+                    _page(
+                        "view.writing.spelling",
+                        "Spelling",
+                        "Put spelling glasses on or take them off: misspelled words get a wavy underline, only for you",
+                        key="F7",
+                        checkable=True,
+                        fits=ANYONE,
+                    ),
+                    _page(
+                        "view.writing.next-gloss",
+                        "Next Gloss",
+                        "Go to the next word your glasses left a gloss at, and open it",
+                        key="<Alt>F7",
+                        fits=ANYONE,
+                    ),
+                    _page(
+                        "view.writing.previous-gloss",
+                        "Previous Gloss",
+                        "Go to the word before with a gloss of your glasses, and open it",
+                        key="<Alt><Shift>F7",
+                        fits=ANYONE,
+                    ),
+                ),
+            ),
         ),
     )
     tools = Menu(
-        "Tools", ((ASK, _search("Find words, headings, remarks and what is said in objects, and replace them")),)
+        "Tools",
+        (
+            (ASK, _search("Find words, headings, remarks and what is said in objects, and replace them")),
+            (
+                _page(
+                    "tools.bibliography",
+                    "Bibliography…",
+                    "Show the bibliography of this text: its BibTeX entries, and add one",
+                    key="<Primary><Alt><Shift>o",  # D1617
+                    fits=ANYONE,
+                ),
+            ),
+        ),
     )
     table = ContextMenu(
         "table",
@@ -1169,15 +1526,15 @@ def composes() -> Manifest:
         menus=(
             _edit_menu(native=True),
             insert,
-            _format_menu(look="Change how this kind of paragraph looks", headings=HEADINGS),
+            _format_menu(look="Change how this kind of paragraph looks", headings=HEADINGS, language=(LANGUAGE,)),
             view,
             tools,
         ),
         context_menus=(
             _object_menu(native=True, edit_text=True, wrap=True, grid=False),
-            *_paragraph_menus(),
+            *_paragraph_menus(words_language),
             table,
-            _thing("heading", "Heading"),
+            _thing("heading", "Heading", *_section_entries(), words_language),
             *_header_menus(),
             _reference_menu(),
         ),
@@ -1213,6 +1570,9 @@ def computes() -> Manifest:
         (
             (
                 _image("on the sheet"),
+                # a text box and a shape go on a slide tab, as with its tool bar (E6.31, UX-134)
+                _text_box("to the slide"),
+                _shapes(),
                 _containers(),
                 _page("edit.chart", "Chart…", "Add a chart of the selected cells", key="<Primary><Alt>c", fits=EDITORS),
             ),
@@ -1259,7 +1619,8 @@ def computes() -> Manifest:
                             "tools.random",
                             "Generate…",
                             "Pick a distribution and put RANDOM into the cell",
-                            key="<Primary><Alt>r",
+                            key="<Alt>r",
+                            mac="<Primary><Control>r",  # Option+R types "®" (D2141)
                             fits=CELLS,
                         ),
                         resample,
@@ -1290,11 +1651,23 @@ def computes() -> Manifest:
         ),
     )
     copy, cut, paste, plain = _clipboard(native=False)
+    # E6.33 slice C (D1927): shown first while the cell's text names a style; the page puts the name into the label.
+    named_style = _page(
+        "format.apply-named-style",
+        "Apply Style “…”",
+        "Give the cell the style its text names",
+        fits=f"{EDITORS} · selection: a cell whose text names a style",
+    )
     cell = ContextMenu(
         "cell",
         "Cell",
         (
-            (_here(DESCRIBE, fits=EDITORS), _here(STYLE, "Style…", fits=EDITORS), _here(REFERENCE, fits=EDITORS)),
+            (
+                named_style,
+                _here(DESCRIBE, fits=EDITORS),
+                _here(STYLE, "Style…", fits=EDITORS),
+                _here(REFERENCE, fits=EDITORS),
+            ),
             (
                 _here(copy, fits=EDITORS),
                 _here(cut, fits=EDITORS),
@@ -1349,10 +1722,26 @@ def computes() -> Manifest:
         "Chart on a Sheet",
         (
             (
+                _page("edit.change-chart", "Chart…", "Change what the chart draws and how", fits=EDITORS),
                 _page(
                     "edit.move-to-slide",
                     "Move to Slide",
                     "Make a slide right after the sheet and move the chart onto it",
+                    fits=EDITORS,
+                ),
+            ),
+        ),
+    )
+    chart_on_slide = ContextMenu(
+        "chart-on-slide",
+        "Chart on a Slide",
+        (
+            (
+                _page("edit.change-chart", "Chart…", "Change what the chart draws and how", fits=EDITORS),
+                _page(
+                    "edit.move-to-sheet",
+                    "Move to Sheet",
+                    "Put the chart back on a sheet, beside the cells it reads",
                     fits=EDITORS,
                 ),
             ),
@@ -1379,6 +1768,7 @@ def computes() -> Manifest:
             _thing("tab", "Sheet Tab"),
             *_header_menus(),
             chart,
+            chart_on_slide,
             pivot,
             _reference_menu(),
         ),
@@ -1404,9 +1794,53 @@ def creates() -> Manifest:
             _page(
                 "edit.rename-slide",
                 "Rename Slide…",
-                "Give the slide you are on another name; a tag in the chat keeps pointing at it",
+                "Give the slide you are on another name; a reference in the chat keeps pointing at it",
                 key="<Primary><Shift>F11",
                 fits=EDITORS,
+            ),
+            _page(
+                "edit.delete-slide",
+                "Delete Slide",
+                "Take the slide you are on away with everything on it; Undo brings it back",
+                key="<Primary><Alt><Shift>8",
+                fits=f"{EDITORS} · document: has more than one slide",
+            ),
+            # Move Slide (E10.1, D2222): left and right, because the slides are tabs in a row; Ctrl+Shift+Up and Down
+            # are Arrange's (D2141). Each is not shown where it would change nothing (D1600).
+            _page(
+                "edit.move-slide-left",
+                "Move Slide Left",
+                "Put the slide you are on one place to the left",
+                key="<Primary><Alt><Shift>Left",
+                fits=f"{EDITORS} · document: the slide you are on is not the first",
+            ),
+            _page(
+                "edit.move-slide-right",
+                "Move Slide Right",
+                "Put the slide you are on one place to the right",
+                key="<Primary><Alt><Shift>Right",
+                fits=f"{EDITORS} · document: the slide you are on is not the last",
+            ),
+            _page(
+                "edit.move-slide-to-start",
+                "Move Slide to Start",
+                "Make the slide you are on the first of the presentation",
+                key="<Primary><Alt><Shift>Home",
+                fits=f"{EDITORS} · document: the slide you are on is not the first",
+            ),
+            _page(
+                "edit.move-slide-to-end",
+                "Move Slide to End",
+                "Make the slide you are on the last of the presentation",
+                key="<Primary><Alt><Shift>End",
+                fits=f"{EDITORS} · document: the slide you are on is not the last",
+            ),
+            _page(
+                "edit.select-all-objects",
+                "Select All Objects",
+                "Select every object on the slide, to move, delete or arrange them together; in words, all the words",
+                key="<Primary>a",
+                fits=f"{ANYONE} · document: has objects here",
             ),
         ),
     )
@@ -1492,12 +1926,19 @@ def creates() -> Manifest:
         menus=(
             edit,
             insert,
-            _format_menu(look="Change how the object you have selected looks", headings=SLIDE_TITLES),
+            _format_menu(
+                look="Change how the object you have selected looks",
+                headings=SLIDE_TITLES,
+                arranging=ARRANGING,
+                templates=(TEMPLATE, LAYOUT),
+            ),
             view,
             tools,
         ),
         context_menus=(
-            _object_menu(native=False, edit_text=True, wrap=False, grid=True),
+            _object_menu(
+                native=False, edit_text=True, wrap=False, grid=True, arranging=ARRANGING, layouts=(MAKE_PLACEHOLDER,)
+            ),
             *_paragraph_menus(),
             _thing("tab", "Slide Tab"),
             _thing("slide", "Slide"),

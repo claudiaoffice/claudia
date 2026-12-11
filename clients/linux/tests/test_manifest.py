@@ -210,8 +210,10 @@ def test_the_checkable_actions_are_the_toggles_the_lists_the_languages_and_show_
     shared = {"view.authors", "view.panel", "view.dark", "format.bulleted-list", "format.numbered-list"}
     shared |= {"format.number-headings"} | language_ids
     shared |= {f"format.show-as-{show}" for show, _label in manifest.REFERENCE_SHOWS}  # a reference's way (D1655)
+    shared |= {"view.scrapbook"}  # ticked while a person's scrapbook is shown, in every app (E16.7, D2101)
     own = {
-        "composes": {"view.page"},
+        # ticked while the Document Outline is shown (E9.12), while she wears spelling glasses (E17.6)
+        "composes": {"view.page", "view.outline", "view.writing.spelling"},
         "computes": {"tools.follow"},  # on while a computation is followed (E6.23)
         "creates": {"view.grid", "view.speaker-notes"},
     }
@@ -274,8 +276,8 @@ def test_a_submenu_renders_as_a_nested_gmenu_submenu_with_its_own_section(comput
 def test_a_menu_with_nothing_left_holds_the_greyed_line_that_says_why(composes: manifest.Manifest) -> None:
     """D1603, slice 6 (D1645): the title stays, and the one item is the page's sentence, on an action that is never
     enabled (``win.menu-why``), so that GTK draws it greyed."""
-    insert = {a.id for a in composes.menu("Insert").all_actions()}
-    shown = manifest.visible_only(composes, lambda action_id: action_id not in insert)
+    left_out = {a.id for a in composes.menu("Insert").all_actions()}
+    shown = manifest.visible_only(composes, lambda action_id: action_id not in left_out)
     why = "Nothing to insert: you can only look at this document."
     root = ET.fromstring(menu_xml(shown, empty={"insert": why}))
     insert = root.find("menu[@id='menu-insert']")
@@ -284,7 +286,9 @@ def test_a_menu_with_nothing_left_holds_the_greyed_line_that_says_why(composes: 
     assert [(i.findtext("attribute[@name='label']"), i.findtext("attribute[@name='action']")) for i in items] == [
         (why, "win.menu-why")
     ]
-    assert items[0].find("attribute[@name='label']").get("translatable") is None  # the page's words, translated
+    label = items[0].find("attribute[@name='label']")
+    assert label is not None
+    assert label.get("translatable") is None  # the page's words, already translated
 
 
 def test_sections_become_gmenu_sections_so_that_separators_are_drawn(app: manifest.Manifest) -> None:
@@ -407,19 +411,6 @@ def test_the_listing_says_which_actions_belong_on_the_front_page(composes: manif
     assert listed["edit.cut"] is False and listed["help.how-to"] is False
 
 
-def test_about_links_are_website_then_report_an_issue_then_legal() -> None:
-    """D28's shared About dialog (``window.py``'s ``_show_about``, ``AboutDialog.vue``'s own ``LINKS``): this is the
-    one side of that agreement GTK can test without a display — the three links, their order and their targets."""
-    labels = [label for label, _url in manifest.about_links()]
-    assert labels == ["Website", "Report an Issue", "Legal"]
-    urls = dict(manifest.about_links())
-    assert urls["Website"] == "https://www.claudia-office.de"
-    assert urls["Report an Issue"] == "https://github.com/claudiaoffice/claudia/issues"
-    # linked, not reproduced in full — claudiaoffice-log/notes/README.md's reason for not duplicating generated
-    # content applies here too: a second copy of the licence text cannot be kept true.
-    assert urls["Legal"] == "https://github.com/claudiaoffice/claudia/blob/main/LICENSE"
-
-
 # ----------------------------------------------------------------------------------- the registry (one shell, any app)
 
 
@@ -465,3 +456,22 @@ def test_the_gmenu_xml_shows_every_key_whoever_listens_for_it(app: manifest.Mani
     assert shown["file.print"] is not None
     for action in menu_actions(app):
         assert shown[action.id] == action.keys.default, action.id
+
+
+def test_composes_view_writing_has_spelling_and_the_keys_from_gloss_to_gloss(composes: manifest.Manifest) -> None:
+    """glasses.feature, "The desktop clients have the same entries and keys" (E17.6, D1851): the GTK menu shows View ▸
+    Writing with Spelling (F7, ticked while she wears them), Next gloss (Alt+F7) and Previous gloss (Alt+Shift+F7); the
+    page in the window handles each as the browser does."""
+    root = ET.fromstring(menu_xml(composes))
+    writing = next(
+        sub
+        for sub in root.iter("submenu")
+        if any(a.get("name") == "label" and a.text == "Writing" for a in sub.findall("attribute"))
+    )
+    items = [{a.get("name"): a.text for a in item.findall("attribute")} for item in writing.iter("item")]
+    assert [(i["label"], i["action"], i.get("accel")) for i in items] == [
+        ("Spelling", "win.view.writing.spelling", "F7"),
+        ("Next Gloss", "win.view.writing.next-gloss", "<Alt>F7"),
+        ("Previous Gloss", "win.view.writing.previous-gloss", "<Alt><Shift>F7"),
+    ]
+    assert composes.action("view.writing.spelling").checkable

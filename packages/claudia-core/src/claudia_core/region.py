@@ -2,7 +2,7 @@
 
 A region is "the part of the document somebody is looking at, holding or changing": a cell range in
 computes, a window of words around a cursor in composes, a set of objects on a slide in creates.
-The kernel only needs three things from it, and everything else (presence, locks, undo refusal, the AI's
+The kernel only needs three things from it, and everything else (presence, locks, undo refusal, the ai's
 working area) is written once against this interface:
 
 * ``overlaps``     do two regions of the same app touch each other?

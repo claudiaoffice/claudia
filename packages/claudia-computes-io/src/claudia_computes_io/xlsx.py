@@ -22,13 +22,14 @@ from __future__ import annotations
 
 import posixpath
 import zipfile
-from collections.abc import Callable, Hashable
+from collections.abc import Callable, Hashable, Mapping
 from dataclasses import dataclass
 from functools import partial
 from io import BytesIO
 from xml.sax.saxutils import escape as _xml_escape
 
 import openpyxl
+from claudia_office_io import DocumentInfo, Loss, LossLog, Reading
 from lxml import etree
 from openpyxl.comments import Comment
 
@@ -36,14 +37,25 @@ from claudia_computes import Content, Sheet, WorkbookModel
 from claudia_computes.cellstyles import DEFAULT_CELL_STYLE
 from claudia_computes.values import ErrorValue, Value
 from claudia_core import Rasterise
-from claudia_odf_io import DocumentInfo, Loss, LossLog, look_of, stamp_office_meta
+from claudia_odf_io import look_of, stamp_office_meta
 from claudia_opc_io import custom_properties, read_parts, set_custom_properties, write_parts
 
 from ._boxes import authorship_lost, box_names, box_styles, words_css, written_boxes
+from ._chart_pictures import drawn_as_pictures, fallback_of
 from ._charts import WrittenChart, written_charts
 from ._pictures import WrittenPicture, picture_losses, written_pictures
 from ._placed import ONE_TO_ONE, Placed, SlideSize, file_tabs, placed_objects
-from ._read_back import FileObject, FileTabs, file_tabs_of, found_objects, held_of, hold, lost_looks, still_lost
+from ._read_back import (
+    FileObject,
+    FileTabs,
+    file_tabs_of,
+    found_objects,
+    held_of,
+    hold,
+    lost_looks,
+    lost_turns,
+    still_lost,
+)
 from ._unwritten import FRESH_ONLY, XLSX_WRITTEN, in_order, workbook_unwritten_changes
 from .cell_looks import (
     Dressing,
@@ -66,6 +78,7 @@ from .pivot_exchange import adopt_pivots, pivot_positions, sheet_cells
 from .slide_mark import MARK, SlideMark, properties_of
 from .xlsx_boxes import box_anchor, held_box
 from .xlsx_chart_patch import Drawings, patch_charts
+from .xlsx_chartex import chartex_xml
 from .xlsx_charts import FileChart, chart_xml, drawn_anchors, file_charts
 from .xlsx_layout import layout_losses
 from .xlsx_looks import XlsxLooks, read_looks
@@ -74,15 +87,16 @@ from .xlsx_patch import PackagePatch, SheetNotes, SheetPatch, UnsupportedEdit, w
 from .xlsx_picture_patch import PicturePatch
 from .xlsx_pictures import held_picture
 from .xlsx_pivots import add_pivots, ask_refresh, put_pivots, read_pivots, written_pivots_of
+from .xlsx_print import read_print, write_print
 from .xlsx_read import (
     Package,
     SheetRead,
+    WorksheetPart,
     losses_in_order,
     names_and_tables,
     open_package,
     parse_xml,
     read_sheet,
-    related,
     workbook_losses,
 )
 from .xlsx_restyle import StylesPatch, restyle_sheet
@@ -146,7 +160,9 @@ def _put(cell, content: Content, value: Value) -> Loss | None:  # noqa: ANN001 (
     return lost
 
 
-def xlsx_export_losses(model: WorkbookModel, *, rasterised: bool = False) -> tuple[Loss, ...]:
+def xlsx_export_losses(
+    model: WorkbookModel, *, rasterised: bool = False, chart_pictures: Mapping[str, bytes] | None = None
+) -> tuple[Loss, ...]:
     """What :func:`workbook_to_xlsx` cannot say in Excel for ``model``, each as a code with how many:
     ``"formula"`` (with the reason, ``random`` for a draw Excel has no single formula for: written as its value),
     ``"alternatives"`` (written as the first alternative with a note: only claudia reads the rest), ``"look"``
@@ -162,7 +178,7 @@ def xlsx_export_losses(model: WorkbookModel, *, rasterised: bool = False) -> tup
     dropped = sum(sheet_styling(sheet).dropped for sheet in model.sheets.values())
     if dropped:
         losses.add("look", "too-many-cells", dropped)
-    for detail in chart_losses(model):
+    for detail in chart_losses(model, "xlsx", chart_pictures):
         losses.add("chart", detail)
     placed = placed_objects(model)
     for loss in picture_losses(model, placed, rasterised=rasterised):
@@ -187,7 +203,8 @@ def xlsx_unwritten_changes(model: WorkbookModel, baseline: WorkbookModel | None 
     a fresh file (``None``): ``"layout"`` (``beyond-excel-limits``: a width or height Excel cannot hold, written at its
     limit), ``"name"`` (what a file
     cannot hold of a named range or table: ``result``, ``purpose``, ``table-scope``, ``table-header``), ``"chart"``
-    and ``"object"`` (with the pictures and shapes they use)."""
+    and ``"object"`` (with the pictures and shapes they use), and ``"not-written"`` ``sheet_print`` (what a fresh file
+    cannot give back of how a sheet is printed; any change to it in a kept file, which keeps its own)."""
     found = workbook_unwritten_changes(
         model, baseline, written=XLSX_WRITTEN | (FRESH_ONLY if baseline is None else set())
     )
@@ -200,6 +217,7 @@ def workbook_to_xlsx(
     info: DocumentInfo | None = None,
     rasterise: Rasterise | None = None,
     slide_size: SlideSize = ONE_TO_ONE,
+    chart_pictures: Mapping[str, bytes] | None = None,
 ) -> bytes:
     """A base xlsx of ``model``: one worksheet per sheet, each cell as its stored content (a formula as its text,
     with the leading ``=``; see ``_written`` for what is written differently), and the cells' looks: Body text as
@@ -210,7 +228,8 @@ def workbook_to_xlsx(
     who made the workbook and when and who changed it last, from ``info``; what ``info`` does not know it leaves out
     (D466). A slide is a tab of its own without cells, its objects where they are on it, ``slide_size`` pixels to one
     unit of the slide (``_placed``, D1477); the custom property "Claudia slides" says which tabs are slides
-    (``slide_mark``, D1478)."""
+    (``slide_mark``, D1478). Each sheet is set up to print as the model says, as far as a file holds it
+    (``xlsx_print``, CODE-176)."""
     wb = openpyxl.Workbook()
     assert wb.active is not None  # a freshly constructed Workbook always starts with one
     wb.remove(wb.active)
@@ -222,9 +241,11 @@ def workbook_to_xlsx(
         for (row, col), (content, value) in sheet_cells(model, sheet).items():
             _put(ws.cell(row=row + 1, column=col + 1), content, value)
         looks.sheet(sheet, ws)
+        write_print(ws, model.sheet_print_of(str(sheet.id)))
     placed = placed_objects(model, slide_size)
     charts = written_charts(model, placed)
     pictures = written_pictures(model, placed, rasterise=rasterise, svg_beside_png=True)
+    pictures += tuple(drawn_as_pictures(charts, "xlsx", chart_pictures))  # (a heatmap: the window's picture, D1942)
     boxes = written_boxes(placed)
     if not wb.sheetnames:
         wb.create_sheet(title="Sheet1")
@@ -232,7 +253,7 @@ def workbook_to_xlsx(
     out = BytesIO()
     wb.save(out)
     data = add_pivots(out.getvalue(), model, written_pivots_of(model).pivots)
-    drawn = _Drawn(charts, pictures, boxes, box_names(placed))
+    drawn = _Drawn(charts, pictures, boxes, box_names(placed), chart_pictures or {})
     data = _with_drawings(data, model, drawn) if charts or pictures or boxes else data
     marks = properties_of((tab.name for tab in tabs if tab.is_slide), slide_size, box_styles(placed))
     return stamp_office_meta(_with_properties(data, marks) if marks else data, info)
@@ -253,6 +274,8 @@ class _Drawn:
     pictures: tuple[WrittenPicture, ...]
     boxes: tuple[Placed, ...]
     names: dict[str, str]
+    #: The pictures the window drew of charts, by the object's id (D1942).
+    chart_pictures: Mapping[str, bytes]
 
 
 def _with_drawings(data: bytes, model: WorkbookModel, drawn: _Drawn) -> bytes:
@@ -267,6 +290,12 @@ def _with_drawings(data: bytes, model: WorkbookModel, drawn: _Drawn) -> bytes:
         xml = chart_xml(model, chart.spec)
         if xml is not None:
             things.append((chart.placed, partial(drawings.add, xml=xml, placed=chart.placed)))
+            continue
+        newer = chartex_xml(model, chart.spec)  # (a histogram or a box chart: Excel's newer charts, D1941)
+        if newer is not None:
+            fallback = fallback_of(chart, drawn.chart_pictures)
+            add = partial(drawings.add_chartex, xml=newer, placed=chart.placed, picture=fallback)
+            things.append((chart.placed, add))
     things += [(picture.placed, partial(drawings.add_picture, picture=picture)) for picture in drawn.pictures]
     for box in drawn.boxes:
         body = box.obj.body
@@ -284,32 +313,59 @@ def xlsx_to_workbook(xlsx_bytes: bytes) -> WorkbookModel:
     non-empty cell becoming a constant or formula content, and the workbook's ranges and tables as names (D370). A
     formula the model cannot calculate as Excel does comes in as the value Excel last showed for it. The look of the
     cells comes in as styles and named number formats -- the file's named styles as they are, its direct formats as
-    provisional styles that wait for a name (``cell_looks``, D379). What the model does not show at all (charts,
+    provisional styles that wait for a name (``cell_looks``, D379), and how each sheet is printed (``xlsx_print``,
+    CODE-176). What the model does not show at all (charts,
     pictures, a rotated text...) stays in the file for :func:`apply_edits_to_xlsx` and is listed by
     :func:`xlsx_import_losses`. Raises :class:`XlsxError` for bytes that are not an xlsx file."""
-    return _model_of(open_package(xlsx_bytes))[0]
+    return _reading(open_package(xlsx_bytes)).model
 
 
-def _model_of(package: Package) -> tuple[WorkbookModel, tuple[Loss, ...]]:
-    """The model of an opened file, and the losses of its pivot tables (those that are not live pivots in it)."""
-    names, _ = names_and_tables(package)
+def read_xlsx(xlsx_bytes: bytes) -> Reading:
+    """The model of ``xlsx_bytes`` (:func:`xlsx_to_workbook`) and what it does not show (:func:`xlsx_import_losses`),
+    from one reading of the file (PERF-18); the fonts an xlsx carries are not read (E3.13)."""
+    package = open_package(xlsx_bytes)
+    reading = _reading(package)
+    return Reading(reading.model, _losses_of(package, reading), ())
+
+
+@dataclass(frozen=True)
+class _Reading:
+    """The model of an opened file, and what was found making it that the losses are counted from: the losses of its
+    names, each worksheet as it was read, the looks the model could not take, the slides and the objects the model
+    holds, and the losses of its pivot tables (those that are not live pivots in it)."""
+
+    model: WorkbookModel
+    name_losses: LossLog
+    reads: list[tuple[WorksheetPart, SheetRead]]
+    dressing: Dressing
+    tabs: FileTabs
+    held: list[FileObject]
+    pivot_losses: tuple[Loss, ...]
+
+
+def _reading(package: Package) -> _Reading:
+    names, name_losses = names_and_tables(package)
     known = frozenset(named.name.casefold() for named in names)
     model = WorkbookModel()
     dressing = _dressing(model, read_looks(package.parts))
-    sheets = []
+    sheets, reads = [], []
     for part in package.sheets:
         sheet = Sheet(part.sheet_id, part.name)
         read = read_sheet(package, part, known)
         sheet.cells.update(read.cells)
         _dress(dressing, sheet, read)
         sheets.append(sheet)
+        reads.append((part, read))
+        if (setup := read_print(package, part)) is not None:
+            model.sheet_print[str(part.sheet_id)] = setup
     tabs, held = _held_in(package, sheets, file_charts(package))
     hold(model, sheets, held, tabs)
     for named in names:
         model.names.put(named)
     model.calculate_loaded()
     pivots = read_pivots(package, model)
-    return model, (*pivots.losses.result(), *adopt_pivots(model, pivots.found).losses)
+    pivot_losses = (*pivots.losses.result(), *adopt_pivots(model, pivots.found).losses)
+    return _Reading(model, name_losses, reads, dressing, tabs, held, pivot_losses)
 
 
 def _held_in(
@@ -333,31 +389,26 @@ def xlsx_import_losses(xlsx_bytes: bytes) -> tuple[Loss, ...]:
     ``"named-range"``, ``"hidden-sheet"``... None of it is lost from the *file*: an edit written with
     :func:`apply_edits_to_xlsx` keeps all of it (D403, D371)."""
     package = open_package(xlsx_bytes)
-    names, losses = names_and_tables(package)
-    known = frozenset(named.name.casefold() for named in names)
-    dressing = _dressing(WorkbookModel(), read_looks(package.parts))
-    reads = []
-    for part in package.sheets:
-        read = read_sheet(package, part, known)
-        _dress(dressing, Sheet(part.sheet_id, part.name), read)
-        reads.append((part, read))
-    sheets = []
-    for part, read in reads:
-        sheets.append(Sheet(part.sheet_id, part.name))
-        sheets[-1].cells.update(read.cells)
-    tabs, held = _held_in(package, sheets, file_charts(package))
-    if looks := lost_looks(held, tabs):
+    return _losses_of(package, _reading(package))
+
+
+def _losses_of(package: Package, reading: _Reading) -> tuple[Loss, ...]:
+    losses, held = LossLog(), reading.held
+    for loss in reading.name_losses.result():  # (the reading's own log stays as it was found)
+        losses.add(loss.kind, loss.detail, loss.count)
+    if looks := lost_looks(held, reading.tabs):
         losses.add("look", count=looks)
-    for part, read in reads:
+    if turns := lost_turns(held):
+        losses.add("turn", count=turns)
+    for part, read in reading.reads:
         for loss in read.lost.result():
             count = still_lost(loss.kind, loss.detail, loss.count, held, part.sheet_id)
             if count:
                 losses.add(loss.kind, loss.detail, count)
-    for what, count in dressing.lost.items():
+    for what, count in reading.dressing.lost.items():
         losses.add("look", what, count)
-    if any(related(package.parts, part.part, "pivotTable") for part in package.sheets):
-        for loss in _model_of(package)[1]:
-            losses.add(loss.kind, loss.detail, loss.count)
+    for loss in reading.pivot_losses:
+        losses.add(loss.kind, loss.detail, loss.count)
     workbook_losses(package, losses)
     return losses_in_order(losses.result(), _ORDER)
 

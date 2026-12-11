@@ -39,6 +39,7 @@ from dataclasses import dataclass, field, replace
 from functools import cache, partial
 from zipfile import BadZipFile
 
+from claudia_office_io import DocumentInfo, Loss, LossLog, Reading
 from lxml import etree
 
 from claudia_computes import (
@@ -58,15 +59,13 @@ from claudia_core import Rasterise
 from claudia_odf_io import (
     MIME,
     NS,
-    DocumentInfo,
-    Loss,
-    LossLog,
     OdfError,
     XmlPart,
     graphic_styles,
     local_name,
     new_meta,
     new_package,
+    odf_fonts_in,
     read_text,
     set_text,
     update_package_meta,
@@ -76,10 +75,21 @@ from claudia_odf_io import (
 from claudia_opc_io import parse_xml, read_parts, write_parts
 
 from ._boxes import authorship_lost, box_names, box_styles, written_boxes
+from ._chart_pictures import drawn_as_pictures
 from ._charts import written_charts
 from ._pictures import MEDIA_TYPES, picture_losses, written_pictures
 from ._placed import ONE_TO_ONE, Placed, SlideSize, file_tabs, placed_objects
-from ._read_back import FileObject, FileTabs, file_tabs_of, found_objects, held_of, hold, lost_looks, still_lost
+from ._read_back import (
+    FileObject,
+    FileTabs,
+    file_tabs_of,
+    found_objects,
+    held_of,
+    hold,
+    lost_looks,
+    lost_turns,
+    still_lost,
+)
 from ._unwritten import FRESH_ONLY, ODS_WRITTEN, workbook_unwritten_changes
 from .cell_looks import Dressing, Lines, LookExport, SheetLooks, changed_styles, restyling, sheet_styling
 from .chart_plan import chart_losses
@@ -91,10 +101,11 @@ from .ods_chart_patch import ChartPatch, SheetShapes
 from .ods_charts import Parts, a_chart, new_shapes
 from .ods_layout import OdsSizes, read_sizes
 from .ods_looks import OdsLooks, column_styles, read_looks
-from .ods_names import NamesPatch, SheetPlace, global_elements, local_expressions, read_names, sheet_names
+from .ods_names import NamesPatch, NamesRead, SheetPlace, global_elements, local_expressions, read_names, sheet_names
 from .ods_picture_patch import PicturePatch
 from .ods_pictures import decorative_count, held_picture, part_name, picture_frame
 from .ods_pivots import data_pilot_tables, read_pivots
+from .ods_print import PrintStyles, read_print
 from .ods_write_looks import OdsLookWriter, OdsRestyler
 from .openformula import Untranslatable, from_openformula, to_openformula
 from .pivot_exchange import adopt_pivots, outside_pivots, sheet_cells, written_pivots
@@ -628,34 +639,58 @@ def ods_to_workbook(ods_bytes: bytes) -> WorkbookModel:
     """``ods_bytes`` as a :class:`~claudia_computes.WorkbookModel`: a sheet per table, in order, called ``s1``,
     ``s2``..., and a constant or a formula in every cell that holds something -- in each place of a repeated run of
     them. The formulas are translated from OpenFormula; one that cannot be comes in as its last value. A pivot table
-    comes in as a live pivot when the engine makes the cells the file shows (D625). What the model does not hold is in
+    comes in as a live pivot when the engine makes the cells the file shows (D625), and each sheet is set up to print
+    as its page style and header lines say (``ods_print``, CODE-176). What the model does not hold is in
     :func:`ods_import_losses`. Raises :class:`~claudia_odf_io.OdfError` for a file that is not an ods."""
-    return _model_of(*_document(ods_bytes))[0]
+    return _reading(*_document(ods_bytes)).model
 
 
-def _model_of(
-    parts: dict[str, bytes], content: etree._Element, tables: list[_Table], looks: OdsLooks
-) -> tuple[WorkbookModel, tuple[Loss, ...]]:
-    """The model of a file's parts, and the losses of its pivot tables (the ones that are not live pivots in it)."""
+def read_ods(ods_bytes: bytes) -> Reading:
+    """The model of ``ods_bytes`` (:func:`ods_to_workbook`), what it does not show (:func:`ods_import_losses`) and the
+    fonts it carries, from one reading of the file (PERF-18, PERF-24)."""
+    parts, content, tables, looks = _document(ods_bytes)
+    reading = _reading(parts, content, tables, looks)
+    return Reading(reading.model, _losses_of(content, tables, reading), odf_fonts_in(parts))
+
+
+@dataclass(frozen=True)
+class _Reading:
+    """The model of a file's parts, and what was found making it that the losses are counted from: the slides and the
+    objects the model holds, the looks it could not take, the names, and the losses of its pivot tables (the ones that
+    are not live pivots in it)."""
+
+    model: WorkbookModel
+    tabs: FileTabs
+    held: list[FileObject]
+    dressing: Dressing
+    names: NamesRead
+    pivot_losses: tuple[Loss, ...]
+
+
+def _reading(parts: dict[str, bytes], content: etree._Element, tables: list[_Table], looks: OdsLooks) -> _Reading:
     model = WorkbookModel()
     dressing = Dressing(model, looks.normal, looks.named.items(), looks.look)  # type: ignore[arg-type]
     sheets = []
+    styles = parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None
     for table in tables:
         sheet = Sheet(SheetId(table.id), table.name)
         sheet.cells = dict(table.cells)
         _dress(dressing, sheet, table)
         sheets.append(sheet)
+        if (setup := read_print(table.element, content, styles)) is not None:
+            model.sheet_print[table.id] = setup
     _, tabs, held = _held_objects(parts, content, tables, sheets)
     hold(model, sheets, held, tabs)
     places = _places(_spreadsheet(content))
-    for named in read_names(_spreadsheet(content), places).names:
+    names = read_names(_spreadsheet(content), places)
+    for named in names.names:
         model.names.put(named)
     model.calculate_loaded()
     read = read_pivots(_spreadsheet(content), places)
     adoption = adopt_pivots(model, read.found)
     for loss in adoption.losses:
         read.losses.add(loss.kind, loss.detail, loss.count)
-    return model, read.losses.result()
+    return _Reading(model, tabs, held, dressing, names, read.losses.result())
 
 
 def ods_import_losses(ods_bytes: bytes) -> tuple[Loss, ...]:
@@ -664,25 +699,26 @@ def ods_import_losses(ods_bytes: bytes) -> tuple[Loss, ...]:
     ``"named-range"``...) with how many there are. None of it is lost from the *file*: an edit exported with
     :func:`apply_edits_to_ods` keeps all of it."""
     parts, content, tables, looks = _document(ods_bytes)
-    _, tabs, held = _held_objects(parts, content, tables)
-    losses = LossLog()
-    if box_looks := lost_looks(held, tabs):
+    return _losses_of(content, tables, _reading(parts, content, tables, looks))
+
+
+def _losses_of(content: etree._Element, tables: list[_Table], reading: _Reading) -> tuple[Loss, ...]:
+    held, losses = reading.held, LossLog()
+    if box_looks := lost_looks(held, reading.tabs):
         losses.add("look", count=box_looks)
-    dressing = Dressing(WorkbookModel(), looks.normal, looks.named.items(), looks.look)  # type: ignore[arg-type]
+    if turns := lost_turns(held):
+        losses.add("turn", count=turns)
     for table in tables:
         for kind, detail, count in _left_out(table, held):
             losses.add(kind, detail, count)
-        _dress(dressing, Sheet(SheetId(table.id), table.name), table)
-    for what, count in dressing.lost.items():
+    for what, count in reading.dressing.lost.items():
         losses.add("look", what, count)
-    if any(True for _ in content.iter(_q("table", "data-pilot-table"))):
-        for loss in _model_of(parts, content, tables, looks)[1]:
-            losses.add(loss.kind, loss.detail, loss.count)
-    named = read_names(_spreadsheet(content), _places(_spreadsheet(content)))
-    if named.unread_ranges:
-        losses.add("named-range", count=named.unread_ranges)
-    if named.unread_databases:
-        losses.add("filter", count=named.unread_databases)
+    for loss in reading.pivot_losses:
+        losses.add(loss.kind, loss.detail, loss.count)
+    if reading.names.unread_ranges:
+        losses.add("named-range", count=reading.names.unread_ranges)
+    if reading.names.unread_databases:
+        losses.add("filter", count=reading.names.unread_databases)
     found = sum(1 for _ in content.iter(_q("table", "content-validation")))
     if found:
         losses.add("validation", count=found)
@@ -902,13 +938,17 @@ def _new_table(
     return table
 
 
-def _styles_part(writer: OdsLookWriter | None = None) -> bytes:
+def _styles_part(writer: OdsLookWriter, prints: PrintStyles) -> bytes:
+    """The ``styles.xml`` of a new file: the cell styles of ``writer``, and the page styles of the sheets that are set
+    up to print (``prints``, CODE-176)."""
     declared = " ".join(f'xmlns:{prefix}="{uri}"' for prefix, uri in _NS_DECLS.items())
     root = etree.fromstring(
         f'<office:document-styles {declared} office:version="1.3"><office:styles/></office:document-styles>'
     )
-    if writer is not None:
-        root[0].extend(writer.office_styles())
+    root[0].extend(writer.office_styles())
+    if prints.masters:
+        etree.SubElement(root, _q("office", "automatic-styles")).extend(prints.layouts)
+        etree.SubElement(root, _q("office", "master-styles")).extend(prints.masters)
     return (_DECLARATION + etree.tostring(root, encoding="unicode")).encode()
 
 
@@ -918,6 +958,7 @@ def workbook_to_ods(
     info: DocumentInfo | None = None,
     rasterise: Rasterise | None = None,
     slide_size: SlideSize = ONE_TO_ONE,
+    chart_pictures: Mapping[str, bytes] | None = None,
 ) -> bytes:
     """``model`` as ods bytes: a table per sheet, and in it a row per row that holds something (empty stretches are
     written once, with a count). A formula is written as OpenFormula with the value it shows, a constant as its value.
@@ -925,37 +966,36 @@ def workbook_to_ods(
     ``rasterise`` draws an SVG as a PNG). ``info`` is the metadata (D411). Anything the file cannot hold is in
     :func:`ods_export_losses`. A slide is a table of its own without cells, its objects where they are on it,
     ``slide_size`` pixels to one unit of the slide (``_placed``, D1477); the user-defined property "Claudia slides"
-    says which tables are slides (``slide_mark``, D1478)."""
+    says which tables are slides (``slide_mark``, D1478). Each sheet is set up to print as the model says, as far as
+    a file holds it (``ods_print``, CODE-176)."""
     root = _el("office", "document-content", {"office:version": "1.3"})
     for name in ("scripts", "font-face-decls", "automatic-styles"):
         etree.SubElement(root, _q("office", name))
     spreadsheet = etree.SubElement(etree.SubElement(root, _q("office", "body")), _q("office", "spreadsheet"))
     writer = OdsLookWriter(model)
     placed = placed_objects(model, slide_size)
-    shapes, parts = _drawings(model, placed, rasterise, writer)
+    shapes, parts = _drawings(model, placed, rasterise, writer, chart_pictures)
     tabs = file_tabs(model)
+    prints = PrintStyles(model.print_page)
     for tab in tabs:
         sheet = tab.sheet(model)
-        spreadsheet.append(
-            _new_table(
-                sheet,
-                None,
-                writer,
-                local_expressions(model, sheet.id),
-                shapes.get(tab.id),
-                sheet_cells(model, sheet),
-            )
+        table = _new_table(
+            sheet, None, writer, local_expressions(model, sheet.id), shapes.get(tab.id), sheet_cells(model, sheet)
         )
+        prints.table(table, model.sheet_print_of(str(sheet.id)))
+        spreadsheet.append(table)
     if not model.sheets:
         spreadsheet.append(_new_table(Sheet(SheetId("s1"), "Sheet1"), None))
     spreadsheet.extend(global_elements(model))
     pilots = data_pilot_tables(model, written_pivots(model).pivots, sheet_names(model))
     if pilots is not None:
         spreadsheet.append(pilots)
-    root.find("office:automatic-styles", NS).extend(writer.automatic_styles())  # type: ignore[union-attr]
+    automatic = root.find("office:automatic-styles", NS)
+    assert automatic is not None  # (made above)
+    automatic.extend([*writer.automatic_styles(), *prints.tables])
     etree.cleanup_namespaces(root, keep_ns_prefixes=list(_NS_DECLS))  # (formulas name "of:" in their text)
     content = _DECLARATION + etree.tostring(root, encoding="unicode")
-    styles = _styles_part(writer)
+    styles = _styles_part(writer, prints)
     return new_package(
         "spreadsheet",
         content.encode(),
@@ -969,7 +1009,11 @@ def workbook_to_ods(
 
 
 def _drawings(
-    model: WorkbookModel, placed: tuple[Placed, ...], rasterise: Rasterise | None, styles: OdsLookWriter
+    model: WorkbookModel,
+    placed: tuple[Placed, ...],
+    rasterise: Rasterise | None,
+    styles: OdsLookWriter,
+    chart_pictures: Mapping[str, bytes] | None = None,
 ) -> tuple[dict[SheetId, etree._Element], Parts]:
     """The ``table:shapes`` of each tab that has drawings, in the order they are stacked, and the parts they need; the
     styles of boxes go to ``styles``. A chart that reads nothing is left out (``chart``, ``empty``)."""
@@ -982,7 +1026,9 @@ def _drawings(
             frames.append((chart.placed, made.frame))
             parts.update(made.parts)
             number += 1
-    for count, picture in enumerate(written_pictures(model, placed, rasterise=rasterise, svg_beside_png=False), 1):
+    drawn = written_pictures(model, placed, rasterise=rasterise, svg_beside_png=False)
+    drawn += tuple(drawn_as_pictures(written_charts(model, placed), "ods", chart_pictures))  # (D1942)
+    for count, picture in enumerate(drawn, 1):
         frames.append((picture.placed, picture_frame(picture, count)))
         parts[part_name(picture)] = (picture.data, MEDIA_TYPES[picture.format])
     names = box_names(placed)
@@ -993,7 +1039,9 @@ def _drawings(
     return shapes, parts
 
 
-def ods_export_losses(model: WorkbookModel, *, rasterised: bool = False) -> tuple[Loss, ...]:
+def ods_export_losses(
+    model: WorkbookModel, *, rasterised: bool = False, chart_pictures: Mapping[str, bytes] | None = None
+) -> tuple[Loss, ...]:
     """What :func:`workbook_to_ods` cannot put into the file for ``model``, each as a code with how many:
     ``"formula"`` (with the reason: the cell is written as its value), ``"chart"`` (with ``tab``: a file has no chart
     tab, it is a sheet with the chart; ``source``: a chart that follows a name has the cells the name is now; ``empty``:
@@ -1005,7 +1053,7 @@ def ods_export_losses(model: WorkbookModel, *, rasterised: bool = False) -> tupl
     wrote the words of a box on a slide) and ``"look"`` (``too-many-cells``: cells of style ranges too large
     to write one by one). A slide written as a table of its own is not reported (``_placed``, D1477)."""
     losses = LossLog()
-    for detail in chart_losses(model):
+    for detail in chart_losses(model, "ods", chart_pictures):
         losses.add("chart", detail)
     placed = placed_objects(model)
     for loss in picture_losses(model, placed, rasterised=rasterised):
@@ -1034,8 +1082,9 @@ def ods_unwritten_changes(model: WorkbookModel, baseline: WorkbookModel | None =
     """What changed in ``model`` that the ods converters do not write, each as a code with how many entries differ from
     ``baseline`` -- the model the original file was read as, for an edit-and-reexport -- or from an empty workbook, for
     a fresh file (``None``): ``"name"`` (what a file cannot hold of a named range or table: ``result``, ``purpose``,
-    ``table-scope``), ``"chart"`` and ``"object"``
-    (with the pictures and shapes they use)."""
+    ``table-scope``), ``"chart"`` and ``"object"`` (with the pictures and shapes they use), and ``"not-written"``
+    ``sheet_print`` (what a fresh file cannot give back of how a sheet is printed; any change to it in a kept file,
+    which keeps its own)."""
     return workbook_unwritten_changes(
         model, baseline, written=ODS_WRITTEN | (FRESH_ONLY if baseline is None else set())
     )
@@ -1182,7 +1231,7 @@ class _Patch:
     def _patch_drawings(self) -> None:
         """The charts (added, removed, moved, drawn again; and what a file cannot keep of the ones there are, D462) and
         the pictures (added, removed, moved, turned, described, CODE-66)."""
-        for detail in chart_losses(self.current):
+        for detail in chart_losses(self.current, "ods"):
             self._lose("chart", detail)
         tables = {SheetId(table.id): table.element for table in self.tables}
         shapes = SheetShapes(self.part, tables, self.new_tables)

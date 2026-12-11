@@ -32,15 +32,16 @@ Ink-dark, which the built screens will follow.
   state_schema, state}`; `entry` is exactly what `log` gives for the step (`_entry_view`); `state: false` leaves the
   state out for a client that only wants the place. Tests: `test_peek_revision.py` (core), `test_server_peek_revision.py`.
 * `as_of(revision, method, params)` (`claudia_server/replay.py`, registered in all three apps): runs one of the view
-  reads in `VIEW_READS` against a `PastDocument` (the live document with the step's model and revision), so no app needs
-  a second reader for the past. Anything not in the list is `forbidden`, a revision the log lacks is `command_error`.
+  reads (the methods whose effect is `view`, D2026) against a `PastDocument` (the live document with the step's model and revision), so no app needs
+  a second reader for the past. Any other method is `forbidden`, a revision the log lacks is `command_error`.
   Up to six rebuilt states are kept for 30 s (`state_at`). Tests: `test_server_as_of.py`.
 
 ## The replay in the web client
 
 * `lib/replay.ts`: the playhead's logic (`timeline`, `step`, `WheelStepper`, `keyStep`) and `PastLink`, which wraps the
   session's link while replaying: reads go as `as_of`, the conversation stays live (`LIVE_REQUESTS`), the rest is
-  refused as `forbidden`. `VIEW_READS` there must match the server's (apps' `loadApp` only use listed reads).
+  refused as `forbidden`. What counts as a read is the generated `EFFECTS` (`protocol.generated.ts`, D2026), the
+  same the server checks.
 * `BaseSession` (`state.replay`): `startReplay`, `replayStep`, `replayGo`, `setReplayFilter`, `setReplayFollow`,
   `endReplay`. Stepping is latest-wins: while a step loads, further steps only move `replayWanted`. App events are
   ignored while replaying, `command` counts as `newer`, and any `reload()` ends the replay first. An app says how to
@@ -55,11 +56,11 @@ Ink-dark, which the built screens will follow.
   the web keys and the Windows and macOS menus are generated.
 * Tests: `replay.test.ts`, `replay-session.test.ts`.
 
-## The tags (E5.20)
+## The references in the chat (E5.20; called tags until D1438)
 
-* `lib/tags.ts` (pure): `encodeTag`/`splitTags` (`[#name](thing:id)`, `[ ] \` escaped), `hashAt` (an open `#…` before
-  the caret that starts a word), `matches` (starts-with before contains, by name key), `withTag`.
-* `BaseSession`: `taggableThings()`, `nameUnnamed()`, `nameOf(id)` (current name: `renamed` from `thing_renamed`, else
+* `lib/chat-references.ts` (pure): `encodeChatReference`/`splitChatReferences` (`[#name](thing:id)`, `[ ] \` escaped), `hashAt` (an open `#…` before
+  the caret that starts a word), `matches` (starts-with before contains, by name key), `withChatReference`.
+* `BaseSession`: `thingsToReference()`, `nameUnnamed()`, `nameOf(id)` (current name: `renamed` from `thing_renamed`, else
   the replica), `isGone(id)`, `goToThing(id)` (`state.pointed {id, container, from}`; marks for 3 s), `goBack()`,
   `thingToReference(id)`. Each app says what it knows by overriding `things()`, `inView()`, `containerOf()`,
   `currentContainer()`, `showContainer()` (creates: slides and objects; computes: sheets, chart tabs, objects;

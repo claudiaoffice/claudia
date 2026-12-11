@@ -1,9 +1,11 @@
 import { mkdtempSync, rmSync } from 'node:fs'
+import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Outcome } from '../src/connection.js'
 import { Connector, ServerBook } from '../src/connector.js'
+import { check } from '../src/connection.js'
 import { Settings } from '../src/settings.js'
 
 describe('ServerBook', () => {
@@ -129,5 +131,47 @@ describe('Connector', () => {
     release[0]!()
     await first
     expect(shown).toEqual(['https://second.example'])
+  })
+})
+
+/** A server of all three apps on this computer (D430), as "Private on this computer" and "Shared on this computer" are. */
+function suiteServer(): Promise<{ origin: string; server: Server }> {
+  const server = createServer((request, response) => {
+    const body =
+      request.url === '/api/health'
+        ? { ok: true }
+        : request.url === '/api/docs'
+          ? { app: null, apps: ['composes', 'computes', 'creates'], documents: [] }
+          : {}
+    response.writeHead(request.url === '/api/health' || request.url === '/api/docs' ? 200 : 404, { 'content-type': 'application/json' })
+    response.end(JSON.stringify(body))
+  })
+  return new Promise((resolve) =>
+    server.listen(0, '127.0.0.1', () => resolve({ origin: `http://127.0.0.1:${(server.address() as { port: number }).port}`, server })),
+  )
+}
+
+describe('Connector between the places of one computer (CODE-108)', () => {
+  it('[must not break: E3.12] shows the private place, the shared place and the private place again, each time', async () => {
+    // The key risk of E3.12 in a window: a person moves from her own server to the service and back, and each is shown.
+    const directory = mkdtempSync(join(tmpdir(), 'claudia-places-'))
+    const [privatePlace, sharedPlace] = [await suiteServer(), await suiteServer()]
+    const shown: string[] = []
+    const failed: Array<[string, string]> = []
+    const connector = new Connector('composes', {
+      book: new ServerBook('composes', new Settings(join(directory, 'shell.json'))),
+      switchTo: (origin) => shown.push(origin),
+      fail: (code, message) => failed.push([code, message]),
+      check: (address, app) => check(address, app),
+    })
+    try {
+      for (const place of [privatePlace, sharedPlace, privatePlace]) await connector.connect(place.origin)
+      expect(failed).toEqual([])
+      expect(shown).toEqual([privatePlace.origin, sharedPlace.origin, privatePlace.origin])
+    } finally {
+      privatePlace.server.close()
+      sharedPlace.server.close()
+      rmSync(directory, { recursive: true, force: true })
+    }
   })
 })

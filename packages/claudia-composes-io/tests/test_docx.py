@@ -1,4 +1,4 @@
-"""text_to_docx/docx_to_text: a base export and import, and open suggestions as native Word tracked changes."""
+"""text_to_docx/docx_to_text: a base export and import, and open proposals as native Word tracked changes."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import pytest
 from claudia_composes_io import UnsupportedEdit, apply_edits_to_docx, docx_to_text, text_to_docx
 from claudia_composes_io._tables import put_tables
 
-from claudia_composes import DEFAULT_STYLE, Paragraph, Suggestion, TextModel, TextRange
+from claudia_composes import DEFAULT_STYLE, Paragraph, Proposal, TextModel, TextRange
 
 
 def model_with_paragraphs(*texts: str) -> TextModel:
@@ -37,10 +37,10 @@ def test_a_custom_style_falls_back_to_normal():
     assert style is not None and style.name == "Normal"
 
 
-def test_an_open_suggestion_becomes_a_tracked_change_and_the_plain_text_is_gone():
+def test_an_open_proposal_becomes_a_tracked_change_and_the_plain_text_is_gone():
     model = model_with_paragraphs("The committee rejected the proposal.")
     anchor = TextRange("b1", 14, 22)  # "rejected"
-    model.suggestions["s1"] = Suggestion("s1", "Claudia AI", anchor, "rejected", "approved", "tone")
+    model.proposals["s1"] = Proposal("s1", "Claudia AI", anchor, "rejected", "approved", "tone")
     document = docx.Document(BytesIO(text_to_docx(model)))
     paragraph = document.paragraphs[0]
     # python-docx's own `.text` only looks at runs that are direct children of the paragraph: a tracked word
@@ -54,23 +54,23 @@ def test_an_open_suggestion_becomes_a_tracked_change_and_the_plain_text_is_gone(
 def test_a_remark_with_no_replacement_is_left_out():
     model = model_with_paragraphs("Some text here.")
     anchor = TextRange("b1", 0, 4)
-    model.suggestions["s1"] = Suggestion("s1", "Claudia AI", anchor, "Some", None, "just a remark")
+    model.proposals["s1"] = Proposal("s1", "Claudia AI", anchor, "Some", None, "just a remark")
     document = docx.Document(BytesIO(text_to_docx(model)))
     assert document.paragraphs[0].text == "Some text here."
 
 
-def test_track_suggestions_false_exports_plain_text():
+def test_track_proposals_false_exports_plain_text():
     model = model_with_paragraphs("The committee rejected the proposal.")
     anchor = TextRange("b1", 14, 22)
-    model.suggestions["s1"] = Suggestion("s1", "Claudia AI", anchor, "rejected", "approved", "tone")
-    document = docx.Document(BytesIO(text_to_docx(model, track_suggestions=False)))
+    model.proposals["s1"] = Proposal("s1", "Claudia AI", anchor, "rejected", "approved", "tone")
+    document = docx.Document(BytesIO(text_to_docx(model, track_proposals=False)))
     assert document.paragraphs[0].text == "The committee rejected the proposal."
 
 
 def test_markup_survives_a_python_docx_round_trip():
     model = model_with_paragraphs("The committee rejected the proposal.")
     anchor = TextRange("b1", 14, 22)
-    model.suggestions["s1"] = Suggestion("s1", "Claudia AI", anchor, "rejected", "approved", "tone")
+    model.proposals["s1"] = Proposal("s1", "Claudia AI", anchor, "rejected", "approved", "tone")
     out = BytesIO(text_to_docx(model))
     document = docx.Document(out)
     resaved = BytesIO()
@@ -103,13 +103,13 @@ def test_docx_to_text_maps_a_built_in_style_back_to_claudias_id():
     assert model.paragraphs[0].style == "title"
 
 
-def test_docx_to_text_falls_back_to_default_style_for_normal_and_unmapped_styles():
+def test_docx_to_text_reads_normal_as_body_text_and_a_style_it_has_no_name_for_as_one_of_the_document():
     document = docx.Document()
     document.add_paragraph("Plain text.")  # Word's own default is "Normal"
-    document.add_paragraph("A bullet.", style="List Bullet")  # a real style, just not one _WORD_STYLE knows
+    document.add_paragraph("A bullet.", style="List Bullet")  # a real style, not one of the text app's (CODE-138)
     model = docx_to_text(_docx_bytes(document))
     assert model.paragraphs[0].style == DEFAULT_STYLE
-    assert model.paragraphs[1].style == DEFAULT_STYLE
+    assert model.styles.get(model.paragraphs[1].style).name == "List Bullet"
 
 
 def test_docx_to_text_round_trips_through_text_to_docx():
@@ -175,7 +175,7 @@ def test_apply_edits_changes_a_paragraphs_style():
     assert style is not None and style.name == "Heading 1"
 
 
-def test_apply_edits_renders_a_new_open_suggestion_as_a_tracked_change():
+def test_apply_edits_renders_a_new_open_proposal_as_a_tracked_change():
     document = docx.Document()
     document.add_paragraph("The committee rejected the proposal.")
     original_bytes = _docx_bytes(document)
@@ -183,7 +183,7 @@ def test_apply_edits_renders_a_new_open_suggestion_as_a_tracked_change():
     baseline = docx_to_text(original_bytes)
     current = TextModel([Paragraph("b1", baseline.paragraphs[0].style, baseline.paragraphs[0].text)])
     anchor = TextRange("b1", 14, 22)  # "rejected"
-    current.suggestions["s1"] = Suggestion("s1", "Claudia AI", anchor, "rejected", "approved", "tone")
+    current.proposals["s1"] = Proposal("s1", "Claudia AI", anchor, "rejected", "approved", "tone")
 
     out = apply_edits_to_docx(original_bytes, baseline, current)
     reopened = docx.Document(BytesIO(out))
@@ -206,9 +206,9 @@ def test_apply_edits_raises_unsupported_edit_when_the_baseline_is_not_the_file()
 
 
 # -- when a tracked change was made (D411) ---------------------------------------------------------------------------
-def suggestion_text() -> TextModel:
+def proposal_text() -> TextModel:
     model = model_with_paragraphs("The committee rejected the proposal.")
-    model.suggestions["s1"] = Suggestion("s1", "Claudia AI", TextRange("b1", 14, 22), "rejected", "approved", "tone")
+    model.proposals["s1"] = Proposal("s1", "Claudia AI", TextRange("b1", 14, 22), "rejected", "approved", "tone")
     return model
 
 
@@ -219,13 +219,13 @@ def dates_in(data: bytes) -> list[str]:
     return re.findall(r'w:date="([^"]*)"', xml)
 
 
-def test_a_tracked_change_has_the_time_its_suggestion_was_made():
-    data = text_to_docx(suggestion_text(), change_times={"s1": "2026-11-10T09:30:00+01:00"})
+def test_a_tracked_change_has_the_time_its_proposal_was_made():
+    data = text_to_docx(proposal_text(), change_times={"s1": "2026-11-10T09:30:00+01:00"})
     assert dates_in(data) == ["2026-11-10T08:30:00Z"] * 2
 
 
 def test_a_tracked_change_without_a_known_time_has_no_date():
-    assert dates_in(text_to_docx(suggestion_text())) == []
+    assert dates_in(text_to_docx(proposal_text())) == []
 
 
 def test_apply_edits_dates_a_tracked_change_too():
@@ -234,6 +234,6 @@ def test_apply_edits_dates_a_tracked_change_too():
     original_bytes = _docx_bytes(document)
     baseline = docx_to_text(original_bytes)
     current = TextModel([Paragraph("b1", baseline.paragraphs[0].style, baseline.paragraphs[0].text)])
-    current.suggestions["s1"] = suggestion_text().suggestions["s1"]
+    current.proposals["s1"] = proposal_text().proposals["s1"]
     out = apply_edits_to_docx(original_bytes, baseline, current, change_times={"s1": "2026-11-10T08:30:00Z"})
     assert dates_in(out) == ["2026-11-10T08:30:00Z"] * 2

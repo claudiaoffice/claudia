@@ -7,7 +7,7 @@
     ./start.sh --dir ~/claudia-data --port 9000 --no-browser
     ./start.sh --rebuild        # build the web app again first
     ./start.sh --tls            # encrypt (the browser warns once about the own certificate)
-    ./start.sh --ai             # the AI user answers with the language model in ai-models/ (computes, creates)
+    ./start.sh --ai             # the ai answers with the language model in ai-models/ (computes, creates)
     ./start.sh --ai ~/models/qwen2.5-7b-instruct-int4-ov --ai-device CPU
 
 ``./start.sh`` is ``start.cmd`` on Windows. ``--app composes`` is the same as the word ``composes``.
@@ -19,6 +19,7 @@ Where things are kept: one folder per checkout, ``.claudia/`` (or ``--dir DIR``)
     .claudia/state                the server's own state: certificate, administrators, settings
     .claudia/fonts                the fonts the server hands to its clients for print and PDF (fetched once)
     .claudia/hyphenation          the hyphenation patterns it hands out, the same way (fetched once)
+    .claudia/state/templates      the creates templates; the checkout's own (scripts/make_*_template.py) on each start
 
 The installed desktop apps keep theirs elsewhere, in the system's place for user data, so a development checkout
 never touches them. Folders of the earlier layouts (``.claudia/<app>/``, ``docs-<app>``, ``demo-docs*``) are not used
@@ -51,6 +52,8 @@ DATA = ROOT / ".claudia"
 LEGACY = ("docs-computes", "docs-composes", "docs-creates", "demo-docs", "demo-docs-composes", "demo-docs-creates")
 BUILT = WEB / ".output" / "public"
 APPS = ("computes", "composes", "creates")
+#: The scripts that make the checkout's own creates templates; each has ``INFO`` and ``template_bytes()``.
+TEMPLATE_MAKERS = (ROOT / "scripts" / "make_proposal_template.py",)
 WAIT_SECONDS = 30.0
 #: Where ``--ai`` without a folder looks for a model: one folder per model, converted for OpenVINO (ignored by git).
 MODELS_DIR = ROOT / "ai-models"
@@ -66,7 +69,7 @@ INSTALL_OPENVINO = ("sync", "--locked", "--inexact", "--package", "claudia-serve
 # What a person does in the browser, per app.
 WHAT_TO_DO = {
     "computes": "tables: sheets, cells, formulas",
-    "composes": "text: paragraphs, styles, suggestions",
+    "composes": "text: paragraphs, styles, proposals",
     "creates": "presentations: slides, text boxes, shapes",
 }
 
@@ -110,7 +113,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         nargs="?",
         const="",
         metavar="MODEL_DIR",
-        help="the AI user answers with the language model in MODEL_DIR (converted for OpenVINO); without "
+        help="the ai answers with the language model in MODEL_DIR (converted for OpenVINO); without "
         "MODEL_DIR, the one model folder in ai-models/. OpenVINO GenAI is installed the first time",
     )
     ai.add_argument(
@@ -180,7 +183,7 @@ def server_command(args: argparse.Namespace, python: str = sys.executable, built
     if not args.tls:
         command.append("--no-tls")
     if args.ai:
-        command += ["--ai", args.ai]
+        command += ["--ai-model-dir", args.ai]
         if args.ai_device:
             command += ["--ai-device", args.ai_device]
     return command
@@ -243,6 +246,30 @@ def ensure_hyphenation(root: str | Path, fetch=None) -> bool:
     return True
 
 
+def ensure_templates(state: str | Path, makers: Sequence[Path] = TEMPLATE_MAKERS) -> list[str]:
+    """Put the checkout's own creates templates into the server's library, ``STATE/templates``, as their scripts make
+    them now: a file that is missing or differs is written, so a changed script shows on the next start and a removed
+    template comes back. The ids written."""
+    from claudia_server.template_library import SUFFIX, slug
+
+    folder = Path(state) / "templates"
+    written = []
+    for path in makers:
+        spec = importlib.util.spec_from_file_location(path.stem, path)
+        assert spec is not None and spec.loader is not None, path
+        maker = importlib.util.module_from_spec(spec)
+        sys.modules[path.stem] = maker  # (its dataclasses look their module up)
+        spec.loader.exec_module(maker)
+        template_id, data = slug(maker.INFO.name), maker.template_bytes()
+        target = folder / f"{template_id}{SUFFIX}"
+        if target.is_file() and target.read_bytes() == data:
+            continue
+        folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+        target.write_bytes(data)
+        written.append(template_id)
+    return written
+
+
 def server_url(args: argparse.Namespace) -> str:
     """The address of the server."""
     return f"{'https' if args.tls else 'http'}://{args.host}:{args.port}/"
@@ -299,7 +326,7 @@ def guide(args: argparse.Namespace, command: str = "./start.sh") -> str:
     lines += [f"  {app:<9} {server_url(args)}?app={app}   {WHAT_TO_DO[app]}" for app in APPS]
     lines += ["", f"Documents are kept in {args.documents}, one folder per app."]
     if args.ai:
-        lines.append(f"The AI user answers with the language model {Path(args.ai).name} (computes, creates).")
+        lines.append(f"The ai answers with the language model {Path(args.ai).name} (computes, creates).")
     lines += [
         "",
         "In the browser:",
@@ -307,7 +334,7 @@ def guide(args: argparse.Namespace, command: str = "./start.sh") -> str:
         "  2. Type your name and a password (8 characters or more, with a capital letter, a small letter and a digit).",
         "  3. 'Create document' makes a new one (you become its owner), 'Open' opens an existing one.",
         "  4. Share it: others open the same address, choose the document and log in with their own name.",
-        "  5. The panel next to the document has the history of every step, the chat and the AI user:",
+        "  5. The panel next to the document has the history of every step, the chat and the ai:",
         "     write @ai and your wish in the chat.",
     ]
     old = old_folders(args.root)
@@ -327,6 +354,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         install_openvino()
     ensure_fonts(args.root)
     ensure_hyphenation(args.root)
+    ensure_templates(args.state)
     Path(args.documents).mkdir(parents=True, exist_ok=True)  # (the state folder: the server makes it private)
     process = subprocess.Popen(server_command(args))
     try:

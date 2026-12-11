@@ -5,7 +5,44 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Added
+- How each sheet is printed (D1004) in xlsx and ods (CODE-176): a new file says each sheet's orientation, scale
+  (a percentage, or fit to one page across and, for fit to page, one down), page order, repeated rows and columns, and
+  whether gridlines and headings are printed (xlsx: `pageSetup`, `fitToPage`, `printOptions`, `_xlnm.Print_Titles`;
+  ods: a page style per sheet and `table:table-header-rows` / `-columns`), and an import reads them back
+  (`xlsx_print`, `ods_print`). A file that says nothing beyond the format's defaults comes in as a sheet nobody set up.
+  What a file cannot give back (purpose tints, the sheet name in the footer, objects left out, empty pages kept, and
+  100 % with nothing else set) is reported as `not-written` `sheet_print`; so is any change to a sheet's setup in a
+  kept file, which keeps the setup it had.
+- Pie, histogram, box and heatmap charts in xlsx and ods (E6.33 #607, D1941, D1942): a pie or donut chart of its own in
+  both; Excel's histogram and box and whisker chart (`xlsx_chartex`, a `chartEx` part held as alternate content with
+  the window's picture as the fallback); a histogram in ods as a bar chart of its bins over a table of its own; a
+  heatmap, and a box in ods, as the picture the window drew (`workbook_to_xlsx` / `workbook_to_ods`'
+  `chart_pictures`). `chart_losses` takes the format: `picture`, `unseen`, `bins` and `shown-as` are new details.
+- Series colours from name cells in xlsx and ods (E6.33 slice C, D1926, D1928): the colours as drawn, with the hatch,
+  dash or shape of a repeated colour (`a:pattFill`, `a:prstDash`, `c:symbol`; `draw:hatch`, `draw:stroke-dash`,
+  `chart:symbol-name`) and the dark outline of a colour hard to see (`a:ln`, an `a:glow` under a line;
+  `svg:stroke-color`, a `loext:glow` under a line). Read back, the colours come from the cells again.
+- Line, area and scatter charts in xlsx and ods (E6.33 slice B, D1921): `c:lineChart`, `c:areaChart` (stacked or not),
+  `c:scatterChart`, `chart:class` line, area and scatter, written and read back with their options; empty cells leave
+  a gap; names at the ends of lines are labels of the last values; a line or an area along dates has a time axis in the
+  number format of the cells. A chart of these kinds that claudia does not draw (smoothed, 3D, stacked to 100 percent)
+  stays in the file as it is.
+
+### Changed
+- Charts with channels (E6.33 slice A, D1877): a chart that leaves a column out between others names the cells of each
+  series; one that is split, or whose chosen columns do not lie together, is not written (`chart`, `cells`); an automatic
+  axis title is written as its words (`chart`, `titles`).
+
+### Added
+- `XLSX` and `ODS`, the workbook's formats as `claudia_office_io.OfficeFormat`s (`XlsxFormat`, `OdsFormat`; E3.17,
+  D1820).
+
 ### Fixed
+- `XLSX.read` and `ODS.read` read the file once for the model and its losses (PERF-18, D2021); the losses no longer
+  build the sheets, looks and objects again, nor a second model for pivot tables.
+- A chart's fifth and later series no longer repeat the colours of the first four; from the ninth on they have a pattern
+  (E6.33, D1864).
 - CODE-66: a picture added to an imported xlsx or ods, or one of its pictures moved, resized, turned, renamed,
   described or removed, is written into the kept file by `apply_edits_to_xlsx` / `apply_edits_to_ods`, and no longer
   reported as `object` by `xlsx_unwritten_changes` / `ods_unwritten_changes`. The patch reports what a fresh export
@@ -24,6 +61,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   writer and the patches write and keep no chart sheet, and the loss `chart`/`tab` is gone.
 
 ### Changed
+- The import losses say `turn` for a turned chart, read upright; a kept file keeps the turn until the chart is moved
+  or resized, which the patch says (D1723). A turn alone keeps an ods picture's place in its cell (D1724).
 - A slide's text boxes and shapes are written to xlsx (`xdr:sp`, words formatted directly) and ods (frames and shapes,
   words in a named paragraph style) in the look of their styles, and read back with the styles the mark keeps for them
   (E6.31 step 5c, D1479); a box restyled elsewhere has the plain style and the import says `look`. A box on a sheet is

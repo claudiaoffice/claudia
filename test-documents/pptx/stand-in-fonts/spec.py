@@ -30,7 +30,7 @@ def _font(words: str) -> str:
 
 def import_checks(model: SlideModel) -> None:
     assert model.styles.computed("body-text")["font-family"] == _stack(BODY)
-    boxes = model.objects_on("s1")
+    boxes = model.painting_order("s1")
     assert sorted(_font(o.body.paragraph.text) for o in boxes) == sorted(
         [TITLE, *(e["family"] for e in TABLE["fonts"])]
     )

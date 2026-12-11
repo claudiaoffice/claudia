@@ -10,7 +10,8 @@ size of the state).
 
 A write on the copy is a request of the app's own method table, answered with the person's own rights (the rule of
 D251), with the copy in the place of the live document: what a what-if does it does exactly as the document would. What
-cannot be tried is what is not an edit of the content (history, locks, people, chat): :data:`NOT_TRIED`.
+can be tried is an edit of the content, a method whose effect is a command or a print change (D2026); the history,
+locks, people, chat and the what-ifs themselves cannot.
 """
 
 from __future__ import annotations
@@ -22,41 +23,16 @@ from dataclasses import dataclass, replace
 from typing import Any
 from weakref import WeakKeyDictionary
 
-from claudia_core import Command, Document, KernelError, ProposalOutdated, Revision, WhatIf
+from claudia_core import Command, Document, KernelError, Revision, WhatIf, WhatIfProposalOutdated
 
 from .audience import HISTORY, may_read
 from .i18n import message_of, msg
-from .protocol import Context, MethodTable, RequestError
-from .replay import VIEW_READS, PastDocument
+from .protocol import Context, Effect, MethodTable, RequestError
+from .replay import PastDocument
 
 MAX_PER_PERSON = 3
 MAX_PER_DOCUMENT = 12
 IDLE_SECONDS = 15 * 60.0
-
-#: Requests that change the document's history, locks, people or chat, not its content: they are not tried on a copy.
-NOT_TRIED = frozenset(
-    {
-        "answer_restore",
-        "chat",
-        "discard_side_history",
-        "lock",
-        "unlock",
-        "propose_restore",
-        "propose_restore_step",
-        "propose_switch",
-        "withdraw_restore",
-        "set_restore_policy",
-        "set_role",
-        "redact",
-        "redo",
-        "undo",
-        "save_checkpoint",
-        "what_if_start",
-        "what_if_apply",
-        "what_if_commit",
-        "what_if_drop",
-    }
-)
 
 #: What a person may say a step was made by when they carry out a proposal.
 VIA = frozenset({"ai"})
@@ -153,7 +129,7 @@ class _Copy(PastDocument):
 def add_what_if_methods(table: MethodTable) -> None:
     """Add the what-if requests to an app's method table: they run the app's own methods on the copy."""
 
-    @table.method("what_if_start", "at:revision?")
+    @table.method("what_if_start", "at:revision?", effect=Effect.PRIVATE)
     def what_if_start(ctx: Context, *, at: Revision | None) -> dict:
         """Start a private what-if of the document as it is now (or after the step `at`): `{token, base}`. Try things
         with `what_if_apply`, look with `as_what_if`, see what would change with `what_if_changes`, carry it out with
@@ -167,36 +143,39 @@ def add_what_if_methods(table: MethodTable) -> None:
         token, idea = desk_of(ctx.document).start(ctx.document, ctx.user, at)
         return {"token": token, "base": None if idea.base is None else idea.base.to_data()}
 
-    @table.method("what_if_apply", "token:str method:str params:dict={}", write=True)
+    @table.method("what_if_apply", "token:str method:str params:dict={}", write=True, effect=Effect.PRIVATE)
     def what_if_apply(ctx: Context, *, token: str, method: str, params: dict) -> Any:
         """Run one of the app's own write requests on the what-if `token`, as the person's own rights allow, and answer
         what it answers. The document itself does not change. What is not an edit of the content (undo, history, locks,
         chat, people) is `forbidden`."""
         idea = desk_of(ctx.document).get(ctx.user, token)
-        if method in NOT_TRIED or method in VIEW_READS:
+        effect = table.effect_of(method)
+        # committing is a command too, but of the live document: a what-if is not committed inside another one
+        if effect is None or not effect.edits_content or method == "what_if_commit":
             raise RequestError("forbidden", msg("{method} cannot be tried on a preview", method=method))
-        copy = replace(ctx, document=_Copy(ctx.document, idea), broadcast=lambda _message: None)  # type: ignore[arg-type]
+        # a preview never reaches the asker's private notes (D2122): without her key the scrapbook refuses
+        copy = replace(ctx, document=_Copy(ctx.document, idea), broadcast=lambda _message: None, private=None)  # type: ignore[arg-type]
         return table.dispatch(copy, method, params)
 
-    @table.method("as_what_if", "token:str method:str params:dict={}")
+    @table.method("as_what_if", "token:str method:str params:dict={}", effect=Effect.READ)
     def as_what_if(ctx: Context, *, token: str, method: str, params: dict) -> Any:
         """Answer one read request for the what-if `token`, exactly as without `as_what_if` but for the copy: the
         views an app already has draw it. `method` is one of the requests a view reads with; nothing else can be asked
         (`forbidden`). `command_error` when the what-if is gone."""
         idea = desk_of(ctx.document).get(ctx.user, token)
-        if method not in VIEW_READS:
+        if table.effect_of(method) is not Effect.VIEW:
             raise RequestError("forbidden", msg("{method} cannot be asked for a preview", method=method))
         copy = replace(ctx, document=_Copy(ctx.document, idea))  # type: ignore[arg-type]
         return table.dispatch(copy, method, params)
 
-    @table.method("what_if_changes", "token:str")
+    @table.method("what_if_changes", "token:str", effect=Effect.READ)
     def what_if_changes(ctx: Context, *, token: str) -> dict:
         """Where the what-if `token` would change the document: `{regions, count}`, each place once, as the same
         `{kind: cells|text|objects ...}` regions presence uses. What "this would change" is drawn from."""
         found = desk_of(ctx.document).get(ctx.user, token).changes()
         return {"regions": [region.to_data() for region in found], "count": len(found)}
 
-    @table.method("what_if_commit", "token:str via:str?", write=True)
+    @table.method("what_if_commit", "token:str via:str?", write=True, effect=Effect.COMMAND)
     def what_if_commit(ctx: Context, *, token: str, via: str | None) -> dict:
         """Carry out the what-if `token` on the document as one step by the person (one undo step); `via` (`"ai"`) says
         what it came from. `{applied: true, revision}` when done, and the what-if is over. When somebody has worked on
@@ -208,14 +187,14 @@ def add_what_if_methods(table: MethodTable) -> None:
         idea = desk.get(ctx.user, token)
         try:
             applied = ctx.document.apply_proposal(idea.proposal(), author=ctx.user, via=via)
-        except ProposalOutdated as exc:
+        except WhatIfProposalOutdated as exc:
             reason = msg("the document has changed where this preview acts since it was made")
             conflicts = [r.to_data() for r in exc.conflicts]  # type: ignore[attr-defined]
             return {"applied": False, "reason": reason, "conflicts": conflicts}
         desk.drop(ctx.user, token)
         return {"applied": True, "revision": applied.revision.to_data()}
 
-    @table.method("what_if_drop", "token:str", write=False)
+    @table.method("what_if_drop", "token:str", write=False, effect=Effect.PRIVATE)
     def what_if_drop(ctx: Context, *, token: str) -> dict:
         """End the what-if `token`. `command_error` when it is gone already."""
         desk_of(ctx.document).drop(ctx.user, token)

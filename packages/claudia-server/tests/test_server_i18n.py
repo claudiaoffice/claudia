@@ -84,3 +84,25 @@ def test_a_request_error_is_sent_in_the_connections_language() -> None:
 def test_a_request_error_keeps_its_english_text_for_logs() -> None:
     error = RequestError("bad_request", msg("this document has no styles"))
     assert str(error) == error.message == "this document has no styles"
+
+
+def test_a_message_goes_to_a_worker_process_and_keeps_its_template():  # E3.17: an export's reasons travel with its job
+    import pickle
+
+    from claudia_server.i18n import Message, msg
+
+    again = pickle.loads(pickle.dumps(msg("{name} cannot be read", name="plan.docx")))
+    assert isinstance(again, Message) and again == "plan.docx cannot be read"
+    assert (again.template, again.params) == ("{name} cannot be read", {"name": "plan.docx"})
+
+
+def test_a_refused_redo_and_its_reason_are_said_in_german() -> None:
+    """UX-121: "can no longer be redone", with the inner refusal of the step said in German as well."""
+    from claudia_core import UndoConflict
+
+    inner = Refusal("There is already a sheet called “{name}”", name="Costs")
+    conflict = UndoConflict("“{step}” can no longer be redone: {reason}", step="Rename sheet", reason=inner)
+    assert localized(message_of(conflict), "de") == (
+        "„Rename sheet“ kann nicht mehr wiederhergestellt werden: Es gibt schon ein Tabellenblatt namens „Costs“"
+    )
+    assert str(conflict) == "“Rename sheet” can no longer be redone: There is already a sheet called “Costs”"

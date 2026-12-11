@@ -8,8 +8,7 @@
 // own. A second person watches: what the first one does is what the second one has, and what the first one has selected
 // the second sees in her colour, with her name, and cannot change (D1223).
 //
-//   server 1: uv run python -m claudia_server --no-tls --model claudia_computes.model:WorkbookModel --port 8765 --web web/.output/public --dir /tmp/o1
-//   server 2: ... --model claudia_composes:TextModel --port 8766 ...      server 3: ... --model claudia_creates:SlideModel --port 8767 ...
+//   server: uv run python -m claudia_server --no-tls --port 8765 --web web/.output/public --dir /tmp/o1      (all three apps, D430)
 //   node e2e/objects.cjs                       (APP=computes|composes|creates for one; CLAUDIA_CHROMIUM=/path/to/chrome; SHOTS=dir)
 //
 // D1232: Edit text writes the words of a text box and a shape in composes as it does in creates, and Format ▸ Rotate
@@ -69,7 +68,7 @@ const PICTURE = png(200, 100)
 // -- the three apps: where they are, how to see their objects, what is below an object that a press must not touch
 const APPS = {
   computes: {
-    url: process.env.URL_COMPUTES ?? 'http://127.0.0.1:8765/',
+    url: process.env.URL_COMPUTES ?? 'http://127.0.0.1:8765/?app=computes',
     ready: '[role=grid]',
     objects: '.viewport .object[data-object]',
     // the active cell: a press on an object must not move it
@@ -80,7 +79,7 @@ const APPS = {
     grid: false,
   },
   composes: {
-    url: process.env.URL_COMPOSES ?? 'http://127.0.0.1:8766/',
+    url: process.env.URL_COMPOSES ?? 'http://127.0.0.1:8765/?app=composes',
     ready: '[data-testid=text]',
     objects: '[data-testid=object-layer] .object[data-object]',
     // the caret: a press on an object must not move it
@@ -96,7 +95,7 @@ const APPS = {
     grid: false,
   },
   creates: {
-    url: process.env.URL_CREATES ?? 'http://127.0.0.1:8767/',
+    url: process.env.URL_CREATES ?? 'http://127.0.0.1:8765/?app=creates',
     ready: '[data-testid=slide]',
     objects: '[data-testid=slide] .obj',
     below: async () => '', // the slide has nothing under an object but the slide
@@ -119,6 +118,11 @@ const KINDS = {
   chart: { computes: (p) => insertChart(p), composes: 'a text has no charts', creates: 'a slide has no charts' },
   container: { computes: (p) => insertContainer(p), composes: (p) => insertContainer(p), creates: (p) => insertContainer(p) },
   table: { computes: 'a sheet is the table', composes: 'its own battery, below (tables are in the flow)', creates: 'a slide has no tables' },
+  group: {
+    computes: 'no groups in a workbook yet (E10.34: creates first)',
+    composes: 'no groups in a text yet (E10.34: creates first)',
+    creates: 'a group is made of other objects, and has scenarios of its own (specs/creates/groups.feature)',
+  },
 }
 // end of KINDS
 
@@ -131,9 +135,10 @@ function menuFor(app, kind) {
   if (kind !== 'image' && kind !== 'chart' && a.editable(kind)) items.push('Edit Text')
   items.push('Style…')
   if (kind !== 'chart') items.push('Rotate By…')
+  if (app === 'creates') items.push('Arrange') // a slide's objects lie in an order of their own (E10.33, D1741)
   if (a.wrap) items.push(/^Wrap Text/)
   items.push('Cut', 'Copy', 'Delete')
-  if (kind === 'chart' && app === 'computes') items.push('Move to Slide') // a chart on a sheet (E6.31, D1475)
+  if (kind === 'chart' && app === 'computes') items.push('Chart…', 'Move to Slide') // a chart on a sheet (D1876, D1475)
   return items
 }
 
@@ -188,8 +193,8 @@ async function insertChart(page) {
   await page.keyboard.press('Shift+ArrowDown')
   await page.keyboard.press('Shift+ArrowDown')
   await menu(page, 'Insert', 'Chart…')
-  await page.check('.modal input[value=sheet]')
-  await page.click('.modal button[type=submit]')
+  await page.check('.chart-panel input[value=sheet]')
+  await page.click('.chart-panel button[type=submit]:enabled')
 }
 async function insertContainer(page) {
   await page.click('.menus .title:text-is("Insert")')

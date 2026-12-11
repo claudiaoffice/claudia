@@ -1,0 +1,198 @@
+{
+ "version": "0.1.0",
+ "ClaudiaDetector": {
+  "class": [
+   "object"
+  ],
+  "init": "()",
+  "methods": {
+   "detect": "(self, text: 'str', words: 'Sequence[Segment]', stated: 'Stated', languages: 'Languages') -> 'list[WordLanguage]'"
+  },
+  "properties": []
+ },
+ "Detection": {
+  "class": [
+   "object"
+  ],
+  "init": "(words: 'tuple[WordLanguage, ...]', detector: 'str', missing: 'tuple[str, ...]' = ()) -> None",
+  "methods": {},
+  "properties": []
+ },
+ "Detector": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "detect": "(self, text: 'str', words: 'Sequence[Segment]', stated: 'Stated', languages: 'Languages') -> 'Sequence[WordLanguage]'"
+  },
+  "properties": []
+ },
+ "Dictionary": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "alternatives": "(self, word: 'str', limit: 'int' = 5) -> 'list[str]'",
+   "is_right": "(self, word: 'str') -> 'bool'",
+   "stems": "(self, word: 'str') -> 'list[str]'"
+  },
+  "properties": []
+ },
+ "Frequencies": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "zipf": "(self, word: 'str') -> 'float | None'"
+  },
+  "properties": []
+ },
+ "LanguagePackage": {
+  "class": [
+   "object"
+  ],
+  "init": "(tag: 'str', name: 'str', version: 'str', dictionaries: 'dict[str, Dictionary]', hyphenation: 'dict[str, str]', thesaurus: 'Thesaurus', splitter: 'Splitter', frequencies: 'Frequencies', word_lists: 'WordLists', notices: 'tuple[Notice, ...]', folder: 'Path', scripts: 'tuple[str, ...]' = ('Latn',), letters: 'Letters | None' = None) -> None",
+  "methods": {
+   "dictionary": "(self, tag: 'str | None' = None) -> 'Dictionary'"
+  },
+  "properties": []
+ },
+ "Languages": {
+  "class": [
+   "object"
+  ],
+  "init": "(packages: 'tuple[LanguagePackage, ...]' = (), left_out: 'tuple[tuple[str, str], ...]' = ()) -> None",
+  "methods": {
+   "dictionary_for": "(self, tag: 'str') -> 'Dictionary | None'",
+   "missing": "(self, tag: 'str') -> 'str | None'",
+   "package_for": "(self, tag: 'str') -> 'LanguagePackage | None'"
+  },
+  "properties": [
+   "tags"
+  ]
+ },
+ "Letters": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "score": "(self, word: 'str') -> 'float'"
+  },
+  "properties": []
+ },
+ "NO_LANGUAGE": {
+  "value": "'zxx'"
+ },
+ "Notice": {
+  "class": [
+   "object"
+  ],
+  "init": "(source: 'str', url: 'str', licence: 'str', commercial_use: 'bool', text: 'str' = '') -> None",
+  "methods": {},
+  "properties": []
+ },
+ "PACKAGE_FORMAT": {
+  "value": "1"
+ },
+ "PackageError": {
+  "class": [
+   "ValueError"
+  ],
+  "init": "(message: 'str', *, passing: 'bool' = False)",
+  "methods": {},
+  "properties": []
+ },
+ "Segment": {
+  "class": [
+   "object"
+  ],
+  "init": "(start: 'int', end: 'int', kind: \"Literal['word', 'number', 'other']\") -> None",
+  "methods": {},
+  "properties": []
+ },
+ "Sense": {
+  "class": [
+   "object"
+  ],
+  "init": "(id: 'str', gloss: 'str | None', words: 'tuple[str, ...]') -> None",
+  "methods": {},
+  "properties": []
+ },
+ "Splitter": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "split": "(self, text: 'str') -> 'list[Segment]'"
+  },
+  "properties": []
+ },
+ "Stated": {
+  "class": [
+   "object"
+  ],
+  "init": "(base: 'str | None' = None, spans: 'tuple[tuple[int, int, str], ...]' = ()) -> None",
+  "methods": {
+   "at": "(self, start: 'int', end: 'int') -> 'str | None'",
+   "tags": "(self) -> 'tuple[str, ...]'"
+  },
+  "properties": []
+ },
+ "Thesaurus": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "senses": "(self, word: 'str') -> 'list[Sense]'"
+  },
+  "properties": []
+ },
+ "Weights": {
+  "class": [
+   "object"
+  ],
+  "init": "(script: 'float' = 10.0, dictionary: 'float' = 4.0, absent: 'float' = -3.0, letters: 'float' = 3.0, stated: 'float' = 1.5, unknown: 'float' = -1.0, switch: 'float' = -3.0, switch_at_break: 'float' = -1.0) -> None",
+  "methods": {},
+  "properties": []
+ },
+ "WordLanguage": {
+  "class": [
+   "object"
+  ],
+  "init": "(start: 'int', end: 'int', language: 'str | None', confidence: 'float') -> None",
+  "methods": {},
+  "properties": []
+ },
+ "WordLists": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "names": "(self) -> 'tuple[str, ...]'",
+   "words": "(self, name: 'str') -> 'frozenset[str]'"
+  },
+  "properties": []
+ },
+ "builtin_detectors": {
+  "function": "() -> 'dict[str, Detector]'"
+ },
+ "load_detectors": {
+  "function": "(folder: 'str | Path | None') -> 'tuple[dict[str, Detector], tuple[tuple[str, str], ...]]'"
+ },
+ "read_languages": {
+  "function": "(folder: 'str | Path', *, on_first_use: 'bool' = False) -> 'Languages'"
+ },
+ "read_package": {
+  "function": "(folder: 'str | Path', *, on_first_use: 'bool' = False) -> 'LanguagePackage'"
+ },
+ "read_words": {
+  "function": "(text: 'str', stated: 'Stated', languages: 'Languages', detector: 'Detector') -> 'Detection'"
+ }
+}

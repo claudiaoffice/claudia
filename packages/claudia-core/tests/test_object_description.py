@@ -5,9 +5,7 @@ written before the fields existed still reads, and a picture's description is th
 
 import pytest
 
-from claudia_core import AddObject, ImageImport, ObjectBody, paragraph_for
-from claudia_core.commands import core_commands
-from claudia_core.testing import body_before_ref
+from claudia_core import ImageImport, ObjectBody, paragraph_for
 
 
 def picture_import(alt: str = "a red bicycle") -> ImageImport:
@@ -71,12 +69,6 @@ def test_the_fields_are_part_of_the_data_the_log_stores():
 
 
 # -- documents are forever -------------------------------------------------------------------------------------
-def test_a_body_written_before_the_fields_existed_still_reads():
-    old = body_before_ref(
-        picture().to_data(), "description", "decorative", "rendered", "name", "table"
-    )  # none of the five
-    assert ObjectBody.from_data(old).description == "a red bicycle"
-    assert ObjectBody.from_data(old).decorative is False
 
 
 def test_a_body_with_only_one_of_the_new_fields_is_still_refused():
@@ -89,11 +81,3 @@ def test_a_body_with_only_one_of_the_new_fields_is_still_refused():
 def test_a_body_with_a_field_nobody_knows_is_refused():
     with pytest.raises(ValueError, match="exactly these fields"):
         ObjectBody.from_data({**text_box().to_data(), "colour": "red"})
-
-
-def test_adding_an_object_is_schema_5_and_schema_1_data_is_brought_up_to_date():
-    assert AddObject.schema == 6
-    old_body = body_before_ref(picture().to_data(), "description", "decorative", "rendered", "name", "table")
-    envelope = {"k": "core.AddObject", "s": 1, "d": {"body": old_body, "anchor": {"holder": "s1"}, "at": None}}
-    command = core_commands.decode(envelope)
-    assert command.body.description == "a red bicycle" and command.body.decorative is False

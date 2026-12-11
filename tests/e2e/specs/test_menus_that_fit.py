@@ -58,9 +58,11 @@ def open_menu(person: Person, title: str) -> None:
     person.page.wait_for_selector(".menus .drop")
 
 
-# A menu's lines: `—` for a separator, `(off)` after a greyed entry; `{words}` is where an entry keeps its words
+# A menu's lines: `—` for a separator, `(off)` after a greyed entry (aria-disabled since UX-69); `{words}` is where an
+# entry keeps its words
 LINES = """els => els.map(li => li.classList.contains('sep') ? '—'
-  : li.querySelector('{words}').textContent.trim() + (li.querySelector('button').disabled ? ' (off)' : ''))"""
+  : li.querySelector('{words}').textContent.trim()
+    + (li.querySelector('button').getAttribute('aria-disabled') === 'true' ? ' (off)' : ''))"""
 
 
 def shown(person: Person) -> list[str]:
@@ -271,9 +273,11 @@ def _text_with_reference(world, title):
     make_heading(ann, 0)
     ann.page.keyboard.press("Control+End")
     ann.menu("Insert", "Cross Reference")
-    search = ann.page.locator("[data-testid=reference-picker] input[type=search]")
-    search.fill(title)
-    search.press("Enter")
+    picker = ann.page.locator("[data-testid=reference-picker]")
+    picker.locator("input[type=search]").fill(title)
+    # the heading reaches the list once the server has it (slow on CI): Enter puts in only what is chosen
+    picker.locator("[role=option][aria-selected=true]", has_text=title).wait_for()
+    picker.locator("input[type=search]").press("Enter")
     ann.page.wait_for_selector(REFERENCE)
 
 

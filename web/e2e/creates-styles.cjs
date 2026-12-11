@@ -1,10 +1,10 @@
 // Styles on slides, in a real browser (owner's report, 2026-11-12: "I re-styled a text box, named the style, and could
 // not apply it to another one"). Start a presentation server first:
-//   uv run python scripts/start.py creates --no-browser      (URL defaults to http://127.0.0.1:8765/)
+//   uv run python scripts/start.py creates --no-browser      (URL defaults to http://127.0.0.1:8765/?app=creates)
 const { launch } = require('./browser.cjs')
 const assert = require('node:assert/strict')
 
-const URL = process.env.URL ?? 'http://127.0.0.1:8765/'
+const URL = process.env.URL ?? 'http://127.0.0.1:8765/?app=creates'
 const SHOTS = process.env.SHOTS ?? '/tmp/shots'
 const DOC = `deck-styles-${Date.now() % 100000}`
 const log = (...a) => console.log(...a)
@@ -120,7 +120,8 @@ async function write(page, id, words) {
     // ---- with a text box selected there is no label picker; with nothing selected the picker is off
     await select(page, first)
     assert.equal(await page.locator('[data-testid=label-picker]').count(), 0)
-    await page.click('[data-testid=slide]', { position: { x: 900, y: 40 } })
+    const slide = await page.locator('[data-testid=slide]').boundingBox() // an empty spot near its top right, however large it is drawn
+    await page.click('[data-testid=slide]', { position: { x: slide.width * 0.9, y: 40 } })
     await waitFor(page, () => document.querySelector('[data-testid=style-picker]').disabled, null, 'the picker off without a selection')
 
     // ---- All styles… counts objects, whatever is selected (it said "1 shape" beside Body text)

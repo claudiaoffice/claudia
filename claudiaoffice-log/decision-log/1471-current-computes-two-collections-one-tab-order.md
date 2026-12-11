@@ -28,3 +28,6 @@ Nothing reorders a tab yet (as nothing reorders a sheet today); deleting a tab b
 so `tabs` holds references into the two collections and nothing else.
 
 Architecture A3′, A4, A10 in `notes/e6-31-slides-in-computes.md`.
+
+**Superseded in part, 2026-12-03, by D1868:** a chart may move from a slide to a sheet too ("Move to Sheet", D1867). What
+stands: the two collections, the one tab order, the hook, and that nothing else changes holder.

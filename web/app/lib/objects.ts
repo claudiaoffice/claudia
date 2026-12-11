@@ -11,7 +11,7 @@
 import type { ObjectKind } from '@claudia/layout'
 import type { ImageImport } from './images'
 import type { Toc } from './contents'
-import type { RefField } from './references'
+import type { Field } from './references'
 import type { Region } from './protocol'
 
 /** Where an object sits, in the terms of one app. `holder` is its slide, sheet or paragraph. */
@@ -20,6 +20,12 @@ export interface SlideAnchor {
   holder: string
   x: number
   y: number
+  /** On a layout: what the placeholder is for ("Title"); absent on an object that is not one (E10.4, D1532). */
+  purpose?: string
+  /** On a slide: the placeholder of its layout the box fills, by id; absent on a free box (D1531). */
+  bound_to_placeholder?: string
+  /** On a layout copied from another (a provisional one, E10.5): the object of the other layout this one copies. */
+  copied_from?: string
 }
 export interface CellAnchor {
   kind: 'cell'
@@ -40,7 +46,14 @@ export interface ParagraphAnchor {
   wrap?: 'over' | 'around' | 'above-below' | 'behind'
   gap?: number
 }
-export type Anchor = SlideAnchor | CellAnchor | ParagraphAnchor
+/** A member of an object group (D1746): the top-left corner of its frame in the group's upright frame. */
+export interface GroupAnchor {
+  kind: 'group'
+  holder: string
+  x: number
+  y: number
+}
+export type Anchor = SlideAnchor | CellAnchor | ParagraphAnchor | GroupAnchor
 
 /** What an object is and how it looks: the same fields in all three apps. */
 export interface ObjectBody {
@@ -80,7 +93,7 @@ export interface ObjectBody {
 export type VisualObject<A extends Anchor = Anchor> = ObjectBody & { anchor: A }
 
 /** Who wrote a stretch of a paragraph: `length` characters by `author` (null: unknown), through `via`'s
- * suggestion if any. */
+ * proposal if any. */
 export interface Run {
   length: number
   author: string | null
@@ -98,7 +111,7 @@ export interface Paragraph {
   /** Set when the words are an agenda (E9.31): its options. Such a paragraph holds no text; its lines are derived. */
   generated?: Toc | null
   /** The references in the words, one for each U+FFFC, in order (step H). */
-  fields?: RefField[]
+  fields?: Field[]
 }
 
 /** The id of the definition `body` points at if it is of `kind` (an image's asset, a chart's definition, a table's
@@ -188,8 +201,26 @@ export interface ObjectsEvent {
   holder: string
   changed: VisualObject[]
   removed: string[]
-  /** The whole holder's stacking order afterwards, bottom first. */
+  /** The key of the object stack the holder's objects lie in: the slide or sheet itself, the whole text in composes
+   * (D1754). */
+  layer: string
+  /** That stack afterwards, front first (D1740). */
   order: string[]
+}
+
+/** The key of a text's one object stack (`claudia_composes.TEXT_LAYER`, D1754): every paragraph's objects lie in it. */
+export const TEXT_LAYER = '*text'
+
+/** The objects of a stack as it is: front first (D1740). What steps through or reads the stack uses this order: Select
+ * next object, the objects list, the reading order. An id the view does not hold (yet) is left out. */
+export function stackOrder<T>(frontFirst: readonly string[] | undefined, objects: Readonly<Record<string, T>>): T[] {
+  return (frontFirst ?? []).map((id) => objects[id]).filter((o): o is T => o !== undefined)
+}
+
+/** The objects of a stack in the order a page paints them: back to front, so that what lies in front is drawn last and
+ * lies on top. */
+export function paintingOrder<T>(frontFirst: readonly string[] | undefined, objects: Readonly<Record<string, T>>): T[] {
+  return stackOrder(frontFirst, objects).reverse()
 }
 
 /** A rectangle in the units of whatever space the object lives in. */
@@ -203,11 +234,6 @@ export interface Frame {
 /** The frame of an object anchored to a point on a slide: the anchor *is* the top-left corner. */
 export function slideFrame(obj: VisualObject<SlideAnchor>): Frame {
   return { x: obj.anchor.x, y: obj.anchor.y, w: obj.w, h: obj.h }
-}
-
-/** The slide anchor a frame implies (the inverse of `slideFrame`). */
-export function slideAnchor(holder: string, frame: Frame): SlideAnchor {
-  return { kind: 'slide', holder, x: frame.x, y: frame.y }
 }
 
 /** The look to draw an object with: the *resolved* CSS of its style, or nothing if the style is unknown.
@@ -271,4 +297,11 @@ export function othersOn(state: Whereabouts, on: (holder: string) => boolean): O
     }
   }
   return found
+}
+
+/** Does this picture fill its frame, cut to fill and never stretched (E10.27)? A picture in a slide's box that takes a
+ *  picture placeholder does: the box keeps the placeholder's frame, whatever the picture's proportions. Every other
+ *  picture is shown whole. The server's rule is `SlideModel.fills_its_frame`. */
+export function fillsItsFrame(o: { kind: string; ref: string | null; anchor: { kind: string; bound_to_placeholder?: string } }): boolean {
+  return o.kind === 'image' && !!o.ref && o.anchor.kind === 'slide' && !!o.anchor.bound_to_placeholder
 }

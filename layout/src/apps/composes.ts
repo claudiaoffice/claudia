@@ -4,18 +4,20 @@
  * {@link fontsNeeded}) and registers them in the {@link FontSet} first.
  *
  * Its input is the wire form of the document (`paragraphs`, the `resolved` CSS of `styles`, `page`, `objects`,
- * `shapes`, `images`), so any client of a composes server can print exactly the same pages.
+ * `shapes`, `images`, `containers`), so any client of a composes server can print exactly the same pages.
  *
  * @module
  */
 import { DEFAULT_STYLE } from '../styles.generated'
-import { layoutParagraph, type ParagraphOptions } from '../text/paragraph'
+import { layoutParagraph, type ParagraphLayout, type ParagraphOptions } from '../text/paragraph'
 import { DOT_EM, DOT_STEP_EM, LEADER_GAP_EM } from '../text/leader'
 import { itemGeometry, type ListItemRef, type ListRef, MARKER_GAP_EM, markerCss, type SchemeGeometry } from '../text/list-geometry'
 import type { Hyphenator } from '../text/hyphenate'
 import type { ParagraphStyle } from '../text/style'
 import { insets, lineItems } from '../display/text'
-import { type DisplayList, type DisplayPage, type PathOp, rectPath, walk } from '../display/list'
+import { NO_DECORATION } from '../text/css'
+import { type DisplayList, type DisplayPage, type PathOp, type Rect, rectPath, walk } from '../display/list'
+import { turnedBounds } from '../display/turning'
 import { type Exclusion, MIN_SLOT_EM, type Wrap } from '../flow/exclusions'
 import { type FlowBlock, type FlowItem, type FlowPage, type FlowTable, flowItems, locate, paginate } from '../flow/paginate'
 import { Rows } from '../flow/rows'
@@ -25,6 +27,8 @@ import type { FontSet } from '../fonts/fontset'
 import type { FontResolver } from '../fonts/resolve'
 import { LAYOUT_VERSION } from '../version'
 import {
+  assetsOf,
+  type ContainerInfo,
   cssOf,
   drawObject,
   type ImageInfo,
@@ -58,6 +62,12 @@ export interface TextParagraph {
   /** The page references in the words (step I): the page the paragraph `target` starts on goes in at `at` of `text`
    *  (offsets of `text` as given, in order). Found here, in at most three passes. */
   pageRefs?: readonly { at: number; target: string }[] | null
+  /** The language stated for the paragraph (E17.7, D1858): it is hyphenated and shaped by it; `zxx`, no language, is
+   *  not hyphenated at all. None: the text's. */
+  language?: string | null
+  /** The words that state a language of their own (offsets of `text` as given): those in another language than the
+   *  paragraph's are not broken by its patterns (D1858). Hyphenating each by its own patterns is a later story. */
+  wordLanguages?: readonly { start: number; end: number; language: string }[] | null
 }
 /** A table of contents as the layout draws it. */
 export interface TextContents {
@@ -89,6 +99,8 @@ export interface TextDocument {
   objects?: readonly TextObject[]
   shapes?: readonly ShapeOutline[]
   images?: readonly ImageInfo[]
+  /** the containers the objects point at, with the picture last drawn of each (D390, D1701) */
+  containers?: readonly ContainerInfo[]
   /** BCP 47 language of the text (D915), for shaping and hyphenation */
   language?: string | null
   /** the lists and their schemes, for where the items sit (E9.21); a text without lists needs neither */
@@ -96,9 +108,19 @@ export interface TextDocument {
   schemes?: readonly SchemeGeometry[]
 }
 
-/** What laying out a text needs besides its fonts: the hyphenation patterns of its language, if the caller has them. */
+/** What laying out a text needs besides its fonts: the hyphenation patterns of its language, if the caller has them,
+ *  and those of the languages its paragraphs state, by the tag as stated (a tag missing there has none). */
 export interface TextLayoutOptions {
   hyphenator?: Hyphenator | null
+  hyphenators?: ReadonlyMap<string, Hyphenator | null>
+}
+
+/** Stated for words that are never checked nor hyphenated (D1843). */
+const NO_LANGUAGE = 'zxx'
+
+/** Whether two tags are the same language for hyphenating (`de-CH` words in a `de` paragraph are broken as it is). */
+function sameLanguage(a: string, b: string): boolean {
+  return a.toLowerCase().split('-')[0] === b.toLowerCase().split('-')[0]
 }
 
 export interface TextPages {
@@ -179,6 +201,17 @@ function withPages(paragraph: TextParagraph, known: ReadonlyMap<string, number> 
   return out + paragraph.text.slice(from)
 }
 
+/** The stretches of {@link withPages}'s words the patterns leave alone: the words stated in another language than the
+ *  paragraph's (D1858), moved past the page numbers filled in before them. */
+function noHyphenationOf(paragraph: TextParagraph, language: string | null, known: ReadonlyMap<string, number> | null): [number, number][] {
+  const other = (paragraph.wordLanguages ?? []).filter((w) => w.start < w.end && !(language && sameLanguage(w.language, language)))
+  if (!other.length) return []
+  const refs = paragraph.pageRefs ?? []
+  const added = (offset: number, inclusive: boolean) =>
+    refs.reduce((n, r) => (r.at < offset || (inclusive && r.at === offset) ? n + String(known?.get(r.target) ?? '000').length : n), 0)
+  return other.map((w) => [w.start + added(w.start, true), w.end + added(w.end, false)])
+}
+
 /** Where each flow block starts: the page (from 0), and the top of its first line on it, in page coordinates. */
 function startsOf(flow: readonly FlowPage[], blocks: readonly FlowItem[]): Map<number, { page: number; top: number }> {
   const out = new Map<number, { page: number; top: number }>()
@@ -250,17 +283,17 @@ const takesRoom = (o: TextObject): boolean => o.anchor.wrap === 'around' || o.an
 /** An object as it stands on a page: the page (from 0) and its frame in page coordinates. */
 interface Standing {
   page: number
-  x: number
-  y: number
-  w: number
-  h: number
+  /** the frame it is drawn from (and turned about its centre) */
+  frame: Rect
+  /** the box that holds it turned (D1700): what the words give way to (D1704) */
+  box: Rect
 }
 
 /** Where a paragraph's first line would stand: a page (from 0) and a top in that page's content box. */
 type Start = { page: number; top: number }
 
-/** How often text beside objects is laid out again before it is taken as it is: the first pass places the paragraphs
- *  by the rows of the text without them, and every later one by where the paragraphs then stand. */
+/** How often text beside objects is laid out again, after each object is placed, before it is taken as it is: the
+ *  first pass places the paragraphs by the rows of the text as it stood, and every later one by where they then stand. */
 const MAX_WRAP_PASSES = 6
 
 /** composes' default style: what a paragraph with a style the text does not have is drawn in. */
@@ -292,7 +325,7 @@ export function fontsNeeded(doc: TextDocument, resolver: FontResolver): string[]
     const face = styleFont(markerCss(cssOf(styles, id, BODY)), resolver)
     if (face) out.add(face)
   }
-  for (const face of objectFonts(doc.objects ?? [], styles, doc.images ?? [], resolver, BODY)) out.add(face)
+  for (const face of objectFonts(doc.objects ?? [], styles, assetsOf(doc), resolver, BODY)) out.add(face)
   for (const table of shownTables(doc).values()) {
     for (const id of tableStyleIds(table)) {
       const face = styleFont(cssOf(styles, id, BODY), resolver)
@@ -316,16 +349,26 @@ export function layoutText(doc: TextDocument, fonts: FontSet, resolver: FontReso
   // ---- the flow
   const hyphenator = options.hyphenator ?? null
   const paragraphOptions = { hyphenator }
-  let wantsHyphens = false
+  /** the patterns a paragraph that states `language` is broken by (D1858): none for no language */
+  const hyphenatorOf = (language: string | null | undefined): Hyphenator | null => {
+    if (!language) return hyphenator
+    if (language === NO_LANGUAGE) return null
+    if (options.hyphenators?.has(language)) return options.hyphenators.get(language) ?? null
+    return doc.language && language.toLowerCase() === doc.language.toLowerCase() ? hyphenator : null
+  }
+  /** what the notes say of hyphenation: the languages without patterns, and whether a text with none wants it */
+  const unhyphenated = new Set<string>()
+  let unstated = false
+  const used = new Set<string>(hyphenator ? [hyphenator.id] : [])
   const lists = doc.lists ?? []
   const schemes = doc.schemes ?? []
-  /** The objects text gives way to, where the text without them put them (D1061). */
-  let wrapping: { o: TextObject; at: Standing }[] = []
+  /** The objects text gives way to, each where the text with the ones before it in place put it (D1061, D1703). */
+  const wrapping: { o: TextObject; at: Standing }[] = []
   const gapOf = (o: TextObject): number => px(o.anchor.gap ?? DEFAULT_GAP)
   /** The bands the objects of a page keep free, in the coordinates of a paragraph whose content box starts at
    *  (`left`, `top`) of the page. */
   const exclusionsOn = (page: number, left: number, top: number): Exclusion[] =>
-    wrapping.filter(({ at }) => at.page === page).map(({ o, at }) => ({ box: { x: at.x - left, y: at.y - top, w: at.w, h: at.h }, wrap: o.anchor.wrap as Wrap, gap: gapOf(o) }))
+    wrapping.filter(({ at }) => at.page === page).map(({ o, at }) => ({ box: { ...at.box, x: at.box.x - left, y: at.box.y - top }, wrap: o.anchor.wrap as Wrap, gap: gapOf(o) }))
   /** The flow blocks of the text, with page references as `known` has them ("000" before they are known), and for
    *  each flow block the paragraph of the text it is (or the entry of a table of contents it draws). */
   const shown = shownTables(doc)
@@ -350,6 +393,13 @@ export function layoutText(doc: TextDocument, fonts: FontSet, resolver: FontReso
         }
         return laid
       })
+  /** The layouts of the paragraphs no object reaches, by id and words. */
+  const unwrapped = new Map<string, ParagraphLayout>()
+  /** The layouts of the paragraphs objects reach, by id and words: where each started, and how many objects stood on
+   *  each page whose room it read. */
+  const wrapped = new Map<string, { start: Start; read: readonly [number, number][]; layout: ParagraphLayout; rows: Rows }>()
+  /** How many objects the text gives way to stand on a page. */
+  const placedOn = (page: number): number => wrapping.reduce((n, { at }) => n + (at.page === page ? 1 : 0), 0)
   const build = (known: ReadonlyMap<string, number> | null, around: ReadonlyMap<number, Start> | null = null) => {
     const origins: Origin[] = []
     const rows = new Map<number, Rows>()
@@ -380,8 +430,13 @@ export function layoutText(doc: TextDocument, fonts: FontSet, resolver: FontReso
       const item = itemGeometry(doc.paragraphs, index, lists, schemes)
       const em = r.style.size
       const start = around?.get(flowIndex)
+      // a paragraph's stated language: what it is shaped and hyphenated by; no language is shaped by none (D1858)
+      const own = b.language ?? null
+      const shaped: ParagraphStyle = { ...r.style }
+      if (own === NO_LANGUAGE) delete shaped.language
+      else if (own) shaped.language = own
       const style: ParagraphStyle = {
-        ...r.style,
+        ...shaped,
         // beside an object a page break is where the rows say (D1062), so there is no room for widow and orphan control
         ...(start ? { orphans: 1, widows: 1 } : {}),
         keepWithNext: keepsWithNext(b.style, styles),
@@ -389,7 +444,14 @@ export function layoutText(doc: TextDocument, fonts: FontSet, resolver: FontReso
         ...(item ? { indentLeft: r.style.indentLeft + Math.round(item.pad * em) } : {}),
         ...(item && item.gap !== null ? { spaceAfter: Math.round(item.gap * em) } : {}),
       }
-      if (style.hyphens === 'auto' && b.text) wantsHyphens = true
+      const language = own ?? doc.language ?? null
+      const patterns = hyphenatorOf(own)
+      if (style.hyphens === 'auto' && b.text) {
+        if (patterns) used.add(patterns.id)
+        else if (!language) unstated = true
+        else if (language !== NO_LANGUAGE) unhyphenated.add(language)
+      }
+      const ownOptions: ParagraphOptions = { hyphenator: patterns, noHyphenation: noHyphenationOf(b, language, known) }
       const inset = insets(r.decoration)
       const width = box.w - inset.left - inset.right
       const marker = !b.label?.marker
@@ -398,24 +460,45 @@ export function layoutText(doc: TextDocument, fonts: FontSet, resolver: FontReso
           ? markerOf(sheet, b.style, b.label.marker, r.style.indentLeft, item.left, item.step, em)
           : headingNumberOf(sheet, r.style, b.label.marker, em)
       const words = withPages(b, known)
-      const options: ParagraphOptions = start
-        ? {
-            hyphenator,
-            slots: (widest) => {
-              const made = new Rows({
-                start,
-                lineHeight: style.lineHeight,
-                pageHeight: box.h,
-                column: { left: 0, right: width },
-                exclusions: (page) => exclusionsOn(page, box.x + inset.left, box.y),
-                minWidth: Math.max(Math.round(MIN_SLOT_EM * em), Math.min(widest, Math.floor(width / 2))),
-              })
-              rows.set(flowIndex, made)
-              return made
+      const key = `${b.id}\u0000${words}`
+      if (!start) {
+        // no object reaches it: laid out once and kept, however often the text round the objects is laid out again
+        let laid = unwrapped.get(key)
+        if (!laid) unwrapped.set(key, (laid = layoutParagraph(fonts, style, words, width, ownOptions)))
+        return [{ id: b.id, layout: laid, decoration: r.decoration, ...(marker ? { marker } : {}) }]
+      }
+      // one that objects reach is laid out again only when it starts elsewhere, or an object was placed on a page it
+      // read the room on: placing an object leaves the paragraphs on the other pages as they were
+      const kept = wrapped.get(key)
+      if (kept && kept.start.page === start.page && kept.start.top === start.top && kept.read.every(([page, n]) => placedOn(page) === n)) {
+        rows.set(flowIndex, kept.rows)
+        return [{ id: b.id, layout: kept.layout, decoration: r.decoration, ...(marker ? { marker } : {}) }]
+      }
+      const read: [number, number][] = []
+      let made: Rows | null = null
+      const options: ParagraphOptions = {
+        ...ownOptions,
+        slots: (widest) => {
+          made = new Rows({
+            start,
+            lineHeight: style.lineHeight,
+            pageHeight: box.h,
+            column: { left: 0, right: width },
+            exclusions: (page) => {
+              read.push([page, placedOn(page)])
+              return exclusionsOn(page, box.x + inset.left, box.y)
             },
-          }
-        : paragraphOptions
-      return [{ id: b.id, layout: layoutParagraph(fonts, style, words, width, options), decoration: r.decoration, ...(marker ? { marker } : {}) }]
+            minWidth: Math.max(Math.round(MIN_SLOT_EM * em), Math.min(widest, Math.floor(width / 2))),
+          })
+          return made
+        },
+      }
+      const layout = layoutParagraph(fonts, style, words, width, options)
+      if (made) {
+        rows.set(flowIndex, made)
+        wrapped.set(key, { start, read, layout, rows: made })
+      }
+      return [{ id: b.id, layout, decoration: r.decoration, ...(marker ? { marker } : {}) }]
     }
     const blocks: FlowItem[] = doc.paragraphs.flatMap((b, index): FlowItem[] => withTables(b, index, paragraphsOf(b, index)))
     return { blocks, origins, rows }
@@ -440,42 +523,59 @@ export function layoutText(doc: TextDocument, fonts: FontSet, resolver: FontReso
     }
   }
   // ---- text round the objects that take room (D1061, D1062)
-  /** An object's frame on the page its anchor character stands on in `at`, kept inside the margins across and above the
-   *  bottom margin, or `null` when the character is nowhere. */
+  /** An object on the page its anchor character stands on in `at`, the box that holds it turned kept inside the margins
+   *  across and above the bottom margin (D1704), or `null` when the character is nowhere. */
   const standing = (o: TextObject, at: { flow: readonly FlowPage[]; blocks: readonly FlowItem[] }): Standing | null => {
     const index = at.blocks.findIndex((b) => b.id === o.anchor.holder)
     const spot = index < 0 ? null : locate(at.flow, at.blocks, index, o.anchor.offset)
     if (!spot) return null
-    const w = px(o.w)
-    const h = px(o.h)
-    const x = Math.max(box.x, Math.min(spot.x + px(o.anchor.dx ?? 0), box.x + box.w - w))
-    const y = Math.max(box.y, Math.min(spot.top + px(o.anchor.dy ?? 0), geometry.height - geometry.margin.bottom - h))
-    return { page: spot.page, x, y, w, h }
+    // at the top left of the character's letters, as the editor measures it (D1703)
+    const wanted = { x: spot.x + px(o.anchor.dx ?? 0), y: spot.letters + px(o.anchor.dy ?? 0), w: px(o.w), h: px(o.h) }
+    const held = turnedBounds(wanted, o.rotation)
+    // the left and the top margin win when the box is larger than the room
+    const dx = Math.max(box.x, Math.min(held.x, box.x + box.w - held.w)) - held.x
+    const dy = Math.max(box.y, Math.min(held.y, geometry.height - geometry.margin.bottom - held.h)) - held.y
+    return { page: spot.page, frame: { ...wanted, x: wanted.x + dx, y: wanted.y + dy }, box: { ...held, x: held.x + dx, y: held.y + dy } }
   }
-  wrapping = (doc.objects ?? []).filter((o) => o.kind !== 'table' && takesRoom(o)).flatMap((o) => {
-    const at = standing(o, { flow, blocks: built.blocks })
-    return at ? [{ o, at }] : []
-  })
-  if (wrapping.length) {
+  const takers = (doc.objects ?? []).filter((o) => o.kind !== 'table' && takesRoom(o))
+  if (takers.length) {
     /** The paragraph a line stands in: a placed line belongs to a paragraph, never to a table. */
     const paragraphAt = (index: number): FlowBlock => built.blocks[index] as FlowBlock
     /** The paragraphs the objects may reach, with where each starts (before a row was pushed down), by flow block. */
     const reached = (): Map<number, Start> => {
       const first = new Map<number, Start>()
       const last = new Map<number, number>()
+      /** where each block ends: its page and the bottom of its last line or row, in the content box */
+      const ends = new Map<number, Start>()
       for (const pg of flow) {
+        for (const t of pg.tables) {
+          const row = t.rows.at(-1)
+          if (row) ends.set(t.block, { page: pg.index, top: row.y + row.h - box.y })
+        }
         for (const l of pg.lines) {
-          if (l.line === 0 && !first.has(l.block)) first.set(l.block, { page: pg.index, top: l.top - (paragraphAt(l.block).layout.lines[0]!.lead ?? 0) - box.y })
+          const line = paragraphAt(l.block).layout.lines[l.line]!
+          if (l.line === 0 && !first.has(l.block)) first.set(l.block, line.newPage ? pushedStart(l.block, ends) : { page: pg.index, top: l.top - (line.lead ?? 0) - box.y })
           last.set(l.block, pg.index)
+          ends.set(l.block, { page: pg.index, top: l.top + line.height - box.y })
         }
       }
       const out = new Map<number, Start>()
       for (const [i, at] of first) {
         if (built.origins[i]!.entry) continue
         const end = last.get(i)!
-        if (wrapping.some(({ o, at: s }) => s.page >= at.page && s.page <= end + 1 && (s.page > at.page || s.y - box.y + s.h + gapOf(o) > at.top))) out.set(i, at)
+        if (wrapping.some(({ o, at: s }) => s.page >= at.page && s.page <= end + 1 && (s.page > at.page || s.box.y - box.y + s.box.h + gapOf(o) > at.top))) out.set(i, at)
       }
       return out
+    }
+    /** Where a paragraph the objects pushed onto a new page would start without them: below the block before it, as
+     *  pagination puts a paragraph (the larger of the spaces between them, then its top inset). */
+    const pushedStart = (block: number, ends: ReadonlyMap<number, Start>): Start => {
+      const before = built.blocks[block - 1]
+      const end = ends.get(block - 1)
+      if (!before || !end) return { page: 0, top: 0 }
+      const own = paragraphAt(block)
+      const [after, below] = 'table' in before ? [before.spaceAfter, 0] : [before.layout.style.spaceAfter, insets(before.decoration ?? NO_DECORATION).bottom]
+      return { page: end.page, top: end.top + below + Math.max(after, own.layout.style.spaceBefore) + insets(own.decoration ?? NO_DECORATION).top }
     }
     /** Every line of a wrapped paragraph stands where its row said it would. */
     const agree = (): boolean => {
@@ -487,34 +587,48 @@ export function layoutText(doc: TextDocument, fonts: FontSet, resolver: FontReso
       }
       return true
     }
-    let from = reached()
-    let settled = from.size === 0
-    for (let pass = 0; !settled && pass < MAX_WRAP_PASSES; pass++) {
-      const using = referring ? pageOf : null
-      built = build(using, from)
-      flow = paginate(built.blocks, geometry)
-      starts = startsOf(flow, built.blocks)
-      pageOf = pagesOf(starts, built.origins, doc.paragraphs)
-      const next = reached()
-      settled = next.size === from.size && [...next].every(([i, at]) => from.get(i)?.page === at.page && from.get(i)?.top === at.top) && agree() && (!using || [...wanted].every((t) => using.get(t) === pageOf.get(t)))
-      from = next
+    /** What `built` was laid out with: the paragraphs the objects reach, and the pages its page references read. */
+    let around = new Map<number, Start>()
+    let using: ReadonlyMap<string, number> | null = known
+    /** The text laid out again round the objects placed so far until the paragraphs stay where they are, at most
+     *  `MAX_WRAP_PASSES` times; whether they did. */
+    const settle = (): boolean => {
+      for (let pass = 0; ; pass++) {
+        const next = reached()
+        const same = next.size === around.size && [...next].every(([i, at]) => around.get(i)?.page === at.page && around.get(i)?.top === at.top)
+        if (same && agree() && (!referring || [...wanted].every((t) => using?.get(t) === pageOf.get(t)))) return true
+        if (pass === MAX_WRAP_PASSES) return false
+        around = next
+        using = referring ? pageOf : null
+        built = build(using, around)
+        flow = paginate(built.blocks, geometry)
+        starts = startsOf(flow, built.blocks)
+        pageOf = pagesOf(starts, built.origins, doc.paragraphs)
+      }
+    }
+    // one after the other, in the order of their characters (D1703): each where the text with the ones before it in
+    // place puts its character; its own wrap never moves it
+    const order = new Map(doc.paragraphs.map((b, i) => [b.id, i]))
+    const textOrder = (a: TextObject, b: TextObject) =>
+      (order.get(a.anchor.holder) ?? Infinity) - (order.get(b.anchor.holder) ?? Infinity) || a.anchor.offset - b.anchor.offset || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+    let settled = true
+    for (const o of [...takers].sort(textOrder)) {
+      const at = standing(o, { flow, blocks: built.blocks })
+      if (!at) continue
+      wrapping.push({ o, at })
+      settled = settle() && settled
     }
     if (!settled) notes.push({ kind: 'wrap', reason: 'the text round the objects did not settle in six passes; a line may be a page off' })
   }
   const { blocks, origins } = built
-  if (wantsHyphens && !hyphenator) {
-    notes.push({
-      kind: 'hyphenation',
-      reason: doc.language ? `there are no hyphenation patterns for ${doc.language}, so words are not hyphenated` : 'the text has no language set, so words are not hyphenated',
-    })
-  }
+  if (unstated) notes.push({ kind: 'hyphenation', reason: 'the text has no language set' })
+  for (const language of unhyphenated) notes.push({ kind: 'hyphenation', reason: 'there are no hyphenation patterns for {language}', values: { language } })
   const pages: DisplayPage[] = flowItems(fonts, flow, blocks, geometry)
   contentsItems(fonts, sheet, flow, blocks, origins, pageOf, starts, pages, box)
 
-  // ---- floating objects, where they hang: the ones text gave way to where the text without them put them, the others
-  // where their character stands now (over or behind the text, which does not give way)
-  const shapes = new Map((doc.shapes ?? []).map((s) => [s.id, s]))
-  const images = new Map((doc.images ?? []).map((i) => [i.id, i]))
+  // ---- floating objects, where they hang: the ones text gave way to where they were placed in text order (D1703), the
+  // others where their character stands now (over or behind the text, which does not give way)
+  const assets = assetsOf(doc)
   const usedImages: string[] = []
   const embedded = new Map<string, Uint8Array>()
   const placed = new Map(wrapping.map(({ o, at }) => [o.id, at]))
@@ -522,7 +636,7 @@ export function layoutText(doc: TextDocument, fonts: FontSet, resolver: FontReso
     if (o.kind === 'table') continue // in the flow, above
     const at = placed.get(o.id) ?? standing(o, { flow, blocks })
     if (!at) continue
-    const group = drawObject(o, { x: at.x, y: at.y, w: at.w, h: at.h }, { fonts, resolver, styles: sheet, shapes, images, notes, embedded, paragraphOptions, chartNote: 'charts cannot be printed from a text yet' })
+    const group = drawObject(o, at.frame, { ...assets, fonts, resolver, styles: sheet, notes, embedded, paragraphOptions, chartNote: 'charts cannot be printed from a text yet' })
     if (!group) continue
     for (const it of walk(group.items)) if (it.kind === 'image' && !usedImages.includes(it.image)) usedImages.push(it.image)
     // behind the text it is drawn first, so the words lie over it
@@ -542,7 +656,7 @@ export function layoutText(doc: TextDocument, fonts: FontSet, resolver: FontReso
   }
 
   return {
-    list: { layoutVersion: LAYOUT_VERSION, shaper: fonts.shaperId, ...(hyphenator ? { hyphenation: hyphenator.id } : {}), pages },
+    list: { layoutVersion: LAYOUT_VERSION, shaper: fonts.shaperId, ...(used.size ? { hyphenation: [...used].join(' ') } : {}), pages },
     pageOf,
     outline,
     geometry,

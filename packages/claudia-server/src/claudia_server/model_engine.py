@@ -1,6 +1,6 @@
-"""The AI user answers with a language model, and acts while it thinks (E7.1, E7.5).
+"""The ai answers with a language model, and acts while it thinks (E7.1, E7.5).
 
-``ModelEngine`` is the engine of one document's assistant (an ``AsyncEngine``). It describes the document to the model
+``ModelEngine`` is the engine of one document's ai (an ``AsyncEngine``). It describes the document to the model
 through the app's lens, asks the shared ``claudia_ai.ModelRunner`` (one model for the whole server, one question at a
 time, on its own thread) and runs the loop of one question: the model asks to look at the document or to change it, the
 server makes those requests as the asker's AI (so roles, limits, locks and modes decide) and sends back what came of
@@ -21,8 +21,8 @@ from dataclasses import dataclass, replace
 
 from claudia_ai import Answerer, Message, Request, ToolCall, ToolSpec, Turn
 
+from .ai import AiTurn, Say, Task
 from .ai_guidance import Guidance
-from .assistant import AiTurn, Say, Task
 from .lens import Lens, OutlineLens, cut
 from .protocol import MethodTable, RequestError
 
@@ -65,7 +65,7 @@ ANSWER_NOW = "You have used all the requests you may make for this question. Giv
 
 
 class ConversationMemory:
-    """The last conversation of each person with the AI of one document, for as long as the document stays loaded.
+    """The last conversation of each person with the ai of one document, for as long as the document stays loaded.
 
     It belongs to the document, not to a model: whichever model gave the earlier answers, the next one is sent them."""
 
@@ -74,7 +74,7 @@ class ConversationMemory:
         self._by_person: dict[str, deque[Message]] = {}
 
     def recall(self, person: str) -> tuple[Message, ...]:
-        """What was said between ``person`` and the AI, oldest first."""
+        """What was said between ``person`` and the ai, oldest first."""
         return tuple(self._by_person.get(person.casefold(), ()))
 
     def remember(self, person: str, question: str, answer: str) -> None:
@@ -108,7 +108,7 @@ class ModelEngine:
 
     async def plan_async(self, task: Task) -> list[AiTurn]:
         """The answer to what the asker wrote, after whatever the model looked at and did on the way. Raises
-        ``ModelError`` (the assistant tells the asker)."""
+        ``ModelError`` (the ai tells the asker)."""
         if task.call is None:
             raise ValueError("the model's loop needs a task that can make requests")
         history = self._memory.recall(task.sender)

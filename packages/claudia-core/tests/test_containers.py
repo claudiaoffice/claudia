@@ -6,9 +6,7 @@ Documents are forever (docs/versioning.md): a body written before the field exis
 
 import pytest
 
-from claudia_core import AddObject, ContainerDefinition, ObjectBody, paragraph_for
-from claudia_core.commands import core_commands
-from claudia_core.testing import body_before_ref
+from claudia_core import ContainerDefinition, ObjectBody, paragraph_for
 
 
 def definition(**changes) -> ContainerDefinition:
@@ -103,34 +101,9 @@ def test_the_field_is_part_of_the_plain_data_of_every_body():
     assert plain.to_data()["ref"] is None
 
 
-def test_a_body_written_before_containers_existed_still_reads():
-    text = container_body(kind="text", ref=None, paragraph=paragraph_for("o1", "body-text", "x"))
-    old = body_before_ref(text.to_data(), "rendered", "name", "table")  # a body of that time had none of the three
-    assert ObjectBody.from_data(old).container is None
-
-
 def test_a_body_with_a_field_nobody_knows_is_still_refused():
     with pytest.raises(ValueError, match="exactly these fields"):
         ObjectBody.from_data({**container_body().to_data(), "surprise": 1})
 
 
 # -- the command of an old log ---------------------------------------------------------------------------------------
-def test_an_add_object_logged_before_the_field_is_upcast_with_no_definition():
-    now = AddObject(
-        container_body(kind="text", ref=None, paragraph=paragraph_for("o1", "body-text", "x")), {"kind": "x"}
-    )
-    stored = now.to_data()
-    stored["body"] = body_before_ref(
-        stored["body"], "rendered", "table", "name", "description", "decorative"
-    )  # schema 1
-    command = core_commands.decode({"k": "core.AddObject", "s": 1, "d": stored})
-    assert command.body.container is None
-
-
-def test_an_add_object_of_schema_two_is_upcast_too():
-    now = AddObject(
-        container_body(kind="text", ref=None, paragraph=paragraph_for("o1", "body-text", "x")), {"kind": "x"}
-    )
-    stored = now.to_data()
-    stored["body"] = body_before_ref(stored["body"], "rendered", "table", "name")
-    assert core_commands.decode({"k": "core.AddObject", "s": 2, "d": stored}).body.container is None

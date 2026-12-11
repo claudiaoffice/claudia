@@ -7,7 +7,7 @@ from test_server_composes import AI, ANN, BEN, call
 from claudia_composes import TextModel
 from claudia_core import Document, MemoryStore
 from claudia_server import what_if
-from claudia_server.composes import composes_methods
+from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.protocol import Context, Limits, RequestError
 
 
@@ -75,7 +75,7 @@ def test_commit_carries_it_out_as_one_step_by_the_person_and_it_is_undone_in_one
     assert text_of(paper) == "Hello world"
 
 
-def test_a_proposal_that_is_accepted_for_the_assistant_is_tagged(paper):
+def test_a_proposal_that_is_accepted_for_the_ai_is_tagged(paper):
     token = start(paper, AI)
     replace(paper, token, "Howdy", AI)
     answer = call(paper, "what_if_commit", {"token": token, "via": "ai"}, AI)
@@ -119,12 +119,46 @@ def test_a_viewer_cannot_change_the_copy_either(paper):
     assert refused.value.code == "forbidden"
 
 
-@pytest.mark.parametrize("method", ["undo", "redo", "save_checkpoint", "chat", "redact", "lock"])
+@pytest.mark.parametrize(
+    "method",
+    [
+        "undo",  # history
+        "redo",
+        "redact",
+        "save_checkpoint",  # shared
+        "chat",
+        "lock",
+        "change_role",  # people
+        "scrapbook_jot",  # private
+        "what_if_commit",  # a command, but of the live document
+        "paragraphs",  # a view: asked with as_what_if
+        "ping",  # a read
+        "no_such_method",
+    ],
+)
 def test_what_is_not_an_edit_of_the_document_cannot_be_tried(paper, method):
     token = start(paper)
     with pytest.raises(RequestError) as refused:
         call(paper, "what_if_apply", {"token": token, "method": method, "params": {}})
     assert refused.value.code == "forbidden"
+
+
+def test_a_change_of_a_colour_role_is_an_edit_of_the_content_and_can_be_tried(paper):
+    """D2026: what may be tried is read from the method's effect. `set_role` gives a colour role another colour, a
+    command like any other edit; the hand-kept list it replaced refused it, taking it for a person's role."""
+
+    def accent(answer):
+        return next(role["colour"] for role in answer["roles"] if role["id"] == "accent")
+
+    token = start(paper)
+    call(
+        paper,
+        "what_if_apply",
+        {"token": token, "method": "set_role", "params": {"role": "accent", "colour": "#aa0000"}},
+    )
+    tried = call(paper, "as_what_if", {"token": token, "method": "palette"})
+    assert accent(tried).lower() == "#aa0000"
+    assert accent(call(paper, "palette", {})).lower() != "#aa0000", "the live document does not change"
 
 
 def test_a_person_has_so_many_and_a_document_has_so_many(paper):
@@ -174,8 +208,8 @@ def test_a_viewer_cannot_start_a_what_if_from_an_earlier_step(paper):
 
 
 def test_the_what_if_methods_are_in_every_apps_table():
-    from claudia_server.computes import computes_methods
-    from claudia_server.creates import creates_methods
+    from claudia_server.apps.computes.methods import computes_methods
+    from claudia_server.apps.creates.methods import creates_methods
 
     for table in (composes_methods, computes_methods, creates_methods):
         names = {"what_if_start", "what_if_apply", "as_what_if", "what_if_changes", "what_if_commit", "what_if_drop"}

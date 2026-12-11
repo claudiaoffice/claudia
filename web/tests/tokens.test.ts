@@ -1,8 +1,9 @@
 // UX-04's acceptance: a test reads `tokens.css` and checks the text colours against the grounds they appear on, so the
 // next change to the palette cannot slip below WCAG 2.1 AA (BITV 2.0, 1.4.3 and 1.4.11) unnoticed.
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { contrastRatio, mix, parseHex, type Rgb } from './contrast'
+import { componentFiles, componentSource } from './support/components'
 
 // Comments are cut out first: the ones above a rule would otherwise count as part of its selector.
 const css = readFileSync(new URL('../app/assets/tokens.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
@@ -96,23 +97,22 @@ describe('the borders of controls', () => {
 // of a tint, is not counted). The components below had literals when the rule came; each count may only go down, and
 // a file leaves the list when it reaches none.
 const LITERALS_ALLOWED: Record<string, number> = {
-  'AdminFonts.vue': 2,
+  'AdminFonts.vue': 1,
   'BackChip.vue': 3,
   'ChatInput.vue': 7,
   'ConnectionIndicator.vue': 1,
   'DeleteFromListDialog.vue': 1,
   'DeleteStyleDialog.vue': 1,
-  'DocDetails.vue': 2,
-  'DocumentFrame.vue': 4,
+  'DocDetails.vue': 1,
+  'DocumentFrame.vue': 3,
   'FollowPill.vue': 1,
-  'FontReportBanner.vue': 1,
   'HelpPanel.vue': 14,
   'LineSizeDialog.vue': 1,
   'Modal.vue': 1,
   'ObjectFrame.vue': 2,
   'OutcomePopover.vue': 1,
   'PaletteDialog.vue': 3,
-  'PivotPanel.vue': 8,
+  'PivotPanel.vue': 7,
   'PivotSqlDialog.vue': 1,
   'Popover.vue': 1,
   'PresentShow.vue': 17,
@@ -129,21 +129,20 @@ const LITERALS_ALLOWED: Record<string, number> = {
   'StyleColorPicker.vue': 5,
   'StyleCssEditor.vue': 1,
   'StyleMenu.vue': 1,
-  'SuggestionPopover.vue': 1,
+  'ProposalPopover.vue': 1,
   'TableDialog.vue': 1,
   'TextEditor.vue': 2,
   'TextObjectLayer.vue': 6,
   'ToggleSwitch.vue': 2,
-  'Workspace.vue': 5,
+  'SheetWorkspace.vue': 5,
 }
 
 const COLOUR_LITERAL = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(/gi
 
 function literalsInStyles(): Record<string, number> {
-  const dir = new URL('../app/components/', import.meta.url)
   const found: Record<string, number> = {}
-  for (const name of readdirSync(dir).filter((n) => n.endsWith('.vue')).sort()) {
-    const styles = [...readFileSync(new URL(name, dir), 'utf8').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]!)
+  for (const [name, path] of [...componentFiles()].sort(([a], [b]) => a.localeCompare(b))) {
+    const styles = [...readFileSync(path, 'utf8').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]!)
     const count = styles.join('\n').replace(/\/\*[\s\S]*?\*\//g, '').match(COLOUR_LITERAL)?.length ?? 0
     if (count) found[name] = count
   }
@@ -156,34 +155,58 @@ describe('colours in the components', () => {
   })
 })
 
-describe('the pills of the Styles dialog (UX-80)', () => {
-  const dialog = readFileSync(new URL('../app/components/StylesDialog.vue', import.meta.url), 'utf8')
-  /** A declaration of the `.hiddenflag` rule in the dialog's style. */
-  function hiddenflag(property: string): string {
-    const rule = dialog.split('}').find((block) => block.split('{')[0]!.trim() === '.hiddenflag')
-    const found = rule?.match(new RegExp(`(?:^|[\\s;{])${property}:\\s*([^;]+);`))
-    if (!found) throw new Error(`.hiddenflag has no ${property}`)
-    return found[1]!.trim()
-  }
-  /** What `var(--name)` is in the light and in the dark scheme (the dark one where the dark scheme sets it again). */
-  function bothSchemes(value: string): Rgb[] {
-    const name = value.match(/^var\((--[\w-]+)\)$/)?.[1]
-    if (!name) throw new Error(`not one colour token: ${value}`)
-    const resolve = (raw: string): Rgb => (raw.startsWith('var(') ? resolve(rootToken(raw.slice(4, -1))) : parseHex(raw))
-    const light = resolve(rootToken(name))
-    let dark = light
-    try {
-      dark = resolve(token(":root[data-theme='dark']", name))
-    } catch {
-      // not set again for the dark scheme: the same colour
-    }
-    return [light, dark]
-  }
+/** A declaration of the rule `selector` in the `<style>` of the component `file`. */
+function declaration(file: string, selector: string, property: string): string {
+  const source = componentSource(file)
+  // The first rule of a style follows the markup, so a rule's selector is the last line before its brace.
+  const rule = source.split('}').find((block) => block.split('{')[0]!.trim().split('\n').at(-1)!.trim() === selector)
+  const found = rule?.match(new RegExp(`(?:^|[\\s;{])${property}:\\s*([^;]+);`))
+  if (!found) throw new Error(`${selector} in ${file} has no ${property}`)
+  return found[1]!.trim()
+}
 
+/** A colour token in the light and in the dark scheme (the dark one where the dark scheme sets it again). */
+function tokenInBothSchemes(name: string): Rgb[] {
+  const resolve = (raw: string): Rgb => (raw.startsWith('var(') ? resolve(rootToken(raw.slice(4, -1))) : parseHex(raw))
+  const light = resolve(rootToken(name))
+  let dark = light
+  try {
+    dark = resolve(token(":root[data-theme='dark']", name))
+  } catch {
+    // not set again for the dark scheme: the same colour
+  }
+  return [light, dark]
+}
+
+/** What `var(--name)` is in the light and in the dark scheme. */
+function bothSchemes(value: string): Rgb[] {
+  const name = value.match(/^var\((--[\w-]+)\)$/)?.[1]
+  if (!name) throw new Error(`not one colour token: ${value}`)
+  return tokenInBothSchemes(name)
+}
+
+/** `color-mix(in srgb, var(--a) N%, var(--b))` in the light and in the dark scheme. */
+function mixInBothSchemes(value: string): Rgb[] {
+  const parts = value.match(/^color-mix\(in srgb, var\((--[\w-]+)\) (\d+)%, var\((--[\w-]+)\)\)$/)
+  if (!parts) throw new Error(`not a mix of two tokens: ${value}`)
+  const tops = tokenInBothSchemes(parts[1]!)
+  const unders = tokenInBothSchemes(parts[3]!)
+  return [0, 1].map((scheme) => mix(tops[scheme]!, Number(parts[2]), unders[scheme]!))
+}
+
+describe('the pills of the Styles dialog (UX-80)', () => {
   it('the word "hidden" reads on its light pill in the light and in the dark scheme', () => {
-    const pill = mixedWithWhite(hiddenflag('background'))
-    for (const text of bothSchemes(hiddenflag('color'))) {
+    const pill = mixedWithWhite(declaration('StylesDialog.vue', '.hiddenflag', 'background'))
+    for (const text of bothSchemes(declaration('StylesDialog.vue', '.hiddenflag', 'color'))) {
       expect(contrastRatio(text, pill)).toBeGreaterThanOrEqual(AA_TEXT)
     }
+  })
+})
+
+describe('the notice of fonts on opening (UX-93)', () => {
+  it('its words read on its ground in the light and in the dark scheme', () => {
+    const grounds = mixInBothSchemes(declaration('FontNotice.vue', '.notice', 'background'))
+    const texts = bothSchemes(declaration('FontNotice.vue', '.notice', 'color'))
+    expect(grounds.map((ground, scheme) => contrastRatio(texts[scheme]!, ground) >= AA_TEXT)).toEqual([true, true])
   })
 })

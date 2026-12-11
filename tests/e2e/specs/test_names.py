@@ -1,19 +1,20 @@
-"""The steps of ``specs/objects/names.feature`` (E1.13; D550, D551, D554, D1303–D1305, D1310–D1312, D1317, D1318):
-every thing has a name and can be described, a tag points at it by its name, and a tag that takes the view away leaves
-a way back. One server of all three apps.
+"""The steps of ``specs/objects/names.feature`` (E1.13; D550, D551, D554, D1303–D1305, D1310–D1312, D1317,
+D1318): every thing has a name and can be described, a reference points at it by its name, and a reference that
+takes the view away leaves a way back. One server of all three apps.
 
 A scenario tagged with several ``@app:`` tags (and no table of examples) runs in each of those apps, one document per
 app, in the apps that can have what it is about: a sheet has no text boxes and no paragraphs, so "a text box" there is
 left out, as the specs README says a scenario runs "in all that the file's folder says" (D1456). A thing's name is
-read where a person reads it: in Name & describe…, in the ``#`` list of the chat, on a tag. The Word and PowerPoint
-files to import are made with ``python-docx`` and ``python-pptx``; what an export gives is read with ``python-docx``,
-``zipfile`` and ``lxml``.
+read where a person reads it: in Name & describe…, in the ``#`` list of the chat, on a reference. The Word and
+PowerPoint files to import are made with ``python-docx`` and ``python-pptx``; what an export gives is read with
+``python-docx``, ``zipfile`` and ``lxml``.
 
-Name & describe… is chosen from the menu bar wherever it is (D1455): the menus workbook moves it from Format to Edit,
-and that move belongs to the menu rework (`claudia-menus.xlsx`, Menus row 19: "the move to Edit is not done → ask").
+Name & describe… is chosen from the menu bar wherever it is (D1455): the menus workbook moves it from Format to
+Edit, and that move belongs to the menu rework (`claudia-menus.xlsx`, Menus row 19: "the move to Edit is not done →
+ask").
 
-A view that a tag or the way back moves scrolls smoothly, so a step waits for the view it expects (``eventually``) or
-for the view to stop moving (``where``), never for a fixed time.
+A view that a reference or the way back moves scrolls smoothly, so a step waits for the view it expects
+(``eventually``) or for the view to stop moving (``where``), never for a fixed time.
 """
 
 from __future__ import annotations
@@ -36,7 +37,7 @@ from lxml import etree
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 from pptx import Presentation
-from pptx.util import Inches
+from pptx.util import Emu, Inches
 from pytest_bdd import given, parsers, scenarios, then, when
 from things import FIRST_CELL, OBJECTS, PICTURE, insert
 
@@ -48,8 +49,8 @@ DESCRIPTION = f"{DIALOG} textarea"
 DECORATIVE = f"{DIALOG} .check input[type=checkbox]"
 NAME_PROBLEM = "#name-problem"
 CHAT = ".write [role=combobox]"
-OPTIONS = "#tag-list [role=option]"
-TAGS = ".msg button.tag"
+OPTIONS = "#chat-reference-list [role=option]"
+REFERENCES = ".msg button.chatReference"
 BACK = "[data-testid=back-chip] button"
 PARAGRAPHS = "[data-testid=text] [data-paragraph]"
 ENTRIES = "ol.log > li.entry"
@@ -85,8 +86,8 @@ def scene() -> Scene:
 
 def apps_of(request) -> list[str]:
     """The apps the scenario's ``@app:`` tags name, in a fixed order."""
-    tagged = {mark.name.removeprefix("app:") for mark in request.node.iter_markers() if mark.name.startswith("app:")}
-    return [app for app in ("composes", "computes", "creates") if app in tagged]
+    marked = {mark.name.removeprefix("app:") for mark in request.node.iter_markers() if mark.name.startswith("app:")}
+    return [app for app in ("composes", "computes", "creates") if app in marked]
 
 
 def desk(world: World, scene: Scene, app: str, name: str = "Ann") -> Person:
@@ -147,9 +148,10 @@ def name_in_dialog(person: Person) -> str:
 
 
 def save_name(person: Person, new: str) -> None:
-    """In the open dialog: the name ``new``, Save. Whether the dialog closes is the caller's question."""
+    """In the open dialog: the name ``new``, and Enter, which saves (a click would wait for a Save that a name somebody
+    has keeps off). Whether the dialog closes is the caller's question."""
     person.page.fill(NAME, new)
-    person.page.click(f"{DIALOG} button[type=submit]")
+    person.page.press(NAME, "Enter")
 
 
 def rename(person: Person, new: str) -> None:
@@ -197,35 +199,35 @@ def names_offered(person: Person, typed: str = "") -> list[str]:
     return [offered.split(" · ")[0] for offered in hash_list(person, typed)]
 
 
-def tag_in_chat(person: Person, name: str) -> None:
-    """A chat message with a tag to the thing called ``name``, picked from the # list."""
+def reference_from_list(person: Person, name: str) -> None:
+    """A chat message with a reference to the thing called ``name``, picked from the # list."""
     page = person.page
     page.click(CHAT)
     page.keyboard.type("See #" + name)
     page.wait_for_selector(f'{OPTIONS}:has-text("{name}")')
     page.keyboard.press("Enter")
     page.keyboard.press("Enter")
-    page.wait_for_selector(f'{TAGS}:text-is("#{name}")')
+    page.wait_for_selector(f'{REFERENCES}:text-is("#{name}")')
     leave_chat(person)
 
 
 def reference_in_chat(person: Person) -> str:
     """Reference in Chat on what has the caret or is selected, by its key (the entry is in the context menus, D1607),
-    and send it; the tag's words."""
-    count = person.page.locator(TAGS).count()
+    and send it; the reference's words."""
+    count = person.page.locator(REFERENCES).count()
     person.page.wait_for_timeout(300)  # a person presses the key after the page has seen where the caret went
     person.page.keyboard.press("Control+Alt+x")
     person.page.wait_for_function("sel => document.querySelector(sel)?.querySelector('.chip')", arg=CHAT)
     person.page.click(CHAT)
     person.page.keyboard.press("End")
     person.page.keyboard.press("Enter")
-    person.page.wait_for_function("([sel, n]) => document.querySelectorAll(sel).length > n", arg=[TAGS, count])
+    person.page.wait_for_function("([sel, n]) => document.querySelectorAll(sel).length > n", arg=[REFERENCES, count])
     leave_chat(person)
-    return person.page.locator(TAGS).last.inner_text().strip()
+    return person.page.locator(REFERENCES).last.inner_text().strip()
 
 
 def leave_chat(person: Person) -> None:
-    """Take the caret out of the chat box: while it is there, a click on a thing writes a tag for it (D551)."""
+    """Take the caret out of the chat box: while it is there, a click on a thing writes a reference to it (D551)."""
     person.page.locator(CHAT).blur()
 
 
@@ -244,9 +246,9 @@ def object_names(person: Person) -> list[str]:
     return names
 
 
-def tags(person: Person) -> list[str]:
-    """The words of every tag in the chat, in order."""
-    return person.page.eval_on_selector_all(TAGS, "els => els.map(e => e.textContent.trim())")
+def references(person: Person) -> list[str]:
+    """The words of every reference in the chat, in order."""
+    return person.page.eval_on_selector_all(REFERENCES, "els => els.map(e => e.textContent.trim())")
 
 
 def history(person: Person) -> list[str]:
@@ -264,11 +266,15 @@ def type_paragraphs(person: Person, texts: list[str]) -> None:
         if i or person.page.locator(PARAGRAPHS).first.inner_text().strip():
             page.keyboard.press("Enter")
         page.keyboard.type(words)
-    eventually(lambda: _at_least(len(person.paragraphs()), len(texts)))
+    # The last paragraph's words too, not only the count: a click that comes before they are all in moves the caret,
+    # and the rest of them land where it went (CI, 2026-12-11: "Two, described.described." and "Four, ").
+    eventually(lambda: _ends_with(person.paragraphs(), [t.strip() for t in texts]))
 
 
-def _at_least(count: int, wanted: int) -> None:
-    assert count >= wanted, f"{count} instead of at least {wanted}"
+def _ends_with(paragraphs: list[str], texts: list[str]) -> None:
+    last = paragraphs[-len(texts) :]
+    ok = len(last) == len(texts) and all(p.endswith(t) for p, t in zip(last, texts, strict=True))
+    assert ok, f"{paragraphs} do not end with {texts}"
 
 
 def caret_in(person: Person, index: int, where: str = "end") -> None:
@@ -311,6 +317,12 @@ def select_object(person: Person, index: int = 0) -> None:
     person.page.locator(OBJECTS[person.app]).nth(index).click()
 
 
+def select_picture(person: Person) -> None:
+    """Click the picture of the page: its place among the objects is not the same in every app."""
+    person.page.keyboard.press("Escape")
+    person.page.locator(OBJECTS[person.app]).filter(has=person.page.locator("img")).first.click()
+
+
 def select_range(person: Person, rows_down: int = 2) -> None:
     """Select A1 and the ``rows_down`` cells below it."""
     person.page.locator(".viewport").click(position=FIRST_CELL)
@@ -343,8 +355,10 @@ def docx_file(paragraphs: list[str], bookmark: tuple[int, str] | None = None) ->
 
 
 def pptx_file(picture_names: list[str]) -> bytes:
-    """A presentation of two slides without names; slide 1 holds pictures named ``picture_names`` ('' for none)."""
+    """A presentation of two slides without names; slide 1 holds pictures named ``picture_names`` ('' for none). It is
+    16:9, as claudia's slides are: a 4:3 deck loses its pictures on import (CODE-180), which is not what this tests."""
     presentation = Presentation()
+    presentation.slide_width, presentation.slide_height = Emu(12192000), Emu(6858000)
     blank = presentation.slide_layouts[6]
     first = presentation.slides.add_slide(blank)
     presentation.slides.add_slide(blank)
@@ -643,7 +657,7 @@ def _same_dialog(scene):
         assert from_context == from_menu, f"{app}: {from_context} from the object's menu, {from_menu} from the menu bar"
 
 
-@given(parsers.parse('a text called "{name}" and a picture'))
+@given(parsers.parse('a text box called "{name}" and a picture'))
 def _text_and_picture(world, scene, request, name):
     for app in apps_of(request):
         if app in TEXT_BOX_APPS:
@@ -657,7 +671,7 @@ def _text_and_picture(world, scene, request, name):
 @when(parsers.parse('I give the picture the name "{name}" and save'))
 def _give_taken_name(scene, name):
     for person in scene.desks.values():
-        select_object(person, 1)
+        select_picture(person)
         open_name_and_describe(person)
         save_name(person, name)
 
@@ -719,17 +733,17 @@ def _ann_and_ben(world, scene, request):
 def _ann_renames(scene, name):
     for app, ann in scene.desks.items():
         scene.names[app] = names_offered(ann, "Picture")[0]
-        tag_in_chat(ann, scene.names[app])
+        reference_from_list(ann, scene.names[app])
         select_object(ann)
         rename(ann, name)
 
 
-@then(parsers.parse('ben sees "{name}" in his # list, and a tag ann wrote earlier now reads "{again}"'))
+@then(parsers.parse('ben sees "{name}" in his # list, and a reference ann wrote earlier now reads "{again}"'))
 def _ben_sees(world, scene, name, again):
     for app in scene.desks:
         ben = world.people[f"Ben {app}"]
         eventually(lambda ben=ben: _has(names_offered(ben, name), name))
-        eventually(lambda ben=ben: _has(tags(ben), f"#{again}"))
+        eventually(lambda ben=ben: _has(references(ben), f"#{again}"))
 
 
 @given(parsers.parse('the caret is in a paragraph called "{name}"'))
@@ -756,10 +770,10 @@ def _paragraph_called(scene, name):
     assert name_in_dialog(ann) == name
 
 
-@then(parsers.parse('an older tag in the chat to that paragraph reads "{name}", and so does the history'))
-def _tag_and_history(scene, name):
+@then(parsers.parse('an older reference in the chat to that paragraph reads "{name}", and so does the history'))
+def _reference_and_history(scene, name):
     ann = scene.desks["composes"]
-    eventually(lambda: _has(tags(ann), f"#{name}"))
+    eventually(lambda: _has(references(ann), f"#{name}"))
     entries = history(ann)
     assert any(name in e for e in entries), entries
     assert not any("Paragraph 3" in e for e in entries), f"the history still names the old name: {entries}"
@@ -1181,13 +1195,13 @@ def _filtered(scene):
     assert scene.view["filtered"] == ["Terms"], scene.view["filtered"]
 
 
-@given("a tag in the chat to a paragraph that a colleague has since deleted")
-def _tag_to_deleted(world, scene):
+@given("a reference in the chat to a paragraph that a colleague has since deleted")
+def _reference_to_deleted(world, scene):
     ann = desk(world, scene, "composes")
     type_paragraphs(ann, ["The first.", "A paragraph that will go.", "The last."])
     caret_in(ann, 1)
     rename(ann, "Doomed")
-    tag_in_chat(ann, "Doomed")
+    reference_from_list(ann, "Doomed")
     caret_in(ann, 0)  # her caret away from it: the place around a person's caret is hers while she is there
     ben = colleague(world, ann)
     caret_in(ben, 0)  # from the end of the first paragraph to the end of the second: the second goes, the first stays
@@ -1197,11 +1211,11 @@ def _tag_to_deleted(world, scene):
     eventually(lambda: _same(len(ann.paragraphs()), 2))
 
 
-@when("I click the tag")
-def _click_tag(scene):
+@when("I click the reference")
+def _click_reference(scene):
     for person in scene.desks.values():
         scene.view.setdefault("before", {})[person.app] = where(person)
-        person.page.locator(TAGS).last.click()
+        person.page.locator(REFERENCES).last.click()
 
 
 @then("I see the text as it was when the paragraph last existed, as a replay, with the paragraph marked")
@@ -1263,10 +1277,14 @@ def back_at(person: Person, place: object) -> None:
     eventually(lambda: _same(where(person), place))
 
 
-def jump(person: Person, tag: str | None = None) -> None:
-    """Click the last tag of the chat (or the last one that reads ``tag``) and wait until the view has moved."""
+def jump(person: Person, reference: str | None = None) -> None:
+    """Click the last reference of the chat (or the last that reads ``reference``) and wait until the view moved."""
     before = where(person)
-    found = person.page.locator(TAGS) if tag is None else person.page.locator(f'{TAGS}:text-is("{tag}")')
+    found = (
+        person.page.locator(REFERENCES)
+        if reference is None
+        else person.page.locator(f'{REFERENCES}:text-is("{reference}")')
+    )
     found.last.click()
     person.page.locator(BACK).wait_for(timeout=5000)
     moved_from(person, before)
@@ -1275,9 +1293,9 @@ def jump(person: Person, tag: str | None = None) -> None:
 FAR = {"composes": "Far away", "computes": "FarAway", "creates": "Far away"}  # a range name has no spaces
 
 
-def _far_tag(world: World, scene: Scene, tmp_path: Path, app: str) -> Person:
+def _far_reference(world: World, scene: Scene, tmp_path: Path, app: str) -> Person:
     """A document of ``app`` with something far from where Ann looks (and a third place, "Middle"), and a colleague's
-    message with a tag to the far thing. Ann looks at page 2 of the text, the top of the sheet, slide 2."""
+    message with a reference to the far thing. Ann looks at page 2 of the text, the top of the sheet, slide 2."""
     if app == "composes":
         ann = long_text(world, scene, tmp_path, 400)
     else:
@@ -1297,7 +1315,7 @@ def _far_tag(world: World, scene: Scene, tmp_path: Path, app: str) -> Person:
             eventually(lambda name=name: _same(ben.page.input_value(NAME_BOX), name))
     _point_at(ben, "far")
     assert reference_in_chat(ben) == f"#{FAR[app]}"
-    ann.page.wait_for_selector(f'{TAGS}:text-is("#{FAR[app]}")')
+    ann.page.wait_for_selector(f'{REFERENCES}:text-is("#{FAR[app]}")')
     return ann
 
 
@@ -1328,12 +1346,12 @@ def go_near(person: Person) -> None:
 
 @given("I am reading page 2 of a long text")
 def _reading_page_2(world, scene, tmp_path):
-    _far_tag(world, scene, tmp_path, "composes")
+    _far_reference(world, scene, tmp_path, "composes")
 
 
 @given("a colleague's chat message points at a paragraph on page 40")
 def _colleague_points():
-    """Made with the text: Ben's message tags the paragraph "Far away", 360 paragraphs further down."""
+    """Made with the text: Ben's message points at the paragraph "Far away", 360 paragraphs further down."""
 
 
 @then("the text shows that paragraph, marked for a moment")
@@ -1374,18 +1392,18 @@ def _back_on_page_2(scene):
 
 @given("I am looking at the top of a long sheet")
 def _top_of_sheet(world, scene, tmp_path):
-    _far_tag(world, scene, tmp_path, "computes")
+    _far_reference(world, scene, tmp_path, "computes")
     assert where(scene.desks["computes"]) == "A1"
 
 
-@given("a tag points at a named range far down in it")
+@given("a reference points at a named range far down in it")
 def _range_far():
-    """Made with the sheet: Ben's message tags the range "FarAway" at A300."""
+    """Made with the sheet: Ben's message points at the range "FarAway" at A300."""
 
 
-@when(parsers.parse('I click the tag and then "{words}"'))
-@when(parsers.parse('I click a tag that points at an object on slide 9, and then "{words}"'))
-def _tag_and_back(scene, words):
+@when(parsers.parse('I click the reference and then "{words}"'))
+@when(parsers.parse('I click a reference that points at an object on slide 9, and then "{words}"'))
+def _reference_and_back(scene, words):
     for person in scene.desks.values():
         scene.view.setdefault("before", {})[person.app] = where(person)
         jump(person)
@@ -1399,7 +1417,7 @@ def _top_again(scene):
 
 @given("I am on slide 2")
 def _on_slide_2(world, scene, tmp_path):
-    _far_tag(world, scene, tmp_path, "creates")
+    _far_reference(world, scene, tmp_path, "creates")
 
 
 @then("I am on slide 2 again")
@@ -1407,10 +1425,10 @@ def _slide_2_again(scene):
     back_at(scene.desks["creates"], "Slide 2")
 
 
-@given("a tag took the view away")
+@given("a reference took the view away")
 def _taken_away(world, scene, tmp_path, request):
     for app in apps_of(request):
-        ann = _far_tag(world, scene, tmp_path, app)
+        ann = _far_reference(world, scene, tmp_path, app)
         ann.page.clock.install()  # the minute to wait is the page's, not the test's
         jump(ann)
 
@@ -1462,21 +1480,21 @@ def _gone(scene):
             assert _gone_soon(person), f"{app}: typing left the way back"
 
 
-@given("a tag took the view from place A to place B, and I have not used the way back")
+@given("a reference took the view from place A to place B, and I have not used the way back")
 def _a_to_b(world, scene, tmp_path, request):
     for app in apps_of(request):
-        ann = _far_tag(world, scene, tmp_path, app)
+        ann = _far_reference(world, scene, tmp_path, app)
         jump(ann)
         scene.view.setdefault("B", {})[app] = where(ann)
 
 
-@when("I click a second tag that takes me to place C")
+@when("I click a second reference that takes me to place C")
 def _to_c(world, scene):
     for app, ann in scene.desks.items():
         ben = world.people[f"Ben {app}"]
         _point_at(ben, "middle")
         target = reference_in_chat(ben)
-        ann.page.wait_for_selector(f'{TAGS}:text-is("{target}")')
+        ann.page.wait_for_selector(f'{REFERENCES}:text-is("{target}")')
         jump(ann, target)
 
 
@@ -1488,16 +1506,17 @@ def _leads_to_b(scene, words):
 
 
 def _fold_panel(person: Person) -> None:
-    """The top bar's History & chat: folds the panel away, or unfolds it."""
+    """The tab on the dock's border (in place of the top bar's History & chat button since 45ecdb2e): folds the panel
+    away, or unfolds it."""
     hidden = person.page.locator(CHAT).is_hidden()
-    person.page.click(".btn.panel")
+    person.page.click("[data-testid=dock-handle]")
     person.page.wait_for_selector(CHAT, state="visible" if hidden else "hidden")
 
 
-@given("the panel is hidden and a tag has taken the view away")
+@given("the panel is hidden and a reference has taken the view away")
 def _panel_hidden(world, scene, tmp_path, request):
     for app in apps_of(request):
-        ann = _far_tag(world, scene, tmp_path, app)
+        ann = _far_reference(world, scene, tmp_path, app)
         scene.view.setdefault("before", {})[app] = where(ann)
         jump(ann)
         _fold_panel(ann)

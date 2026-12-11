@@ -522,7 +522,7 @@ def test_a_pattern_regex_cannot_read_is_a_mistake_in_words_too(monkeypatch):
     def refuse(*args, **kwargs):
         raise regex.error("something regex does not take")
 
-    monkeypatch.setattr("claudia_search.engine.regex.compile", refuse)
+    monkeypatch.setattr(regex, "compile", refuse)  # the engine loads regex when it compiles (#705)
     with pytest.raises(SearchError, match="something regex does not take") as caught:
         pattern_query("a").compile()
     assert caught.value.field == "find"

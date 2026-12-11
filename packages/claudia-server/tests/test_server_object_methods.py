@@ -9,10 +9,10 @@ from claudia_composes import TextModel
 from claudia_computes import WorkbookModel
 from claudia_core import Document, MemoryStore
 from claudia_creates import SlideModel
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.computes.methods import computes_methods
+from claudia_server.apps.creates.methods import creates_methods
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
-from claudia_server.computes import computes_methods
-from claudia_server.creates import creates_methods
 from claudia_server.protocol import Context, Limits, MethodTable, RequestError
 
 ANN = Account("ann", "owner")
@@ -45,8 +45,11 @@ WORDS = {
         "add_container": "slide:str x:int y:int w:int h:int type:str source:text params:dict? alt:text? fit:bool? "
         "base:revision?",
         "add_object": ADD_OBJECT.format(where="slide:str x:int y:int"),
-        "move_object": "id:str x:int y:int base:revision?",
-        "resize_object": "id:str x:int y:int w:int h:int base:revision?",
+        # `slide`: the slide an object of a layout is changed on, which is then offered (E10.5)
+        "move_object": "id:str x:int y:int base:revision? slide:str?",
+        "resize_object": "id:str x:int y:int w:int h:int base:revision? slide:str?",
+        "rotate_object": "id:str rotation:int base:revision? slide:str?",
+        "remove_object": "id:str base:revision? slide:str?",
     },
     "composes": {
         "add_image": f"paragraph:str offset:int wrap:str? gap:int? {PICTURE}",

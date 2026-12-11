@@ -6,7 +6,7 @@ from claudia_core import Document, MemoryStore
 from claudia_creates import SlideModel
 from claudia_server.auth import Account
 from claudia_server.cli import UsageError, load_model, make_plan
-from claudia_server.protocol import Context, Limits
+from claudia_server.protocol import PROTOCOL_VERSION, Context, Limits
 
 
 def plan(*args, tmp_path):
@@ -81,11 +81,9 @@ def test_the_server_really_seals_what_a_folder_receives(tmp_path):
 
     folder = tmp_path / "data"
     result = plan("--no-tls", "--dir", str(folder), tmp_path=tmp_path)
-    client = TestClient(result.app)
-    with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
-        ws.send_text(
-            '{"id":1,"method":"hello","params":{"user":"Annabelle","password":"Correct-Horse-9","create":true}}'
-        )
+    with TestClient(result.app) as client, client.websocket_connect("/api/composes/docs/plan/ws") as ws:
+        hello = {"user": "Annabelle", "password": "Correct-Horse-9", "create": True, "protocol": PROTOCOL_VERSION}
+        ws.send_json({"id": 1, "method": "hello", "params": hello})
         assert ws.receive_json()["ok"]
     files = sorted(p.name for p in (folder / "composes" / "docs").iterdir())
     assert files == ["plan.claudia", "plan.claudia.journal"]
@@ -111,14 +109,14 @@ def test_a_workbook_server_offers_the_spreadsheet_methods_and_others_do_not(tmp_
     assert "cells" not in methods("--model", "claudia_core.testing:ListModel")
 
 
-def test_a_text_server_offers_the_text_methods_and_the_text_assistant(tmp_path):
+def test_a_text_server_offers_the_text_methods_and_the_text_ai(tmp_path):
     import asyncio
 
     from starlette.testclient import TestClient
 
     served = plan("--no-tls", "--model", "claudia_composes:TextModel", tmp_path=tmp_path)
     methods = set(TestClient(served.app).get("/api/protocol").json()["methods"])
-    assert {"paragraphs", "replace_text", "suggest"} <= methods and "cells" not in methods
+    assert {"paragraphs", "replace_text", "propose"} <= methods and "cells" not in methods
 
     async def users():
         return (await served.app.state.hub.open("x", create=True)).users()
@@ -126,7 +124,7 @@ def test_a_text_server_offers_the_text_methods_and_the_text_assistant(tmp_path):
     assert asyncio.run(users()) == ["ai"]
 
 
-def test_workbooks_get_the_stand_in_assistant_unless_switched_off(tmp_path):
+def test_workbooks_get_the_stand_in_ai_unless_switched_off(tmp_path):
     import asyncio
 
     async def users(*extra):
@@ -134,10 +132,10 @@ def test_workbooks_get_the_stand_in_assistant_unless_switched_off(tmp_path):
         return hosted.users()
 
     assert asyncio.run(users()) == ["ai"]
-    assert asyncio.run(users("--no-assistant")) == []
+    assert asyncio.run(users("--no-ai")) == []
 
 
-# ---------------------------------------------------------------- the AI assistant with a language model (E7.1)
+# ---------------------------------------------------------------- the ai with a language model (E7.1)
 @pytest.fixture
 def model_folder(tmp_path):
     folder = tmp_path / "qwen-ov"
@@ -159,48 +157,55 @@ def fake_model(monkeypatch):
         made.append((str(path), device))
         return model
 
-    monkeypatch.setattr("claudia_server.cli.OpenVinoModel", make)
+    monkeypatch.setattr("claudia_server.admin_api.OpenVinoModel", make)
     return made
 
 
 def test_a_model_is_loaded_at_start_up_and_named_in_the_banner(tmp_path, model_folder, fake_model):
-    result = plan("--no-tls", "--ai", str(model_folder), "--ai-device", "NPU", tmp_path=tmp_path)
+    result = plan("--no-tls", "--ai-model-dir", str(model_folder), "--ai-device", "NPU", tmp_path=tmp_path)
     assert fake_model == [(str(model_folder), "NPU")]
     assert any('user "ai"' in line and "NPU" in line for line in result.banner)
     result.close()
 
 
 def test_the_gpu_is_the_default_device(tmp_path, model_folder, fake_model):
-    plan("--no-tls", "--ai", str(model_folder), tmp_path=tmp_path).close()
+    plan("--no-tls", "--ai-model-dir", str(model_folder), tmp_path=tmp_path).close()
     assert fake_model[0][1] == "GPU"
 
 
 def test_a_model_that_cannot_be_loaded_stops_the_server_with_the_reason(tmp_path):
-    with pytest.raises(UsageError, match=r"--ai: .* is not a folder"):
-        plan("--no-tls", "--ai", str(tmp_path / "missing"), tmp_path=tmp_path)
+    with pytest.raises(UsageError, match=r"--ai-model-dir: .* is not a folder"):
+        plan("--no-tls", "--ai-model-dir", str(tmp_path / "missing"), tmp_path=tmp_path)
 
 
 @pytest.mark.parametrize("option", ["--ai-max-tokens", "--ai-timeout"])
 def test_the_limits_must_be_positive(tmp_path, model_folder, fake_model, option):
     with pytest.raises(UsageError, match="must be positive"):
-        plan("--no-tls", "--ai", str(model_folder), option, "0", tmp_path=tmp_path)
+        plan("--no-tls", "--ai-model-dir", str(model_folder), option, "0", tmp_path=tmp_path)
 
 
-def test_a_model_and_no_assistant_contradict_each_other(tmp_path, model_folder, fake_model):
+def test_a_model_and_no_ai_contradict_each_other(tmp_path, model_folder, fake_model):
     with pytest.raises(UsageError, match="contradict"):
-        plan("--no-tls", "--ai", str(model_folder), "--no-assistant", tmp_path=tmp_path)
+        plan("--no-tls", "--ai-model-dir", str(model_folder), "--no-ai", tmp_path=tmp_path)
 
 
-def test_a_model_for_documents_the_assistant_does_not_know_is_refused(tmp_path, model_folder, fake_model):
+def test_a_model_for_documents_the_ai_does_not_know_is_refused(tmp_path, model_folder, fake_model):
     with pytest.raises(UsageError, match="does not know documents of this kind"):
-        plan("--no-tls", "--ai", str(model_folder), "--model", "claudia_core.testing:ListModel", tmp_path=tmp_path)
+        plan(
+            "--no-tls",
+            "--ai-model-dir",
+            str(model_folder),
+            "--model",
+            "claudia_core.testing:ListModel",
+            tmp_path=tmp_path,
+        )
 
 
 def test_the_first_replies_of_the_model_arrive_in_the_chat_over_a_real_socket(tmp_path, model_folder, fake_model):
     from starlette.testclient import TestClient
     from test_server_app import Peer
 
-    result = plan("--no-tls", "--ai", str(model_folder), tmp_path=tmp_path)
+    result = plan("--no-tls", "--ai-model-dir", str(model_folder), tmp_path=tmp_path)
     with TestClient(result.app) as client:
         peer = Peer(client, create=True)
         assert peer.request("chat", {"text": "@ai hello"})["ok"]
@@ -655,7 +660,7 @@ def test_exit_when_idle_gives_the_server_a_watch_and_says_so(tmp_path):
 def test_one_language_model_answers_in_every_app_that_has_a_lens(tmp_path, model_folder, fake_model):
     import asyncio
 
-    result = plan("--no-tls", "--ai", str(model_folder), tmp_path=tmp_path)
+    result = plan("--no-tls", "--ai-model-dir", str(model_folder), tmp_path=tmp_path)
     assert len(fake_model) == 1, "loaded once for all apps"
     suite = result.app.state.suite
 
@@ -663,10 +668,10 @@ def test_one_language_model_answers_in_every_app_that_has_a_lens(tmp_path, model
         found = {}
         for module in suite:
             hosted = await module.hub.open("x", create=True)
-            found[module.app] = type(hosted.assistant.engine).__name__
+            found[module.app] = type(hosted.ai.engine).__name__
         return found
 
-    # every app's assistant asks the one desk who answers (E7.11); the model behind it was loaded once, above
+    # every app's ai asks the one desk who answers (E7.11); the model behind it was loaded once, above
     assert asyncio.run(engines()) == {"computes": "AiRouter", "composes": "AiRouter", "creates": "AiRouter"}
     result.close()
 
