@@ -5,7 +5,7 @@
 //   node tools/check.mjs file.penpot                       checks
 //   node tools/check.mjs file.penpot render "Front page" out.png [Scheme/Dark App/composes]
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
@@ -35,6 +35,9 @@ for (const f of readdirSync(join(fdir, 'pages')).filter((f) => f.endsWith('.json
 }
 const components = new Map(readdirSync(join(fdir, 'components')).map((f) => J(join(fdir, 'components', f))).map((c) => [c.id, c]))
 const tokensDoc = J(join(fdir, 'tokens.json'))
+// pictures: files/<file>/media/<id>.json names the stored object objects/<mediaId>.<ext>
+const mediaDir = join(fdir, 'media')
+const fileMedia = new Map((existsSync(mediaDir) ? readdirSync(mediaDir) : []).map((f) => J(join(mediaDir, f))).map((m) => [m.id, m]))
 
 // --- checks ----------------------------------------------------------------------------------------------------
 
@@ -56,6 +59,12 @@ function check() {
     }
     if (s.type !== 'frame' && s.shapes?.length) bad(`${where}: has children but is a ${s.type}`)
     if (s.componentId && !components.has(s.componentId)) bad(`${where}: component ${s.componentId} does not exist`)
+    for (const f of s.fills ?? []) {
+      if (!f.fillImage) continue
+      const m = fileMedia.get(f.fillImage.id)
+      if (!m) bad(`${where}: its picture ${f.fillImage.id} is not in the file's media`)
+      else if (!existsSync(join(dir, 'objects', `${m.mediaId}.${m.mtype.split('/')[1]}`))) bad(`${where}: the bytes of its picture ${m.name} are missing`)
+    }
     if (s.shapeRef) {
       const ref = shapes.get(s.shapeRef)
       if (!ref) bad(`${where}: shapeRef ${s.shapeRef} does not exist`)
@@ -193,6 +202,13 @@ function renderer(resolver) {
   const defs = []
   const colorOf = (s, attr) => (resolver && s.appliedTokens?.[attr] ? parseColorText(resolver.value(s.appliedTokens[attr])) : null)
   const paint = (f, s) => {
+    if (f.fillImage) {
+      const m = fileMedia.get(f.fillImage.id)
+      const id = `p${uid++}`
+      const href = `data:${m.mtype};base64,${readFileSync(join(dir, 'objects', `${m.mediaId}.${m.mtype.split('/')[1]}`)).toString('base64')}`
+      defs.push(`<pattern id="${id}" patternContentUnits="objectBoundingBox" width="1" height="1"><image href="${href}" width="1" height="1" preserveAspectRatio="none"/></pattern>`)
+      return `fill="url(#${id})"`
+    }
     if (f.fillColorGradient) {
       const g = f.fillColorGradient
       const id = `g${uid++}`
