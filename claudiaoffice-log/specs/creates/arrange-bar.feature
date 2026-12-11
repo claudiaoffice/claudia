@@ -1,6 +1,6 @@
 # The arrange bar: aligning, sizing and distributing the objects of a selection on a slide (E10.37, tasks 1 to 6 · Taiga
-# #928–#933; decisions D2501–D2510; mock-up notes/mockups/creates-arrange-on-a-slide on branch slide-alignment, panels A and B). Written
-# 2026-12-10 for the owner's review. The Format ▸ Arrange entries are the story's last task.
+# #928–#933; decisions D2501–D2511; mock-up notes/mockups/creates-arrange-on-a-slide on branch slide-alignment, panels A and B). Written
+# 2026-12-10 for the owner's review. The commands are in the bar only, not in Format ▸ Arrange (D2511).
 @draft
 Feature: I line up, size alike or space out the objects I have selected with one click
   With two or more objects selected, a bar floats above them. Its buttons align their left edges, centres, right edges,
@@ -172,7 +172,7 @@ Feature: I line up, size alike or space out the objects I have selected with one
   @extended
   Scenario: One object alone shows no arrange bar
     Given only "Rail" is selected
-    Then there is no arrange bar; aligning one object to the slide comes with Format ▸ Arrange (task 7)
+    Then there is no arrange bar, and Format ▸ Arrange offers no aligning either (D2511)
 
   @core
   Scenario: If a colleague holds one of the objects, nothing moves

@@ -3,7 +3,7 @@
 Task 1 (Taiga #928): the bar with align, relative to the anchor, the selection or the slide. Task 2 (#929): the preview
 on hover and keyboard focus. Task 3 (#930): distribute, evenly or with a fixed gap. Task 4 (#931): same width, height or size.
 Task 5 (#932): stack, dock, fill, stretch and swap. Task 6 (#933): relative to the content area and the grid.
-Decisions D2501–D2510;
+Task 7 (#934, Format ▸ Arrange entries) was dropped: the commands are in the bar only (D2511). Decisions D2501–D2511;
 spec `specs/creates/arrange-bar.feature` (a draft until the owner has reviewed it).
 
 ## Where things are
@@ -76,5 +76,5 @@ groups are already worked out in the browser (`outlineBox`, `pagePlace`). The se
 
 ## Not done here
 
-One object alone aligning to the slide (it shows no bar; Format ▸ Arrange, task 7). The method is on the shared object layer, so composes and computes answer it too, as
+One object alone aligning to the slide: it shows no bar, and the commands are not in Format ▸ Arrange (D2511). The method is on the shared object layer, so composes and computes answer it too, as
 they answer `move_objects`; only creates shows the bar.
