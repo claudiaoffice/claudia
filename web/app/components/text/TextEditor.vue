@@ -9,6 +9,7 @@ import { colorOf } from '~/lib/people'
 import type { Paragraph, Pos } from '~/lib/paragraphs'
 import { headingNumberLayout, itemLayout } from '~/lib/list-layout'
 import { headingAttrs, paragraphCss, semanticTag } from '~/lib/style-css'
+import { wordDescription, wordStyleCss, wordTag } from '~/lib/word-styles'
 import type { TextSession } from '~/lib/text-session'
 import { FIELD_CHAR, fieldIndex, fieldTarget, partsOf, type Shown } from '~/lib/references'
 import type { TextMark } from '~/lib/text-search-host'
@@ -66,6 +67,9 @@ const tagOf = (style: string) => semanticTag(Object.values(state.styles), style)
 const headingOf = (style: string) => headingAttrs(Object.values(state.styles), style)
 // `resolved`, not `computed`: a palette role is a colour by the time it reaches the page (D200).
 const cssOf = (style: string) => paragraphCss(state.styles[style]?.resolved ?? {})
+/** How the words in a word style look inside a paragraph in `paragraph` (E9.35): its slant and weight against the
+ *  paragraph's. */
+const wordLook = (word: string, paragraph: string) => wordStyleCss(state.styles[word]?.resolved ?? {}, state.styles[paragraph]?.resolved ?? {})
 
 /** A list item's indent and gap, from the scheme of its list (E9.21), or a numbered heading's marker gap (E9.22); the
  * marker itself is drawn by CSS. */
@@ -88,6 +92,8 @@ interface TextSeg {
   /** The gloss on these words, and the glasses that left it (E17.6): each pair has its own kind of mark (D1851). */
   gloss: string | null
   glasses: string | null
+  /** The word style of these words (E9.35, D2241), or none. */
+  wordStyle: string | null
 }
 interface OtherSeg {
   kind: 'overlay' | 'caret' | 'reply'
@@ -114,9 +120,13 @@ const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max))
 function segmentsOf(paragraph: Paragraph): Seg[] {
   const len = paragraph.text.length
   const cuts = new Set([0, len])
-  if (props.authors) {
+  {
+    // every run when the authors are shown; otherwise where the word style changes (E9.35)
     let at = 0
-    for (const run of paragraph.runs) cuts.add((at += run[0]))
+    paragraph.runs.forEach((run, i) => {
+      at += run[0]
+      if (props.authors || (run[4] ?? null) !== (paragraph.runs[i + 1]?.[4] ?? null)) cuts.add(at)
+    })
   }
   const marks = state.proposals.filter((s) => s.paragraph === paragraph.id)
   for (const s of marks) {
@@ -200,6 +210,7 @@ function segmentsOf(paragraph: Paragraph): Seg[] {
       found: hit ? (hit.current ? 'current' : 'match') : null,
       gloss: gloss?.id ?? null,
       glasses: gloss?.glasses ?? null,
+      wordStyle: (origin?.[4] && state.styles[origin[4]]?.kind === 'word' ? origin[4] : null) ?? null,
     })
   })
   return out
@@ -208,6 +219,13 @@ function segmentsOf(paragraph: Paragraph): Seg[] {
 const hasOverlay = (paragraph: Paragraph) => [state.sending, state.pending].some((u) => u && u.at.paragraph === paragraph.id)
 
 function title(seg: TextSeg): string | undefined {
+  const words = whoWrote(seg)
+  // styled words say which word style they are in, and what it is for (D2242)
+  const style = seg.wordStyle ? state.styles[seg.wordStyle] : undefined
+  const styled = style ? (style.purpose ? `${style.name}: ${style.purpose}` : style.name) : undefined
+  return [styled, words].filter(Boolean).join('\n') || undefined
+}
+function whoWrote(seg: TextSeg): string | undefined {
   if (seg.via) return t('{author}, from a proposal by {via}', { author: seg.author ?? t('someone'), via: seg.via })
   if (props.authors && seg.author) return t('written by {author}', { author: seg.author })
   return seg.zoneOwner ? t('{author} is writing here', { author: seg.zoneOwner }) : undefined
@@ -1185,18 +1203,21 @@ defineExpose({ focus, scrollToProposal, scrollToParagraph, caretPoint, goTo, sho
             :style="floatOf(id)"
           />
           <template v-for="seg in segmentsOf(paragraph)" :key="seg.key">
-            <span
+            <component
+              :is="seg.wordStyle ? wordTag(seg.wordStyle) : 'span'"
               v-if="seg.kind === 'text'"
               data-seg
+              :data-word-style="seg.wordStyle ?? undefined"
+              :aria-description="seg.wordStyle ? wordDescription(seg.wordStyle, state.styles) : undefined"
               :data-off="seg.start"
               :data-proposal="seg.proposal ?? undefined"
               :data-found="seg.found ?? undefined"
               :data-gloss="seg.gloss ?? undefined"
               class="seg"
               :class="[{ by: authors && seg.author, via: authors && seg.via, proposal: seg.proposal, remark: seg.remark, hot: seg.proposal && seg.proposal === active, zone: seg.zone, found: seg.found, now: seg.found === 'current', gloss: seg.gloss }, seg.glasses ? `gloss-${seg.glasses}` : '']"
-              :style="{ '--a': seg.author ? colorOf(state, seg.author) : undefined, '--c': seg.zone ?? undefined }"
+              :style="[seg.wordStyle ? wordLook(seg.wordStyle, paragraph.style) : {}, { '--a': seg.author ? colorOf(state, seg.author) : undefined, '--c': seg.zone ?? undefined }]"
               :title="title(seg)"
-              >{{ seg.text }}</span
+              >{{ seg.text }}</component
             >
             <span
               v-else-if="seg.kind === 'field'"
@@ -1410,6 +1431,14 @@ defineExpose({ focus, scrollToProposal, scrollToParagraph, caretPoint, goTo, sho
 .doc :deep(.ref.broken) {
   color: var(--danger);
   border-bottom: 1.5px dashed var(--danger);
+}
+
+/* styled words (E9.35): drawn only as their word style says, never in the browser's own look for em, strong, code, sup
+   and sub (a smaller monospace, a raised baseline); the word style's CSS comes on the element itself */
+.seg:is(em, strong, code, sup, sub) {
+  font: inherit;
+  vertical-align: baseline;
+  line-height: inherit;
 }
 
 /* who wrote what */

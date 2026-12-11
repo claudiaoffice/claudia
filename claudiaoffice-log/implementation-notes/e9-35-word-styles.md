@@ -37,3 +37,41 @@ the editor slice.
 kind, and `StyleBook.fallback` would offer Emphasis, not "none". The All styles slice decides whether that is a
 `how` of its own or a step before the deletion. The exporters write paragraph styles only, so word styles are not in
 an exported file until the ODF and docx slice; nothing that was exported before changes.
+
+## Slice 2: layout, print and the editor draw styled words
+
+**The layout library.** A word look (`WordLook`: face, size, colour, underline, strike-through, rise, small caps) is a
+word style resolved over its paragraph's: `css.wordCss` turns `font-style: opposite` into `italic` or `normal` against
+the paragraph's slant and `bolder` into CSS's next weight (`relativeWeight`), and `wordLookFromCss` resolves the face.
+`ParagraphOptions.styled` gives the stretches of a paragraph in a look; the paragraph shapes each stretch of a word in
+its own look, and a word with letters in two looks is placed as two words that touch (`PlacedWord.styled`). Without
+styled words the arithmetic is the one it was, glyph for glyph (the table golden changed only by the version,
+`claudia-layout-10`). The lines keep the paragraph's height whatever the styled words are; a hyphen drawn at a line end
+is in the look of the letters before it.
+
+**Raised, lowered, small caps.** Raised and lowered words are always made, never taken from the font's `sups`/`subs`:
+70 % of the paragraph's size, 0.35 em up or 0.2 em down (`SCRIPT_SCALE`, `RAISE_EM`, `LOWER_EM`), so the page and the
+editor agree whatever font is used. Small caps take the font's `smcp` where it changes the lowercase letters; otherwise
+lowercase letters are drawn as capitals at 70 %, as browsers make them up, and still stand for the letters typed.
+
+**Print.** `print/document.ts` passes `wordStyles` (offsets of the words as they print) and each style's `kind`;
+`composes.ts` moves them past page numbers as it does the words' languages, asks for their fonts in `fontsNeeded`, and
+leaves the words of a word style the document lacks in the paragraph's look. An underlined or struck word style draws
+its line under its words and the spaces between them, in its colour and at its height.
+
+**The editor.** The replica keeps a run's word style (`Run[4]`, `runOf`) through every event and applies the
+`word_styles` event. `TextEditor.vue` cuts segments where the word style changes and draws styled words as `em`,
+`strong`, `code`, `sup`, `sub` or a `span` with `aria-description` (`word-styles.ts`), with the word style's CSS
+resolved against the paragraph's, as print does; the browser's own look for those elements is reset. Hovering styled
+words shows the word style's name and purpose.
+
+**The style editor.** `StyleHost.lookAlikes` (the text's host) names each paragraph style a word style is used in
+and does not show in, from either side: editing the word style or the paragraph style. It compares the properties a
+word style may set, after the relative ones are resolved.
+
+**Not in this slice.**
+- The browser draws the generic `monospace` (Code) in its own font, while print takes the server's (JetBrains Mono),
+  as for any style that names a generic family; the built-in could name the font first.
+- A paragraph style's own small caps or raised letters are not drawn by the layout (only a word style's are).
+- No tagged PDF exists yet, so "a tagged PDF tags Emphasis and Strong" waits for one.
+- No journey: there is no way to style words in the app until the button and keys (next task).

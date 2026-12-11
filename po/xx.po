@@ -3773,6 +3773,10 @@ msgstr "[În ûsé nôw~~~~]"
 msgid "In {name}"
 msgstr "[În {name}~~~~]"
 
+#: web/app/components/styles/StyleSpec.vue
+msgid "In “{paragraph}”, words in “{word}” look like the words around them."
+msgstr "[În “{paragraph}”, wôrds în “{word}” lôôk lîké thé wôrds àrôûnd thém.~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/document/ScrapbookCard.vue web/app/components/document/ScrapbookPanel.vue
 msgid "Inbox"
 msgstr "[Înbôx~~]"
@@ -16400,6 +16404,10 @@ msgstr "[“{name}” îs gôné. Chôôsé ànôthér sôûrcé.~~~~~~~~~~~~~~~
 #: packages/claudia-core/src/claudia_core/styles.py
 msgid "“{name}” is in use: say which style takes its place"
 msgstr "[“{name}” îs în ûsé: sày whîch stylé tàkés îts plàcé~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-composes/src/claudia_composes/model.py
+msgid "“{name}” is not a word style and cannot be put on words"
+msgstr "[“{name}” îs nôt à wôrd stylé ànd cànnôt bé pût ôn wôrds~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "“{name}” is not an administrator"

@@ -29,6 +29,7 @@ function printedParagraph(b: Paragraph): TextDocument['paragraphs'][number] {
   if (!b.generated) {
     const { text, pageRefs, at } = printedWords(b)
     const wordLanguages = statedWords(b.runs, at)
+    const wordStyles = styledWords(b.runs, at)
     return {
       id: b.id,
       style: b.style,
@@ -38,6 +39,7 @@ function printedParagraph(b: Paragraph): TextDocument['paragraphs'][number] {
       label: b.label ? { marker: b.label.marker } : null,
       ...(b.language ? { language: b.language } : {}),
       ...(wordLanguages.length ? { wordLanguages } : {}),
+      ...(wordStyles.length ? { wordStyles } : {}),
     }
   }
   const entries = (b.entries ?? []).map((e) => ({ target: e.target, words: entryWords(e), style: e.style }))
@@ -55,6 +57,21 @@ function statedWords(runs: Paragraph['runs'], at: (offset: number) => number): {
     const last = out.at(-1)
     if (last && last.language === language && last.end === at(start)) last.end = at(offset)
     else out.push({ start: at(start), end: at(offset), language })
+  }
+  return out
+}
+
+/** The stretches of a paragraph in a word style (E9.35, D2241; offsets of its words as they print, `at`). */
+function styledWords(runs: Paragraph['runs'], at: (offset: number) => number): { start: number; end: number; style: string }[] {
+  const out: { start: number; end: number; style: string }[] = []
+  let offset = 0
+  for (const [length, , , , style] of runs) {
+    const start = offset
+    offset += length
+    if (!style || !length) continue
+    const last = out.at(-1)
+    if (last && last.style === style && last.end === at(start)) last.end = at(offset)
+    else out.push({ start: at(start), end: at(offset), style })
   }
   return out
 }
@@ -109,7 +126,7 @@ export function textDocument(state: PrintedText, tables: readonly TableInfo[] = 
     paragraphs: state.paragraphs.map(printedParagraph),
     lists: state.lists.map((l) => ({ id: l.id, scheme: l.scheme })),
     schemes: state.schemes.map((s) => ({ id: s.id, indent: s.indent, gap: s.gap })),
-    styles: Object.values(state.styles).map((s: StyleView) => ({ id: s.id, based_on: s.based_on, resolved: s.resolved, heading: s.heading ?? null })),
+    styles: Object.values(state.styles).map((s: StyleView) => ({ id: s.id, based_on: s.based_on, resolved: s.resolved, heading: s.heading ?? null, kind: s.kind })),
     page: state.page ?? DEFAULT_PAGE,
     objects: Object.values(state.objects),
     // the total row starts with the word the view shows there

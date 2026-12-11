@@ -3773,6 +3773,10 @@ msgstr ""
 msgid "In {name}"
 msgstr ""
 
+#: web/app/components/styles/StyleSpec.vue
+msgid "In “{paragraph}”, words in “{word}” look like the words around them."
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/document/ScrapbookCard.vue web/app/components/document/ScrapbookPanel.vue
 msgid "Inbox"
 msgstr ""
@@ -16399,6 +16403,10 @@ msgstr ""
 
 #: packages/claudia-core/src/claudia_core/styles.py
 msgid "“{name}” is in use: say which style takes its place"
+msgstr ""
+
+#: packages/claudia-composes/src/claudia_composes/model.py
+msgid "“{name}” is not a word style and cannot be put on words"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/admin_api.py

@@ -89,6 +89,14 @@ const unreadable = computed(() => {
   return own ? t('The words will be hard to read on this background.') : t('These words will be hard to read.')
 })
 
+/** A word style that would not stand out where it is used (E9.35, D2242): its words look like the paragraph around
+ *  them. Said once for each pair, in plain words. */
+const lookAlikes = computed(() =>
+  current.value && props.host.lookAlikes
+    ? props.host.lookAlikes(current.value.id).map(({ word, paragraph }) => t('In “{paragraph}”, words in “{word}” look like the words around them.', { paragraph: paragraph.name, word: word.name }))
+    : [],
+)
+
 /** The heading level (E9.22), for a host whose paragraphs can be headings and a paragraph style. */
 const headings = computed(() => (current.value && props.host.setHeadingLevel && current.value.kind === 'paragraph' ? headingChoices(current.value, props.host.styles) : null))
 async function setHeading(value: string) {
@@ -269,6 +277,7 @@ const ALIGN = computed(
         </div>
       </section>
       <p v-if="unreadable" class="unreadable" data-testid="unreadable">{{ unreadable }}</p>
+      <p v-for="said in lookAlikes" :key="said" class="unreadable" data-testid="look-alike">{{ said }}</p>
     </div>
 
     <StyleCssEditor v-else :current="current" :styles="host.styles" :scope="editor.scope" :read-only="off" :check="(t) => host.check(t)" @apply="run(editor.setText($event))" />

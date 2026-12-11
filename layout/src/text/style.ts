@@ -1,6 +1,7 @@
 /**
  * How one paragraph's text looks, in resolved form: one face, one size, one colour (claudia keeps one style per
- * paragraph, D300ff). Lengths in mpt. {@link paragraphStyleFromCss} in `css.ts` makes one from a style's CSS.
+ * paragraph, D300ff), and how some of its words look in a word style laid over it (D2241). Lengths in mpt.
+ * {@link paragraphStyleFromCss} and {@link wordLookFromCss} in `css.ts` make them from a style's CSS.
  *
  * @module
  */
@@ -51,6 +52,39 @@ export interface ParagraphStyle {
    */
   hyphens?: 'none' | 'manual' | 'auto'
 }
+
+/**
+ * How some words of a paragraph look, in resolved form: a word style (D2241) laid over the paragraph's style, its
+ * relative slant and weight already turned into the face they ask for. Raised and lowered words are drawn smaller and
+ * moved off the baseline by `rise` (mpt, up is positive); small caps take the font's own small capitals where it has
+ * them, and are made of smaller capitals where it does not. The line keeps the paragraph's height: a word look never
+ * moves the lines apart.
+ */
+export interface WordLook {
+  face: FaceRef
+  /** font size, mpt */
+  size: number
+  color: Rgba
+  underline: boolean
+  strike: boolean
+  /** how far the words are moved up off the baseline, mpt (negative: down) */
+  rise: number
+  smallCaps: boolean
+}
+
+/** A stretch of a paragraph's text (`[start, end)`, UTF-16 offsets) in a {@link WordLook}. */
+export interface StyledWords {
+  start: number
+  end: number
+  look: WordLook
+}
+
+/** Raised and lowered words are this much of the paragraph's size, and so are made-up small capitals (the browsers'
+ *  own scale for both). */
+export const SCRIPT_SCALE = 0.7
+/** How far raised words go up, and lowered words down, in the paragraph's em. */
+export const RAISE_EM = 0.35
+export const LOWER_EM = 0.2
 
 export const BLACK: Rgba = { r: 0, g: 0, b: 0, a: 255 }
 

@@ -18,11 +18,11 @@ import type { FontSet } from '../fonts/fontset'
 import { type FontResolver, parseFamilies, type Resolution } from '../fonts/resolve'
 import { drawSvg, parseSvg, type SvgDocument, SvgError, svgFonts } from '../svg/render'
 import { boxItems, layoutBox } from '../text/box'
-import { type BoxDecoration, boxDecorationFromCss, type Css, paragraphStyleFromCss, parseColor, type StyleFromCss } from '../text/css'
+import { type BoxDecoration, boxDecorationFromCss, type Css, paragraphStyleFromCss, parseColor, type StyleFromCss, wordLookFromCss } from '../text/css'
 import { DOT_EM, DOT_STEP_EM, LEADER_GAP_EM } from '../text/leader'
 import { MARKER_GAP_EM, markerCss } from '../text/list-geometry'
 import { layoutParagraph, type ParagraphLayout, type ParagraphOptions } from '../text/paragraph'
-import { paragraphStyle, type ParagraphStyle, type Rgba } from '../text/style'
+import { paragraphStyle, type ParagraphStyle, type Rgba, type WordLook } from '../text/style'
 import type { NoteReason, NoteValues } from '../notes'
 
 /** A style as the server sends it: `resolved` is its CSS with parents taken in and palette roles replaced. */
@@ -33,6 +33,8 @@ export interface TextStyle {
   /** The heading level the style gives a paragraph, its parents taken in: 0 the title, 1 to 9 a section, null or
    *  absent none (E9.22). The server works it out; nothing here walks the parents to guess it from a name. */
   heading?: number | null
+  /** the style's kind (`paragraph`, `word`, …); absent: a paragraph style */
+  kind?: string
 }
 
 /** The page a document prints on, as the server sends it (D904, D917): lengths in mpt, `margins` top, right,
@@ -291,6 +293,7 @@ export class Styles {
   readonly byId: ReadonlyMap<string, TextStyle>
 
   private readonly markers = new Map<string, ParagraphStyle>()
+  private readonly looks = new Map<string, WordLook>()
 
   constructor(
     styles: readonly TextStyle[],
@@ -320,6 +323,23 @@ export class Styles {
       this.resolved.set(id, r)
     }
     return r
+  }
+
+  /** How words in the word style `word` look in a paragraph in the style `paragraph` (D2241); `null` for a word
+   *  style the document does not have, whose words are drawn as their paragraph's. */
+  word(word: string, paragraph: string): WordLook | null {
+    const own = this.byId.get(word)
+    if (!own || own.kind !== 'word') return null
+    const key = `${word}\u0000${paragraph}`
+    let look = this.looks.get(key)
+    if (!look) {
+      const got = wordLookFromCss(own.resolved, this.css(paragraph), this.paragraph(paragraph).style, this.resolver)
+      if (!got) return null
+      if (parseFamilies(own.resolved['font-family'] ?? '').length) this.note(got.font)
+      look = got.look
+      this.looks.set(key, look)
+    }
+    return look
   }
 
   /** The paragraph style a list marker of a paragraph in style `id` is drawn in: upright, in the regular weight. */

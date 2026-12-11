@@ -166,6 +166,28 @@ describe('from a session to the layout library', () => {
       ],
     })
   })
+  it('passes the words in a word style, where they print, and each style’s kind (E9.35, D2241)', () => {
+    const F = '\ufffc'
+    // "see 2.1 now" with "2.1 now" in Emphasis: the field reads as three characters
+    const doc = textDocument(
+      text({
+        paragraphs: [
+          {
+            id: 'b1',
+            style: 'body',
+            text: `see ${F} now`,
+            runs: [[4, 'ann', null], [2, 'ann', null, null, 'emphasis'], [3, 'bob', null, null, 'emphasis']],
+            fields: [{ kind: 'ref', target: 'h', show: 'number' }],
+            shown: [{ text: '2.1', state: 'ok' }],
+          },
+          { id: 'b2', style: 'body', text: 'plain', runs: [[5, 'ann', null]] },
+        ],
+      }),
+    )
+    // two runs of one word style by two authors are one stretch of styled words
+    expect(doc.paragraphs[0]).toMatchObject({ text: 'see 2.1 now', wordStyles: [{ start: 4, end: 11, style: 'emphasis' }] })
+    expect(doc.paragraphs[1]).not.toHaveProperty('wordStyles')
+  })
   it('passes the heading level the server gave each style, so the layout keeps headings with their text (E9.22)', () => {
     const style = (id: string, heading?: number | null) => ({ id, name: id, purpose: '', based_on: null, css: {}, computed: {}, resolved: {}, to_name: false, kind: 'paragraph', heading })
     const doc = textDocument(text({ styles: { chapter: style('chapter', 1), body: style('body', null), old: style('old') } }))

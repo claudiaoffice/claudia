@@ -1,6 +1,8 @@
 /// <reference path="./linebreak.d.ts" />
 /**
- * Paragraph to lines: break a paragraph of one style into lines of a given width.
+ * Paragraph to lines: break a paragraph of one style into lines of a given width. Words in a word style (D2241) are
+ * shaped in their own look and keep the paragraph's lines: a word with letters in two looks is shaped in two parts
+ * and placed as two words that touch.
  *
  * Break opportunities are those of the Unicode line breaking algorithm (UAX #14), plus the places a word may be
  * hyphenated: a soft hyphen (U+00AD) typed into it, and, with `hyphens: auto`, the points the language's patterns
@@ -20,10 +22,10 @@
  * @module
  */
 import LineBreaker from 'linebreak'
-import type { FontSet } from '../fonts/fontset'
+import { faceId, type FontSet } from '../fonts/fontset'
 import { mulDivRound } from '../units'
 import { HYPHENATION, type Hyphenator } from './hyphenate'
-import type { ParagraphStyle } from './style'
+import { type ParagraphStyle, SCRIPT_SCALE, type StyledWords, type WordLook } from './style'
 
 /** Justification stretches a space at most this many times its natural width; looser lines stay ragged. */
 export const MAX_STRETCH = 3
@@ -43,6 +45,9 @@ export interface PlacedWord {
   /** UTF-16 offset of the word in the paragraph text, and how many characters of it the word stands for */
   offset: number
   length: number
+  /** the words' look, when they are styled words (D2241); none: the paragraph's. A word with styled and unstyled
+   *  letters is placed as one word per look. */
+  styled?: StyledWords
 }
 
 /** One line of a paragraph. */
@@ -112,7 +117,10 @@ export interface ParagraphOptions {
    *  another language than their paragraph's (E17.7, D1858). A soft hyphen typed into them still breaks them. */
   noHyphenation?: readonly (readonly [number, number])[]
   slots?: (widest: number) => SlotSource
+  /** stretches of the text in a look of their own (word styles, D2241), in order and not overlapping */
+  styled?: readonly StyledWords[]
 }
+
 
 interface Piece {
   w: number
@@ -125,6 +133,8 @@ interface Piece {
   chars: string[]
   /** cumulative advances in mpt, gids.length + 1 long */
   cum: number[]
+  /** for each glyph, the styled words it is part of (undefined: the paragraph's look) */
+  styled: (StyledWords | undefined)[]
 }
 interface Item {
   word: Piece | null
@@ -204,6 +214,8 @@ const NEWLINES = [0x0a, 0x0d, 0x85, 0x2028, 0x2029]
 const SOFT_HYPHEN = '­'
 const HYPHEN_CHARS = new Set(['-', '‐', '‒', '–'])
 const LETTERS = /\p{L}[\p{L}\p{M}]*/gu
+const SMALL_CAPS_PROBE = 'abcdefghijklmnopqrstuvwxyz'
+const isLower = (c: string) => /\p{Ll}/u.test(c)
 
 /** TeX's badness: about 100·(t/s)³, in integers; {@link INFINITY} when there is no room to stretch at all. */
 export function badness(t: number, s: number): number {
@@ -233,6 +245,74 @@ export function layoutParagraph(fonts: FontSet, style: ParagraphStyle, text: str
   const desc = toMpt(-metrics.descender)
   const baseline = Math.floor((style.lineHeight - (asc + desc)) / 2) + asc
 
+  const styledAt = (i: number): StyledWords | undefined => {
+    const all = options.styled
+    if (!all?.length) return undefined
+    for (const w of all) if (w.start <= i && i < w.end) return w
+    return undefined
+  }
+  /** Shape `text` in the paragraph's look or `styled`'s: glyphs, their offsets and advances in mpt. Small caps that
+   *  the font does not have are made of capitals at {@link SCRIPT_SCALE}. */
+  const shapeIn = (text: string, styled: StyledWords | undefined) => {
+    const look = styled?.look
+    const face = look?.face ?? style.face
+    if (!look?.smallCaps) return shapeRun(text, face, look?.size ?? style.size, [])
+    if (hasSmallCaps(face)) return shapeRun(text, face, look.size, ['smcp'])
+    // made-up small caps: lowercase letters as smaller capitals (one character for one, or left as they are)
+    const out: { gids: number[]; chars: string[]; dx: number[]; adv: number[] } = { gids: [], chars: [], dx: [], adv: [] }
+    let i = 0
+    while (i < text.length) {
+      const lower = isLower(text[i]!)
+      let j = i
+      while (j < text.length && isLower(text[j]!) === lower) j++
+      const part = text.slice(i, j)
+      const upper = part.toUpperCase()
+      const r = lower && upper.length === part.length ? shapeRun(upper, face, Math.round(look.size * SCRIPT_SCALE), []) : shapeRun(part, face, look.size, [])
+      out.gids.push(...r.gids)
+      out.dx.push(...r.dx)
+      out.adv.push(...r.adv)
+      // the capitals stand for the letters typed
+      let k = i
+      for (const c of r.chars) {
+        out.chars.push(c === '' ? '' : text.slice(k, k + c.length))
+        k += c.length
+      }
+      i = j
+    }
+    return out
+  }
+  const smallCaps = new Map<string, boolean>()
+  /** whether the font has small capitals of its own (its `smcp` feature changes the lowercase letters) */
+  const hasSmallCaps = (face: typeof style.face): boolean => {
+    const key = faceId(face)
+    let has = smallCaps.get(key)
+    if (has === undefined) {
+      const plain = fonts.shape(face, SMALL_CAPS_PROBE, shapeOptions).gids
+      const caps = fonts.shape(face, SMALL_CAPS_PROBE, { ...shapeOptions, features: ['smcp'] }).gids
+      has = plain.length !== caps.length || plain.some((g, k) => g !== caps[k])
+      smallCaps.set(key, has)
+    }
+    return has
+  }
+  const shapeRun = (text: string, face: typeof style.face, size: number, features: string[]) => {
+    const s = fonts.shape(face, text, { ...shapeOptions, ...(features.length ? { features } : {}) })
+    const upem = face === style.face ? metrics.unitsPerEm : fonts.metrics(face).unitsPerEm
+    const conv = (units: number) => mulDivRound(units, size, upem)
+    // offsets from the cumulative advance in font units, rounded once, as a paragraph without styled words always was
+    const dx: number[] = []
+    const adv: number[] = []
+    let x = 0
+    let prev = 0
+    for (let i = 0; i < s.gids.length; i++) {
+      dx.push(conv(x + s.xOffsets[i]!) - prev)
+      x += s.advances[i]!
+      const now = conv(x)
+      adv.push(now - prev)
+      prev = now
+    }
+    return { gids: s.gids, chars: s.chars, dx, adv }
+  }
+
   const shapePiece = (source: string, offset: number): Piece => {
     let shaped = ''
     const src: number[] = []
@@ -242,25 +322,37 @@ export function layoutParagraph(fonts: FontSet, style: ParagraphStyle, text: str
       src.push(offset + i)
     }
     src.push(offset + source.length)
-    const s = fonts.shape(style.face, shaped, shapeOptions)
-    const cum = [0]
+    const gids: number[] = []
+    const chars: string[] = []
     const dx: number[] = []
-    let x = 0
-    for (let i = 0; i < s.gids.length; i++) {
-      dx.push(toMpt(x + s.xOffsets[i]!))
-      x += s.advances[i]!
-      cum.push(toMpt(x))
+    const cum = [0]
+    const styled: (StyledWords | undefined)[] = []
+    // one shaping per look: the stretches of the piece in one look each
+    let i = 0
+    while (i < shaped.length) {
+      const look = styledAt(src[i]!)
+      let j = i + 1
+      while (j < shaped.length && styledAt(src[j]!) === look) j++
+      const r = shapeIn(shaped.slice(i, j), look)
+      for (let g = 0; g < r.gids.length; g++) {
+        gids.push(r.gids[g]!)
+        chars.push(r.chars[g]!)
+        dx.push(cum[cum.length - 1]! + r.dx[g]!)
+        cum.push(cum[cum.length - 1]! + r.adv[g]!)
+        styled.push(look)
+      }
+      i = j
     }
     // letter spacing: after every cluster (the glyph that starts one carries it, like browsers do per character)
     if (style.letterSpacing) {
       let extra = 0
-      for (let i = 0; i < s.gids.length; i++) {
-        dx[i]! += extra
-        if (s.chars[i] !== '' && (i + 1 >= s.gids.length || s.chars[i + 1] !== '')) extra += style.letterSpacing
-        cum[i + 1]! += extra
+      for (let g = 0; g < gids.length; g++) {
+        dx[g]! += extra
+        if (chars[g] !== '' && (g + 1 >= gids.length || chars[g + 1] !== '')) extra += style.letterSpacing
+        cum[g + 1]! += extra
       }
     }
-    return { w: cum[cum.length - 1]!, text: shaped, src, gids: s.gids, dx, chars: s.chars, cum }
+    return { w: cum[cum.length - 1]!, text: shaped, src, gids, dx, chars, cum, styled }
   }
 
   // the hyphen drawn where a word is broken
@@ -436,22 +528,24 @@ export function layoutParagraph(fonts: FontSet, style: ParagraphStyle, text: str
     parts.forEach((part, i) => {
       const word = items[part.item]!.word
       if (word && part.g1 > part.g0) {
-        const placed = placeWord(word, part.g0, part.g1, x)
-        if (hyphen && i === parts.length - 1) addHyphen(placed)
-        const prev = words.at(-1)
-        if (prev && prev.x + prev.w === x && prev.offset + prev.length === placed.offset) {
-          // pieces of one word (split at a soft hyphen): one word on the line
-          for (let g = 0; g < placed.gids.length; g++) {
-            prev.gids.push(placed.gids[g]!)
-            prev.dx.push(placed.dx[g]! + prev.w)
-            prev.chars.push(placed.chars[g]!)
-          }
-          prev.w += placed.w
-          prev.text += placed.text
-          prev.length += placed.length
-        } else words.push(placed)
-        x += placed.w
-        lineText += placed.text
+        const pieces = placeWords(word, part.g0, part.g1, x)
+        if (hyphen && i === parts.length - 1) addHyphen(pieces.at(-1)!)
+        for (const placed of pieces) {
+          const prev = words.at(-1)
+          if (prev && prev.x + prev.w === placed.x && prev.offset + prev.length === placed.offset && prev.styled === placed.styled) {
+            // pieces of one word (split at a soft hyphen): one word on the line
+            for (let g = 0; g < placed.gids.length; g++) {
+              prev.gids.push(placed.gids[g]!)
+              prev.dx.push(placed.dx[g]! + prev.w)
+              prev.chars.push(placed.chars[g]!)
+            }
+            prev.w += placed.w
+            prev.text += placed.text
+            prev.length += placed.length
+          } else words.push(placed)
+          x += placed.w
+          lineText += placed.text
+        }
       }
       for (let k = 0; k < part.spaces; k++) {
         x += spaceW + base + (spaceIndex < rem ? 1 : 0)
@@ -492,31 +586,49 @@ export function layoutParagraph(fonts: FontSet, style: ParagraphStyle, text: str
   }
   return { style, width, lines, height: lines.length * style.lineHeight, ascent: asc, overflows }
 
-  function placeWord(w: Piece, g0: number, g1: number, x: number): PlacedWord {
-    const base = w.cum[g0]!
-    const chars = w.chars.slice(g0, g1)
-    const a = charsBefore(w, g0)
-    const b = charsBefore(w, g1)
-    return {
-      x,
-      w: w.cum[g1]! - base,
-      text: chars.join(''),
-      gids: w.gids.slice(g0, g1),
-      dx: w.dx.slice(g0, g1).map((d) => d - base),
-      chars,
-      offset: w.src[a]!,
-      length: w.src[b]! - w.src[a]!,
+  /** Glyphs `g0` to `g1` of a word placed at `x`: one placed word for each look in them. */
+  function placeWords(w: Piece, g0: number, g1: number, x: number): PlacedWord[] {
+    const out: PlacedWord[] = []
+    let from = g0
+    while (from < g1) {
+      let to = from + 1
+      while (to < g1 && w.styled[to] === w.styled[from]) to++
+      const base = w.cum[from]!
+      const chars = w.chars.slice(from, to)
+      const a = charsBefore(w, from)
+      const b = charsBefore(w, to)
+      const styled = w.styled[from]
+      out.push({
+        x: x + base - w.cum[g0]!,
+        w: w.cum[to]! - base,
+        text: chars.join(''),
+        gids: w.gids.slice(from, to),
+        dx: w.dx.slice(from, to).map((d) => d - base),
+        chars,
+        offset: w.src[a]!,
+        length: w.src[b]! - w.src[a]!,
+        ...(styled ? { styled } : {}),
+      })
+      from = to
     }
+    return out
   }
+  /** The hyphen drawn after a word broken across lines, in the look of the letters before it. */
   function addHyphen(placed: PlacedWord) {
-    if (!hyphenGlyphs.length) return
-    hyphenGlyphs.forEach((h, i) => {
+    const look = placed.styled?.look
+    const glyphs = look ? lookHyphen(look) : { glyphs: hyphenGlyphs, w: hyphenW }
+    if (!glyphs.glyphs.length) return
+    glyphs.glyphs.forEach((h, i) => {
       placed.gids.push(h.gid)
       placed.dx.push(placed.w + h.dx)
       placed.chars.push(i === 0 ? '-' : '')
     })
-    placed.w += hyphenW
+    placed.w += glyphs.w
     placed.text += '-'
+  }
+  function lookHyphen(look: WordLook): { glyphs: { gid: number; dx: number }[]; w: number } {
+    const r = shapeRun('-', look.face, look.size, [])
+    return { glyphs: r.gids.map((gid, i) => ({ gid, dx: r.dx[i]! })), w: r.adv.reduce((a, b) => a + b, 0) + style.letterSpacing }
   }
 }
 
