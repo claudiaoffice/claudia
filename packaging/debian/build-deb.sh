@@ -56,6 +56,9 @@ echo "==> language packages in $prefix/languages"
 mkdir -p "$prefix/shell"
 cp -r "$root/clients/linux/src/claudia_shell_gtk" "$prefix/shell/"
 cp -r "$root/clients/contract/src/claudia_menus" "$prefix/shell/"  # the menu definition (D1643)
+# The signing page (E2.14, D2206): openpgp.js in a page of the shell's own, built from the macOS and Windows client's
+# sources, which the two share; its licence notice goes with it.
+(cd "$root/clients/neutralino" && npm ci && node tools/build-signing-page.mjs "$prefix/shell/claudia_shell_gtk/data/signing-page")
 find "$prefix/shell" -name __pycache__ -prune -exec rm -rf {} +
 
 echo "==> package tree"

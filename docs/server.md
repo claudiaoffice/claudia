@@ -19,6 +19,15 @@ python3 -m claudia_server --no-tls --host 0.0.0.0 --behind-proxy --allow-host cl
 Without `--dir` documents are kept in memory and are gone when the server stops. A server takes a lock on its `--dir`
 (D435): a second server on the same folder refuses to start.
 
+**Where the code is** (CODE-29). Each app's part of the server is a package of its own in `claudia_server/apps/`:
+`apps/computes/`, `apps/composes/` and `apps/creates/` each hold the app's method table (`methods`), its search, the
+ai's lens on its documents (`lens`) and, for computes and composes, the scripted stand-in (`standin`);
+`apps/registry.py` says which table and ai a document of each app gets. Importing one app loads neither of the others.
+Computes' methods are one module per feature (`cells`, `charts`, `names`, `pivots`, `objects`, `randomness`,
+`outcomes`, `print_setup`, `functions`, `export`), each registering its methods on the one table that `methods.py`
+assembles (CODE-21). What every app shares — the protocol, the wire, objects, styles, names, search — stays at the top
+of `claudia_server`.
+
 ## Addresses
 
 | Address | |
@@ -253,10 +262,10 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   ("I could not answer: ..."), never silently. In a workbook the model may ask for `set_cells`, `add_sheet`,
   `structure`, `resize_lines` and `search_replace`; in a presentation (E7.9, D265) for `add_slide`, `add_object` (text boxes and
   shapes), `set_text`, `set_paragraph_style`, `move_object`, `resize_object` and `remove_object`, and it reads
-  `slides`, `slide`, `shapes` and `styles` (`claudia_server.slide_lens`); in a text (E7.10, D680) for `replace_words`,
+  `slides`, `slide`, `shapes` and `styles` (`claudia_server.apps.creates.lens`); in a text (E7.10, D680) for `replace_words`,
   `add_paragraphs` and `set_style` when the asker chose *act* and `propose_words` when she chose *propose*, naming
   paragraphs by id and words by quoting them (D681), and it reads `read_paragraphs`, `outline`, `styles` and `proposals`
-  (`claudia_server.document_lens`); it is told how in its prompt, built from
+  (`claudia_server.apps.composes.lens`); it is told how in its prompt, built from
   the method table, and may ask for nothing else (`apps.MODEL_METHODS`). Each request that fails is reported to the
   asker with the reason. A presentation server without a model answers `@ai` that it has none. It remembers the last six exchanges with each person while the document is loaded.
   What is provisional: the prompt names the sheets but does not show cell contents yet (E7.5), and the answer is

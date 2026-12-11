@@ -1769,6 +1769,20 @@
             "start": false
           },
           {
+            "accelerators": [
+              "<Primary><Shift>s"
+            ],
+            "checkable": false,
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
+            "id": "config.signing",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Signing\u2026",
+            "role": null,
+            "start": false
+          },
+          {
             "items": [
               {
                 "accelerators": [],

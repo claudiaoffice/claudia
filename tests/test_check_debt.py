@@ -162,6 +162,19 @@ def test_the_browser_test_is_its_own_step_and_never_fails_the_gate_for_being_unr
         assert not failed and check.name in message, "an unrunnable browser test is a named skip, not a failure"
 
 
+def test_the_browser_test_is_asked_why_not_from_its_own_file_and_not_from_a_package_named_tests():
+    """A dependency (spylls) installs a package called ``tests`` into site-packages, which hid ``tests/e2e``: the step
+    was skipped everywhere with "cannot load", whatever the machine had. The reason is the test's own now."""
+    (check,) = check_debt.e2e_checks()
+    assert "cannot load" not in check.skip_reason
+
+
+def test_the_browser_step_runs_the_greeting_and_the_grid_and_not_every_spec():
+    """The gate's browser step is the two quick tests its docstring names; the specs are CI's e2e jobs (45 minutes)."""
+    (check,) = check_debt.e2e_checks()
+    assert check.command[-2:] == (f"{check_debt.E2E}/test_greeting.py", f"{check_debt.E2E}/test_computes_grid.py")
+
+
 def test_the_browser_test_does_not_also_run_inside_the_main_suite():
     """It starts three servers; the suite that runs on every save must not."""
     (tests,) = [c for c in check_debt.checks() if c.name == "tests"]

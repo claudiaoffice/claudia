@@ -70,6 +70,7 @@ from .file import (
     sealed_copy,
     set_details,
     set_recovery_key,
+    set_signing_key,
     transfer_owner,
     unlock,
     unlock_with_recovery,
@@ -82,6 +83,7 @@ from .journal import JournalError, JournalRecord, JournalWriter, journal_generat
 from .kdf import calibrate
 from .passwords import MIN_PASSWORD_LENGTH, WeakPassword, password_problems, require_strong_password
 from .renewal import RenewalInterrupted, Renewed, change_role, remove_person
+from .signing_key import SigningKeyTaken
 from .slots import (
     ROLE_PARTS,
     InvalidRecoveryKey,
@@ -192,6 +194,8 @@ __all__ = [
     "require_strong_password",
     "seal",
     "set_details",
+    "set_signing_key",
+    "SigningKeyTaken",
     "sealed_copy",
     "set_recovery_key",
     "transfer_owner",

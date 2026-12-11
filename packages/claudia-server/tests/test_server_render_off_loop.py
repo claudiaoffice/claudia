@@ -18,9 +18,9 @@ import pytest
 from claudia_creates import SlideModel
 from claudia_server import containers as containers_module
 from claudia_server import hub as hub_module
+from claudia_server.apps.creates.methods import creates_methods
 from claudia_server.auth import Account
 from claudia_server.containers import RenderDesk, RenderRecipe
-from claudia_server.creates import creates_methods
 from claudia_server.document_executor import LocalTokens
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.server_settings import JobSettings

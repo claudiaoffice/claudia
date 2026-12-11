@@ -4,8 +4,8 @@ import pytest
 
 from claudia_core import Document, MemoryStore
 from claudia_creates import SlideModel
+from claudia_server.apps.creates.methods import creates_methods
 from claudia_server.auth import Account
-from claudia_server.creates import creates_methods
 from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")
@@ -119,7 +119,7 @@ def test_a_text_typed_into_since_the_person_looked_is_skipped(deck):
 
 
 def test_a_replacement_that_would_change_too_much_is_refused(deck, monkeypatch):
-    monkeypatch.setattr("claudia_server.creates_search.MAX_REPLACED_TEXTS", 1)
+    monkeypatch.setattr("claudia_server.apps.creates.search.MAX_REPLACED_TEXTS", 1)
     with pytest.raises(RequestError) as caught:
         call(deck, "search_replace", {"query": text("red", "blue"), "kinds": ["text", "notes"]})
     assert caught.value.code == "bad_request" and words(deck, deck.ids["box"]) == "A red plan"

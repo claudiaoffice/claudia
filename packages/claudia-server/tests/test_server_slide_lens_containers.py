@@ -1,6 +1,6 @@
 """The model is told what a container is (D390): a picture made from text, not an unnamed object."""
 
-from claudia_server.slide_lens import describe_object
+from claudia_server.apps.creates.lens import describe_object
 
 
 def test_a_container_is_named_for_the_model():

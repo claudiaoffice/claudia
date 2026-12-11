@@ -949,7 +949,7 @@ def apply_edits_to_docx(
     a table of contents in either model (it is not a paragraph of the file; the file is written anew, E9.31).
 
     A paragraph whose name changed since ``baseline`` has its bookmarks brought in step with ``annotations``, the names
-    a person gave (D1311, see :func:`._docx_names.patch_name_bookmarks`); the bookmarks of every other paragraph stay.
+    a person gave (D1311, see ``_docx_names.patch_name_bookmarks``); the bookmarks of every other paragraph stay.
     Comments are not written into a kept file: an export that asks for them writes a new one."""
     _no_contents(baseline, current)
     held = baseline.paragraphs

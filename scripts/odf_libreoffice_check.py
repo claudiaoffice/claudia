@@ -193,7 +193,7 @@ def new_deck() -> tuple[bytes, list[str]]:
 
     from claudia_core import ObjectBody, VisualObject, paragraph_for
     from claudia_creates import ShapeLibrary, SlideAnchor, SlideModel
-    from claudia_server.creates import PARAGRAPH_STYLE_OF_KIND, STYLE_OF_KIND
+    from claudia_server.apps.creates.methods import PARAGRAPH_STYLE_OF_KIND, STYLE_OF_KIND
 
     def put(model, object_id, slide, kind, x, y, w, h, text="", shape=None):
         # The styles the server gives a new object (D304, D310): its container's and its words' are two slots, so a

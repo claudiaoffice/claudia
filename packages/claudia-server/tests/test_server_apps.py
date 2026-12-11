@@ -8,14 +8,14 @@ from claudia_composes import TextModel
 from claudia_computes import WorkbookModel
 from claudia_core.testing import ListModel
 from claudia_creates import ShapeLibrary, SlideModel
-from claudia_server.apps import NO_MODEL, methods_for, model_ai_for, stand_in_ai_for
-from claudia_server.composes import composes_methods
-from claudia_server.computes import computes_methods
-from claudia_server.creates import creates_methods
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.composes.standin import TextEngine
+from claudia_server.apps.computes.methods import computes_methods
+from claudia_server.apps.computes.standin import ScriptedEngine
+from claudia_server.apps.creates.methods import creates_methods
+from claudia_server.apps.registry import NO_MODEL, methods_for, model_ai_for, stand_in_ai_for
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.protocol import core_methods
-from claudia_server.standin import ScriptedEngine
-from claudia_server.standin_text import TextEngine
 
 
 def test_each_app_gets_its_own_methods_and_unknown_apps_get_the_core():

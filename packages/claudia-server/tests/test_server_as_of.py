@@ -132,7 +132,7 @@ def test_an_id_that_never_existed_has_no_revision(deck):
 
 
 def test_the_last_look_is_not_one_of_the_reads_a_replay_may_ask(deck):
-    from claudia_server.creates import creates_methods
+    from claudia_server.apps.creates.methods import creates_methods
     from claudia_server.protocol import Effect
 
     # it looks at the whole history, so it is never "as of" a step: a read, not a view (D2026)

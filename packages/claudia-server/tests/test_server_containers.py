@@ -14,12 +14,12 @@ from claudia_computes import AddSheet, WorkbookModel
 from claudia_core import Document, MemoryStore, ResizeObject
 from claudia_creates import SlideModel
 from claudia_render import CliPlugin, PluginRegistry, Rendered, parse_manifest
-from claudia_server.apps import MODEL_METHODS
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.computes.methods import computes_methods
+from claudia_server.apps.creates.methods import creates_methods
+from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
-from claudia_server.computes import computes_methods
 from claudia_server.containers import RenderDesk
-from claudia_server.creates import creates_methods
 from claudia_server.protocol import Context, Limits, RequestError, answered
 
 ANN = Account("ann", "owner")

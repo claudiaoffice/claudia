@@ -6,8 +6,9 @@ the one who asked and changes the document through the same protocol methods (``
 locks apply to it like to anybody else, and its work is in the history under its name and can be undone as its own.
 
 The engine is a plug-in. It gets a ``Task`` (who asked, what, and the document to look at) and returns a list of
-steps: ``Say`` something, or ``Call`` a method. ``claudia_server.standin.ScriptedEngine`` is a stand-in that
-understands a few phrases; ``claudia_server.model_engine.ModelEngine`` asks a language model (OpenVINO, E7.1).
+steps: ``Say`` something, or ``Call`` a method. ``claudia_server.apps.computes.standin.ScriptedEngine`` is a
+stand-in that understands a few phrases; ``claudia_server.model_engine.ModelEngine`` asks a language model (OpenVINO,
+E7.1).
 An engine that has to wait for something slow (a model) is an ``AsyncEngine``: it is awaited, so the event loop keeps
 serving everybody else meanwhile. It must read the document before it first awaits and keep its own copy: other
 people go on editing while it waits.

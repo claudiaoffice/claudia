@@ -70,6 +70,7 @@ from .crypto import (
 from .inbox import PUBLIC_KEY_SIZE, new_key_pair, open_inbox, seal_to
 from .journal import JournalWriter, journal_generation, read_journal
 from .passwords import require_strong_password
+from .signing_key import SigningKeyTaken, check_public_key
 from .slots import (
     ROLE_PARTS,
     KeySlot,
@@ -282,13 +283,15 @@ def clean_details(description: str, tags: Sequence[str]) -> tuple[str, tuple[str
 @dataclass(frozen=True)
 class Person:
     """A user as the list of people shows it: name, role, the locator of the person's key slot, her public key (the
-    inbox is sealed to it, D1274) and the id of her private notes (D1265), which only says that there are some."""
+    inbox is sealed to it, D1274), the id of her private notes (D1265), which only says that there are some, and the
+    OpenPGP public key she signs her steps with, empty if she has none (D2207)."""
 
     name: str
     role: Role
     locator: bytes
     public_key: bytes = b""
     private_id: str | None = None
+    signing_key: bytes = b""
 
 
 @dataclass(frozen=True)
@@ -660,6 +663,7 @@ def _open_people_data(
                 base64.b64decode(item["locator"], validate=True),
                 _public_key(item["public_key"]),
                 _optional_private_id(item["private"]),
+                _optional_signing_key(item.get("signing_key")),
             )
             for item in data["people"]
         ]
@@ -676,6 +680,16 @@ def _public_key(text: str) -> bytes:
     key = base64.b64decode(text, validate=True)
     if len(key) != PUBLIC_KEY_SIZE:
         raise ValueError("not a public key")
+    return key
+
+
+def _optional_signing_key(value: object) -> bytes:
+    if value is None:
+        return b""
+    if not isinstance(value, str):
+        raise ValueError("not a signing key")
+    key = base64.b64decode(value, validate=True)
+    check_public_key(key)
     return key
 
 
@@ -709,6 +723,7 @@ def _people_blob(manifest: Manifest, content_key: bytes, people: list[Person], r
                 "locator": base64.b64encode(p.locator).decode(),
                 "public_key": base64.b64encode(p.public_key).decode(),
                 "private": p.private_id,
+                **({"signing_key": base64.b64encode(p.signing_key).decode()} if p.signing_key else {}),
             }
             for p in people
         ],
@@ -1114,6 +1129,38 @@ def set_details(path: Path, keys: Mapping[Part, bytes], description: str, tags: 
             _carried(entries),
             exclusive=False,
         )
+
+
+# --- the signing key (E2.14) ---------------------------------------------------------------------------------------
+
+
+def set_signing_key(path: Path, keys: Mapping[Part, bytes], name: str, signing_key: bytes) -> bool:
+    """Keep ``signing_key``, an OpenPGP public key, as the key ``name`` signs her steps with (D2207). The first key a
+    document gets for a person is the one it keeps (D2202): ``True`` if it was written, ``False`` if the document
+    already had exactly this key (nothing is written then), :class:`SigningKeyTaken` if it has another one.
+
+    ``ValueError`` if ``signing_key`` is not a binary OpenPGP public key, or holds a secret key (D2201); ``KeyError`` if
+    nobody is called ``name``. Needs the content key (``PermissionError``), which seals the list of people; a viewer
+    holds it too, and every person may give the document her own key."""
+    check_public_key(signing_key)
+    key = keys.get(Part.CONTENT)
+    if key is None:
+        raise PermissionError("the list of people is sealed with the content key")
+    with _WRITE_LOCK:
+        entries = _read_entries(path)
+        manifest = _manifest_of(entries, path)
+        people, recovery = _open_people_data(entries, manifest, keys)
+        target = next((p for p in people if _normalised(p.name) == _normalised(name)), None)
+        if target is None:
+            raise KeyError(name)
+        if target.signing_key == signing_key:
+            return False
+        if target.signing_key:
+            raise SigningKeyTaken(name)
+        changed = [replace(p, signing_key=signing_key) if p is target else p for p in people]
+        blob = _people_blob(manifest, key, changed, recovery)
+        _write_zip(path, manifest, _slots_of(entries, path), blob, _carried(entries), exclusive=False)
+    return True
 
 
 # --- the recovery key -----------------------------------------------------------------------------------------------

@@ -17,7 +17,20 @@ import re
 from dataclasses import dataclass, replace
 from typing import ClassVar
 
-from claudia_core import N_, SLOTS, AddObject, AssetsChanged, Batch, Command, Context, PageSetup, Refusal, fits
+from claudia_core import (
+    N_,
+    SLOTS,
+    AddObject,
+    AssetsChanged,
+    Batch,
+    Command,
+    Context,
+    DescribeThing,
+    PageSetup,
+    Refusal,
+    RenameThing,
+    fits,
+)
 from claudia_core.asset_store import CHART
 from claudia_core.commands import Sender
 from claudia_core.slides import Slide
@@ -198,6 +211,19 @@ class RemoveSheet(Command):
     @property
     def summary(self) -> str:
         return "remove a sheet"
+
+    def shifted_by(self, other: Command) -> Command | None:
+        """A colleague worked on the sheet meanwhile (its cells, their looks, its lines, its print setup, an object on
+        it, its name): it is no longer mine to take away, as an undo never destroys a colleague's work (E1.4). What the
+        engine calculated (:class:`ApplyCalculated`) is nobody's work."""
+        if isinstance(other, ApplyCalculated):
+            return self
+        if isinstance(other, AddObject):
+            return None if other.anchor.get("holder") == self.id else self
+        about = getattr(other, "sheet", None) or (other.id if isinstance(other, RenameThing | DescribeThing) else None)
+        if isinstance(other, Structure):
+            about = getattr(other.edit, "sheet", None)
+        return None if about == self.id else self
 
     def apply(self, ctx: Context[WorkbookModel]) -> Command:
         model = ctx.model

@@ -247,6 +247,14 @@ _avoid_: revert, roll back, undo
 The permanent removal, by an owner, of what past steps or chat messages contained, leaving behind that they happened.
 _avoid_: delete, erase, censor, remove
 
+**Signed step**
+A step that its author signed with their own PGP key, so that anybody can check who made it without trusting the server. What is signed is the step's signed statement: its document, place, author, time, kind and a salted digest of its command (D2204).
+_avoid_: verified step, certified change
+
+**Signing key**
+A person's PGP private key, kept on one device and never on the server; the server keeps only its public key (D2201).
+_avoid_: signature key, certificate
+
 **Checkpoint**
 A named point in a document's history that a person set on purpose and can go back to.
 _avoid_: save, version, snapshot
@@ -322,7 +330,7 @@ One of four sides of a look, naming what can be set for it: text (how characters
 _avoid_: property group, aspect, CSS
 
 **Style kind**
-Which facets a style may hold, and so which slots it fits: a paragraph style (text, paragraph and box), a box style or an outline style. A style and the style it is based on are always of the same kind.
+Which facets a style may hold, and so which slots it fits: a paragraph style (text, paragraph and box), a word style (part of text), a box style or an outline style. A style and the style it is based on are always of the same kind.
 _avoid_: style type, category
 
 **Palette**
@@ -407,8 +415,16 @@ One box of a sheet or a table holding one value, with a style and a number forma
 _avoid_: field, box
 
 **Paragraph**
-A stretch of text that takes one style.
+A stretch of text that takes one paragraph style; some of its words may take a word style besides.
 _avoid_: block, line
+
+**Word style**
+A style for some words inside a paragraph, named by purpose (Emphasis, Strong, Code): it changes only how those characters look, never their size, and stands out from the paragraph around it. A character has at most one word style.
+_avoid_: character style, inline style, mark, markup, direct formatting; bold or italic as names of what words are
+
+**Styled words**
+A stretch of a paragraph that takes one word style; a slot of its own.
+_avoid_: run, span, marked words, formatted text
 
 **Heading**
 A paragraph whose style gives it a level in the outline of the document; the title is the top level.

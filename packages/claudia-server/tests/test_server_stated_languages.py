@@ -8,8 +8,8 @@ import json
 
 from claudia_composes import InsertText, SplitParagraph, TextModel
 from claudia_core import SetLanguage
+from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
 from claudia_server.hub import Hub, MemoryProvider
 
 ANN = Account("ann", "editor")

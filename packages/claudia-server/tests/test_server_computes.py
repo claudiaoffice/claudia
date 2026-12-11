@@ -10,8 +10,8 @@ from claudia_computes.model import MAX_ROWS
 from claudia_computes.testing import chart_definition
 from claudia_core import Document, MemoryStore
 from claudia_search.testing import STOPPED_IN_TIME
+from claudia_server.apps.computes.methods import computes_methods
 from claudia_server.auth import Account
-from claudia_server.computes import computes_methods
 from claudia_server.i18n import translate
 from claudia_server.protocol import Context, Later, Limits, RequestError, answered, core_methods
 
@@ -1223,7 +1223,7 @@ def test_replace_that_changes_nothing_makes_no_history(book):
 
 def test_replace_refuses_more_cells_than_one_step_may_change(book, monkeypatch):
     budget_sheet(book)
-    monkeypatch.setattr("claudia_server.computes_search.MAX_REPLACED_CELLS", 1)
+    monkeypatch.setattr("claudia_server.apps.computes.search.MAX_REPLACED_CELLS", 1)
     with pytest.raises(RequestError) as caught:
         call(book, "search_replace", {"query": text("€", replace=[{"text": ""}])})
     assert caught.value.code == "bad_request" and "narrow" in caught.value.message
@@ -1237,7 +1237,7 @@ def test_replace_takes_the_base_revision_like_every_write(book):
 
 
 def test_the_ai_may_replace_too():
-    from claudia_server.apps import MODEL_METHODS
+    from claudia_server.apps.registry import MODEL_METHODS
 
     assert "search_replace" in MODEL_METHODS["computes"]
 

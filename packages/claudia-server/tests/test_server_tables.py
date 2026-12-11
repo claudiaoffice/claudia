@@ -8,9 +8,9 @@ import pytest
 
 from claudia_composes import SetLanguage, TextModel
 from claudia_core import Document, MemoryStore, SetEntries, TableRegion, entry_id, entry_paragraph
-from claudia_server.apps import MODEL_METHODS
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
 from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")

@@ -581,6 +581,10 @@ msgstr "[À nûmbér ràîséd tô à pôwér (thé sàmé às thé ôpéràtôr
 msgid "A palette holds at most {limit} colour roles"
 msgstr "[À pàlétté hôlds àt môst {limit} côlôûr rôlés~~~~~~~~~~~~~~~~~~]"
 
+#: clients/linux/src/claudia_shell_gtk/passphrases.py
+msgid "A passphrase has at least {count} characters."
+msgstr "[À pàssphràsé hàs àt léàst {count} chàràctérs.~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/document/PrintPreview.vue
 msgid "A picture is printed without some of it: {reason}."
 msgstr "[À pîctûré îs prîntéd wîthôût sômé ôf ît: {reason}.~~~~~~~~~~~~~~~~~~~~]"
@@ -593,7 +597,7 @@ msgstr "[À pîé shôws ôné côlûmn ôf vàlûés: chôôsé {columns}~~~~~~
 msgid "A placeholder needs a purpose label."
 msgstr "[À plàcéhôldér nééds à pûrpôsé làbél.~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/creates.py
+#: packages/claudia-server/src/claudia_server/apps/creates/methods.py
 msgid "A presentation keeps at least one slide."
 msgstr "[À préséntàtîôn kééps àt léàst ôné slîdé.~~~~~~~~~~~~~~~~]"
 
@@ -640,6 +644,10 @@ msgstr "[À schémé's gàp îs frôm 0 tô {làrgést:g} ém, gôt {vàlûé!r}
 #: packages/claudia-core/src/claudia_core/schemes.py
 msgid "A scheme's indent is from 0 to {largest:g} em, got {value!r}"
 msgstr "[À schémé's îndént îs frôm 0 tô {làrgést:g} ém, gôt {vàlûé!r}~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/signing.ts
+msgid "A signing key is kept locked by a passphrase."
+msgstr "[À sîgnîng kéy îs képt lôckéd by à pàssphràsé.~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/sheet/ChartPanel.vue
 msgid "A slide"
@@ -941,6 +949,10 @@ msgstr "[Àddéd tô thé dôcûmént “{document}”; lîcéncé nôt stàtéd
 msgid "Added {when}"
 msgstr "[Àddéd {when}~~~~~]"
 
+#: web/app/components/dialogs/SigningDialog.vue
+msgid "Adds a verifiable signature to entries you create. Off by default — most people don’t need this."
+msgstr "[Àdds à vérîfîàblé sîgnàtûré tô éntrîés yôû créàté. Ôff by défàûlt — môst péôplé dôn’t nééd thîs.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Adds the numbers of the cells that meet the criterion; sums the range itself unless a sum range is given."
 msgstr "[Àdds thé nûmbérs ôf thé célls thàt méét thé crîtérîôn; sûms thé ràngé îtsélf ûnléss à sûm ràngé îs gîvén.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -1161,6 +1173,10 @@ msgstr "[Ànôthér fônt…~~~~~]"
 msgid "Another layout has the name {name}"
 msgstr "[Ànôthér làyôût hàs thé nàmé {name}~~~~~~~~~~~~~~]"
 
+#: web/app/lib/signing.ts
+msgid "Another signing dialog is open."
+msgstr "[Ànôthér sîgnîng dîàlôg îs ôpén.~~~~~~~~~~~~]"
+
 #: web/app/components/dialogs/AiConsentDialog.vue
 msgid "Answering @ai in this document now"
 msgstr "[Ànswérîng @àî în thîs dôcûmént nôw~~~~~~~~~~~~~~]"
@@ -1373,7 +1389,7 @@ msgstr "[Àvéràgé ôf {field}~~~~~~~]"
 msgid "Average {value}"
 msgstr "[Àvéràgé {value}~~~~~~]"
 
-#: web/app/components/admin/AddFontsDialog.vue web/app/components/start/OpenDialog.vue
+#: web/app/components/admin/AddFontsDialog.vue web/app/components/dialogs/SigningDialog.vue web/app/components/start/OpenDialog.vue
 msgid "Back"
 msgstr "[Bàck~~]"
 
@@ -1565,7 +1581,7 @@ msgstr "[Càlcûlàtîôn~~~~]"
 msgid "Calculation step"
 msgstr "[Càlcûlàtîôn stép~~~~~~]"
 
-#: web/app/components/admin/AddFontsDialog.vue web/app/components/admin/AdminAccessDocuments.vue web/app/components/admin/AdminDocuments.vue web/app/components/admin/AdminPageFooter.vue web/app/components/admin/AdminTemplates.vue web/app/components/admin/RemoveCollectionDialog.vue web/app/components/dialogs/AcceptOwnershipDialog.vue web/app/components/dialogs/AddFontDialog.vue web/app/components/dialogs/AiConsentDialog.vue web/app/components/dialogs/ChangePasswordDialog.vue web/app/components/dialogs/DeleteStyleDialog.vue web/app/components/dialogs/DownloadDialog.vue web/app/components/dialogs/ExportFormatDialog.vue web/app/components/dialogs/HandOverDialog.vue web/app/components/dialogs/ImageImportDialog.vue web/app/components/dialogs/LeaveDocumentDialog.vue web/app/components/dialogs/MoveFontDialog.vue web/app/components/dialogs/NameAndDescribeDialog.vue web/app/components/dialogs/PromptDialog.vue web/app/components/dialogs/RedactionDialog.vue web/app/components/dialogs/ReplaceFontDialog.vue web/app/components/dialogs/ShareDialog.vue web/app/components/document/RotatePopover.vue web/app/components/document/SidePanel.vue web/app/components/sheet/ChartPanel.vue web/app/components/sheet/LineSizeDialog.vue web/app/components/sheet/NameDefinePopover.vue web/app/components/sheet/NamesDialog.vue web/app/components/sheet/PivotCreateDialog.vue web/app/components/sheet/PivotDeleteDialog.vue web/app/components/sheet/PivotMembersDialog.vue web/app/components/sheet/PivotValueDialog.vue web/app/components/sheet/SqlEditor.vue web/app/components/slide/BuiltInLayoutDialog.vue web/app/components/slide/ChangeTemplateDialog.vue web/app/components/slide/NewLayoutDialog.vue web/app/components/slide/SaveTemplateDialog.vue web/app/components/slide/UpdateLayoutDialog.vue web/app/components/start/CollectionList.vue web/app/components/start/DeleteFromListDialog.vue web/app/components/start/DetailsDialog.vue web/app/components/start/ImportDialog.vue web/app/components/start/NewPresentationDialog.vue web/app/components/start/ServerList.vue web/app/components/text/AddBibliographyEntryDialog.vue web/app/components/text/TableDialog.vue
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py web/app/components/admin/AddFontsDialog.vue web/app/components/admin/AdminAccessDocuments.vue web/app/components/admin/AdminDocuments.vue web/app/components/admin/AdminPageFooter.vue web/app/components/admin/AdminTemplates.vue web/app/components/admin/RemoveCollectionDialog.vue web/app/components/dialogs/AcceptOwnershipDialog.vue web/app/components/dialogs/AddFontDialog.vue web/app/components/dialogs/AiConsentDialog.vue web/app/components/dialogs/ChangePasswordDialog.vue web/app/components/dialogs/DeleteStyleDialog.vue web/app/components/dialogs/DownloadDialog.vue web/app/components/dialogs/ExportFormatDialog.vue web/app/components/dialogs/HandOverDialog.vue web/app/components/dialogs/ImageImportDialog.vue web/app/components/dialogs/LeaveDocumentDialog.vue web/app/components/dialogs/MoveFontDialog.vue web/app/components/dialogs/NameAndDescribeDialog.vue web/app/components/dialogs/PromptDialog.vue web/app/components/dialogs/RedactionDialog.vue web/app/components/dialogs/ReplaceFontDialog.vue web/app/components/dialogs/ShareDialog.vue web/app/components/dialogs/SigningDialog.vue web/app/components/document/RotatePopover.vue web/app/components/document/SidePanel.vue web/app/components/sheet/ChartPanel.vue web/app/components/sheet/LineSizeDialog.vue web/app/components/sheet/NameDefinePopover.vue web/app/components/sheet/NamesDialog.vue web/app/components/sheet/PivotCreateDialog.vue web/app/components/sheet/PivotDeleteDialog.vue web/app/components/sheet/PivotMembersDialog.vue web/app/components/sheet/PivotValueDialog.vue web/app/components/sheet/SqlEditor.vue web/app/components/slide/BuiltInLayoutDialog.vue web/app/components/slide/ChangeTemplateDialog.vue web/app/components/slide/NewLayoutDialog.vue web/app/components/slide/SaveTemplateDialog.vue web/app/components/slide/UpdateLayoutDialog.vue web/app/components/start/CollectionList.vue web/app/components/start/DeleteFromListDialog.vue web/app/components/start/DetailsDialog.vue web/app/components/start/ImportDialog.vue web/app/components/start/NewPresentationDialog.vue web/app/components/start/ServerList.vue web/app/components/text/AddBibliographyEntryDialog.vue web/app/components/text/TableDialog.vue
 msgid "Cancel"
 msgstr "[Càncél~~]"
 
@@ -1721,7 +1737,7 @@ msgstr "[Chàngés sîncé yôû stàrtéd: {n}~~~~~~~~~~~~]"
 msgid "Changes {n} styles ({styles}). One step in the history; undo brings {font} back."
 msgstr "[Chàngés {n} stylés ({styles}). Ôné stép în thé hîstôry; ûndô brîngs {font} bàck.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/sheet/PivotPanel.vue
+#: web/app/components/dialogs/SigningDialog.vue web/app/components/sheet/PivotPanel.vue
 msgid "Change…"
 msgstr "[Chàngé…~~~]"
 
@@ -1792,6 +1808,14 @@ msgstr "[Chôôsé à fîlé…~~~~~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Choose a new password of your own for this document"
 msgstr "[Chôôsé à néw pàsswôrd ôf yôûr ôwn fôr thîs dôcûmént~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "Choose a passphrase for your signing key"
+msgstr "[Chôôsé à pàssphràsé fôr yôûr sîgnîng kéy~~~~~~~~~~~~~~~~]"
+
+#: clients/linux/src/claudia_shell_gtk/passphrases.py
+msgid "Choose a passphrase."
+msgstr "[Chôôsé à pàssphràsé.~~~~~~~~]"
 
 #: web/app/components/sheet/ChartPanel.vue
 msgid "Choose a source"
@@ -1901,7 +1925,7 @@ msgstr "[Clîck~~]"
 msgid "Click something in the document to write a reference to it."
 msgstr "[Clîck sôméthîng în thé dôcûmént tô wrîté à référéncé tô ît.~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/layout_methods.py
+#: packages/claudia-server/src/claudia_server/apps/creates/layouts.py
 msgid "Click to add text"
 msgstr "[Clîck tô àdd téxt~~~~~~~]"
 
@@ -1909,7 +1933,7 @@ msgstr "[Clîck tô àdd téxt~~~~~~~]"
 msgid "Click {what} in the document to pick them · {n} picked"
 msgstr "[Clîck {what} în thé dôcûmént tô pîck thém · {n} pîckéd~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/admin/AdminLogin.vue web/app/components/admin/AdminShell.vue web/app/components/dialogs/AboutDialog.vue web/app/components/dialogs/AiConsentDialog.vue web/app/components/dialogs/ContentsDialog.vue web/app/components/dialogs/FontsDialog.vue web/app/components/dialogs/HandOverDialog.vue web/app/components/dialogs/ImagePropertiesDialog.vue web/app/components/dialogs/MyRoleDialog.vue web/app/components/dialogs/NumberingDialog.vue web/app/components/dialogs/ShortcutsDialog.vue web/app/components/dialogs/StylesDialog.vue web/app/components/document/DocumentFrame.vue web/app/components/document/ScrapbookPanel.vue web/app/components/document/SearchPanel.vue web/app/components/sheet/ChartPanel.vue web/app/components/sheet/NamesDialog.vue web/app/components/sheet/OutcomePopover.vue web/app/components/sheet/PivotPanel.vue web/app/components/sheet/PivotSqlDialog.vue web/app/components/sheet/RandomDialog.vue web/app/components/text/BibliographyPanel.vue web/app/components/text/OutlinePanel.vue web/app/components/text/TableOptionsDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/admin/AdminLogin.vue web/app/components/admin/AdminShell.vue web/app/components/dialogs/AboutDialog.vue web/app/components/dialogs/AiConsentDialog.vue web/app/components/dialogs/ContentsDialog.vue web/app/components/dialogs/FontsDialog.vue web/app/components/dialogs/HandOverDialog.vue web/app/components/dialogs/ImagePropertiesDialog.vue web/app/components/dialogs/MyRoleDialog.vue web/app/components/dialogs/NumberingDialog.vue web/app/components/dialogs/ShortcutsDialog.vue web/app/components/dialogs/SigningDialog.vue web/app/components/dialogs/StylesDialog.vue web/app/components/document/DocumentFrame.vue web/app/components/document/ScrapbookPanel.vue web/app/components/document/SearchPanel.vue web/app/components/sheet/ChartPanel.vue web/app/components/sheet/NamesDialog.vue web/app/components/sheet/OutcomePopover.vue web/app/components/sheet/PivotPanel.vue web/app/components/sheet/PivotSqlDialog.vue web/app/components/sheet/RandomDialog.vue web/app/components/text/BibliographyPanel.vue web/app/components/text/OutlinePanel.vue web/app/components/text/TableOptionsDialog.vue
 msgid "Close"
 msgstr "[Clôsé~~]"
 
@@ -2013,7 +2037,7 @@ msgstr "[Côlûmn ménû~~~~]"
 msgid "Column width"
 msgstr "[Côlûmn wîdth~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "Column {letter}"
 msgstr "[Côlûmn {letter}~~~~~~]"
 
@@ -2101,7 +2125,7 @@ msgstr "[Côntàînérs~~~~]"
 msgid "Containers that are not drawn yet"
 msgstr "[Côntàînérs thàt àré nôt dràwn yét~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_contents.py web/app/components/document/PrintPreview.vue
+#: packages/claudia-server/src/claudia_server/apps/composes/contents.py web/app/components/document/PrintPreview.vue
 msgid "Contents"
 msgstr "[Cônténts~~~]"
 
@@ -2208,6 +2232,14 @@ msgstr "[Côûnt {value}~~~~~]"
 #: web/app/components/sheet/PivotCreateDialog.vue
 msgid "Create"
 msgstr "[Créàté~~]"
+
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py web/app/components/dialogs/SigningDialog.vue
+msgid "Create Key"
+msgstr "[Créàté Kéy~~~~]"
+
+#: web/app/components/dialogs/SigningDialog.vue
+msgid "Create a key"
+msgstr "[Créàté à kéy~~~~~]"
 
 #: web/app/components/admin/FirstAdminSetup.vue
 msgid "Create administrator"
@@ -2676,6 +2708,10 @@ msgstr "[Édît…~~]"
 #: web/app/components/slide/PresentShow.vue
 msgid "Elapsed"
 msgstr "[Élàpséd~~~]"
+
+#: web/app/components/dialogs/SigningDialog.vue
+msgid "Email"
+msgstr "[Émàîl~~]"
 
 #: web/app/lib/add-font.ts
 msgid "Embedded in {file}; licence not stated"
@@ -3729,6 +3765,14 @@ msgstr "[Îmàgé prôpértîés~~~~~~]"
 msgid "Image…"
 msgstr "[Îmàgé…~~]"
 
+#: clients/linux/src/claudia_shell_gtk/signing_window.py
+msgid "Import a Signing Key"
+msgstr "[Împôrt à Sîgnîng Kéy~~~~~~~~]"
+
+#: web/app/components/dialogs/SigningDialog.vue
+msgid "Import a key…"
+msgstr "[Împôrt à kéy…~~~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Import from Disk…"
 msgstr "[Împôrt frôm Dîsk…~~~~~~~]"
@@ -3932,6 +3976,10 @@ msgstr "[Ît îs à plàcéhôldér nôw.~~~~~~~~~~]"
 #: web/app/lib/search.ts
 msgid "It is not run, so nothing is found or replaced."
 msgstr "[Ît îs nôt rûn, sô nôthîng îs fôûnd ôr réplàcéd.~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "It locks the key on this computer. Claudia never sends it anywhere."
+msgstr "[Ît lôcks thé kéy ôn thîs cômpûtér. Clàûdîà névér sénds ît ànywhéré.~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/pivots.ts
 msgid "It shows {code}: {detail}"
@@ -4713,7 +4761,7 @@ msgstr "[My plàcés~~~~]"
 msgid "My places and collections"
 msgstr "[My plàcés ànd côlléctîôns~~~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/admin/AdminAccessDocuments.vue web/app/components/admin/AdminFonts.vue web/app/components/admin/AdminTemplates.vue web/app/components/dialogs/NumberingDialog.vue web/app/components/dialogs/ShareDialog.vue web/app/components/sheet/NameDefinePopover.vue web/app/components/sheet/NamesDialog.vue web/app/components/sheet/PivotCreateDialog.vue web/app/components/sheet/SheetWorkspace.vue web/app/components/slide/NewLayoutDialog.vue web/app/components/slide/SaveTemplateDialog.vue web/app/components/slide/SlideWorkspace.vue web/app/components/start/DetailsDialog.vue web/app/components/start/ImportDialog.vue web/app/components/styles/StyleSpec.vue web/app/lib/reference-labels.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/admin/AdminAccessDocuments.vue web/app/components/admin/AdminFonts.vue web/app/components/admin/AdminTemplates.vue web/app/components/dialogs/NumberingDialog.vue web/app/components/dialogs/ShareDialog.vue web/app/components/dialogs/SigningDialog.vue web/app/components/sheet/NameDefinePopover.vue web/app/components/sheet/NamesDialog.vue web/app/components/sheet/PivotCreateDialog.vue web/app/components/sheet/SheetWorkspace.vue web/app/components/slide/NewLayoutDialog.vue web/app/components/slide/SaveTemplateDialog.vue web/app/components/slide/SlideWorkspace.vue web/app/components/start/DetailsDialog.vue web/app/components/start/ImportDialog.vue web/app/components/styles/StyleSpec.vue web/app/lib/reference-labels.ts
 msgid "Name"
 msgstr "[Nàmé~~]"
 
@@ -5529,7 +5577,7 @@ msgstr "[Ônly thé fîrst {count} màtchés àré lîstéd.~~~~~~~~~~~~~~~~~]"
 msgid "Only the owner can change this: {owner}."
 msgstr "[Ônly thé ôwnér càn chàngé thîs: {owner}.~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/layout_methods.py
+#: packages/claudia-server/src/claudia_server/apps/creates/layouts.py
 msgid "Only the picture box of a slide takes a picture this way."
 msgstr "[Ônly thé pîctûré bôx ôf à slîdé tàkés à pîctûré thîs wày.~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -5812,6 +5860,14 @@ msgstr "[Pàrt ôf thé shéét côûld nôt bé lôàdéd. Scrôll tô try àg�
 #: web/app/lib/export-losses.ts
 msgid "Parts of charts"
 msgstr "[Pàrts ôf chàrts~~~~~~]"
+
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "Passphrase"
+msgstr "[Pàssphràsé~~~~]"
+
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "Passphrase of your signing key"
+msgstr "[Pàssphràsé ôf yôûr sîgnîng kéy~~~~~~~~~~~~]"
 
 #: web/app/components/admin/AdminLogin.vue web/app/components/admin/AdminSignIn.vue web/app/components/admin/FirstAdminSetup.vue web/app/components/start/ImportDialog.vue web/app/components/start/OpenDialog.vue
 msgid "Password"
@@ -6869,7 +6925,7 @@ msgstr "[Rôw ménû~~~]"
 msgid "Row or Column"
 msgstr "[Rôw ôr Côlûmn~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "Row {number}"
 msgstr "[Rôw {number}~~~~~]"
 
@@ -7549,9 +7605,17 @@ msgstr "[Sîgn în~~~]"
 msgid "Sign in to {label}"
 msgstr "[Sîgn în tô {label}~~~~~~~]"
 
+#: web/app/components/dialogs/SigningDialog.vue
+msgid "Sign my changes with a PGP key"
+msgstr "[Sîgn my chàngés wîth à PGP kéy~~~~~~~~~~~~]"
+
 #: web/app/components/admin/AdminShell.vue
 msgid "Sign out"
 msgstr "[Sîgn ôût~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Sign your changes with your own PGP key, kept on this computer (E2.14)"
+msgstr "[Sîgn yôûr chàngés wîth yôûr ôwn PGP kéy, képt ôn thîs cômpûtér (É2.14)~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/admin/AdminSignIn.vue
 msgid "Signed in as {name} ✓"
@@ -7560,6 +7624,22 @@ msgstr "[Sîgnéd în às {name} ✓~~~~~~~~]"
 #: web/app/components/admin/AdminShell.vue
 msgid "Signed in as {signedInAs}"
 msgstr "[Sîgnéd în às {signedInAs}~~~~~~~~~~]"
+
+#: web/app/components/dialogs/SigningDialog.vue
+msgid "Signing"
+msgstr "[Sîgnîng~~~]"
+
+#: web/app/lib/signing.ts
+msgid "Signing could not be set up."
+msgstr "[Sîgnîng côûld nôt bé sét ûp.~~~~~~~~~~~]"
+
+#: web/app/components/dialogs/SigningDialog.vue
+msgid "Signing key"
+msgstr "[Sîgnîng kéy~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Signing…"
+msgstr "[Sîgnîng…~~~]"
 
 #: web/app/components/styles/StyleSizeField.vue
 msgid "Size"
@@ -8489,6 +8569,10 @@ msgstr "[Thé dày ôf thé wéék ôf à dàté: 1 (Sûndày) tô 7, ôr às th
 msgid "The description and tags of {id} are saved."
 msgstr "[Thé déscrîptîôn ànd tàgs ôf {id} àré sàvéd.~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/dialogs/SigningDialog.vue
+msgid "The desktop app asks for the key file and its passphrase in a window of its own."
+msgstr "[Thé désktôp àpp àsks fôr thé kéy fîlé ànd îts pàssphràsé în à wîndôw ôf îts ôwn.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The determinant of a square matrix of numbers."
 msgstr "[Thé détérmînànt ôf à sqûàré màtrîx ôf nûmbérs.~~~~~~~~~~~~~~~~~~]"
@@ -9037,7 +9121,7 @@ msgstr "[Thé ôrdér ôf thé tàbs~~~~~~~~]"
 msgid "The outcomes"
 msgstr "[Thé ôûtcômés~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/outcomes.py
 msgid "The outcomes could not be computed. Try again."
 msgstr "[Thé ôûtcômés côûld nôt bé cômpûtéd. Try àgàîn.~~~~~~~~~~~~~~~~~~]"
 
@@ -9076,6 +9160,10 @@ msgstr "[Thé pàrt ôf à yéàr bétwéén twô dàtés. Bàsîs: 0 (défàûl
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The part of the payment in one period that pays off the loan itself (the payment without the interest)."
 msgstr "[Thé pàrt ôf thé pàymént în ôné pérîôd thàt pàys ôff thé lôàn îtsélf (thé pàymént wîthôût thé întérést).~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/signing.ts
+msgid "The passphrase does not open this key."
+msgstr "[Thé pàssphràsé dôés nôt ôpén thîs kéy.~~~~~~~~~~~~~~~]"
 
 #: web/app/components/admin/FirstAdminSetup.vue
 msgid "The passwords do not match."
@@ -9220,6 +9308,10 @@ msgstr "[Thé rîght sîdé~~~~~~]"
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The rows of a range for which the condition range holds (a column of TRUE/FALSE or numbers; a row filters the columns). If nothing matches, the third argument, else #N/A."
 msgstr "[Thé rôws ôf à ràngé fôr whîch thé côndîtîôn ràngé hôlds (à côlûmn ôf TRÛÉ/FÀLSÉ ôr nûmbérs; à rôw fîltérs thé côlûmns). Îf nôthîng màtchés, thé thîrd àrgûmént, élsé #N/À.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "The same again"
+msgstr "[Thé sàmé àgàîn~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The same as CEILING.PRECISE: rounds up to a multiple of the significance; its sign is ignored."
@@ -9521,7 +9613,7 @@ msgstr "[Thé téxt în càpîtàl léttérs.~~~~~~~~~~~]"
 msgid "The text in small letters."
 msgstr "[Thé téxt în smàll léttérs.~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py web/app/lib/fits/conditions.ts
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py web/app/lib/fits/conditions.ts
 msgid "The text of this cell is the name of no style to apply."
 msgstr "[Thé téxt ôf thîs céll îs thé nàmé ôf nô stylé tô àpply.~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -9552,6 +9644,10 @@ msgstr "[Thé tîtlés ôf thé àxés în thé fîlé nô lôngér fôllôw th�
 #: web/app/components/styles/StyleSpec.vue
 msgid "The top side"
 msgstr "[Thé tôp sîdé~~~~~]"
+
+#: clients/linux/src/claudia_shell_gtk/passphrases.py
+msgid "The two passphrases are not the same."
+msgstr "[Thé twô pàssphràsés àré nôt thé sàmé.~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The value below which the share p of a normal distribution lies (the old name of NORM.INV)."
@@ -9777,6 +9873,10 @@ msgstr "[Théré îs nô plàcé tô gô bàck tô.~~~~~~~~~~~~~]"
 msgid "There is no reference here."
 msgstr "[Théré îs nô référéncé héré.~~~~~~~~~~~]"
 
+#: web/app/lib/signing.ts
+msgid "There is no signing key on this computer yet."
+msgstr "[Théré îs nô sîgnîng kéy ôn thîs cômpûtér yét.~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/slide/SlideWorkspace.vue
 msgid "There is no slide to show."
 msgstr "[Théré îs nô slîdé tô shôw.~~~~~~~~~~]"
@@ -9869,6 +9969,10 @@ msgstr "[Théy àré wrîttén às plàîn wôrds.~~~~~~~~~~~~~]"
 msgid "They come with the file and cannot be changed here — use Details… after it is in."
 msgstr "[Théy cômé wîth thé fîlé ànd cànnôt bé chàngéd héré — ûsé Détàîls… àftér ît îs în.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/dialogs/SigningDialog.vue
+msgid "They go into the public key, which others see. The desktop app then asks for a passphrase."
+msgstr "[Théy gô întô thé pûblîc kéy, whîch ôthérs séé. Thé désktôp àpp thén àsks fôr à pàssphràsé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "They were in the original file, in a part this program does not show."
 msgstr "[Théy wéré în thé ôrîgînàl fîlé, în à pàrt thîs prôgràm dôés nôt shôw.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -9933,7 +10037,7 @@ msgstr "[Thîs céll îs nôt pàrt ôf à cômpûtàtîôn.~~~~~~~~~~~~~~~~]"
 msgid "This cell only"
 msgstr "[Thîs céll ônly~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "This chart has been changed by someone else"
 msgstr "[Thîs chàrt hàs béén chàngéd by sôméôné élsé~~~~~~~~~~~~~~~~~]"
 
@@ -9952,6 +10056,10 @@ msgstr "[Thîs chàrt wàs délétéd.~~~~~~~~~]"
 #: web/app/components/styles/StyleColorPicker.vue
 msgid "This colour is not in the palette, so a palette change will leave it behind."
 msgstr "[Thîs côlôûr îs nôt în thé pàlétté, sô à pàlétté chàngé wîll léàvé ît béhînd.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/dialogs/SigningDialog.vue
+msgid "This device can sign your changes in any document you open."
+msgstr "[Thîs dévîcé càn sîgn yôûr chàngés în àny dôcûmént yôû ôpén.~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/document/DocumentFrame.vue
 msgid "This document"
@@ -9988,6 +10096,14 @@ msgstr "[Thîs dôcûmént wàs délétéd by îts ôwnér.~~~~~~~~~~~~~~~~]"
 #: web/app/components/dialogs/ImageImportDialog.vue
 msgid "This does not look like a picture the browser can show."
 msgstr "[Thîs dôés nôt lôôk lîké à pîctûré thé brôwsér càn shôw.~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/signing.ts
+msgid "This file holds no OpenPGP key."
+msgstr "[Thîs fîlé hôlds nô ÔpénPGP kéy.~~~~~~~~~~~~]"
+
+#: web/app/lib/signing.ts
+msgid "This file holds no private key. Signing needs the key you keep secret."
+msgstr "[Thîs fîlé hôlds nô prîvàté kéy. Sîgnîng nééds thé kéy yôû kéép sécrét.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/export-losses.ts
 msgid "This format has no place for it."
@@ -10040,6 +10156,14 @@ msgstr "[Thîs îs thé ônly wày bàck întô {doc} fôr sômébôdy whô hàs
 #: web/app/components/styles/StyleMenu.vue
 msgid "This is the style of what you selected"
 msgstr "[Thîs îs thé stylé ôf whàt yôû séléctéd~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/signing.ts
+msgid "This key can no longer sign."
+msgstr "[Thîs kéy càn nô lôngér sîgn.~~~~~~~~~~~]"
+
+#: web/app/lib/signing.ts
+msgid "This key is too large to give to documents: it carries too many signatures."
+msgstr "[Thîs kéy îs tôô làrgé tô gîvé tô dôcûménts: ît càrrîés tôô màny sîgnàtûrés.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/add-font.ts
 msgid "This line asks for {family}. To use {other} for it, choose Replace… instead; that changes the font of the styles that ask for {family}."
@@ -10241,7 +10365,7 @@ msgstr "[Thîs slîdé ànd 1 ôthér fôllôw “{name}”.~~~~~~~~~~~~~~~~]"
 msgid "This slide and {n} others follow “{name}”."
 msgstr "[Thîs slîdé ànd {n} ôthérs fôllôw “{name}”.~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/layout_methods.py
+#: packages/claudia-server/src/claudia_server/apps/creates/layouts.py
 msgid "This slide follows no layout to update."
 msgstr "[Thîs slîdé fôllôws nô làyôût tô ûpdàté.~~~~~~~~~~~~~~~~]"
 
@@ -10425,6 +10549,10 @@ msgstr "[Typé àny môdél îd: thé lîst ôf môdéls chàngés fàstér thà
 msgid "Type the address of a server, such as demo.example.org:8420."
 msgstr "[Typé thé àddréss ôf à sérvér, sûch às démô.éxàmplé.ôrg:8420.~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "Type the passphrase this key was saved with."
+msgstr "[Typé thé pàssphràsé thîs kéy wàs sàvéd wîth.~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/sheet/SheetWorkspace.vue
 msgid "Type, F2 or double click"
 msgstr "[Typé, F2 ôr dôûblé clîck~~~~~~~~~~]"
@@ -10520,6 +10648,10 @@ msgstr "[Ûprîght~~~]"
 #: web/app/components/document/PrintPreview.vue
 msgid "Use"
 msgstr "[Ûsé~]"
+
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "Use Key"
+msgstr "[Ûsé Kéy~~~]"
 
 #: web/app/components/admin/FirstAdminSetup.vue
 msgid "Use another code"
@@ -11197,6 +11329,10 @@ msgstr "[Yôûr réqûést wént tô thé chàt.~~~~~~~~~~~~]"
 msgid "Your role in this document is now “{role}”."
 msgstr "[Yôûr rôlé în thîs dôcûmént îs nôw “{role}”.~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/dialogs/SigningDialog.vue
+msgid "Your signing key is kept by the Claudia desktop app on your computer. Open this document there to sign; a browser signs through the desktop app."
+msgstr "[Yôûr sîgnîng kéy îs képt by thé Clàûdîà désktôp àpp ôn yôûr cômpûtér. Ôpén thîs dôcûmént théré tô sîgn; à brôwsér sîgns thrôûgh thé désktôp àpp.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/document/PrintPreview.vue
 msgid "Zoom"
 msgstr "[Zôôm~~]"
@@ -11213,7 +11349,7 @@ msgstr "[à céll référéncé~~~~~~]"
 msgid "a chart's range must be inside the sheet"
 msgstr "[à chàrt's ràngé mûst bé însîdé thé shéét~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "a citation cites one or more bibliography entries, each once"
 msgstr "[à cîtàtîôn cîtés ôné ôr môré bîblîôgràphy éntrîés, éàch ôncé~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -11425,7 +11561,7 @@ msgstr "[à pîn nàmés àn élémént ôf àt môst {limit} chàràctérs~~~~~
 msgid "a pinned quote has 1 to {limit} characters"
 msgstr "[à pînnéd qûôté hàs 1 tô {limit} chàràctérs~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/layout_methods.py
+#: packages/claudia-server/src/claudia_server/apps/creates/layouts.py
 msgid "a placeholder is text or a picture"
 msgstr "[à plàcéhôldér îs téxt ôr à pîctûré~~~~~~~~~~~~~~]"
 
@@ -11433,7 +11569,7 @@ msgstr "[à plàcéhôldér îs téxt ôr à pîctûré~~~~~~~~~~~~~~]"
 msgid "a planned time is a whole number of seconds from 1 to {limit}"
 msgstr "[à plànnéd tîmé îs à whôlé nûmbér ôf sécônds frôm 1 tô {limit}~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "a proposal stays inside its paragraph; remark on new paragraphs instead"
 msgstr "[à prôpôsàl stàys însîdé îts pàràgràph; rémàrk ôn néw pàràgràphs înstéàd~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -11441,7 +11577,7 @@ msgstr "[à prôpôsàl stàys însîdé îts pàràgràph; rémàrk ôn néw p�
 msgid "a random number from the named distribution, for example RANDOM(\"normal\", 1000, 150). Without arguments it is RAND(). ``low`` and ``high`` cut the distribution (continuous ones only). Distributions: uniform, normal, lognormal, triangular, pert, exponential, weibull, beta, gamma, binomial, poisson, discrete."
 msgstr "[à ràndôm nûmbér frôm thé nàméd dîstrîbûtîôn, fôr éxàmplé RÀNDÔM(\"nôrmàl\", 1000, 150). Wîthôût àrgûménts ît îs RÀND(). ``lôw`` ànd ``hîgh`` cût thé dîstrîbûtîôn (côntînûôûs ônés ônly). Dîstrîbûtîôns: ûnîfôrm, nôrmàl, lôgnôrmàl, trîàngûlàr, pért, éxpônéntîàl, wéîbûll, bétà, gàmmà, bînômîàl, pôîssôn, dîscrété.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "a range stays inside one box of a table"
 msgstr "[à ràngé stàys însîdé ôné bôx ôf à tàblé~~~~~~~~~~~~~~~~]"
 
@@ -11449,7 +11585,7 @@ msgstr "[à ràngé stàys însîdé ôné bôx ôf à tàblé~~~~~~~~~~~~~~~~]"
 msgid "a recovery key, a name and a new password are needed"
 msgstr "[à récôvéry kéy, à nàmé ànd à néw pàsswôrd àré néédéd~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "a remark proposes no change; dismiss it instead"
 msgstr "[à rémàrk prôpôsés nô chàngé; dîsmîss ît înstéàd~~~~~~~~~~~~~~~~~~~]"
 
@@ -11481,7 +11617,7 @@ msgstr "[à scràpbôôk hàs àt môst {limit} fôldérs~~~~~~~~~~~~~~~~]"
 msgid "a scrapbook has at most {limit} notes"
 msgstr "[à scràpbôôk hàs àt môst {limit} nôtés~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_sections.py
+#: packages/claudia-server/src/claudia_server/apps/composes/sections.py
 msgid "a section can only be put before a heading of its own level or a higher one"
 msgstr "[à séctîôn càn ônly bé pût béfôré à héàdîng ôf îts ôwn lévél ôr à hîghér ôné~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -11669,7 +11805,7 @@ msgstr "[àdd_ôbjéct: ûsé àdd_côntàînér tô pût à côntàînér hér�
 msgid "add_object: use add_image to put a picture here"
 msgstr "[àdd_ôbjéct: ûsé àdd_îmàgé tô pût à pîctûré héré~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "add_sheet: the name must have 1 to {limit} characters"
 msgstr "[àdd_shéét: thé nàmé mûst hàvé 1 tô {limit} chàràctérs~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -11737,11 +11873,11 @@ msgstr "[àn îmàgé îs àt môst {megabytes} MB~~~~~~~~~~~~~~]"
 msgid "an object is named by its id"
 msgstr "[àn ôbjéct îs nàméd by îts îd~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/objects.py
 msgid "an object on a sheet is placed with row and col"
 msgstr "[àn ôbjéct ôn à shéét îs plàcéd wîth rôw ànd côl~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/objects.py
 msgid "an object on a slide is placed with x and y"
 msgstr "[àn ôbjéct ôn à slîdé îs plàcéd wîth x ànd y~~~~~~~~~~~~~~~~~]"
 
@@ -11925,7 +12061,7 @@ msgstr "[céll côntént~~~~~]"
 msgid "cell looks"
 msgstr "[céll lôôks~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "cell_styles: the window must not end before it starts"
 msgstr "[céll_stylés: thé wîndôw mûst nôt énd béfôré ît stàrts~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -11937,11 +12073,11 @@ msgstr "[célls~~]"
 msgid "cells is a list of rows, each a list of words"
 msgstr "[célls îs à lîst ôf rôws, éàch à lîst ôf wôrds~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "cells: the window must not end before it starts"
 msgstr "[célls: thé wîndôw mûst nôt énd béfôré ît stàrts~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "cells: window too large (at most {limit} positions)"
 msgstr "[célls: wîndôw tôô làrgé (àt môst {limit} pôsîtîôns)~~~~~~~~~~~~~~~~~~~~]"
 
@@ -12085,27 +12221,31 @@ msgstr "[côûnt îs frôm 1 tô {limit} côlûmns~~~~~~~~~~~~~~]"
 msgid "count is from 1 to {limit} rows"
 msgstr "[côûnt îs frôm 1 tô {limit} rôws~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "count must be from 1 to {limit}"
 msgstr "[côûnt mûst bé frôm 1 tô {limit}~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: web/app/components/dialogs/SigningDialog.vue
+msgid "created {date}"
+msgstr "[créàtéd {date}~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "define_chart: id and format are assigned by the server"
 msgstr "[défîné_chàrt: îd ànd fôrmàt àré àssîgnéd by thé sérvér~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/pivots.py
 msgid "define_pivot: give the sheet it starts on or new_sheet, not both"
 msgstr "[défîné_pîvôt: gîvé thé shéét ît stàrts ôn ôr néw_shéét, nôt bôth~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/pivots.py
 msgid "define_pivot: the name of the new sheet must have 1 to {limit} characters"
 msgstr "[défîné_pîvôt: thé nàmé ôf thé néw shéét mûst hàvé 1 tô {limit} chàràctérs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "define_sql: query must be text of at most {limit} characters"
 msgstr "[défîné_sql: qûéry mûst bé téxt ôf àt môst {limit} chàràctérs~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "define_sql: {problem}"
 msgstr "[défîné_sql: {problem}~~~~~~~~]"
 
@@ -12201,7 +12341,7 @@ msgstr "[é.g. Stûdîô sérvér~~~~~~~]"
 msgid "each change is [row, column, text or null]"
 msgstr "[éàch chàngé îs [rôw, côlûmn, téxt ôr nûll]~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "each range is a paragraph with a start before its end"
 msgstr "[éàch ràngé îs à pàràgràph wîth à stàrt béfôré îts énd~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -12281,27 +12421,27 @@ msgstr "[éxàctly~~~]"
 msgid "example.com:8420"
 msgstr "[éxàmplé.côm:8420~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "export_office: format must be \"docx\" or \"odt\""
 msgstr "[éxpôrt_ôffîcé: fôrmàt mûst bé \"dôcx\" ôr \"ôdt\"~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/creates.py
+#: packages/claudia-server/src/claudia_server/apps/creates/methods.py
 msgid "export_office: format must be \"pptx\" or \"odp\""
 msgstr "[éxpôrt_ôffîcé: fôrmàt mûst bé \"pptx\" ôr \"ôdp\"~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/export.py
 msgid "export_office: format must be \"xlsx\" or \"ods\""
 msgstr "[éxpôrt_ôffîcé: fôrmàt mûst bé \"xlsx\" ôr \"ôds\"~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/export.py
 msgid "export_office: more chart pictures than there are objects"
 msgstr "[éxpôrt_ôffîcé: môré chàrt pîctûrés thàn théré àré ôbjécts~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/export.py
 msgid "export_office: the picture of a chart must be a PNG"
 msgstr "[éxpôrt_ôffîcé: thé pîctûré ôf à chàrt mûst bé à PNG~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/export.py
 msgid "export_office: {id!r} is no chart"
 msgstr "[éxpôrt_ôffîcé: {îd!r} îs nô chàrt~~~~~~~~~~~~~]"
 
@@ -12425,7 +12565,7 @@ msgstr "[gîvé thé CSS às sét prôpértîés ôr às téxt, nôt bôth~~~~~~
 msgid "give the table's rows and cols, or the words as cells"
 msgstr "[gîvé thé tàblé's rôws ànd côls, ôr thé wôrds às célls~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/glasses_methods.py
+#: packages/claudia-server/src/claudia_server/apps/composes/glasses.py
 msgid "glasses are for people, not the ai"
 msgstr "[glàssés àré fôr péôplé, nôt thé àî~~~~~~~~~~~~~~]"
 
@@ -12537,19 +12677,19 @@ msgstr "[înpût rûlés~~~~]"
 msgid "insert"
 msgstr "[însért~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "insert_chart: id and format are assigned by the server"
 msgstr "[însért_chàrt: îd ànd fôrmàt àré àssîgnéd by thé sérvér~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "insert_chart: row, col, w and h are whole numbers from 0"
 msgstr "[însért_chàrt: rôw, côl, w ànd h àré whôlé nûmbérs frôm 0~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "insert_chart: show_as is one of {kinds}"
 msgstr "[însért_chàrt: shôw_às îs ôné ôf {kinds}~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "insert_chart: the place of a chart shown as {how} is {keys}"
 msgstr "[însért_chàrt: thé plàcé ôf à chàrt shôwn às {how} îs {keys}~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -12669,15 +12809,15 @@ msgstr "[léàvé thé tàblé: ôn tô thé néxt / bàck tô thé prévîôûs
 msgid "leave: at most {limit} at a time"
 msgstr "[léàvé: àt môst {limit} àt à tîmé~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes_search.py
+#: packages/claudia-server/src/claudia_server/apps/computes/search.py
 msgid "leave: each is {at, match}, at being a cell {sheet, row, col} or the words of an object {slide, object, source}, and match a number or null"
 msgstr "[léàvé: éàch îs {àt, màtch}, àt béîng à céll {shéét, rôw, côl} ôr thé wôrds ôf àn ôbjéct {slîdé, ôbjéct, sôûrcé}, ànd màtch à nûmbér ôr nûll~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_search.py
+#: packages/claudia-server/src/claudia_server/apps/composes/search.py
 msgid "leave: each is {at, match}, at being a place the search listed ({paragraph}, {paragraph, object, source} or {paragraph, table, row, col}) and match a number or null"
 msgstr "[léàvé: éàch îs {àt, màtch}, àt béîng à plàcé thé séàrch lîstéd ({paragraph}, {pàràgràph, ôbjéct, sôûrcé} ôr {pàràgràph, tàblé, rôw, côl}) ànd màtch à nûmbér ôr nûll~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/creates_search.py
+#: packages/claudia-server/src/claudia_server/apps/creates/search.py
 msgid "leave: each is {at, match}, at being a place the search listed ({slide, object, source} or {slide, source}) and match a number or null"
 msgstr "[léàvé: éàch îs {àt, màtch}, àt béîng à plàcé thé séàrch lîstéd ({slîdé, ôbjéct, sôûrcé} ôr {slîdé, sôûrcé}) ànd màtch à nûmbér ôr nûll~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -12813,7 +12953,7 @@ msgstr "[mîxéd~~]"
 msgid "mm"
 msgstr "[mm~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "mode must be one of {modes}"
 msgstr "[môdé mûst bé ôné ôf {modes}~~~~~~~~~~~]"
 
@@ -12845,11 +12985,11 @@ msgstr "[môvé {name}~~~~]"
 msgid "name"
 msgstr "[nàmé~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "name at least one paragraph"
 msgstr "[nàmé àt léàst ôné pàràgràph~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "name at least one word"
 msgstr "[nàmé àt léàst ôné wôrd~~~~~~~~~]"
 
@@ -12857,7 +12997,7 @@ msgstr "[nàmé àt léàst ôné wôrd~~~~~~~~~]"
 msgid "name one to {limit} objects"
 msgstr "[nàmé ôné tô {limit} ôbjécts~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/objects.py
 msgid "name the sheet or the slide the object goes on"
 msgstr "[nàmé thé shéét ôr thé slîdé thé ôbjéct gôés ôn~~~~~~~~~~~~~~~~~~]"
 
@@ -12913,11 +13053,11 @@ msgstr "[nô fîéld “{field}” în “{source}”: {names}~~~~~~~~~~~~~~~~]"
 msgid "no font source has “{family}”"
 msgstr "[nô fônt sôûrcé hàs “{family}”~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/functions.py
 msgid "no function named {name!r}"
 msgstr "[nô fûnctîôn nàméd {nàmé!r}~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/glasses_methods.py
+#: packages/claudia-server/src/claudia_server/apps/composes/glasses.py
 msgid "no glasses read this document"
 msgstr "[nô glàssés réàd thîs dôcûmént~~~~~~~~~~~~]"
 
@@ -12941,7 +13081,7 @@ msgstr "[nô méthôd {nàmé!r}~~~~~~~]"
 msgid "no ownership transfer is waiting for you with that password"
 msgstr "[nô ôwnérshîp trànsfér îs wàîtîng fôr yôû wîth thàt pàsswôrd~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/structure_methods.py
+#: packages/claudia-server/src/claudia_server/apps/composes/contents.py packages/claudia-server/src/claudia_server/structure_methods.py
 msgid "no paragraph {id!r}"
 msgstr "[nô pàràgràph {îd!r}~~~~~~~~]"
 
@@ -13125,7 +13265,7 @@ msgstr "[ôbjécts gô tô thé frônt ôr thé bàck~~~~~~~~~~~~~~]"
 msgid "objects must be a list of at most {limit} object ids"
 msgstr "[ôbjécts mûst bé à lîst ôf àt môst {limit} ôbjéct îds~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "occurrence counts from 1"
 msgstr "[ôccûrréncé côûnts frôm 1~~~~~~~~~~]"
 
@@ -13137,7 +13277,7 @@ msgstr "[ôf àt môst {n}~~~~~~]"
 msgid "of {total}"
 msgstr "[ôf {total}~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "offset is outside the paragraph"
 msgstr "[ôffsét îs ôûtsîdé thé pàràgràph~~~~~~~~~~~~]"
 
@@ -13181,7 +13321,7 @@ msgstr "[ônly à bûîlt-în schémé càn bé rését~~~~~~~~~~~~~~]"
 msgid "only a collection added in the server settings can be changed here"
 msgstr "[ônly à côlléctîôn àddéd în thé sérvér séttîngs càn bé chàngéd héré~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_sections.py
+#: packages/claudia-server/src/claudia_server/apps/composes/sections.py
 msgid "only a heading starts a section that can be moved"
 msgstr "[ônly à héàdîng stàrts à séctîôn thàt càn bé môvéd~~~~~~~~~~~~~~~~~~~~]"
 
@@ -13237,7 +13377,7 @@ msgstr "[ônly ôwnérs, ànd édîtôrs ôn théîr ôwn wôrk, rédàct~~~~~~~
 msgid "only something that is drawn can be marked as decoration"
 msgstr "[ônly sôméthîng thàt îs dràwn càn bé màrkéd às décôràtîôn~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "only the ai makes proposals"
 msgstr "[ônly thé àî màkés prôpôsàls~~~~~~~~~~~]"
 
@@ -13297,7 +13437,7 @@ msgstr "[ôthér séttîngs~~~~~~]"
 msgid "other widths"
 msgstr "[ôthér wîdths~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/outcomes.py
 msgid "outcome_table: combine must be \"all\" or \"pair\""
 msgstr "[ôûtcômé_tàblé: cômbîné mûst bé \"àll\" ôr \"pàîr\"~~~~~~~~~~~~~~~~~~]"
 
@@ -13333,7 +13473,7 @@ msgstr "[pàràgràphs~~~~]"
 msgid "paragraphs must be a list of 1 to {limit} paragraph ids"
 msgstr "[pàràgràphs mûst bé à lîst ôf 1 tô {limit} pàràgràph îds~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "paragraphs must be a list of at most {limit} paragraph ids"
 msgstr "[pàràgràphs mûst bé à lîst ôf àt môst {limit} pàràgràph îds~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -13365,7 +13505,7 @@ msgstr "[pdftôcàîrô~~~~]"
 msgid "peek"
 msgstr "[péék~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "people add entries to the bibliography, not the ai"
 msgstr "[péôplé àdd éntrîés tô thé bîblîôgràphy, nôt thé àî~~~~~~~~~~~~~~~~~~~~]"
 
@@ -13429,7 +13569,7 @@ msgstr "[plàcé lôst~~~~]"
 msgid "portrait"
 msgstr "[pôrtràît~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "preview_figure: id and format are assigned by the server"
 msgstr "[prévîéw_fîgûré: îd ànd fôrmàt àré àssîgnéd by thé sérvér~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -13481,19 +13621,19 @@ msgstr "[qûéry résûlt~~~~~]"
 msgid "raised and lowered text"
 msgstr "[ràîséd ànd lôwéréd téxt~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/randomness.py
 msgid "random_preview: params must be numbers"
 msgstr "[ràndôm_prévîéw: pàràms mûst bé nûmbérs~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/randomness.py
 msgid "random_preview: there is no distribution {distribution!r}"
 msgstr "[ràndôm_prévîéw: théré îs nô dîstrîbûtîôn {dîstrîbûtîôn!r}~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/randomness.py
 msgid "random_preview: {problem}"
 msgstr "[ràndôm_prévîéw: {problem}~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/randomness.py
 msgid "random_preview: {what} must be a number or null"
 msgstr "[ràndôm_prévîéw: {what} mûst bé à nûmbér ôr nûll~~~~~~~~~~~~~~~~~~~]"
 
@@ -13537,23 +13677,23 @@ msgstr "[répôrt_ôûtpût: pàgés ànd fôrmàt àré nôt ûsàblé~~~~~~~~~
 msgid "request failed"
 msgstr "[réqûést fàîléd~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "resize_lines: at most {limit} lines at a time"
 msgstr "[résîzé_lînés: àt môst {limit} lînés àt à tîmé~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "resize_lines: axis must be \"row\" or \"col\""
 msgstr "[résîzé_lînés: àxîs mûst bé \"rôw\" ôr \"côl\"~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "resize_lines: each line is [index, size]"
 msgstr "[résîzé_lînés: éàch lîné îs [îndéx, sîzé]~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "resize_lines: size must be a number or null"
 msgstr "[résîzé_lînés: sîzé mûst bé à nûmbér ôr nûll~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "resize_lines: size must be between {lo} and {hi}"
 msgstr "[résîzé_lînés: sîzé mûst bé bétwéén {lo} ànd {hi}~~~~~~~~~~~~~~~~~~~]"
 
@@ -13609,11 +13749,11 @@ msgstr "[scàlé~~]"
 msgid "search help"
 msgstr "[séàrch hélp~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes_search.py
+#: packages/claudia-server/src/claudia_server/apps/computes/search.py
 msgid "search_replace: that would change {count} cells, at most {limit} at a time: narrow the search"
 msgstr "[séàrch_réplàcé: thàt wôûld chàngé {count} célls, àt môst {limit} àt à tîmé: nàrrôw thé séàrch~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/creates_search.py
+#: packages/claudia-server/src/claudia_server/apps/composes/search.py packages/claudia-server/src/claudia_server/apps/creates/search.py
 msgid "search_replace: that would change {count} texts, at most {limit} at a time: narrow the search"
 msgstr "[séàrch_réplàcé: thàt wôûld chàngé {count} téxts, àt môst {limit} àt à tîmé: nàrrôw thé séàrch~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -13637,15 +13777,15 @@ msgstr "[séléct àn ôbjéct (côlléàgûés cànnôt chàngé ît whîlé y�
 msgid "send"
 msgstr "[sénd~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "set_cells: at most {limit} cells at a time"
 msgstr "[sét_célls: àt môst {limit} célls àt à tîmé~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "set_cells: each cell is an object with row, col and input"
 msgstr "[sét_célls: éàch céll îs àn ôbjéct wîth rôw, côl ànd înpût~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "set_cells: input must be text of at most {limit} characters"
 msgstr "[sét_célls: înpût mûst bé téxt ôf àt môst {limit} chàràctérs~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -13753,7 +13893,7 @@ msgstr "[spréàd (stàndàrd dévîàtîôn)~~~~~~~~~~~]"
 msgid "spread of the logarithm"
 msgstr "[spréàd ôf thé lôgàrîthm~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "sql_preview: limit must be a whole number from 0 to {limit}"
 msgstr "[sql_prévîéw: lîmît mûst bé à whôlé nûmbér frôm 0 tô {limit}~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -13785,7 +13925,7 @@ msgstr "[strûctûràl édît îs ôûtsîdé thé shéét~~~~~~~~~~~~~~]"
 msgid "structural edit would push cells off the sheet"
 msgstr "[strûctûràl édît wôûld pûsh célls ôff thé shéét~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "structure: axis must be \"row\" or \"col\""
 msgstr "[strûctûré: àxîs mûst bé \"rôw\" ôr \"côl\"~~~~~~~~~~~~~~~]"
 
@@ -13841,7 +13981,7 @@ msgstr "[thàt îs nôt thîs sérvér's sétûp côdé; lôôk în thé lôg ô
 msgid "that is not your current password"
 msgstr "[thàt îs nôt yôûr cûrrént pàsswôrd~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "that would make too many paragraphs"
 msgstr "[thàt wôûld màké tôô màny pàràgràphs~~~~~~~~~~~~~~]"
 
@@ -13849,7 +13989,7 @@ msgstr "[thàt wôûld màké tôô màny pàràgràphs~~~~~~~~~~~~~~]"
 msgid "the access secret needs at least {count} characters"
 msgstr "[thé àccéss sécrét nééds àt léàst {count} chàràctérs~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/protocol.py packages/claudia-server/src/claudia_server/template_methods.py
+#: packages/claudia-server/src/claudia_server/apps/creates/templates.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "the ai does not export the document"
 msgstr "[thé àî dôés nôt éxpôrt thé dôcûmént~~~~~~~~~~~~~~]"
 
@@ -13880,6 +14020,10 @@ msgstr "[thé àî dôés nôt vôté~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "the ai does not withdraw proposals"
 msgstr "[thé àî dôés nôt wîthdràw prôpôsàls~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai has no signing key"
+msgstr "[thé àî hàs nô sîgnîng kéy~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "the ai is disabled for this server (it was started with --no-ai)"
@@ -13949,7 +14093,7 @@ msgstr "[thé dàté ànd tîmé às à dày nûmbér wîth thé tîmé ôf dày
 msgid "the description is text of at most {limit} characters"
 msgstr "[thé déscrîptîôn îs téxt ôf àt môst {limit} chàràctérs~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "the descriptions are written as comments, which the kept file cannot take"
 msgstr "[thé déscrîptîôns àré wrîttén às cômménts, whîch thé képt fîlé cànnôt tàké~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -14085,7 +14229,7 @@ msgstr "[thé nàmé mûst bé ôné lîné ôf àt môst {limit} chàràctérs~
 msgid "the name of a template has at most {limit} letters"
 msgstr "[thé nàmé ôf à témplàté hàs àt môst {limit} léttérs~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
 msgid "the new style would look just like “{name}”"
 msgstr "[thé néw stylé wôûld lôôk jûst lîké “{name}”~~~~~~~~~~~~~~~~~]"
 
@@ -14113,7 +14257,7 @@ msgstr "[thé pàsswôrd nééds àt léàst {count} chàràctérs~~~~~~~~~~~~~~
 msgid "the pivot table called ``name`` — the summary of a table the field panel of Tools ▸ Pivot Table describes. Written by the pivot's own commands, not by hand: change the pivot in its panel, not this formula. As the whole formula it fills the cells below and beside it; inside another formula it gives the first cell."
 msgstr "[thé pîvôt tàblé càlléd ``nàmé`` — thé sûmmàry ôf à tàblé thé fîéld pànél ôf Tôôls ▸ Pîvôt Tàblé déscrîbés. Wrîttén by thé pîvôt's ôwn cômmànds, nôt by hànd: chàngé thé pîvôt în îts pànél, nôt thîs fôrmûlà. Às thé whôlé fôrmûlà ît fîlls thé célls bélôw ànd bésîdé ît; însîdé ànôthér fôrmûlà ît gîvés thé fîrst céll.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/pivots.py
 msgid "the pivot table {name} gave nothing: there is no SQL to show"
 msgstr "[thé pîvôt tàblé {name} gàvé nôthîng: théré îs nô SQL tô shôw~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -14149,7 +14293,7 @@ msgstr "[thé qûéry ôf {name} îs tôô lông fôr à fôrmûlà: {length} ô
 msgid "the question, and the earlier chat between the person who asks and the ai"
 msgstr "[thé qûéstîôn, ànd thé éàrlîér chàt bétwéén thé pérsôn whô àsks ànd thé àî~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "the range ends before it starts"
 msgstr "[thé ràngé énds béfôré ît stàrts~~~~~~~~~~~~]"
 
@@ -14220,6 +14364,10 @@ msgstr "[thé shééts~~~~]"
 #: web/app/lib/cell-styles.ts
 msgid "the sheet’s style"
 msgstr "[thé shéét’s stylé~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the signing key is not base64"
+msgstr "[thé sîgnîng kéy îs nôt bàsé64~~~~~~~~~~~~]"
 
 #: packages/claudia-core/src/claudia_core/objects.py
 msgid "the size must be at least {least} by {least} units"
@@ -14325,7 +14473,7 @@ msgstr "[thé wàît béfôré à cômpûtàtîôn stàrts cànnôt bé négàt�
 msgid "the whole table, header included"
 msgstr "[thé whôlé tàblé, héàdér înclûdéd~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "the words {find!r} are not in paragraph {paragraph}; read it again and quote it exactly"
 msgstr "[thé wôrds {fînd!r} àré nôt în pàràgràph {paragraph}; réàd ît àgàîn ànd qûôté ît éxàctly~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -14333,7 +14481,7 @@ msgstr "[thé wôrds {fînd!r} àré nôt în pàràgràph {paragraph}; réàd �
 msgid "there are no hyphenation patterns for {language}"
 msgstr "[théré àré nô hyphénàtîôn pàttérns fôr {language}~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_contents.py
+#: packages/claudia-server/src/claudia_server/apps/composes/contents.py
 msgid "there is a table of contents here already"
 msgstr "[théré îs à tàblé ôf cônténts héré àlréàdy~~~~~~~~~~~~~~~~]"
 
@@ -14361,7 +14509,7 @@ msgstr "[théré îs àlréàdy à nûmbér fôrmàt càlléd “{name}”~~~~~~
 msgid "there is an open proposal; answer or withdraw it first"
 msgstr "[théré îs àn ôpén prôpôsàl; ànswér ôr wîthdràw ît fîrst~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "there is no bibliography entry {entry!r}"
 msgstr "[théré îs nô bîblîôgràphy éntry {éntry!r}~~~~~~~~~~~~~~~~]"
 
@@ -14381,15 +14529,15 @@ msgstr "[théré îs nô éàrlîér lîst ôf thîs kînd tô côntînûé~~~~~
 msgid "there is no name “{old}”"
 msgstr "[théré îs nô nàmé “{old}”~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py packages/claudia-server/src/claudia_server/apps/computes/objects.py
 msgid "there is no object {id!r}"
 msgstr "[théré îs nô ôbjéct {îd!r}~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "there is no paragraph {paragraph!r}"
 msgstr "[théré îs nô pàràgràph {pàràgràph!r}~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/pivots.py
 msgid "there is no pivot table called {name!r}"
 msgstr "[théré îs nô pîvôt tàblé càlléd {nàmé!r}~~~~~~~~~~~~~~~~]"
 
@@ -14397,11 +14545,11 @@ msgstr "[théré îs nô pîvôt tàblé càlléd {nàmé!r}~~~~~~~~~~~~~~~~]"
 msgid "there is no pivot table called “{name}”"
 msgstr "[théré îs nô pîvôt tàblé càlléd “{name}”~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "there is no sheet or slide {id!r}"
 msgstr "[théré îs nô shéét ôr slîdé {îd!r}~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "there is no slide {id!r}"
 msgstr "[théré îs nô slîdé {îd!r}~~~~~~~~~~]"
 
@@ -14413,11 +14561,11 @@ msgstr "[théré îs nô stép {revision} ôn thîs lîné~~~~~~~~~~~~~~~~]"
 msgid "there is no such reference here"
 msgstr "[théré îs nô sûch référéncé héré~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/template_methods.py
+#: packages/claudia-server/src/claudia_server/apps/creates/templates.py
 msgid "there is no template {id!r} on this server"
 msgstr "[théré îs nô témplàté {îd!r} ôn thîs sérvér~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "there is no text to add"
 msgstr "[théré îs nô téxt tô àdd~~~~~~~~~]"
 
@@ -14437,7 +14585,7 @@ msgstr "[théré îs nôthîng tô prînt~~~~~~~~~~]"
 msgid "these cells’ own style"
 msgstr "[thésé célls’ ôwn stylé~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/glasses_methods.py
+#: packages/claudia-server/src/claudia_server/apps/composes/glasses.py
 msgid "these glasses are not known here: {names}"
 msgstr "[thésé glàssés àré nôt knôwn héré: {names}~~~~~~~~~~~~~~~~]"
 
@@ -14452,6 +14600,10 @@ msgstr "[thîs Clàûdîà fîlé îs dàmàgéd ôr frôm à néwér vérsîôn
 #: web/app/components/dialogs/RedactionDialog.vue
 msgid "this computer"
 msgstr "[thîs cômpûtér~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "this document already holds another signing key for you"
+msgstr "[thîs dôcûmént àlréàdy hôlds ànôthér sîgnîng kéy fôr yôû~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/document_host.py
 msgid "this document cannot be opened right now; the administrator has been told"
@@ -14485,15 +14637,15 @@ msgstr "[thîs dôcûmént hàs nô tàblé {îd!r}~~~~~~~~~~~~~]"
 msgid "this document has nothing that can be named"
 msgstr "[thîs dôcûmént hàs nôthîng thàt càn bé nàméd~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/creates.py packages/claudia-server/src/claudia_server/creates_search.py
+#: packages/claudia-server/src/claudia_server/apps/creates/methods.py packages/claudia-server/src/claudia_server/apps/creates/search.py
 msgid "this document is not a presentation"
 msgstr "[thîs dôcûmént îs nôt à préséntàtîôn~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/composes_sections.py packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/contents.py packages/claudia-server/src/claudia_server/apps/composes/methods.py packages/claudia-server/src/claudia_server/apps/composes/search.py packages/claudia-server/src/claudia_server/apps/composes/sections.py packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "this document is not a text"
 msgstr "[thîs dôcûmént îs nôt à téxt~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/workbook.py
 msgid "this document is not a workbook"
 msgstr "[thîs dôcûmént îs nôt à wôrkbôôk~~~~~~~~~~~~]"
 
@@ -14541,7 +14693,7 @@ msgstr "[thîs ôbjéct kééps îts prôpôrtîôns (wîdth dîvîdéd by héî
 msgid "this paragraph is not a list item"
 msgstr "[thîs pàràgràph îs nôt à lîst îtém~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/structure_methods.py
+#: packages/claudia-server/src/claudia_server/apps/composes/contents.py packages/claudia-server/src/claudia_server/structure_methods.py
 msgid "this paragraph is not a table of contents"
 msgstr "[thîs pàràgràph îs nôt à tàblé ôf cônténts~~~~~~~~~~~~~~~~]"
 
@@ -14561,7 +14713,7 @@ msgstr "[thîs prévîéw îs gôné: stàrt ît àgàîn~~~~~~~~~~~~~~]"
 msgid "this preview is no longer kept; work the redaction out again"
 msgstr "[thîs prévîéw îs nô lôngér képt; wôrk thé rédàctîôn ôût àgàîn~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "this proposal is not open any more"
 msgstr "[thîs prôpôsàl îs nôt ôpén àny môré~~~~~~~~~~~~~~]"
 
@@ -14612,6 +14764,10 @@ msgstr "[thîs sérvér dôés nôt kéép dôcûménts às fîlés yôû càn d
 #: packages/claudia-server/src/claudia_server/app_host.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server does not keep recovery keys"
 msgstr "[thîs sérvér dôés nôt kéép récôvéry kéys~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "this server does not keep signing keys"
+msgstr "[thîs sérvér dôés nôt kéép sîgnîng kéys~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server does not list a document's people this way"
@@ -14753,19 +14909,19 @@ msgstr "[tôô màny trîés; try àgàîn în {seconds} s~~~~~~~~~~~~~~~~]"
 msgid "top"
 msgstr "[tôp~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "trace: reach must be one of {reaches}"
 msgstr "[tràcé: réàch mûst bé ôné ôf {reaches}~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "trace: the window must not end before it starts"
 msgstr "[tràcé: thé wîndôw mûst nôt énd béfôré ît stàrts~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "trace: window is [row0, col0, row1, col1]"
 msgstr "[tràcé: wîndôw îs [rôw0, côl0, rôw1, côl1]~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "trace: window too large (at most {limit} positions)"
 msgstr "[tràcé: wîndôw tôô làrgé (àt môst {limit} pôsîtîôns)~~~~~~~~~~~~~~~~~~~~]"
 
@@ -14801,7 +14957,7 @@ msgstr "[ûndérlîné~~~~]"
 msgid "undo"
 msgstr "[ûndô~~]"
 
-#: packages/claudia-server/src/claudia_server/layout_methods.py
+#: packages/claudia-server/src/claudia_server/apps/creates/layouts.py
 msgid "unknown layout {layout!r}"
 msgstr "[ûnknôwn làyôût {làyôût!r}~~~~~~~~~~]"
 
@@ -14813,11 +14969,11 @@ msgstr "[ûnknôwn pàràmétér {pàràmétér!r} fôr {name}~~~~~~~~~~~~~~~~~]
 msgid "unknown settings: {names}"
 msgstr "[ûnknôwn séttîngs: {names}~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py packages/claudia-server/src/claudia_server/apps/computes/names.py packages/claudia-server/src/claudia_server/apps/computes/objects.py
 msgid "unknown sheet {sheet!r}"
 msgstr "[ûnknôwn shéét {shéét!r}~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/computes_search.py packages/claudia-server/src/claudia_server/creates.py packages/claudia-server/src/claudia_server/layout_methods.py
+#: packages/claudia-server/src/claudia_server/apps/computes/objects.py packages/claudia-server/src/claudia_server/apps/computes/search.py packages/claudia-server/src/claudia_server/apps/creates/layouts.py packages/claudia-server/src/claudia_server/apps/creates/methods.py
 msgid "unknown slide {slide!r}"
 msgstr "[ûnknôwn slîdé {slîdé!r}~~~~~~~~~]"
 
@@ -15001,7 +15157,7 @@ msgstr "[wôrd~~]"
 msgid "words"
 msgstr "[wôrds~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "words must be from 0 to {limit}"
 msgstr "[wôrds mûst bé frôm 0 tô {limit}~~~~~~~~~~~~]"
 
@@ -15389,7 +15545,7 @@ msgstr "[{file} îs nôt à fônt thàt càn bé réàd.~~~~~~~~~~~~~~~]"
 msgid "{file} is not used."
 msgstr "[{file} îs nôt ûséd.~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "{find!r} is {count} times in paragraph {paragraph}, not {occurrence}"
 msgstr "[{fînd!r} îs {count} tîmés în pàràgràph {paragraph}, nôt {occurrence}~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -15629,19 +15785,19 @@ msgstr "[{method} cànnôt bé àskéd fôr àn éàrlîér stép~~~~~~~~~~~~~~~
 msgid "{method} cannot be tried on a preview"
 msgstr "[{method} cànnôt bé trîéd ôn à prévîéw~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes_search.py
+#: packages/claudia-server/src/claudia_server/apps/computes/search.py
 msgid "{method}: a range is [first row, first column, last row, last column]"
 msgstr "[{method}: à ràngé îs [fîrst rôw, fîrst côlûmn, làst rôw, làst côlûmn]~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes_search.py
+#: packages/claudia-server/src/claudia_server/apps/computes/search.py
 msgid "{method}: a range is on a sheet: say which"
 msgstr "[{method}: à ràngé îs ôn à shéét: sày whîch~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes_search.py
+#: packages/claudia-server/src/claudia_server/apps/computes/search.py
 msgid "{method}: a scope has a sheet and, on it, a range, or a slide"
 msgstr "[{method}: à scôpé hàs à shéét ànd, ôn ît, à ràngé, ôr à slîdé~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes_search.py
+#: packages/claudia-server/src/claudia_server/apps/computes/search.py
 msgid "{method}: a sheet is named by its id"
 msgstr "[{method}: à shéét îs nàméd by îts îd~~~~~~~~~~~~~~]"
 
@@ -15657,7 +15813,7 @@ msgstr "[{method}: mîssîng pàràmétér {pàràmétér!r}~~~~~~~~~~~~~~~~]"
 msgid "{method}: {parameter} {reason}"
 msgstr "[{method}: {parameter} {reason}~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/creates_search.py
+#: packages/claudia-server/src/claudia_server/apps/composes/search.py packages/claudia-server/src/claudia_server/apps/creates/search.py
 msgid "{method}: {why}"
 msgstr "[{method}: {why}~~~~~~]"
 
@@ -15777,7 +15933,7 @@ msgstr "[{name} îs wrîtîng rîght héré. Drôp élséwhéré, ôr wàît à 
 msgid "{name} needs more memory to read than one file may take on this server"
 msgstr "[{name} nééds môré mémôry tô réàd thàn ôné fîlé mày tàké ôn thîs sérvér~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/protocol.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} needs the editor role"
 msgstr "[{name} nééds thé édîtôr rôlé~~~~~~~~~~~]"
 
@@ -16137,7 +16293,7 @@ msgstr "[{place} ôf {of} frôm thé frônt~~~~~~~~~~~~]"
 msgid "{place} · {count}"
 msgstr "[{place} · {count}~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/pivots.py
 msgid "{problem}"
 msgstr "[{problem}~~~~]"
 
@@ -16301,15 +16457,15 @@ msgstr "[{user} wîll nô lôngér bé àblé tô ôpén thîs dôcûmént ôr r
 msgid "{what} (kept as “{name}”)"
 msgstr "[{what} (képt às “{name}”)~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "{what} is outside the paragraph"
 msgstr "[{what} îs ôûtsîdé thé pàràgràph~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/workbook.py
 msgid "{what} must be a whole number from 0 to {last}"
 msgstr "[{what} mûst bé à whôlé nûmbér frôm 0 tô {last}~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/randomness.py
 msgid "{what} must be a whole number from {low} to {high}"
 msgstr "[{what} mûst bé à whôlé nûmbér frôm {low} tô {high}~~~~~~~~~~~~~~~~~~~~]"
 
@@ -16341,39 +16497,39 @@ msgstr "[{what}, {n} érrôrs~~~~~~~]"
 msgid "{what}, {n} to {m} times"
 msgstr "[{what}, {n} tô {m} tîmés~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "{what}: anchor is {{sheet, row, col}} on a sheet of this document"
 msgstr "[{what}: ànchôr îs {{shéét, rôw, côl}} ôn à shéét ôf thîs dôcûmént~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "{what}: give a range or an anchor (the cell of a SQL() formula), not both"
 msgstr "[{what}: gîvé à ràngé ôr àn ànchôr (thé céll ôf à SQL() fôrmûlà), nôt bôth~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "{what}: range is {{sheet, row0, col0, row1, col1}}"
 msgstr "[{what}: ràngé îs {{shéét, rôw0, côl0, rôw1, côl1}}~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "{what}: scope must be a sheet id or null"
 msgstr "[{what}: scôpé mûst bé à shéét îd ôr nûll~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "{what}: the definition is an object with {allowed}"
 msgstr "[{what}: thé défînîtîôn îs àn ôbjéct wîth {allowed}~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "{what}: the range must not end before it starts"
 msgstr "[{what}: thé ràngé mûst nôt énd béfôré ît stàrts~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/workbook.py
 msgid "{what}: this document does not know the chart {chart_id!r}"
 msgstr "[{what}: thîs dôcûmént dôés nôt knôw thé chàrt {chàrt_îd!r}~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "{what}: this document does not know the sheet {sheet!r}"
 msgstr "[{what}: thîs dôcûmént dôés nôt knôw thé shéét {shéét!r}~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py packages/claudia-server/src/claudia_server/apps/computes/pivots.py
 msgid "{what}: {problem}"
 msgstr "[{what}: {problem}~~~~~~~]"
 

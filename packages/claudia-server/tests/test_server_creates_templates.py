@@ -8,8 +8,8 @@ import pytest
 from claudia_core import Document, MemoryStore, SetRole
 from claudia_creates import AddSlide, DefineLayout, SlideModel
 from claudia_creates.template import TemplateInfo
+from claudia_server.apps.creates.methods import creates_methods
 from claudia_server.auth import Account
-from claudia_server.creates import creates_methods
 from claudia_server.protocol import Context, Limits, RequestError
 from claudia_server.template_library import TemplateLibrary, read_template_file, template_file
 

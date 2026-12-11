@@ -8,8 +8,8 @@ import pytest
 
 from claudia_core import Document, MemoryStore
 from claudia_creates import ShapeLibrary, SlideModel
+from claudia_server.apps.creates.methods import creates_methods, creates_methods_with
 from claudia_server.auth import Account
-from claudia_server.creates import creates_methods, creates_methods_with
 from claudia_server.protocol import Context, Limits, RequestError, answered
 
 ANN = Account("ann", "owner")
@@ -678,8 +678,8 @@ def test_the_words_of_an_object_are_restyled_through_the_shared_method(deck):
 
 
 def test_every_app_offers_the_same_object_style_methods():
-    from claudia_server.composes import composes_methods
-    from claudia_server.computes import computes_methods
+    from claudia_server.apps.composes.methods import composes_methods
+    from claudia_server.apps.computes.methods import computes_methods
 
     for methods in (creates_methods, computes_methods, composes_methods):
         assert {"set_object_style", "set_paragraph_style", "deviate_object_style"} <= set(methods.names())

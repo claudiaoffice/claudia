@@ -17,5 +17,7 @@ _SAFE = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False,
 
 def parse_xml(data: bytes) -> etree._Element:
     """The root of the XML in ``data``. Raises ``lxml.etree.XMLSyntaxError`` for anything that is not well formed, and
-    for a document nested more deeply than lxml allows; entities are left as they are, never expanded or fetched."""
+    for a document nested more deeply than lxml allows. An entity is never fetched (an external one is refused), and
+    one in element text is left as it is; in an attribute value libxml2 always puts in an internal entity's text, and
+    its amplification limit refuses a document whose entities would grow it far beyond its own size."""
     return etree.fromstring(data, _SAFE)
