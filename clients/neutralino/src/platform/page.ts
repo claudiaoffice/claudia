@@ -18,6 +18,8 @@ export interface PagePlatform {
   whereTheLogsAre(app: App): string
   /** How to see the console of the shell page itself. */
   readonly howToSeeTheConsole: string
+  /** Whether the core here can sign (E2.14 #914): it has a key store and a passphrase window (host.ts `signing`). */
+  readonly canSign: boolean
 }
 
 export const MACOS_PAGE: PagePlatform = {
@@ -27,6 +29,7 @@ export const MACOS_PAGE: PagePlatform = {
   whereTheLogsAre: (app) =>
     `Its log: ~/Library/Application Support/Claudia/${app}/state/shell.log (or shell.log in ~/Library/Application Support/Claudia).`,
   howToSeeTheConsole: 'This window is a browser too: right-click and choose Inspect to see its console.',
+  canSign: true,
 }
 
 export const WINDOWS_PAGE: PagePlatform = {
@@ -35,6 +38,7 @@ export const WINDOWS_PAGE: PagePlatform = {
   keepAtStart: keptOnWindowsFrontPage,
   whereTheLogsAre: (app) => `Its log: %LOCALAPPDATA%\\Claudia\\${app}\\state\\shell.log (or shell.log in %LOCALAPPDATA%\\Claudia).`,
   howToSeeTheConsole: "Start it again with --debug to open the window's web inspector and see its console.",
+  canSign: false,
 }
 
 /** The page platform of this build (src/platform/id.ts). */

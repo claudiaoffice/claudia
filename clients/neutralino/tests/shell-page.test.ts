@@ -285,7 +285,7 @@ describe('the core shows a server', () => {
     expect(t.frame.src).toBe('https://demo.example.org/')
     expect(t.statuses.at(-1)).toMatchObject({ title: 'Opening…' })
     t.hello()
-    expect(t.toFrame()).toMatchObject([{ type: 'welcome', capabilities: ['native-menu', 'actions', 'connect', 'servers', 'files'] }])
+    expect(t.toFrame()).toMatchObject([{ type: 'welcome', capabilities: ['native-menu', 'actions', 'connect', 'servers', 'files', 'signing'] }])
     expect(t.posted[0]!.origin).toBe('https://demo.example.org')
   })
 
@@ -594,6 +594,28 @@ describe('files (D501, D502)', () => {
     t.menuClick('file.open')
     expect(t.frame.focused).toBe(1)
     expect(t.toFrame()).toEqual([{ type: 'action', action: 'file.open' }])
+  })
+})
+
+describe('signing (E2.14 #914)', () => {
+  it('passes a signing request on to the core, with nothing but its fields, and the answer back to the page', async () => {
+    const t = setup()
+    await t.open()
+    t.fromFrame({ type: 'signing_create', request: 'c1', name: 'Anna', email: 'anna@example.org', passphrase: 'never' })
+    await tick()
+    expect(t.dispatched.map((d) => d.data)).toEqual([
+      { kind: 'signing', message: { type: 'signing_create', request: 'c1', name: 'Anna', email: 'anna@example.org' } },
+    ])
+    t.core({ kind: 'signing_state', answer: { request: 'c1', outcome: 'cancelled', on: false } })
+    expect(t.toFrame()).toEqual([{ type: 'signing_state', request: 'c1', outcome: 'cancelled', on: false }])
+  })
+
+  it('is not offered on Windows yet, which has no passphrase window', async () => {
+    const t = setup({ platform: WINDOWS_PAGE })
+    await t.page.start()
+    t.core({ kind: 'show', origin: 'https://demo.example.org' })
+    t.hello()
+    expect(t.toFrame()[0].capabilities).not.toContain('signing')
   })
 })
 

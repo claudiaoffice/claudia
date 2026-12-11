@@ -9,6 +9,7 @@ import { ContractError, UnknownMessageType, type Message, type ServerEntry, type
 import type { Setup } from './core.js'
 import type { App } from './identity.js'
 import type { ActionState, KnownAction } from './menu-actions.js'
+import type { SigningAnswer, SigningRequest } from './signing/desk.js'
 
 /** What every shell offers the page: it shows the menus itself, and it sends `action` messages for them. A shell
  * that can also connect to another server adds `connect`, and one that keeps the list of servers adds `servers`,
@@ -40,6 +41,9 @@ export interface BridgeOptions {
   onServers?: (servers: unknown[]) => void
   /** Choosing and saving files with the shell's dialogs (D501); without it the shell does not offer `files`. */
   files?: FileDesk
+  /** Where the page's checked `signing_*` requests go (the core's signing desk, E2.14 #914); with it the shell offers
+   * `signing`. The page sends no key file and no passphrase (D2209), and only the fields named are passed on. */
+  signing?: (message: SigningRequest) => void
   /** What the page of the server shown now may know about setting it up (core.ts `Setup`), asked at every hello. */
   setup?: () => Setup
 }
@@ -96,6 +100,11 @@ export class Bridge {
       case 'file_chunk':
       case 'file_done':
         return this.file(message)
+      case 'signing_status':
+      case 'signing_import':
+      case 'signing_create':
+      case 'signing_turn':
+        return this.sign(message)
       default:
         return this.reply(contract.error('bad_message', `'${message.type}' is sent by the shell, not by the page`))
     }
@@ -134,7 +143,25 @@ export class Bridge {
       ...(this.options.onConnect ? ['connect'] : []),
       ...(this.options.onServers ? ['servers'] : []),
       ...(this.options.files ? ['files'] : []),
+      ...(this.options.signing ? ['signing'] : []),
     ]
+  }
+
+  private sign(message: Message): void {
+    if (!this.isReady) return this.reply(contract.error('bad_message', `say 'hello' before '${message.type}'`))
+    const signing = this.options.signing
+    if (!signing) return this.reply(contract.error('bad_message', 'this shell cannot sign'))
+    const request = String(message.request)
+    switch (message.type) {
+      case 'signing_create':
+        return signing({ type: 'signing_create', request, name: String(message.name), email: String(message.email) })
+      case 'signing_turn':
+        return signing({ type: 'signing_turn', request, on: message.on === true })
+      case 'signing_import':
+        return signing({ type: 'signing_import', request })
+      default:
+        return signing({ type: 'signing_status', request })
+    }
   }
 
   private file(message: Message): void {
@@ -227,6 +254,14 @@ export class Bridge {
   sendFileDone(request: string, chunks: number): boolean {
     if (!this.isReady) return false
     this.reply(contract.fileDone(request, chunks))
+    return true
+  }
+
+  /** The answer to a `signing_*` request (E2.14). `false` when the page is not there any more. */
+  sendSigningState(answer: SigningAnswer): boolean {
+    if (!this.isReady) return false
+    const { request, outcome, ...details } = answer
+    this.reply(contract.signingState(request, outcome, details))
     return true
   }
 

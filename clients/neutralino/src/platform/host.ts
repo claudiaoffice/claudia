@@ -4,6 +4,8 @@
 // The page's side is src/platform/page.ts.
 
 import type { Dialogs } from '../files.js'
+import type { PassphraseKind } from '../signing/desk.js'
+import type { KeyStore } from '../signing/key-store.js'
 import type { AppIdentity } from '../identity.js'
 import type { Account } from '../private-port.js'
 import { platformId, type PlatformId } from './id.js'
@@ -41,6 +43,9 @@ export interface HostPlatform {
   windowBinary(appDir: string, downloaded: string, identity: AppIdentity): WindowBinary
   /** The Open and Save dialogs and the viewer that prints (D501, D502). */
   dialogs(log?: (message: string) => void): Dialogs
+  /** Where the signing key is kept and how its passphrase is asked (E2.14 #914); absent where this desktop app
+   * cannot sign yet (Windows, until its passphrase window is built). */
+  readonly signing?: () => SigningParts
   /** Ends the process `pid` and everything it started (`false`: it could not); absent where signals to the process
    * group do that (POSIX). */
   readonly killTree?: (pid: number) => Promise<boolean>
@@ -53,6 +58,13 @@ export interface HostPlatform {
   account(home: string): Account
   /** Where the installer of the computer's service writes the service file (shared-service.ts, E8.5, D1622). */
   sharedServiceFile(env: Env): string
+}
+
+/** The parts of signing that differ by operating system. */
+export interface SigningParts {
+  store: KeyStore
+  /** The desktop app's passphrase window (D2209): the passphrase, or `null` when the person cancelled. */
+  askPassphrase: (kind: PassphraseKind) => Promise<string | null>
 }
 
 /** The host platform of this build (src/platform/id.ts). */
