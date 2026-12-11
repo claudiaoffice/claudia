@@ -9,7 +9,7 @@ import { colorOf } from '~/lib/people'
 import { wordStyleOf, type Paragraph, type Pos } from '~/lib/paragraphs'
 import { headingNumberLayout, itemLayout } from '~/lib/list-layout'
 import { headingAttrs, paragraphCss, semanticTag } from '~/lib/style-css'
-import { fromDom, hasLooks, pastedWords } from '~/lib/paste-words'
+import { copyToken, fromDom, hasLooks, pastedWords } from '~/lib/paste-words'
 import { EMPHASIS, STRONG, isWordStyle, wordDescription, wordStyleCss, wordTag } from '~/lib/word-styles'
 import type { TextSession } from '~/lib/text-session'
 import { FIELD_CHAR, fieldIndex, fieldTarget, partsOf, type Shown } from '~/lib/references'
@@ -720,7 +720,7 @@ function onPaste(event: ClipboardEvent) {
     return
   }
   // words with a look keep five known looks as word styles, and a claudia document's own (D2243)
-  const words = html && typeof DOMParser !== 'undefined' ? pastedWords(fromDom(new DOMParser().parseFromString(html, 'text/html').body)) : null
+  const words = html && typeof DOMParser !== 'undefined' ? pastedWords(fromDom(new DOMParser().parseFromString(html, 'text/html').documentElement), copyToken()) : null
   if (words?.text && hasLooks(words)) void props.session.pasteWords(words)
   else if (text) props.session.paste(text)
   else if (words?.text) props.session.paste(words.text)

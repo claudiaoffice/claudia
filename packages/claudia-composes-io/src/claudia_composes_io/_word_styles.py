@@ -15,6 +15,15 @@ def used_word_styles(model: TextModel) -> set[str]:
     return {run.word_style for paragraph in model.paragraphs for run in paragraph.runs if run.word_style}
 
 
+def unchanged_word_styles(baseline: TextModel, current: TextModel) -> set[str]:
+    """The word styles that look as they did when a kept file was read: the file's character styles of them stay."""
+    return {
+        style.id
+        for style in current.styles
+        if style.id in baseline.styles and baseline.styles.computed(style.id) == current.styles.computed(style.id)
+    }
+
+
 def word_styles_of_chars(paragraph: Paragraph) -> list[str | None]:
     """The word style of each character of ``paragraph`` (``None``: none)."""
     out: list[str | None] = []
@@ -51,4 +60,4 @@ def with_word_styles(runs: Sequence[Run], text: str, chars: Sequence[str | None]
     return tuple(with_word_style(base, 0, tuple(styles)))
 
 
-__all__ = ["restyled", "used_word_styles", "with_word_styles", "word_styles_of_chars"]
+__all__ = ["restyled", "unchanged_word_styles", "used_word_styles", "with_word_styles", "word_styles_of_chars"]

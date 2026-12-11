@@ -7857,6 +7857,10 @@ msgstr "Etwas, wofür dieses Format keinen Platz hat"
 msgid "Something typed, or read by a machine"
 msgstr "Etwas Getipptes, oder was eine Maschine liest"
 
+#: web/app/lib/text-session.ts
+msgid "Something was done after the paste: take it back with Undo."
+msgstr "Nach dem Einfügen wurde etwas getan: Nehmen Sie es mit Rückgängig zurück."
+
 #: web/app/lib/account-api.ts web/app/lib/base-session.ts web/app/lib/session.ts
 msgid "Something went wrong."
 msgstr "Etwas ist schiefgegangen."

@@ -780,7 +780,7 @@ def _new_paragraph(
     when: WhenMade,
     names: StyleNames,
     stated: tuple[Paragraph, LanguageStyles] | None = None,
-    looks: Callable[[Paragraph, str], list[SpanLook | None]] | None = None,
+    looks: Callable[[Paragraph, list[str | None]], list[SpanLook | None]] | None = None,
 ) -> tuple[etree._Element, list[etree._Element]]:
     """The file's element of a paragraph, and the tracked-change regions of its proposals; with ``stated`` (the
     paragraph of the text, and the automatic styles of the file), with the languages it states (E17.7)."""
@@ -794,7 +794,8 @@ def _new_paragraph(
     styled = stated is not None and looks is not None and any(run.word_style for run in stated[0].runs)
     if stated is not None and (any(languages_of(stated[0])) or styled):
         own, words = stated[0].language, _body_languages(stated[0], proposals)
-        write_stated(paragraph, body, words, own, stated[1], looks(stated[0], body) if styled and looks else ())
+        styles = looks(stated[0], _body_word_styles(stated[0], proposals)) if styled and looks else ()
+        write_stated(paragraph, body, words, own, stated[1], styles)
     else:
         set_text(paragraph, body)
     return paragraph, _write_changes(paragraph, changes, ids, name)
@@ -806,6 +807,17 @@ def _body_languages(paragraph: Paragraph, proposals: list[Proposal]) -> list[str
     words: list[str | None] = []
     for run in paragraph.runs:
         words += [run.language] * run.length
+    return _through_proposals(paragraph, proposals, words)
+
+
+def _body_word_styles(paragraph: Paragraph, proposals: list[Proposal]) -> list[str | None]:
+    """The word style of each character of the text :func:`_plan` writes for ``paragraph`` (E9.35): a replacement is
+    in the word style of what it replaces."""
+    return _through_proposals(paragraph, proposals, word_styles_of_chars(paragraph))
+
+
+def _through_proposals(paragraph: Paragraph, proposals: list[Proposal], words: list[str | None]) -> list[str | None]:
+    """Something of each character of ``paragraph`` (``words``) for each character :func:`_plan` writes for it."""
     words = (words + [None] * len(paragraph.text))[: len(paragraph.text)]
     out: list[str | None] = []
     position = 0
@@ -923,7 +935,7 @@ def text_to_odt(
             when,
             styles,
             (paragraph, language_styles),
-            lambda paragraph, body: span_looks(model, paragraph, word_names, body),
+            lambda paragraph, chars: span_looks(model, paragraph.style, word_names, chars),
         )
         _add_pictures(odt_paragraph, model, paragraph, by_paragraph.get(paragraph.id, []), pictures)
         _add_boxes(odt_paragraph, model, paragraph, by_paragraph.get(paragraph.id, []), boxes)

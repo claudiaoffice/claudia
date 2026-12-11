@@ -5,7 +5,7 @@
 // `pending` (drawn at the caret, marked as not yet written) and go out as one request when the word ends, after a pause,
 // or before anything else the person does. So a word is one step in the history, and typing does not wait for the network.
 import { wordStyleUses } from './word-styles'
-import { copiedHtml, hasLooks, pastedNote, toPoints, type PastedWords, type WordsWith } from './paste-words'
+import { copiedHtml, copyToken, hasLooks, pastedNote, toPoints, type PastedWords, type WordsWith } from './paste-words'
 import { parseFence } from './containers'
 import { dismissalOf, type Dismissal, type GlossFrame, type GlossView } from './glasses'
 import { BaseSession, type BaseState, type SessionOptions } from './base-session'
@@ -774,6 +774,9 @@ export class TextSession extends BaseSession<TextState> {
   /** `with`: the version of the caret the answer may move it from (`version`), and what goes with the words: a word style
    *  chosen with nothing selected (`word_style`, `false` for none, D2242), or a paste's word styles (`word_styles`,
    *  `styles`, D2243), as `replace_text` takes them. */
+  /** The revision the last words this window sent made (a paste's note takes it back only while it is the last). */
+  private written: string | null = null
+
   private async replaceText(from: Pos, to: Pos, text: string, { version = this.moved, ...words }: { version?: number } & WordsWith = {}): Promise<boolean> {
     const s = this.state
     const [a, b] = ordered(s.paragraphs, from, to)
@@ -789,6 +792,7 @@ export class TextSession extends BaseSession<TextState> {
     }
     const done = await this.attempt('replace_text', params)
     if (done === false) return false
+    this.written = (done.revision as string | null) ?? null
     if (version === this.moved) s.selection = collapsed({ paragraph: done.paragraph, offset: unitOf(this.textOf(done.paragraph), done.offset) })
     return true
   }
@@ -900,9 +904,15 @@ export class TextSession extends BaseSession<TextState> {
       if (!r) return false
       const done = await this.replaceText(r[0], r[1], text, { word_styles: stretches, ...(words.styles.length ? { styles: words.styles } : {}) })
       if (done && hasLooks(words)) {
+        // the note's way back takes back the paste only while it is still the last step (D2243, ws-4)
+        const pasted = this.written
+        const back = (then?: () => void) => () => {
+          if (pasted === null || this.state.revision !== pasted) return this.notice(t('Something was done after the paste: take it back with Undo.'), 'warning')
+          void this.undo().then((undone) => undone && then?.())
+        }
         this.notice(pastedNote(words, (id) => this.state.styles[id]?.name ?? id), 'info', [
-          { label: t('Undo paste'), run: () => void this.undo() },
-          { label: t('Paste as plain text'), run: () => void this.undo().then((undone) => undone && this.paste(text)) },
+          { label: t('Undo paste'), run: back() },
+          { label: t('Paste as plain text'), run: back(() => this.paste(text)) },
         ])
       }
       return done
@@ -925,7 +935,7 @@ export class TextSession extends BaseSession<TextState> {
         if (lo < hi) stretches.push([hi - lo, x.value])
       }
     })
-    return stretches.reduce((n, [k]) => n + k, 0) === text.length ? copiedHtml(text, stretches, this.state.styles) : ''
+    return stretches.reduce((n, [k]) => n + k, 0) === text.length ? copiedHtml(text, stretches, this.state.styles, copyToken()) : ''
   }
 
   /** The selected text, which is then taken out. */

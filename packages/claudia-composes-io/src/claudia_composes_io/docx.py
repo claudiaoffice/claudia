@@ -100,7 +100,7 @@ from ._references import ReadReference, with_references
 from ._style_look import look_for
 from ._tables import put_tables, table_changes, table_styles, tables_after
 from ._unwritten import DOCX_WRITTEN, text_unwritten_changes
-from ._word_styles import restyled, used_word_styles, with_word_styles, word_styles_of_chars
+from ._word_styles import restyled, unchanged_word_styles, used_word_styles, with_word_styles, word_styles_of_chars
 
 #: Word's names of the built-in styles mapped back to them, for import: any other name (a custom style, or no style at
 #: all) becomes body text and is reported -- the same fallback ``text_to_docx`` uses on the way out.
@@ -713,7 +713,7 @@ def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
         "frame": _frames(body, boxes),
         "look": sum(1 for box in boxes if not box.look.matches(look_of(plain, box.body))),
         "table": _left_tables(document, body),
-        "formatting": _formatted_runs(body),
+        "formatting": _formatted_runs(body, WordStyleReader(document, builtin_styles())),
         "paragraph-formatting": _formatted_paragraphs(body),
     }
     for code, tags in _IMPORT_LOSSES:
@@ -747,7 +747,7 @@ def _frames(body: Any, held: list[FileBox]) -> int:  # noqa: ANN401
     return drawings + legacy
 
 
-def _formatted_runs(body: Any) -> int:  # noqa: ANN401
+def _formatted_runs(body: Any, words: WordStyleReader) -> int:  # noqa: ANN401
     """How many runs of ``body`` have a look of their own: a run's ``w:rPr``, not a paragraph mark's, which shows
     nothing (CODE-105), nor one that says only the words' language (E17.7) and word style (E9.35: a character style,
     bold, italic, raised or lowered), which the text holds."""
@@ -756,7 +756,10 @@ def _formatted_runs(body: Any) -> int:  # noqa: ANN401
         for properties in body.iter(qn("w:rPr"))
         if properties.getparent().tag == qn("w:r")
         and not language_only(properties)
-        and not all(child.tag in WORD_STYLE_TAGS or language_only_tag(child) for child in properties)
+        and not (
+            all(child.tag in WORD_STYLE_TAGS or language_only_tag(child) for child in properties)
+            and words.of_run(properties) is not None  # (a character style that is no word style is a look lost)
+        )
     )
 
 
@@ -997,7 +1000,13 @@ def apply_edits_to_docx(
     for paragraph in held:
         if paragraph.id not in current_ids:
             _remove_paragraph(paragraph_of[paragraph.id]._p, losses)
-    word_ids = write_word_styles(document, current.styles, current.palette.colours(), used_word_styles(current))
+    word_ids = write_word_styles(
+        document,
+        current.styles,
+        current.palette.colours(),
+        used_word_styles(current),
+        unchanged_word_styles(baseline, current),
+    )
     writer = _ParagraphWriter(
         document, names, lists, replacements, when_made(change_times), losses, pictures.marks, word_ids
     )

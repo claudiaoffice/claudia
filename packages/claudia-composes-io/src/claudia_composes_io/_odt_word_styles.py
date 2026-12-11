@@ -20,7 +20,7 @@ from html import escape
 from lxml import etree
 
 from claudia_composes import TextModel
-from claudia_core import WORD_KIND, Paragraph, StyleBook, StyleDef
+from claudia_core import WORD_KIND, StyleBook, StyleDef
 from claudia_odf_io import NS, decode_style_name, encode_style_name, text_holders
 
 #: The word styles LibreOffice has a text style of its own for, by its display name.
@@ -124,19 +124,18 @@ class SpanLook:
     fixed: tuple[tuple[str, str], ...] = ()
 
 
-def span_looks(model: TextModel, paragraph: Paragraph, names: dict[str, str], body: str) -> list[SpanLook | None]:
-    """The span look of each character of ``body``, the words of ``paragraph`` as written (``None``: none). Words that
-    are not the paragraph's as it is (a replacement written for a proposal) are left plain."""
-    if len(body) != len(paragraph.text):
-        return [None] * len(body)
+def span_looks(
+    model: TextModel, paragraph_style: str, names: dict[str, str], chars: list[str | None]
+) -> list[SpanLook | None]:
+    """The span look of each character of a paragraph in ``paragraph_style`` as written, from the word style of each
+    (``chars``; ``None``: none)."""
     looks: dict[str, SpanLook] = {}
     out: list[SpanLook | None] = []
-    for run in paragraph.runs:
-        style = run.word_style
+    for style in chars:
         if style and style in names and style not in looks:
-            looks[style] = SpanLook(names[style], fixed_at_use(model.styles, style, paragraph.style))
-        out += [looks.get(style) if style else None] * run.length
-    return (out + [None] * len(body))[: len(body)]
+            looks[style] = SpanLook(names[style], fixed_at_use(model.styles, style, paragraph_style))
+        out.append(looks.get(style) if style else None)
+    return out
 
 
 # -- reading ---------------------------------------------------------------------------------------------------------

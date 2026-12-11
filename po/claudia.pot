@@ -7857,6 +7857,10 @@ msgstr ""
 msgid "Something typed, or read by a machine"
 msgstr ""
 
+#: web/app/lib/text-session.ts
+msgid "Something was done after the paste: take it back with Undo."
+msgstr ""
+
 #: web/app/lib/account-api.ts web/app/lib/base-session.ts web/app/lib/session.ts
 msgid "Something went wrong."
 msgstr ""

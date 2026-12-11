@@ -256,3 +256,15 @@ in the accent colour.
 
 **Not in this slice.** Provisional word styles for a file's other direct formatting (E9.8, D2004); a docx's character
 style that sets only a colour or a size stays a counted loss.
+
+**After the review of slices 5 and 6.**
+- docx: a word style taken off words of a kept file is taken off in it (`styled_looks` drops an old `w:rStyle`); a
+  kept file's own character style is left as it is when its word style did not change (`unchanged_word_styles`); bold
+  or italic runs in a paragraph style that is bold or italic already are no Strong or Emphasis; a character style that
+  is no word style (a colour only) is a counted `formatting` loss again.
+- odt: words in a word style keep it beside an open proposal that replaces other words (`_body_word_styles`, as the
+  languages go through proposals).
+- Paste: table cells are kept apart by a tab; the reading is linear (no reading back of the text being built, which
+  made a 40 000-node paste take 1.9 s); `\r\n` becomes `\n`; the note's Undo paste and Paste as plain text act only
+  while the paste is the last step; word style definitions come only from a copy this browser made (`copyToken`), so
+  a page that writes claudia's markers adds no word style; the copy's `meta` is read from the head it lands in.

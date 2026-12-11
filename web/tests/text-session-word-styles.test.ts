@@ -206,3 +206,17 @@ describe('pasting and copying words with their word styles (D2243)', () => {
     expect(html).toContain('<p>he</p>')
   })
 })
+
+describe('the note under a paste', () => {
+  it('takes back nothing once something else was done after the paste', async () => {
+    const { session, link } = await opened([plain('b1', '')])
+    link.handlers.replace_text = () => ({ revision: 'main:9', paragraph: 'b1', offset: 0 })
+    session.setSelection(at(0))
+    await session.pasteWords({ text: 'bold', stretches: [[4, 'strong']], styles: [], kept: ['strong'], dropped: { colours: 0, sizes: 0, fonts: 0, highlights: 0 } })
+    const undo = session.state.notice!.actions![0]!
+    session.state.revision = 'main:12' // a later step, by the person or a colleague
+    undo.run()
+    expect(link.sent('undo')).toEqual([])
+    expect(session.state.notice?.text).toBe('Something was done after the paste: take it back with Undo.')
+  })
+})

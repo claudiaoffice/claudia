@@ -110,3 +110,18 @@ def test_plain_looks_and_libreoffice_s_own_text_styles_become_the_built_ins():
     assert [s for s in _styled(model.paragraphs[0]) if s[1]] == [("34", "strong"), ("2", "raised"), ("make", "code")]
     losses = {loss.kind: loss.count for loss in odt_import_losses(data)}
     assert losses.get("formatting") == 1  # the red span: the others are word styles now
+
+
+def test_words_in_a_word_style_keep_it_beside_an_open_proposal_that_replaces_others():
+    from claudia_composes import Proposal, TextRange
+
+    model = TextModel(
+        [
+            Paragraph(
+                "b1", "body", "it is never cool", (Run(6, None), Run(5, None, None, None, "emphasis"), Run(5, None))
+            )
+        ]
+    )
+    model.proposals["p1"] = Proposal("p1", "ann", TextRange("b1", 0, 2), "it", "That", "")
+    spans = _spans(text_to_odt(model))
+    assert ("never", "Emphasis") in spans[0]

@@ -138,3 +138,54 @@ def test_a_character_style_that_says_nothing_a_word_style_holds_leaves_its_words
     model = docx_to_text(out.getvalue())
     assert all(style is None for _, style in _styled(model.paragraphs[0]))
     assert not any(s.kind == WORD_KIND and s.name == "Red ink" for s in model.styles)
+
+
+def test_a_word_style_taken_off_words_of_a_kept_file_is_gone_from_it():
+    original = text_to_docx(
+        TextModel(
+            [
+                Paragraph(
+                    "b1", "body", "plain words here", (Run(6, None), Run(5, None, None, None, "strong"), Run(5, None))
+                )
+            ]
+        )
+    )
+    baseline, current = docx_to_text(original), docx_to_text(original)
+    current.set_word_style(current.paragraphs[0].id, 6, ((5, None),))
+    edited = apply_edits_to_docx(original, baseline, current)
+    assert all(style is None for _, style in _styled(docx_to_text(edited).paragraphs[0]))
+
+
+def test_a_kept_file_s_own_character_style_stays_as_it_is_when_its_word_style_did_not_change():
+    document = docx.Document()
+    style = document.styles["Emphasis"]  # (Word's own, in python-docx's template)
+    style.font.italic = True
+    style.font.color.rgb = docx.shared.RGBColor(0x99, 0, 0)  # the file's own red, which no word style holds
+    document.add_paragraph("a ").add_run("red word", style="Emphasis")
+    document.add_paragraph("other words")
+    out = BytesIO()
+    document.save(out)
+    original = out.getvalue()
+    baseline, current = docx_to_text(original), docx_to_text(original)
+    current.paragraphs[1] = Paragraph(current.paragraphs[1].id, "body", "other words, edited", (Run(19, None),))
+    assert "color" in _character_styles(apply_edits_to_docx(original, baseline, current))["Emphasis"]
+
+
+def test_bold_words_in_a_bold_paragraph_style_look_like_it_and_are_no_strong():
+    document = docx.Document()
+    heading = document.add_paragraph(style="Heading 1")
+    heading.style.font.bold = True
+    heading.add_run("A bold title").bold = True
+    out = BytesIO()
+    document.save(out)
+    assert all(style is None for _, style in _styled(docx_to_text(out.getvalue()).paragraphs[0]))
+
+
+def test_a_character_style_that_is_no_word_style_is_a_counted_loss():
+    document = docx.Document()
+    style = document.styles.add_style("Red ink", docx.enum.style.WD_STYLE_TYPE.CHARACTER)
+    style.font.color.rgb = docx.shared.RGBColor(255, 0, 0)
+    document.add_paragraph("a ").add_run("red", style="Red ink")
+    out = BytesIO()
+    document.save(out)
+    assert {loss.kind: loss.count for loss in docx_import_losses(out.getvalue())}.get("formatting") == 1

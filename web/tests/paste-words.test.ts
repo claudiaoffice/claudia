@@ -2,7 +2,7 @@
 // dropped and counted, and a copy from claudia carries its word styles by id with what they are.
 import { describe, expect, it } from 'vitest'
 import type { StyleView } from '~/lib/style-css'
-import { copiedHtml, hasLooks, pastedWords, type PasteNode, WORD_STYLE_ATTR, WORD_STYLES_META } from '~/lib/paste-words'
+import { COPY_TOKEN_ATTR, copiedHtml, hasLooks, pastedWords, type PasteNode, WORD_STYLE_ATTR, WORD_STYLES_META } from '~/lib/paste-words'
 
 const el = (tag: string, attrs: Record<string, string>, ...children: (PasteNode | string)[]): PasteNode => ({
   tag,
@@ -74,6 +74,23 @@ describe('a paste from a web page (ws-4)', () => {
     ])
   })
 
+  it('keeps the cells of a table row apart, as the clipboard’s own text does', () => {
+    const p = pastedWords(el('table', {}, el('tr', {}, el('th', {}, el('b', {}, 'Name')), el('td', {}, 'Age')), el('tr', {}, el('td', {}, 'Ann'), el('td', {}, '42'))))
+    expect(p.text).toBe('Name\tAge\nAnn\t42')
+    expect(shown(p)[0]).toEqual(['Name', 'strong'])
+  })
+
+  it('turns the line ends of a page served with CRLF into line breaks, in a code block too', () => {
+    expect(pastedWords(el('pre', {}, 'one\r\ntwo')).text).toBe('one\ntwo')
+  })
+
+  it('reads a long paste in one pass', () => {
+    const long = el('p', {}, ...Array.from({ length: 20000 }, (_, i) => (i % 2 ? el('b', {}, 'bold ') : 'plain words  ')))
+    const started = performance.now()
+    pastedWords(long)
+    expect(performance.now() - started).toBeLessThan(1000)
+  })
+
   it('brings plain words as they are, with nothing to say', () => {
     const p = pastedWords(el('p', {}, 'just   words\n here '))
     expect(p.text).toBe('just words here')
@@ -86,7 +103,7 @@ describe('copying and pasting between claudia documents', () => {
   const styles = { strong: style('strong', 'Strong', { 'font-weight': 'bolder' }), 'key-term': style('key-term', 'Key term', { color: '@accent' }) }
 
   it('writes the elements other programs read and claudia’s own ids, and reads them back the same', () => {
-    const html = copiedHtml('a Key term\nis strong', [[2, null], [8, 'key-term'], [4, null], [6, 'strong']], styles)
+    const html = copiedHtml('a Key term\nis strong', [[2, null], [8, 'key-term'], [4, null], [6, 'strong']], styles, 'this-browser')
     expect(html).toContain(`<strong ${WORD_STYLE_ATTR}="strong">strong</strong>`)
     expect(html).toContain(`<span ${WORD_STYLE_ATTR}="key-term">Key term</span>`)
     expect(html).toContain(`<meta name="${WORD_STYLES_META}"`)
@@ -96,10 +113,11 @@ describe('copying and pasting between claudia documents', () => {
       el(
         'body',
         {},
-        el('meta', { name: WORD_STYLES_META, content: JSON.stringify(meta) }),
+        el('meta', { name: WORD_STYLES_META, [COPY_TOKEN_ATTR]: 'this-browser', content: JSON.stringify(meta) }),
         el('p', {}, 'a ', el('span', { [WORD_STYLE_ATTR]: 'key-term' }, 'Key term')),
         el('p', {}, 'is ', el('strong', { [WORD_STYLE_ATTR]: 'strong' }, 'strong')),
       ),
+      'this-browser',
     )
     expect(shown(back)).toEqual([
       ['a ', null],
@@ -109,5 +127,13 @@ describe('copying and pasting between claudia documents', () => {
     ])
     expect(back.styles.map((s) => s.id)).toEqual(['key-term', 'strong'])
     expect(back.styles[0]).toMatchObject({ name: 'Key term', css: { color: '@accent' } })
+  })
+})
+
+describe('a page that writes claudia’s markers itself', () => {
+  it('brings no word style definitions: they are kept only from a copy this browser made', () => {
+    const page = el('body', {}, el('meta', { name: WORD_STYLES_META, [COPY_TOKEN_ATTR]: 'forged', content: JSON.stringify([{ id: 'x', name: 'X', purpose: '', css: {} }]) }), el('span', { [WORD_STYLE_ATTR]: 'x' }, 'words'))
+    expect(pastedWords(page, 'this-browser').styles).toEqual([])
+    expect(pastedWords(page).styles).toEqual([])
   })
 })

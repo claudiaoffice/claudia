@@ -7857,6 +7857,10 @@ msgstr "[Sôméthîng thîs fôrmàt hàs nô plàcé fôr~~~~~~~~~~~~~~~]"
 msgid "Something typed, or read by a machine"
 msgstr "[Sôméthîng typéd, ôr réàd by à màchîné~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/text-session.ts
+msgid "Something was done after the paste: take it back with Undo."
+msgstr "[Sôméthîng wàs dôné àftér thé pàsté: tàké ît bàck wîth Ûndô.~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/account-api.ts web/app/lib/base-session.ts web/app/lib/session.ts
 msgid "Something went wrong."
 msgstr "[Sôméthîng wént wrông.~~~~~~~~]"
