@@ -42,17 +42,25 @@ NO_LANGUAGE = "zxx"
 
 @dataclass(frozen=True)
 class Run:
-    """``length`` characters written by ``author`` (``None``: unknown), through ``via``'s proposal if any, and the
-    language stated for them (E17.7, D1843; ``None``: their paragraph's)."""
+    """``length`` characters written by ``author`` (``None``: unknown), through ``via``'s proposal if any, the
+    language stated for them (E17.7, D1843; ``None``: their paragraph's) and their word style (E9.35, D2241; ``None``:
+    none, the paragraph's look). A run is who wrote the words; the language and the word style are kept beside it so
+    that they follow every edit, split, join and undo the way authorship does."""
 
     length: int
     author: str | None
     via: str | None = None
     language: str | None = None
+    word_style: str | None = None
 
     def same_kind(self, other: Run) -> bool:
-        """Whether the two runs came the same way and are stated alike, so that one run can hold both."""
-        return (self.author, self.via, self.language) == (other.author, other.via, other.language)
+        """Whether the two runs came the same way and are stated and styled alike, so that one run can hold both."""
+        return (self.author, self.via, self.language, self.word_style) == (
+            other.author,
+            other.via,
+            other.language,
+            other.word_style,
+        )
 
 
 def total(runs: Iterable[Run]) -> int:
@@ -97,16 +105,23 @@ def insert_runs(runs: Iterable[Run], offset: int, new: Iterable[Run]) -> list[Ru
     return normalized(slice_runs(kept, 0, offset) + list(new) + slice_runs(kept, offset, total(kept)))
 
 
+def _run_to_data(run: Run) -> list:
+    if run.word_style is not None:
+        return [run.length, run.author, run.via, run.language, run.word_style]
+    if run.language is not None:
+        return [run.length, run.author, run.via, run.language]
+    return [run.length, run.author, run.via]
+
+
 def runs_to_data(runs: Iterable[Run]) -> list[list]:
-    """The plain-data form: one ``[length, author, via]`` per run, and its ``language`` fourth when one is stated."""
-    return [[run.length, run.author, run.via, *([run.language] if run.language else [])] for run in runs]
+    """The plain-data form: one ``[length, author, via]`` per run, its ``language`` fourth when one is stated, and its
+    ``word_style`` fifth when it has one (the language then written as ``None`` if none is stated)."""
+    return [_run_to_data(run) for run in runs]
 
 
 def runs_from_data(data: Iterable[list]) -> list[Run]:
-    """Inverse of :func:`runs_to_data`."""
-    return [
-        Run(item[0], item[1], item[2] if len(item) > 2 else None, item[3] if len(item) > 3 else None) for item in data
-    ]
+    """Inverse of :func:`runs_to_data`; older data, without a language or a word style, reads as having none."""
+    return [Run(*[*item, None, None, None][:5]) for item in data]
 
 
 def with_language(runs: Iterable[Run], start: int, languages: Iterable[tuple[int, str | None]]) -> list[Run]:
@@ -129,6 +144,29 @@ def languages_of(runs: Iterable[Run], start: int, end: int) -> tuple[tuple[int, 
             out[-1] = (out[-1][0] + run.length, run.language)
         else:
             out.append((run.length, run.language))
+    return tuple(out)
+
+
+def with_word_style(runs: Iterable[Run], start: int, styles: Iterable[tuple[int, str | None]]) -> list[Run]:
+    """The runs with the characters from ``start`` on given the word styles ``styles`` says: one ``(length, word
+    style)`` after the other, ``None`` for none (E9.35). Who wrote them and their language stay as they were."""
+    kept = list(runs)
+    out = slice_runs(kept, 0, start)
+    at = start
+    for length, style in styles:
+        out += [replace(run, word_style=style) for run in slice_runs(kept, at, at + length)]
+        at += length
+    return normalized(out + slice_runs(kept, at, total(kept)))
+
+
+def word_styles_of(runs: Iterable[Run], start: int, end: int) -> tuple[tuple[int, str | None], ...]:
+    """What :func:`with_word_style` takes to give the characters ``start <= i < end`` the word styles they have now."""
+    out: list[tuple[int, str | None]] = []
+    for run in slice_runs(runs, start, end):
+        if out and out[-1][1] == run.word_style:
+            out[-1] = (out[-1][0] + run.length, run.word_style)
+        else:
+            out.append((run.length, run.word_style))
     return tuple(out)
 
 
@@ -228,9 +266,9 @@ class Paragraph:
         """The same paragraph stated in another language (``None``: the document's)."""
         return replace(self, language=language)
 
-    def language_at(self, offset: int) -> str | None:
-        """The language stated for words typed at ``offset``: that of the character before it, or at the start that of
-        the one after it (``None``: nothing stated on the words)."""
+    def _typed_into(self, offset: int) -> Run | None:
+        """The run whose words a person types into at ``offset``: that of the character before it, or at the start
+        that of the one after it (``None``: an empty paragraph)."""
         at = 0
         before = after = None
         for run in self.runs:
@@ -239,8 +277,19 @@ class Paragraph:
             if after is None and at <= offset < at + run.length:
                 after = run
             at += run.length
-        found = before if offset > 0 else after
+        return before if offset > 0 else after
+
+    def language_at(self, offset: int) -> str | None:
+        """The language stated for words typed at ``offset``: that of the character before it, or at the start that of
+        the one after it (``None``: nothing stated on the words)."""
+        found = self._typed_into(offset)
         return found.language if found else None
+
+    def word_style_at(self, offset: int) -> str | None:
+        """The word style of words typed at ``offset``: that of the character before it, or at the start that of the
+        one after it (E9.35, D2242; ``None``: none)."""
+        found = self._typed_into(offset)
+        return found.word_style if found else None
 
     def with_style(self, style: str) -> Paragraph:
         """The same paragraph under another style."""

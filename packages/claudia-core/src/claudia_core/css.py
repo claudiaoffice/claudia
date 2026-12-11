@@ -36,7 +36,10 @@ from .stand_ins import GENERIC_ALIASES
 #: 2: a colour may be a role of the palette (``@accent``, ``@accent/55``).
 #: 3: ``vertical-align`` and ``white-space``, for the box of a cell (E6.13, D307).
 #: 4: ``hyphens`` (``none``, ``manual``, ``auto``), whether the words of a paragraph may be hyphenated (D912).
-CSS_VERSION = 4
+#: 5: ``font-variant-caps`` (small capitals) and ``font-variant-position`` (raised and lowered letters, at the font's
+#: own sizes), and ``font-style: opposite``, the slant opposite to the paragraph's, which only a word style may ask for
+#: and which is made ``italic`` or ``normal`` before any CSS reaches a browser (E9.35, D2241).
+CSS_VERSION = 5
 
 _MAX_LENGTH = 1000.0
 _MAX_FAMILIES = 20
@@ -376,7 +379,7 @@ _CHECKS: dict[str, Callable[[str], str]] = {
     "font-family": _family,
     "font-size": _size,
     "font-weight": _weight,
-    "font-style": _keywords("normal", "italic", "oblique"),
+    "font-style": _keywords("normal", "italic", "oblique", "opposite"),
     "text-decoration": _decoration,
     "color": _color,
     "background-color": _color,
@@ -384,6 +387,8 @@ _CHECKS: dict[str, Callable[[str], str]] = {
     "line-height": _line_height,
     "letter-spacing": _spacing,
     "word-spacing": _spacing,
+    "font-variant-caps": _keywords("normal", "small-caps"),
+    "font-variant-position": _keywords("normal", "super", "sub"),
     "hyphens": _keywords("none", "manual", "auto"),
     "margin-top": _margin,
     "margin-right": _margin,
@@ -421,6 +426,8 @@ INITIAL_CSS: Mapping[str, str] = MappingProxyType(
         "text-decoration": "none",
         "letter-spacing": "normal",
         "word-spacing": "normal",
+        "font-variant-caps": "normal",
+        "font-variant-position": "normal",
         "line-height": "normal",
         "margin-top": "0",
         "margin-right": "0",

@@ -64,12 +64,20 @@ from claudia_core import (
     parse_entry_id,
     slice_runs,
 )
-from claudia_core.paragraphs import with_language
+from claudia_core.paragraphs import with_language, with_word_style
 
 from .anchors import ParagraphAnchor
 from .bibliography import Bibliography
 from .citations import DEFAULT_CITATION_STYLE, citation_style
-from .events import FieldsPut, ItemChanged, LanguagesChanged, ParagraphGenerated, ProposalsChanged, TextChanged
+from .events import (
+    FieldsPut,
+    ItemChanged,
+    LanguagesChanged,
+    ParagraphGenerated,
+    ProposalsChanged,
+    TextChanged,
+    WordStylesChanged,
+)
 from .page import PageSetup
 from .region import TextRange
 from .spans import TextCommand
@@ -141,6 +149,29 @@ _HEAVY = "2px solid @text"
 _THIN = "1px solid @text/45"
 _HAIR = "1px solid @text/20"
 _TINT = "@accent/8"
+_WORD_STYLES: tuple[StyleDef, ...] = (
+    _style("emphasis", "Emphasis", "stands out from the words around it", kind="word", **{"font-style": "opposite"}),
+    _style("strong", "Strong", "matters most in its sentence", kind="word", **{"font-weight": "bolder"}),
+    _style("code", "Code", "something typed, or read by a machine", kind="word", **{"font-family": "monospace"}),
+    _style(
+        "foreign-word",
+        "Foreign word",
+        "a word from another language, stated in its own",
+        kind="word",
+        **{"font-style": "opposite"},
+    ),
+    _style("small-caps", "Small caps", "acronyms and names", kind="word", **{"font-variant-caps": "small-caps"}),
+    _style("raised", "Raised", "a power, a footnote's figure", kind="word", **{"font-variant-position": "super"}),
+    _style("lowered", "Lowered", "an index, a chemical formula", kind="word", **{"font-variant-position": "sub"}),
+    _style(
+        "link",
+        "Link",
+        "words that lead somewhere",
+        kind="word",
+        **{"color": "@accent", "text-decoration": "underline"},
+    ),
+)
+
 _TABLE_STYLES: tuple[StyleDef, ...] = (
     # Rules: a heavy rule above the header and below the total, a thin one under the header and above the total.
     _table_style(
@@ -376,9 +407,35 @@ BUILTIN_STYLES: tuple[StyleDef, ...] = (
     ),
     # The roles of the looks of a table (D1206).
     *_TABLE_STYLES,
+    # The word styles (E9.35, D2241): how some words stand out from the paragraph around them, named by what they
+    # are. Slant and weight are relative, so Emphasis in an italic Quote is upright and stays visible.
+    *_WORD_STYLES,
 )
 
 _BUILTIN_IDS = frozenset(s.id for s in BUILTIN_STYLES)
+
+
+def _word_style_stretches(paragraph: Paragraph) -> list[str]:
+    """The word style of each stretch of styled words of a paragraph, one entry per stretch."""
+    return [style for _, _, style in _styled_stretches(paragraph) if style is not None]
+
+
+def _styled_stretches(paragraph: Paragraph) -> list[tuple[int, int, str | None]]:
+    """The paragraph cut where its word style changes: ``(start, end, word style)``."""
+    out: list[tuple[int, int, str | None]] = []
+    at = 0
+    for run in paragraph.runs:
+        if out and out[-1][2] == run.word_style:
+            out[-1] = (out[-1][0], at + run.length, run.word_style)
+        else:
+            out.append((at, at + run.length, run.word_style))
+        at += run.length
+    return out
+
+
+def _styled_with(paragraph: Paragraph, style: str) -> list[tuple[int, int]]:
+    """Where the paragraph's words have the word style ``style``: ``(start, end)`` per stretch."""
+    return [(start, end) for start, end, found in _styled_stretches(paragraph) if found == style]
 
 
 def builtin_styles() -> StyleBook:
@@ -449,7 +506,8 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
     # 16: paragraphs may have descriptions, by their id (D1317, D1318)
     # 17: the text's objects are stored front first, in its one stack (D1740, D1754)
     # 18: a paragraph and a run may state their language (E17.7, D1843)
-    state_schema: ClassVar[int] = 18
+    # 19: a run may have a word style; the built-in word styles (E9.35, D2241)
+    state_schema: ClassVar[int] = 19
     registry: ClassVar[CommandRegistry] = new_registry()
 
     def __init__(
@@ -852,15 +910,22 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
     def style_in_use(self, style_id: str) -> bool:
         """Does any paragraph, or any object in the text (itself or its words), have this style? (Asked by the
         style commands before they take a style back.)"""
-        return any(b.style == style_id for b in self.paragraphs) or ObjectModel.style_in_use(self, style_id)
+        return (
+            any(b.style == style_id for b in self.paragraphs)
+            or any(run.word_style == style_id for b in self.paragraphs for run in b.runs)
+            or ObjectModel.style_in_use(self, style_id)
+        )
 
     def restyle_users(self, old: str, new: str) -> list[Command]:
         """The commands that put every paragraph, and every object (itself or its words), that has the style ``old``
         under ``new`` instead (asked by the deletion of a style, D226)."""
-        from .commands import SetStyle  # noqa: PLC0415  (commands import this module)
+        from .commands import SetStyle, SetWordStyle  # noqa: PLC0415  (commands import this module)
 
         paragraphs: list[Command] = [SetStyle(b.id, new) for b in self.paragraphs if b.style == old]
-        return [*paragraphs, *ObjectModel.restyle_users(self, old, new)]
+        words: list[Command] = [
+            SetWordStyle.of(b.id, start, end, new) for b in self.paragraphs for start, end in _styled_with(b, old)
+        ]
+        return [*paragraphs, *words, *ObjectModel.restyle_users(self, old, new)]
 
     def list_in_use(self, list_id: str) -> bool:
         """Is any paragraph, or the words of any object, an item of this list? (Asked by the list commands before
@@ -1049,8 +1114,10 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         self._told_titles = now
 
     def style_uses(self) -> dict[str, int]:
-        """How many paragraphs have each style that is in use."""
-        return dict(Counter(b.style for b in self.paragraphs))
+        """How many paragraphs have each style that is in use, and in how many stretches of styled words each word
+        style is (E9.35)."""
+        words = Counter(style for b in self.paragraphs for style in _word_style_stretches(b))
+        return dict(Counter(b.style for b in self.paragraphs) + words)
 
     def fresh_proposal_id(self) -> str:
         """An id for a new proposal."""
@@ -1217,6 +1284,38 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         changed = paragraph.with_text(paragraph.text, with_language(paragraph.runs, start, languages))
         self._put(changed)
         return LanguagesChanged(paragraph_id, changed.language, changed.runs)
+
+    # ---------------------------------------------------------------------------------- word styles (E9.35)
+    def set_word_style(
+        self, paragraph_id: str, start: int, styles: tuple[tuple[int, str | None], ...]
+    ) -> WordStylesChanged:
+        """Give the words from ``start`` on their word styles, one ``(length, word style)`` after the other (``None``:
+        none); the event. Only a word style goes on words (D2241)."""
+        paragraph = self.paragraph(paragraph_id)
+        if not 0 <= start <= start + sum(n for n, _ in styles) <= len(paragraph.text):
+            raise IndexError("the words are outside the paragraph")
+        for _, style in styles:
+            if style is not None:
+                self.check_word_style(style)
+        changed = paragraph.with_text(paragraph.text, with_word_style(paragraph.runs, start, styles))
+        self._put(changed)
+        return WordStylesChanged(paragraph_id, changed.runs)
+
+    def check_word_style(self, style: str) -> None:
+        """``ValueError`` unless the document has a style with this id, and a refusal unless it is a word style: styled
+        words take word styles only (D2241)."""
+        if style not in self.styles:
+            raise ValueError(f"no style {style!r}")
+        found = self.styles.get(style)
+        if not fits(found.kind, SLOTS.slot("paragraph", "styled words")):
+            raise Refusal("“{name}” is not a word style and cannot be put on words", name=found.name)
+
+    def word_style_for_typing(self, paragraph_id: str, offset: int) -> str | None:
+        """The word style of words a person types at ``offset`` of a paragraph of the text: that of the character
+        before them (D2242). Nothing for an object's words or a table's box, which take no word styles (D306)."""
+        if paragraph_id in self.objects or self.is_entry(paragraph_id):
+            return None
+        return self.paragraph(paragraph_id).word_style_at(offset)
 
     def language_for_typing(self, paragraph_id: str, offset: int) -> str | None:
         """The language stated for words a person types at ``offset`` of a paragraph of the text: that of the words

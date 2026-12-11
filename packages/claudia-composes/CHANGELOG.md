@@ -3,6 +3,18 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [Unreleased]
+
+### Added
+- Word styles (E9.35, D2241, D2242). `SetWordStyle(paragraph, start, styles)` gives words of a paragraph their word
+  styles, one `(length, word style)` after the other (`None`: none); `SetWordStyle.of(paragraph, start, end, style)`
+  styles a stretch with one, replacing what was there, and its undo puts back what each part had. Its event
+  `WordStylesChanged` (type `word_styles`) carries the paragraph's runs. `TextModel.set_word_style`,
+  `check_word_style` (only a word style goes on words) and `word_style_for_typing`; `style_in_use`, `style_uses` and
+  `restyle_users` count and move styled words too, so a word style in use is deleted only by giving its words another.
+  Eight built-in word styles: Emphasis, Strong, Code, Foreign word, Small caps, Raised, Lowered and Link.
+  `TextModel.state_schema` is 19.
+
 ## [0.20.0] - 2026-12-07
 
 ### Added

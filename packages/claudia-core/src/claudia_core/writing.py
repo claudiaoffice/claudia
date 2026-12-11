@@ -118,7 +118,11 @@ class InsertText(TextCommand):
 
     def apply(self, ctx: Context) -> Command:
         host = _host(ctx)
-        runs = list(self.by) or ([Run(len(self.text), ctx.author, language=self._typed_in(host))] if self.text else [])
+        runs = list(self.by) or (
+            [Run(len(self.text), ctx.author, language=self._typed_in(host), word_style=self._styled_as(host))]
+            if self.text
+            else []
+        )
         _emit(ctx, host.insert_text(self.paragraph, self.offset, self.text, runs, self.fields))
         _emit(ctx, host.text_moved(self))
         return DeleteText(self.paragraph, self.offset, len(self.text), self.keep)
@@ -127,6 +131,12 @@ class InsertText(TextCommand):
         """The language stated for the words she types: that of the words she types into (E17.7). A host that states
         no languages has no ``language_for_typing``."""
         found = getattr(host, "language_for_typing", None)
+        return found(self.paragraph, self.offset) if found else None
+
+    def _styled_as(self, host: TypingHost) -> str | None:
+        """The word style of the words she types: that of the character before them (E9.35, D2242). A host whose words
+        take no word styles has no ``word_style_for_typing``."""
+        found = getattr(host, "word_style_for_typing", None)
         return found(self.paragraph, self.offset) if found else None
 
     def to_data(self) -> dict:

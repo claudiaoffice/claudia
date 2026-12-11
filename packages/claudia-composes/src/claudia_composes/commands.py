@@ -27,7 +27,7 @@ from claudia_core import (
     clean_name,
 )
 from claudia_core.language import normalize_language
-from claudia_core.paragraphs import languages_of
+from claudia_core.paragraphs import languages_of, word_styles_of
 
 from .bibliography import BibliographyChanged, KeptEntry
 from .bibtex import read_entry
@@ -369,6 +369,77 @@ class SetWordsLanguage(TextCommand):
         paragraph, start, end = other.follow(span)
         if end - start != self.end - self.start:
             return None  # words were typed into them or taken out meanwhile: what to state is no longer clear
+        return replace(self, paragraph=paragraph, start=start)
+
+
+@register
+@dataclass(frozen=True)
+class SetWordStyle(TextCommand):
+    """Give words of a paragraph a word style (E9.35, D2241, D2242): from ``start`` on, one ``(length, word style)``
+    after the other, ``None`` for none, on their runs; who wrote them and their language stay as they were. A person
+    styles a stretch with one word style (:meth:`of`), which replaces whatever word styles were there, since a
+    character has at most one; the undo puts back what each part had."""
+
+    kind: ClassVar[str] = "composes.SetWordStyle"
+    paragraph: str
+    start: int
+    styles: tuple[tuple[int, str | None], ...]
+
+    def __post_init__(self) -> None:
+        parts = tuple((int(n), s) for n, s in self.styles)
+        if not parts or any(n <= 0 for n, _ in parts) or self.start < 0:
+            raise ValueError("the words that take a word style are a stretch of a paragraph")
+        object.__setattr__(self, "styles", parts)
+
+    @classmethod
+    def of(cls, paragraph: str, start: int, end: int, style: str | None) -> SetWordStyle:
+        """Give the words ``start <= i < end`` of ``paragraph`` the word style ``style`` (``None``: none)."""
+        return cls(paragraph, start, ((end - start, style),))
+
+    @property
+    def end(self) -> int:
+        """Where the styled words end."""
+        return self.start + sum(n for n, _ in self.styles)
+
+    @property
+    def label(self) -> str:
+        return "Set word style"
+
+    @property
+    def summary(self) -> str:
+        n = self.end - self.start
+        characters = f"{n} character{'' if n == 1 else 's'}"
+        named = {s for _, s in self.styles}
+        if named == {None}:
+            return f"took the word style off {characters}"
+        if len(named) == 1:
+            return f"styled {characters} as {next(iter(named))}"
+        return f"gave {characters} their word styles back"
+
+    def apply(self, ctx: Context[TextModel]) -> Command:
+        before = word_styles_of(ctx.model.paragraph(self.paragraph).runs, self.start, self.end)
+        ctx.emit(ctx.model.set_word_style(self.paragraph, self.start, self.styles))
+        return SetWordStyle(self.paragraph, self.start, before)
+
+    def to_data(self) -> dict:
+        return {"paragraph": self.paragraph, "start": self.start, "styles": [list(p) for p in self.styles]}
+
+    @classmethod
+    def from_data(cls, data, registry) -> SetWordStyle:
+        return cls(data["paragraph"], data["start"], tuple((n, s) for n, s in data["styles"]))
+
+    def regions(self, model) -> tuple[Region, ...]:
+        return (TextRange(self.paragraph, self.start, self.end),)
+
+    def shifted_by(self, other: Command) -> Command | None:
+        if not isinstance(other, TextCommand):
+            return self
+        span = (self.paragraph, self.start, self.end)
+        if other.breaks(span):
+            return None
+        paragraph, start, end = other.follow(span)
+        if end - start != self.end - self.start:
+            return None  # words were typed into them or taken out meanwhile: what to style is no longer clear
         return replace(self, paragraph=paragraph, start=start)
 
 

@@ -7,6 +7,16 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Added
+- Word styles (E9.35, D2241): a fourth style kind, `word`, which holds part of the text facet: `KINDS["word"]`, and
+  `facets.WORD_PROPERTIES` says what a word style may set (no size, no spacing; a colour only from the palette, which
+  `check_kind` checks when given the values). `CSS_VERSION` 5 adds `font-variant-caps` (small capitals) and
+  `font-variant-position` (raised and lowered letters) to the text facet, and `font-style: opposite`, the slant
+  opposite to the paragraph's, which only a word style may ask for. The slot `paragraph."styled words"` takes word
+  styles only, and a word style fits no other slot (`fits`). `Run.word_style` keeps a character's word style beside
+  its author and language (runs with different word styles are not joined; the plain-data form writes it fifth);
+  `paragraphs.with_word_style` and `word_styles_of` set and read it over a stretch, `Paragraph.word_style_at` says
+  what words typed at an offset take, and `InsertText` gives typed words the word style of the character before them
+  when the model offers `word_style_for_typing`.
 - `errors.Templated` (UX-121): the base of `Refusal` and now of `UndoConflict`, an error that keeps its `template` and
   `params` so that the server says it in the reader's language; a refused undo or redo is one now, and a redo says
   "Redoing" and "can no longer be redone". `UndoConflict(template, **params)`; a plain text still works.

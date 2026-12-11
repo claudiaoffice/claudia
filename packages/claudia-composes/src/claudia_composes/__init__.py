@@ -56,9 +56,10 @@ from .commands import (
     SetParagraphLanguage,
     SetStyle,
     SetWordsLanguage,
+    SetWordStyle,
     SplitParagraph,
 )
-from .events import FieldsPut, ItemChanged, LanguagesChanged, ParagraphGenerated, ParagraphsMoved
+from .events import FieldsPut, ItemChanged, LanguagesChanged, ParagraphGenerated, ParagraphsMoved, WordStylesChanged
 from .language import LanguageError, normalize_language
 from .model import (
     BUILTIN_STYLES,
@@ -153,6 +154,7 @@ __all__ = [
     "SetStyle",
     "SetText",
     "SetWordsLanguage",
+    "SetWordStyle",
     "SplitParagraph",
     "Proposal",
     "TextCommand",
@@ -161,5 +163,6 @@ __all__ = [
     "TextObject",
     "TextRange",
     "VisualObject",
+    "WordStylesChanged",
     "word_window",
 ]

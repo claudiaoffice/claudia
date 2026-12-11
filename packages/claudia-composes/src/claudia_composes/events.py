@@ -55,6 +55,18 @@ class LanguagesChanged:
 
 
 @dataclass(frozen=True)
+class WordStylesChanged:
+    """The word styles of some words of a paragraph changed (E9.35, D2241): ``runs`` carry them as they now are."""
+
+    paragraph: str
+    runs: tuple[Run, ...] = ()
+
+    def to_data(self) -> dict:
+        """The plain-data form of the event, as sent to clients."""
+        return {"type": "word_styles", "paragraph": self.paragraph, "runs": runs_to_data(list(self.runs))}
+
+
+@dataclass(frozen=True)
 class ParagraphSplit:
     """The paragraph ``paragraph`` was cut at ``offset``; the rest is the new paragraph ``new_id``, right after it."""
 

@@ -554,6 +554,7 @@ export const COMPUTES_EVENTS = [
   "text",
   "thing_described",
   "thing_renamed",
+  "word_styles",
 ] as const
 
 /** The methods of composes, each with its parameters. */
@@ -838,6 +839,7 @@ export const COMPOSES_EVENTS = [
   "text",
   "thing_described",
   "thing_renamed",
+  "word_styles",
 ] as const
 
 /** The methods of creates, each with its parameters. */
@@ -1099,6 +1101,7 @@ export const CREATES_EVENTS = [
   "text",
   "thing_described",
   "thing_renamed",
+  "word_styles",
 ] as const
 
 /** What the events carry, where the server declares it (D2161). */

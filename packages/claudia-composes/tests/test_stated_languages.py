@@ -165,7 +165,7 @@ def test_a_text_with_stated_languages_is_restored_as_it_was():
     again = TextModel.restore(doc.model.serialize())
     assert again.paragraph("b1").language == "en"
     assert languages(again.paragraph("b2"))[0] == ("Bis", "zxx")
-    assert TextModel.state_schema == 18
+    assert TextModel.state_schema >= 18  # 18 brought the languages; later schemas keep them
 
 
 # ------------------------------------------------------------------------------------------------- the commands

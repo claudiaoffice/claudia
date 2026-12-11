@@ -36,7 +36,8 @@ class Facet:
     properties: tuple[str, ...]
 
 
-#: How characters look — font, size, weight, slant, decoration, colour and spacing.
+#: How characters look — font, size, weight, slant, decoration, colour, spacing, small capitals and raised or
+#: lowered letters (``font-variant-caps``, ``font-variant-position``: CSS_VERSION 5, E9.35).
 TEXT_FACET = Facet(
     "text",
     (
@@ -48,6 +49,8 @@ TEXT_FACET = Facet(
         "color",
         "letter-spacing",
         "word-spacing",
+        "font-variant-caps",
+        "font-variant-position",
     ),
 )
 #: How a stretch of text is laid out — alignment, line height, the space around it, and whether its words may be
@@ -86,12 +89,28 @@ if len(_FACET_OF) != sum(len(facet.properties) for facet in FACETS):  # pragma: 
 #: Every property a style may set, whichever facet it belongs to.
 FACET_PROPERTIES: frozenset[str] = frozenset(_FACET_OF)
 
-#: The kinds of style and the facets each may hold (D312).
+#: The kinds of style and the facets each may hold (D312). A word style holds part of the text facet only
+#: (:data:`WORD_PROPERTIES`; E9.35, D2241).
 KINDS: Mapping[str, tuple[Facet, ...]] = {
     "paragraph": (TEXT_FACET, PARAGRAPH_FACET, BOX_FACET),
+    "word": (TEXT_FACET,),
     "box": (BOX_FACET,),
     "outline": (OUTLINE_FACET,),
 }
+
+#: What a word style may set: how its words stand out from the paragraph around them, never their size or their
+#: spacing (D2241). Its colour must be one of the palette's (:func:`check_kind`).
+WORD_PROPERTIES: frozenset[str] = frozenset(
+    {
+        "font-family",
+        "font-weight",
+        "font-style",
+        "text-decoration",
+        "color",
+        "font-variant-caps",
+        "font-variant-position",
+    }
+)
 
 
 def facet_of(prop: str) -> Facet:
@@ -107,19 +126,41 @@ def _facet_names(facets: Iterable[Facet]) -> str:
     return ", ".join(names[:-1]) + f" and {names[-1]}" if len(names) > 1 else names[0]
 
 
-def check_kind(kind: str, properties: Iterable[str]) -> None:
+def check_kind(kind: str, properties: Mapping[str, str] | Iterable[str]) -> None:
     """``ValueError`` unless every one of ``properties`` belongs to a facet a style of ``kind`` may hold; the
     sentence names every property that does not. Properties no style may set at all are ``claudia_core.css``'s
-    to refuse, and are let through here."""
+    to refuse, and are let through here.
+
+    Given the values too (a mapping), it also holds a word style to what it may set (D2241): no size, no spacing and
+    no colour that is not the palette's; and it keeps ``font-style: opposite``, which means something only against
+    the paragraph around some words, to word styles."""
     facets = KINDS.get(kind)
     if facets is None:
         raise ValueError(f"A style's kind is one of {', '.join(KINDS)}, got {kind!r}")
     wrong = [prop for prop in properties if prop in _FACET_OF and _FACET_OF[prop] not in facets]
+    if kind == "word":
+        wrong += [
+            prop for prop in properties if prop in _FACET_OF and prop not in wrong and prop not in WORD_PROPERTIES
+        ]
     if wrong:
         named = ", ".join(f"“{prop}”" for prop in wrong)
+        sets = (
+            "how its words stand out, never their size or spacing"
+            if kind == "word"
+            else (f"{_facet_names(facets)} properties")
+        )
+        verb = "is" if len(wrong) == 1 else "are"
+        raise ValueError(f"{named} {verb} not a property of a {kind} style (a {kind} style sets {sets})")
+    if isinstance(properties, Mapping):
+        _check_word_values(kind, properties)
+
+
+def _check_word_values(kind: str, css: Mapping[str, str]) -> None:
+    if kind == "word" and "color" in css and not css["color"].startswith("@"):
+        raise ValueError("A word style's colour is one of the palette's (like @accent), never a colour of its own")
+    if kind != "word" and css.get("font-style") == "opposite":
         raise ValueError(
-            f"{named} {'is' if len(wrong) == 1 else 'are'} not a property of a {kind} style "
-            f"(a {kind} style sets {_facet_names(facets)} properties)"
+            "“font-style: opposite” is for word styles only: it means the slant opposite to the paragraph's"
         )
 
 
@@ -150,11 +191,12 @@ def fits(kind: str, slot: Slot) -> bool:
     So a ``box`` slot takes a box style *and* a paragraph style — a paragraph style may hold a box, and the slot
     reads only that part of it, which is how one named bundle fills both slots of a cell or a text box (D309,
     D311). A ``words`` slot takes only paragraph styles, an ``outline`` slot only outline styles. A slot that reads
-    nothing (a picture's box) takes only styles of its own kind."""
+    nothing (a picture's box) takes only styles of its own kind, and so do styled words: they take word styles only,
+    and a word style fits nowhere else (E9.35, D2241)."""
     facets = KINDS.get(kind)
     if facets is None:
         return False
-    if not slot.reads:
+    if not slot.reads or "word" in (kind, slot.kind):  # styled words take only word styles, and fit nothing else
         return kind == slot.kind
     return all(facet in facets for facet in slot.reads)
 
@@ -231,7 +273,10 @@ _WORDS = (TEXT_FACET, PARAGRAPH_FACET)
 #: ``cell`` thing's (D1206).
 SLOTS = SlotTable(
     {
-        "paragraph": (Slot("paragraph", (TEXT_FACET, PARAGRAPH_FACET, BOX_FACET), "paragraph"),),
+        "paragraph": (
+            Slot("paragraph", (TEXT_FACET, PARAGRAPH_FACET, BOX_FACET), "paragraph"),
+            Slot("styled words", (TEXT_FACET,), "word"),  # some of its words, each with at most one (E9.35, D2241)
+        ),
         "text": (Slot("box", (BOX_FACET,), "box"), Slot("words", _WORDS, "paragraph")),
         "shape": (Slot("outline", (OUTLINE_FACET,), "outline"), Slot("label", _WORDS, "paragraph")),
         "image": (Slot("box", (), "box"),),

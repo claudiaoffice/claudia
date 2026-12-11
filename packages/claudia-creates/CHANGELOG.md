@@ -6,6 +6,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `Run` and `Paragraph`, as the kernel has them, carry a word style (`Run.word_style`, `Paragraph.word_style_at`;
+  E9.35, D2241). The words of this app's objects take none.
 - `MoveSlide` (E10.1, D2221): put a slide at another place in the order of the presentation, one step whose inverse
   puts it back; `SlideModel.move_slide`. Undoing it is refused once a colleague moved or removed the same slide.
 - A picture put into a slide's picture box (E10.27): `layout_plans.put_picture` puts it there in one step, the box
