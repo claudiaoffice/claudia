@@ -9,6 +9,7 @@ import { colorOf } from '~/lib/people'
 import { wordStyleOf, type Paragraph, type Pos } from '~/lib/paragraphs'
 import { headingNumberLayout, itemLayout } from '~/lib/list-layout'
 import { headingAttrs, paragraphCss, semanticTag } from '~/lib/style-css'
+import { fromDom, hasLooks, pastedWords } from '~/lib/paste-words'
 import { EMPHASIS, STRONG, isWordStyle, wordDescription, wordStyleCss, wordTag } from '~/lib/word-styles'
 import type { TextSession } from '~/lib/text-session'
 import { FIELD_CHAR, fieldIndex, fieldTarget, partsOf, type Shown } from '~/lib/references'
@@ -710,22 +711,29 @@ function onPaste(event: ClipboardEvent) {
   event.preventDefault()
   adoptSelection()
   const text = event.clipboardData?.getData('text/plain')
-  if (!text) return
+  const html = event.clipboardData?.getData('text/html')
+  if (!text && !html) return
   const at = props.session.state.selection?.focus
   // a whole fenced block (```latex … ```) is a container, not words (D560)
-  if (at && text.trimStart().startsWith('`')) {
+  if (text && at && text.trimStart().startsWith('`')) {
     void props.session.pasteFence(text, at).then((made) => made ?? props.session.paste(text))
     return
   }
-  props.session.paste(text)
+  // words with a look keep five known looks as word styles, and a claudia document's own (D2243)
+  const words = html && typeof DOMParser !== 'undefined' ? pastedWords(fromDom(new DOMParser().parseFromString(html, 'text/html').body)) : null
+  if (words?.text && hasLooks(words)) void props.session.pasteWords(words)
+  else if (text) props.session.paste(text)
+  else if (words?.text) props.session.paste(words.text)
 }
 
 function onCut(event: ClipboardEvent) {
   if (fromTable(event)) return
   event.preventDefault()
   adoptSelection()
+  const html = props.session.selectedHtml() // before the words go
   const text = props.session.cut()
   if (text) event.clipboardData?.setData('text/plain', text)
+  if (text && html) event.clipboardData?.setData('text/html', html)
 }
 
 function onCopy(event: ClipboardEvent) {
@@ -735,6 +743,9 @@ function onCopy(event: ClipboardEvent) {
   if (!text) return
   event.preventDefault()
   event.clipboardData?.setData('text/plain', text)
+  // with their word styles, for another claudia document or any program that reads HTML (D2243)
+  const html = props.session.selectedHtml()
+  if (html) event.clipboardData?.setData('text/html', html)
 }
 
 function onClick(event: MouseEvent) {

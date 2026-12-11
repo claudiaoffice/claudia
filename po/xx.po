@@ -117,6 +117,10 @@ msgstr "[1 céll~~]"
 msgid "1 collection"
 msgstr "[1 côlléctîôn~~~~~]"
 
+#: web/app/lib/paste-words.ts
+msgid "1 colour"
+msgstr "[1 côlôûr~~~]"
+
 #: web/app/components/sheet/SqlEditor.vue
 msgid "1 column"
 msgstr "[1 côlûmn~~~]"
@@ -153,7 +157,7 @@ msgstr "[1 fîlé nôt ûsàblé~~~~~~~]"
 msgid "1 file not used."
 msgstr "[1 fîlé nôt ûséd.~~~~~~]"
 
-#: web/app/lib/admin-fonts.ts
+#: web/app/lib/admin-fonts.ts web/app/lib/paste-words.ts
 msgid "1 font"
 msgstr "[1 fônt~~]"
 
@@ -168,6 +172,10 @@ msgstr "[1 fôr à nûmbér (ànd àn émpty céll), 2 fôr téxt, 4 fôr TRÛÉ
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "1 for a positive number, -1 for a negative one, 0 for 0."
 msgstr "[1 fôr à pôsîtîvé nûmbér, -1 fôr à négàtîvé ôné, 0 fôr 0.~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/paste-words.ts
+msgid "1 highlight"
+msgstr "[1 hîghlîght~~~~]"
 
 #: web/app/lib/templates.ts
 msgid "1 layout"
@@ -204,6 +212,10 @@ msgstr "[1 pàràgràph~~~~]"
 #: web/app/lib/print/sheet.ts
 msgid "1 sheet"
 msgstr "[1 shéét~~~]"
+
+#: web/app/lib/paste-words.ts
+msgid "1 size"
+msgstr "[1 sîzé~~]"
 
 #: web/app/lib/layout-editor.ts web/app/lib/print/sheet.ts
 msgid "1 slide"
@@ -5961,6 +5973,10 @@ msgstr "[Pàsté~~]"
 msgid "Paste As"
 msgstr "[Pàsté Às~~~]"
 
+#: web/app/lib/text-session.ts
+msgid "Paste as plain text"
+msgstr "[Pàsté às plàîn téxt~~~~~~~~]"
+
 #: packages/claudia-composes/src/claudia_composes/bibtex.py
 msgid "Paste one BibTeX entry: it starts with @ and its type, such as @article or @book"
 msgstr "[Pàsté ôné BîbTéX éntry: ît stàrts wîth @ ànd îts typé, sûch às @àrtîclé ôr @bôôk~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -5972,6 +5988,18 @@ msgstr "[Pàsté ôné éntry, às à .bîb fîlé ôr à référéncé mànàg�
 #: web/app/components/admin/AdminAi.vue
 msgid "Paste the key of your Anthropic account"
 msgstr "[Pàsté thé kéy ôf yôûr Ànthrôpîc àccôûnt~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/paste-words.ts
+msgid "Pasted. Kept as word styles: {kept}."
+msgstr "[Pàstéd. Képt às wôrd stylés: {kept}.~~~~~~~~~~~~~~]"
+
+#: web/app/lib/paste-words.ts
+msgid "Pasted. Kept as word styles: {kept}. Not kept: {lost}."
+msgstr "[Pàstéd. Képt às wôrd stylés: {kept}. Nôt képt: {lost}.~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/paste-words.ts
+msgid "Pasted. Not kept: {lost}."
+msgstr "[Pàstéd. Nôt képt: {lost}.~~~~~~~~~~]"
 
 #: web/app/components/document/SearchPanel.vue
 msgid "Pattern syntax: Python re"
@@ -10677,6 +10705,10 @@ msgstr "[Ûndérlînéd wôrds lôôk lîké sôméthîng tô clîck.~~~~~~~~~~~
 msgid "Undo"
 msgstr "[Ûndô~~]"
 
+#: web/app/lib/text-session.ts
+msgid "Undo paste"
+msgstr "[Ûndô pàsté~~~~]"
+
 #: web/app/components/document/InsertBar.vue web/app/components/sheet/FormulaBar.vue web/app/lib/menus/window-handlers.ts
 msgid "Undo {label}"
 msgstr "[Ûndô {label}~~~~~]"
@@ -11648,6 +11680,10 @@ msgstr "[à pàràgràph hôlds téxt ôf àt môst {limit} chàràctérs~~~~~~~
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "a password is needed"
 msgstr "[à pàsswôrd îs néédéd~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/apps/composes/pasted.py
+msgid "a paste brings at most {limit} word styles"
+msgstr "[à pàsté brîngs àt môst {limit} wôrd stylés~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/object_methods.py
 msgid "a pasted object is an object and the members it holds"
@@ -14525,6 +14561,10 @@ msgstr "[thé wàît béfôré à cômpûtàtîôn stàrts cànnôt bé négàt�
 msgid "the whole table, header included"
 msgstr "[thé whôlé tàblé, héàdér înclûdéd~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/apps/composes/pasted.py
+msgid "the word styles must cover the words pasted, no more and no less"
+msgstr "[thé wôrd stylés mûst côvér thé wôrds pàstéd, nô môré ànd nô léss~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "the words {find!r} are not in paragraph {paragraph}; read it again and quote it exactly"
 msgstr "[thé wôrds {fînd!r} àré nôt în pàràgràph {paragraph}; réàd ît àgàîn ànd qûôté ît éxàctly~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -15177,6 +15217,10 @@ msgstr "[wîndôw {n} tôkéns~~~~~~~]"
 msgid "word"
 msgstr "[wôrd~~]"
 
+#: packages/claudia-server/src/claudia_server/apps/composes/pasted.py
+msgid "word styles are [length, word style] pairs"
+msgstr "[wôrd stylés àré [léngth, wôrd stylé] pàîrs~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/text/TextWorkspace.vue
 msgid "words"
 msgstr "[wôrds~~]"
@@ -15333,6 +15377,10 @@ msgstr "[{changing} wîll chàngé, {skipping} skîppéd~~~~~~~~~~~~~~~~~]"
 msgid "{count} cells"
 msgstr "[{count} célls~~~~~]"
 
+#: web/app/lib/paste-words.ts
+msgid "{count} colours"
+msgstr "[{count} côlôûrs~~~~~~]"
+
 #: web/app/components/sheet/SqlEditor.vue
 msgid "{count} columns"
 msgstr "[{count} côlûmns~~~~~~]"
@@ -15353,9 +15401,17 @@ msgstr "[{count} fîéld~~~~~]"
 msgid "{count} fields"
 msgstr "[{count} fîélds~~~~~~]"
 
+#: web/app/lib/paste-words.ts
+msgid "{count} fonts"
+msgstr "[{count} fônts~~~~~]"
+
 #: web/app/components/dialogs/ContentsDialog.vue
 msgid "{count} headings of levels {range}"
 msgstr "[{count} héàdîngs ôf lévéls {range}~~~~~~~~~~~~~~]"
+
+#: web/app/lib/paste-words.ts
+msgid "{count} highlights"
+msgstr "[{count} hîghlîghts~~~~~~~]"
 
 #: web/app/components/text/OutlinePanel.vue
 msgid "{count} inside"
@@ -15420,6 +15476,10 @@ msgstr "[{count} rôws séléctéd — {line} tô rôw {last} — wîth dîffér
 #: web/app/lib/print/sheet.ts
 msgid "{count} sheets"
 msgstr "[{count} shééts~~~~~~]"
+
+#: web/app/lib/paste-words.ts
+msgid "{count} sizes"
+msgstr "[{count} sîzés~~~~~]"
 
 #: web/app/components/dialogs/ContentsDialog.vue web/app/lib/print/sheet.ts
 msgid "{count} slides"

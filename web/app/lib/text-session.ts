@@ -5,6 +5,7 @@
 // `pending` (drawn at the caret, marked as not yet written) and go out as one request when the word ends, after a pause,
 // or before anything else the person does. So a word is one step in the history, and typing does not wait for the network.
 import { wordStyleUses } from './word-styles'
+import { copiedHtml, hasLooks, pastedNote, toPoints, type PastedWords, type WordsWith } from './paste-words'
 import { parseFence } from './containers'
 import { dismissalOf, type Dismissal, type GlossFrame, type GlossView } from './glasses'
 import { BaseSession, type BaseState, type SessionOptions } from './base-session'
@@ -721,7 +722,7 @@ export class TextSession extends BaseSession<TextState> {
     s.sending = unwritten
     // The caret goes behind the words only if it has not been moved since they were typed: a click that came before
     // the words went out (they wait for the word end, or for an earlier request) is where the person wants to be.
-    await this.replaceText(unwritten.at, unwritten.at, unwritten.text, this.typedAt, unwritten.wordStyle)
+    await this.replaceText(unwritten.at, unwritten.at, unwritten.text, { version: this.typedAt, ...(unwritten.wordStyle !== undefined ? { word_style: unwritten.wordStyle ?? false } : {}) })
     s.sending = null
     const put = this.unsentSelection
     this.unsentSelection = null
@@ -770,7 +771,10 @@ export class TextSession extends BaseSession<TextState> {
 
   // ------------------------------------------------------------------------------ writing
   /** Replace the text between two positions; the caret ends up behind what was put in. Runs as a job (`run`). */
-  private async replaceText(from: Pos, to: Pos, text: string, version = this.moved, wordStyle?: string | null): Promise<boolean> {
+  /** `with`: the version of the caret the answer may move it from (`version`), and what goes with the words: a word style
+   *  chosen with nothing selected (`word_style`, `false` for none, D2242), or a paste's word styles (`word_styles`,
+   *  `styles`, D2243), as `replace_text` takes them. */
+  private async replaceText(from: Pos, to: Pos, text: string, { version = this.moved, ...words }: { version?: number } & WordsWith = {}): Promise<boolean> {
     const s = this.state
     const [a, b] = ordered(s.paragraphs, from, to)
     if (indexOf(s.paragraphs, a.paragraph) < 0 || indexOf(s.paragraphs, b.paragraph) < 0) return false
@@ -780,8 +784,7 @@ export class TextSession extends BaseSession<TextState> {
       end_paragraph: b.paragraph,
       end: pointOf(this.textOf(b.paragraph), b.offset),
       text,
-      // a word style chosen with nothing selected goes with the words, false for none (D2242); else they take the one before
-      ...(wordStyle !== undefined ? { word_style: wordStyle ?? false } : {}),
+      ...words, // else the words take the word style of the character before them
       base: s.revision,
     }
     const done = await this.attempt('replace_text', params)
@@ -881,6 +884,48 @@ export class TextSession extends BaseSession<TextState> {
 
   paste(text: string) {
     void this.replaceSelection(plain(text.replace(/\r\n?/g, '\n'))) // pasted words make no reference (step H)
+  }
+
+  /**
+   * Paste words with the word styles a paste kept (E9.35, D2243), in one step, and say under it what was kept and what
+   * was not, with a way back and a way to the words alone. Words that had a reference in them go in plain.
+   */
+  pasteWords(words: PastedWords): Promise<boolean> | undefined {
+    const text = plain(words.text)
+    if (text !== words.text) return this.replaceSelection(text)
+    if (this.refused() || (text && this.onContents())) return undefined
+    const stretches = toPoints(text, words.stretches)
+    return this.run(async () => {
+      const r = this.range()
+      if (!r) return false
+      const done = await this.replaceText(r[0], r[1], text, { word_styles: stretches, ...(words.styles.length ? { styles: words.styles } : {}) })
+      if (done && hasLooks(words)) {
+        this.notice(pastedNote(words, (id) => this.state.styles[id]?.name ?? id), 'info', [
+          { label: t('Undo paste'), run: () => void this.undo() },
+          { label: t('Paste as plain text'), run: () => void this.undo().then((undone) => undone && this.paste(text)) },
+        ])
+      }
+      return done
+    })
+  }
+
+  /** The words selected with their word styles as HTML for the clipboard, for another claudia document or any
+   *  program (D2243). */
+  selectedHtml(): string {
+    const r = this.range()
+    if (!r) return ''
+    const text = textBetween(this.state.paragraphs, r[0], r[1])
+    const stretches: [number, string | null][] = []
+    this.selectedParagraphs().forEach((p, i) => {
+      if (i) stretches.push([1, null]) // the line break between two paragraphs
+      const start = p.id === r[0].paragraph ? r[0].offset : 0
+      const end = p.id === r[1].paragraph ? r[1].offset : p.text.length
+      for (const x of stretchesOf(p.runs, wordStyleOf)) {
+        const [lo, hi] = [Math.max(start, x.start), Math.min(end, x.end)]
+        if (lo < hi) stretches.push([hi - lo, x.value])
+      }
+    })
+    return stretches.reduce((n, [k]) => n + k, 0) === text.length ? copiedHtml(text, stretches, this.state.styles) : ''
   }
 
   /** The selected text, which is then taken out. */

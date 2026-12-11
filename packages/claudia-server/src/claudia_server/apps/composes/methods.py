@@ -110,6 +110,7 @@ from ...wire_shapes import BibliographyView
 from .annotations import export_annotations
 from .contents import add_contents_methods
 from .glasses import add_glasses_methods
+from .pasted import pasted_word_styles
 from .search import add_search_methods
 from .sections import add_section_methods
 from .words import add_word_methods
@@ -367,18 +368,23 @@ def _named(text: str, lines: int) -> str:
 
 @composes_methods.method(
     "replace_text",
-    "paragraph:str start:int end_paragraph:str end:int text:text word_style:any? base:revision?",
+    "paragraph:str start:int end_paragraph:str end:int text:text word_style:any? word_styles:list? styles:list? "
+    "base:revision?",
     write=True,
     effect=Effect.COMMAND,
 )
-def _replace_text(ctx, *, paragraph, start, end_paragraph, end, text, word_style, base):
+def _replace_text(ctx, *, paragraph, start, end_paragraph, end, text, word_style, word_styles, styles, base):
     """Replace the text from `paragraph`:`start` up to `end_paragraph`:`end` by `text` (offsets count characters). A
     line break in `text` starts a new paragraph; a range that spans paragraphs joins what is left of them. Typing is an
     empty range, deleting is empty text. One request is one step in the history. Returns the revision and where the
     cursor ends up: `{revision, paragraph, offset}`. Refused with `locked` where a colleague holds the text.
 
     The words put in take `word_style`, the one chosen with nothing selected (E9.35, D2242; `false`: no word style);
-    left out, the word style of the character before them. A table's box takes no word style."""
+    left out, the word style of the character before them. A table's box takes no word style.
+
+    A paste gives the word styles of its words instead (D2243): `word_styles` are `[length, word style]` over `text`
+    (`null`: none), one after the other, and `styles` what the word styles of another claudia document are
+    (`{id, name, purpose, css}`): one the document lacks is added to it, in the same step."""
     model = _text(ctx)
     chosen = _typed_style(model, word_style)
     commands, (cursor, offset) = edit_plan(
@@ -389,6 +395,9 @@ def _replace_text(ctx, *, paragraph, start, end_paragraph, end, text, word_style
             replace(c, word_style=chosen) if isinstance(c, InsertText) and model.takes_word_styles(c.paragraph) else c
             for c in commands
         ]
+    if word_styles is not None:
+        made, laid = pasted_word_styles(model, text, commands, word_styles, styles)
+        commands = [*made, *commands, *laid]
     result = {"paragraph": cursor, "offset": offset}
     if not commands:
         return {"revision": current_revision(ctx), **result}

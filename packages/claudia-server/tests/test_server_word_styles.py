@@ -178,3 +178,59 @@ def test_a_word_style_is_made_in_all_styles_and_deleted_with_none_for_its_words(
         assert taken["error"]["code"] == "command_error"
 
     asyncio.run(scenario())
+
+
+# ------------------------------------------------------------------------------------------------- paste (D2243)
+def test_a_paste_lays_its_word_styles_on_its_words_across_paragraphs_in_one_step():
+    async def scenario():
+        hosted = await _text()
+        ann = Client(hosted, ANN)
+        at_end = {"paragraph": "b2", "start": 15, "end_paragraph": "b2", "end": 15}
+        # " 34 nights" with "34 nights" Strong, then a new paragraph "far more" with "far" Emphasis
+        text = " 34 nights\nfar more"
+        stretches = [[1, None], [9, "strong"], [1, None], [3, "emphasis"], [5, None]]
+        answer = await ann.ask("replace_text", {**at_end, "text": text, "word_styles": stretches})
+        assert "revision" in answer["result"]
+        assert styles(hosted, "b2") == [(16, None), (9, "strong")]
+        new = hosted.document.model.paragraphs[-1].id
+        assert styles(hosted, new) == [(3, "emphasis"), (5, None)]
+        await ann.ask("undo")
+        assert styles(hosted, "b2") == [(15, None)]
+
+    asyncio.run(scenario())
+
+
+def test_a_paste_from_another_claudia_document_adds_the_word_style_it_lacks_and_uses_one_it_has():
+    async def scenario():
+        hosted = await _text()
+        ann = Client(hosted, ANN)
+        at_start = {"paragraph": "b1", "start": 0, "end_paragraph": "b1", "end": 0}
+        definitions = [
+            {"id": "key-term", "name": "Key term", "purpose": "a term", "css": {"font-weight": "bolder"}},
+            {"id": "big", "name": "Big", "purpose": "", "css": {"font-size": "30pt"}},  # no word style's: left plain
+            {"id": "strong-2", "name": "strong", "purpose": "", "css": {}},  # the same name: the document's own
+        ]
+        stretches = [[4, "key-term"], [1, None], [3, "big"], [1, None], [2, "strong-2"], [1, None]]
+        await ann.ask(
+            "replace_text", {**at_start, "text": "Term big ok ", "word_styles": stretches, "styles": definitions}
+        )
+        made = hosted.document.model.styles.get("key-term")
+        assert (made.kind, made.name, made.purpose) == ("word", "Key term", "a term")
+        assert "big" not in hosted.document.model.styles
+        assert styles(hosted, "b1")[:4] == [(4, "key-term"), (5, None), (2, "strong"), (18, None)]
+        await ann.ask("undo")
+        assert "key-term" not in hosted.document.model.styles
+
+    asyncio.run(scenario())
+
+
+def test_word_styles_that_do_not_cover_the_paste_are_refused():
+    async def scenario():
+        hosted = await _text()
+        ann = Client(hosted, ANN)
+        at_start = {"paragraph": "b1", "start": 0, "end_paragraph": "b1", "end": 0}
+        refused = await ann.ask("replace_text", {**at_start, "text": "abc", "word_styles": [[2, "strong"]]})
+        assert refused["error"]["code"] == "invalid"
+        assert styles(hosted, "b1") == [(17, None)]
+
+    asyncio.run(scenario())

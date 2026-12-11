@@ -185,3 +185,24 @@ describe('a word style chosen for typing, later', () => {
     expect(session.wordStyle()).toBeNull()
   })
 })
+
+describe('pasting and copying words with their word styles (D2243)', () => {
+  it('sends the words with their word styles in code points and the ones another document brings, then says what it kept', async () => {
+    const { session, link } = await opened([plain('b1', '')])
+    session.setSelection(at(0))
+    const words = { text: '😀 bold', stretches: [[3, null], [4, 'strong']] as [number, string | null][], styles: [], kept: ['strong'], dropped: { colours: 2, sizes: 0, fonts: 0, highlights: 0 } }
+    await session.pasteWords(words)
+    expect(link.sent('replace_text').at(-1)).toMatchObject({ text: '😀 bold', word_styles: [[2, null], [4, 'strong']] })
+    expect(link.sent('replace_text').at(-1)).not.toHaveProperty('styles')
+    expect(session.state.notice?.text).toBe('Pasted. Kept as word styles: Strong. Not kept: 2 colours.')
+    expect(session.state.notice?.actions?.map((a) => a.label)).toEqual(['Undo paste', 'Paste as plain text'])
+  })
+
+  it('copies the words selected across paragraphs with their word styles as HTML', async () => {
+    const { session } = await opened([plain('b1', 'say it', [[4, 'ann', null], [2, 'ann', null, null, 'strong']]), plain('b2', 'here')])
+    session.setSelection(at(4), at(2, 'b2'))
+    const html = session.selectedHtml()
+    expect(html).toContain('<strong data-claudia-word-style="strong">it</strong>')
+    expect(html).toContain('<p>he</p>')
+  })
+})

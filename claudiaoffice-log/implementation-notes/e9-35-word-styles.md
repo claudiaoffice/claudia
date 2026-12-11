@@ -200,3 +200,33 @@ accent colour), deleted with None (the word plain again) and the deletion undone
 the 240 px list column and pushed the list over the editor (they are above both panes now, on one line); word styles
 in the list were not drawn in their look (Emphasis upright: `opposite` reached the browser as it is); the Look… menu
 wrapped its entries (wider now).
+
+## Slice 5: paste (D2243)
+
+**Reading a paste** (`web/app/lib/paste-words.ts`). The paste's `text/html` is parsed by the browser and read as a
+small tree (`PasteNode`, so the reading is tested without a DOM): block elements are paragraphs, white space is
+collapsed outside `pre`, and each character gets at most one word style (D2241) — a claudia document's own id
+first, then a link's look, Code, Raised, Lowered, Strong, Emphasis. Bold is `b`/`strong` or a weight of 600 and more
+(a `font-weight: normal` around everything, as Google Docs writes, is no bold); italic `i`/`em`/`cite`/`dfn` or an
+italic slant; monospace `code`/`kbd`/`samp`/`tt`/`pre` or a monospace family; `sup`/`sub` or `vertical-align`; a link
+an `a` with `href`. Colours (but a link's own), sizes (and headings), other font families and highlights are dropped
+and counted, distinct values each, for the note. A paste never makes a word style.
+
+**Sending it.** `TextSession.pasteWords` sends `replace_text` with `word_styles` (code points) and, for words from
+another claudia document, `styles`; the server (`apps/composes/pasted.py`) lays the word styles on the lines the plan
+put in, adds a word style the document lacks (one of the same name is the document's own; one that says what no word
+style may is left out), all in the one step of the paste. The note under it says what was kept and what was not, with
+Undo paste and Paste as plain text (ws-4). A paste with no look at all goes as plain text, as before.
+
+**Copying.** Copy and Cut write `text/html` besides the words: a `<p>` per paragraph, each styled stretch the element
+other programs read (`<strong>`, `<em>`, `<code>`, `<sup>`, `<sub>`, else `<span>`) with `data-claudia-word-style`,
+and a `<meta name="claudia-word-styles">` with what the word styles are.
+
+**Not in this slice.** Edit ▸ Paste (the menu, through the async clipboard) reads plain text only, as before; Ctrl+V
+is the paste that keeps looks. A paste into a table's box keeps no word style (the server leaves its words plain).
+
+**Tried in a browser** (Chromium, a paste event with the ws-4 page as `text/html`): the words came in as four
+paragraphs with Strong, Emphasis, Lowered and Link where the page had bold, italic, a subscript and a link; the note
+said "Kept as word styles: Strong · Emphasis · Lowered · Link. Not kept: 2 colours, 2 sizes, 1 font, 1 highlight",
+and Paste as plain text took the paste back and put the words in plain. Copying Strong words wrote
+`<strong data-claudia-word-style="strong">` and the word style's definition.

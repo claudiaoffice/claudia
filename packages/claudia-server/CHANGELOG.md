@@ -15,6 +15,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `style_deletion` says `none` where that is on offer.
 - `replace_text` takes `word_style`: the words put in take it (`false`: none), the one chosen with nothing selected;
   left out, that of the character before them. A table's box and an object's words take none.
+- `replace_text` takes `word_styles` and `styles` for a paste (E9.35, D2243): `[length, word style]` over the words
+  (`null`: none) are laid on them in the same step, and a word style of another claudia document (`{id, name,
+  purpose, css}`) that this one lacks is added to it; one with the same name is this document's own, and one that
+  says what no word style may is left out (its words plain). `invalid` for stretches that do not cover the words.
 
 ## [0.56.0] - 2026-12-10
 
