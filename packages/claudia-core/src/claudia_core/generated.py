@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING, ClassVar, Protocol
 
 from .commands import Command, CommandRegistry, core_commands
 from .errors import Refusal
+from .footprint import Footprint, Spot
 
 if TYPE_CHECKING:
     from .context import Context
@@ -201,5 +202,6 @@ class SetGenerated(Command):
         regions = getattr(model, "item_regions", None)
         return () if regions is None else regions(self.paragraph)
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if other.ends_paragraph(self.paragraph) else self
+    def footprint(self) -> Footprint:
+        """What the paragraph generates (a table of contents)."""
+        return Footprint.of([Spot("paragraph", self.paragraph, "generated")])

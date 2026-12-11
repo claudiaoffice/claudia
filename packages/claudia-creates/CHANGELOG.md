@@ -49,6 +49,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `Refusal`. `layout_plans.free_id` is public.
 
 ### Changed
+- Every command of a presentation declares its footprint (D2261): an undo is refused when a colleague's later step
+  wrote what it writes or needs what it removes. Newly refused: undoing a new layout a colleague renamed, hid,
+  described or moved; undoing a change of a layout's name, visibility, purpose or place, of a placeholder's purpose, of
+  a slide's layout, of the print setup or of the note of the template after a colleague changed the same. Slides keep
+  CODE-173's rule, now because a slide holds its notes, time, layout, name, description and objects.
 - `set_layout_command` and `delete_layout` (E10.5, the owner's rule of 2026-12-05): a slide that follows another
   layout gets an empty box for each placeholder it has nothing in, and an empty box without a placeholder of its
   purpose there is taken away; a box with something in it stays free where it stands, as before.

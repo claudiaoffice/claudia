@@ -8,6 +8,7 @@ from typing import ClassVar, Self
 import pytest
 
 from claudia_core import (
+    NOBODYS_WORK,
     Command,
     CommandLog,
     Document,
@@ -56,6 +57,9 @@ class Add(Command):
     amount: int
     unit: str = "ones"
 
+    def footprint(self):
+        return NOBODYS_WORK
+
     def apply(self, ctx):
         old = ctx.model.total.get(self.unit, 0)
         ctx.model.total[self.unit] = old + self.amount
@@ -100,6 +104,9 @@ def test_missing_upcaster_is_reported():
         kind: ClassVar[str] = "x.Thing"
         schema: ClassVar[int] = 3
 
+        def footprint(self):
+            return NOBODYS_WORK
+
         def apply(self, ctx):
             return self
 
@@ -128,6 +135,9 @@ def test_extension_commands_use_the_same_mechanism():
     class Fit(Command):
         kind: ClassVar[str] = "ext.stats.Fit"
 
+        def footprint(self):
+            return NOBODYS_WORK
+
         def apply(self, ctx):
             return self
 
@@ -149,6 +159,9 @@ def test_kind_must_be_namespaced_and_unique():
         @dataclass(frozen=True)
         class Bad(Command):
             kind: ClassVar[str] = "NoNamespace"
+
+            def footprint(self):
+                return NOBODYS_WORK
 
             def apply(self, ctx):
                 return self

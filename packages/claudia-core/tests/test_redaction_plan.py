@@ -7,6 +7,7 @@ from typing import ClassVar
 import pytest
 
 from claudia_core import (
+    NOBODYS_WORK,
     ChatRecord,
     Command,
     Document,
@@ -48,6 +49,9 @@ class NaiveInsert(Command):
     index: int
     value: int
 
+    def footprint(self):
+        return NOBODYS_WORK
+
     def apply(self, ctx):
         ctx.model.items.insert(self.index, self.value)
         return NaiveRemove(self.index)
@@ -67,6 +71,9 @@ class NaiveRemove(Command):
 
     kind: ClassVar[str] = "naive.Remove"
     index: int
+
+    def footprint(self):
+        return NOBODYS_WORK
 
     def apply(self, ctx):
         items = ctx.model.items

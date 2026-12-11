@@ -9,7 +9,7 @@ from typing import ClassVar
 import pytest
 from list_app import list_methods, list_methods_for
 
-from claudia_core import Command, new_registry
+from claudia_core import NOBODYS_WORK, Command, new_registry
 from claudia_core.testing import ListModel
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, MemoryProvider
@@ -126,6 +126,9 @@ class NaiveInsert(Command):
     index: int
     value: int
 
+    def footprint(self):
+        return NOBODYS_WORK
+
     def apply(self, ctx):
         ctx.model.items.insert(self.index, self.value)
         return NaiveRemove(self.index)
@@ -143,6 +146,9 @@ class NaiveInsert(Command):
 class NaiveRemove(Command):
     kind: ClassVar[str] = "naive.Remove"
     index: int
+
+    def footprint(self):
+        return NOBODYS_WORK
 
     def apply(self, ctx):
         if not 0 <= self.index < len(ctx.model.items):

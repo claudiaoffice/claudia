@@ -30,6 +30,7 @@ from claudia_computes import (
     update_pivot,
 )
 from claudia_computes.values import ErrorValue
+from claudia_core import Overlap, overlap
 
 SALES = {
     "A1": "Region",
@@ -375,8 +376,12 @@ def test_the_command_is_plain_data_and_says_what_it_does(sales):
 
 def test_two_changes_to_one_pivot_do_not_both_survive_a_rebase():
     first = SetPivot("A", None)
-    assert first.shifted_by(SetPivot("a", None)) is None
-    assert first.shifted_by(SetPivot("B", None)) is first
+
+    def meets(other):
+        return overlap(first.footprint(), other.footprint(), lambda spot: ()) is not Overlap.NONE
+
+    assert meets(SetPivot("a", None))
+    assert not meets(SetPivot("B", None))
 
 
 def test_the_words_are_plain_data_too():

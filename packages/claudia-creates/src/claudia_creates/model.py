@@ -42,6 +42,7 @@ from claudia_core import (
     Requirements,
     SchemeBook,
     SetLanguage,
+    Spot,
     StyleBook,
     TextStructure,
     VisualObject,
@@ -345,6 +346,11 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
             return
         on_holders = {obj.id for holder in chosen | layouts & parts for obj in self.all_on(holder)}
         self.blank_objects(frozenset(on_holders | (parts & set(self.objects))))
+
+    def within(self, spot: Spot) -> tuple[Spot, ...]:
+        """Objects and tables as the kernel's object model says, anything else as the kernel says
+        (:mod:`claudia_core.footprint`)."""
+        return self.objects_within(spot) or super().within(spot)
 
     def region_from_data(self, data: dict) -> Region:
         return ObjectSet.from_data(data)

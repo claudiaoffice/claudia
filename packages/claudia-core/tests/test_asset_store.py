@@ -22,6 +22,7 @@ from claudia_core import (
     ObjectBody,
     ObjectModel,
     ShapeDefinition,
+    UndoConflict,
     UpdateAsset,
     paragraph_for,
 )
@@ -31,7 +32,7 @@ from claudia_core.commands import core_commands
 
 # ----------------------------------------------------------------------------- a page that holds objects
 @dataclass(frozen=True)
-class Spot:
+class PagePoint:
     """Where an object is on the one page of the test model."""
 
     kind: ClassVar[str] = "spot"
@@ -57,7 +58,7 @@ class Pie:
         return {"id": self.id, "label": self.label}
 
 
-class PageModel(DocumentModel, ObjectModel[Spot]):
+class PageModel(DocumentModel, ObjectModel[PagePoint]):
     app: ClassVar[str] = "test-page"
     registry = core_commands
 
@@ -78,15 +79,19 @@ class PageModel(DocumentModel, ObjectModel[Spot]):
         model.restore_objects(state["objects"], state["assets"])
         return model
 
+    def within(self, spot):
+        """Objects and tables as the kernel's object model says, as every app's model does."""
+        return self.objects_within(spot) or super().within(spot)
+
     def holders(self):
         return ["page"]
 
-    def check_anchor(self, anchor: Spot, body: ObjectBody) -> None:
+    def check_anchor(self, anchor: PagePoint, body: ObjectBody) -> None:
         if anchor.x < 0 or anchor.y < 0:
             raise ValueError("off the page")
 
-    def anchor_from_data(self, data: dict) -> Spot:
-        return Spot(data["x"], data["y"])
+    def anchor_from_data(self, data: dict) -> PagePoint:
+        return PagePoint(data["x"], data["y"])
 
     def chart_from_data(self, data: dict) -> Pie:
         return Pie(data["id"], data.get("label", ""))
@@ -152,7 +157,7 @@ def show(doc: Document, kind: str, ref: str, object_id: str = "o1", author: str 
         extra = {"imported": ImageImport(ref, "a picture", "ann", "2026-11-21T10:00:00Z", "disk", "pic.svg")}
     w = 20 if kind == "image" else 40  # the picture is 10 by 20 and keeps its proportions
     body = ObjectBody(object_id, object_kind, w, 40, "plain", ref=ref, **extra)
-    doc.execute(AddObject(body, Spot(1, 1).to_data()), author=author)
+    doc.execute(AddObject(body, PagePoint(1, 1).to_data()), author=author)
 
 
 # ----------------------------------------------------------------------------- what is in use stays
@@ -189,6 +194,16 @@ def test_undoing_a_definition_is_refused_once_a_colleague_shows_it(doc):
     with pytest.raises(Exception, match="(?i)undo"):
         doc.undo("ann")
     assert data["id"] in doc.model.shapes
+
+
+def test_undoing_a_definition_is_refused_once_a_colleague_changed_it(doc):
+    """AR-37: forgetting the chart would take ben's change of it with it."""
+    data = ASSETS["chart"][0]()
+    doc.execute(DefineAsset("chart", data), author="ann")
+    doc.execute(UpdateAsset("chart", data["id"], data | {"label": "Costs"}), author="ben")
+    with pytest.raises(UndoConflict, match="ben"):
+        doc.undo("ann")
+    assert doc.model.charts[data["id"]].to_data()["label"] == "Costs"
 
 
 # ----------------------------------------------------------------------------- changed in place
