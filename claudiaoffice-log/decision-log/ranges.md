@@ -105,6 +105,7 @@ Unused numbers in a closed block stay unused.
 | D2221–D2240 | E10.1 Slide model: moving a slide (`creates.MoveSlide`, `move_slide`, Edit ▸ Move Slide …, dragging a slide tab) and the spec of removing one (`specs/creates/slide-order.feature`; branch `claude/e10-1-slide-move-remove-cc6fd6`; D2221–D2222 used) | 2026-12-10 | open |
 | D2501–D2520 | E10.37 Arrange bar: align, distribute and size objects on a slide, no keys, creates only (Taiga #860; branch `e10-37-arrange-bar`; owner's rule of 2026-12-10: this block above D2500; D2501–D2511 used) | 2026-12-10 | open |
 | D2241–D2260 | E9.35 Word styles: the fourth style kind, the Word style button and keys, paste, ODF and docx (grilling of 2026-12-11; branch `claude/inline-marks-concept-f334da`; D2241–D2243 used) | 2026-12-11 | open |
+| D2261–D2280 | AR-37 Footprints: what a command writes and needs, and the one rule that refuses an undo (Taiga story #959; branch `ar-37-footprints`; D2261 used) | 2026-12-11 | open |
 
 ## Never to be used
 

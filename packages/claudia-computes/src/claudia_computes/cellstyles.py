@@ -224,7 +224,7 @@ class CellStyles:
         if layer == "range":
             return [("range", area, own)]
         if layer == "row":
-            return [("row", area, own), ("range", area, ())]
+            return [("row", area, own), *self._cleared(slot, "range", area)]
         if layer == "column":
             crossing: tuple[Piece, ...] = ()
             if style is not None:
@@ -233,8 +233,27 @@ class CellStyles:
                     for where, _ in self._ranges[(slot, "row")]
                     if (met := overlap(where, area)) is not None
                 )
-            return [("column", area, own), ("range", area, tuple(sorted(crossing)))]
-        return [("sheet", area, own), ("column", area, ()), ("row", area, ()), ("range", area, ())]
+            return [("column", area, own), *self._cleared(slot, "range", area, tuple(sorted(crossing)))]
+        below = (step for lower in ("column", "row", "range") for step in self._cleared(slot, lower, area))
+        return [("sheet", area, own), *below]
+
+    def _cleared(
+        self, slot: str, layer: str, area: Area, pieces: tuple[Piece, ...] = ()
+    ) -> list[tuple[str, Area, tuple[Piece, ...]]]:
+        """The step that clears ``layer`` inside ``area`` and puts ``pieces`` there: over the smallest range that holds
+        what the layer has there and the pieces, none when there is nothing to clear or put. A step's area is what it
+        writes, so a colleague's work elsewhere in ``area`` is not taken for this one's (D2261)."""
+        held = [met for where, _ in self._ranges[(slot, layer)] if (met := overlap(where, area)) is not None]
+        found = held + [where for where, _ in pieces]
+        if not found:
+            return []
+        bounds = (
+            min(a[0] for a in found),
+            min(a[1] for a in found),
+            max(a[2] for a in found),
+            max(a[3] for a in found),
+        )
+        return [(layer, bounds, pieces)]
 
     def restructure(self, edit: StructuralEdit) -> list[tuple[str, str, Piece]]:
         """Move the ranges with an insert or a delete of rows or columns. Returns, for a delete, the pieces that lay

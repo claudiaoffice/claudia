@@ -83,9 +83,28 @@ export async function createMeasurer({ url, cacheFile }) {
     return (await text({ ...font, lh: 'normal' }, 'Hg')).lineHeight
   }
 
+  /** How far the font's box reaches above and below the baseline, in px ({ ascent, descent }), as the browser lays a
+   *  line out: an SVG <text> is placed by its baseline, a Penpot text by the top of its box. */
+  async function metrics(font) {
+    const key = JSON.stringify(['metrics', font])
+    if (cache[key]) return cache[key]
+    await open()
+    const res = await page.evaluate(async (f) => {
+      const css = `${f.style ?? 'normal'} ${f.weight ?? 400} ${f.size}px "${f.family}"`
+      await document.fonts.load(css, 'Hg')
+      const c = document.createElement('canvas').getContext('2d')
+      c.font = css
+      const m = c.measureText('Hg')
+      return { ascent: m.fontBoundingBoxAscent, descent: m.fontBoundingBoxDescent }
+    }, font)
+    cache[key] = res
+    return res
+  }
+
   return {
     text,
     lineHeight,
+    metrics,
     async close() {
       if (cacheFile) writeFileSync(cacheFile, JSON.stringify(cache))
       await browser?.close()

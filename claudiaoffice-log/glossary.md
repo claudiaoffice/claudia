@@ -227,6 +227,14 @@ _avoid_: private domain, private part
 One change to a document's content, of a named kind, that can be undone.
 _avoid_: edit, change, operation, action
 
+**Footprint**
+What a command writes in a document and what must still be there for it, as spots. An undo is refused when a colleague's later step wrote what the undo writes, needs what it removes, or removed what it needs (D2261).
+_avoid_: region (that is what a lock holds), touches
+
+**Spot**
+A part of a document a footprint names: a space (what sort of part: a thing, a paragraph, a style, cells), which one, optionally a trait of it (an object's frame, a paragraph's words, a style's property) and optionally an extent inside that (the characters 3 to 7, a block of cells). A spot lies in the spot of what holds it, as the document has it at the undo.
+_avoid_: key (a key opens a document), facet (a side of a look), region
+
 **History**
 All the steps of a document, on all its branches; also called the document history. The chat sits beside it and is not part of it.
 _avoid_: log, command log, timeline, versions

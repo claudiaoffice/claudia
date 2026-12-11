@@ -59,6 +59,14 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   and `chart_cells`.
 
 ### Fixed
+- Every command declares its footprint (D2261; `claudia_computes.footprints`): cells, lines and names have spots,
+  a cell lies in its sheet, an object pinned to a cell in that cell, a name in the cells it names. Undoing rows or
+  columns put in is now refused once a colleague styled, resized, named or put an object in them; undoing a sheet once
+  a colleague named a range on it; putting a deleted slide or sheet back at its tab once a colleague put a tab in
+  (nothing moves a tab's place); undoing a new slide once a colleague named or described it. A name taken meanwhile is
+  refused before the step runs, with the colleague's name. `RestoreCharts` writes nothing: it puts back only what a
+  chart still reads as it was left. `shifted_by` is gone from the commands; what moves with a structural edit does so
+  in `through`.
 - `RemoveSheet.shifted_by` (Taiga #826, E1.4): undoing an added sheet is refused once a colleague typed into it, styled
   it, resized its lines, set its print setup, put an object on it, or renamed or described it; the engine's
   `ApplyCalculated` does not count. Before, the undo removed the sheet with the colleague's work.

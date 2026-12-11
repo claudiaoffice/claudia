@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar, Literal, Protocol
 
 from .commands import Command, CommandRegistry, core_commands
+from .footprint import Footprint, Spot, words_of
 
 if TYPE_CHECKING:
     from .context import Context
@@ -114,6 +115,15 @@ class CiteField:
 
 
 type Field = RefField | CiteField
+
+
+def needed_by(field: Field) -> tuple[Spot, ...]:
+    """What a field needs to still be there (D2261): the thing a reference points at, the entries a citation cites."""
+    if isinstance(field, CiteField):
+        return tuple(Spot("bibliography", entry) for entry in field.entries)
+    return (Spot("thing", field.target),)
+
+
 #: The kinds of field, by their ``kind``: the place a new kind (a page count) registers.
 FIELD_KINDS: dict[str, type[RefField] | type[CiteField]] = {RefField.kind: RefField, CiteField.kind: CiteField}
 #: What a model gives :class:`~claudia_core.TextStructure` for the fields it works out itself (a citation): what one
@@ -221,6 +231,11 @@ class SetField(Command):
     def regions(self, model: object) -> tuple[Region, ...]:
         host: FieldHost = model  # type: ignore[assignment]
         return host.text_regions(self.paragraph, 0, 1) if hasattr(model, "text_regions") else ()
+
+    def footprint(self) -> Footprint:
+        """All the paragraph's words: a field is named by its place among them, which nothing moves (D2261). It needs
+        what the field points at or cites."""
+        return Footprint.of([words_of(self.paragraph)], needed_by(self.field))
 
     def redacted(self) -> Command:
         return self

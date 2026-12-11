@@ -12,8 +12,10 @@ from claudia_core import (
     ContainerDefinition,
     DefineAsset,
     ForgetAsset,
+    Overlap,
     RemoveObject,
     UpdateAsset,
+    overlap,
 )
 from claudia_creates import SlideModel
 
@@ -169,21 +171,26 @@ def test_two_objects_may_show_the_same_definition(doc):
 
 
 # -- what colleagues do meanwhile ----------------------------------------------------------------------------------
+def meeting(mine, theirs) -> Overlap:
+    """How an undo ``mine`` meets a colleague's later step ``theirs`` (AR-37): their footprints decide."""
+    return overlap(mine.footprint(), theirs.footprint(), lambda spot: ())
+
+
 def test_an_edit_is_not_replayed_over_a_colleagues_edit_of_the_same_text():
     mine = UpdateAsset("container", "r1", definition(source="mine").to_data())
     theirs = UpdateAsset("container", "r1", definition(source="theirs").to_data())
-    assert mine.shifted_by(theirs) is None
-    assert mine.shifted_by(UpdateAsset("container", "r2", definition(id="r2").to_data())) is mine
+    assert meeting(mine, theirs) is Overlap.WROTE
+    assert meeting(mine, UpdateAsset("container", "r2", definition(id="r2").to_data())) is Overlap.NONE
 
 
 def test_forgetting_is_not_replayed_when_a_colleague_now_uses_the_definition():
     forget = ForgetAsset("container", "r1")
-    assert forget.shifted_by(add(container())) is None
-    assert forget.shifted_by(add(container(definition="r2"))) is forget
+    assert meeting(forget, add(container())) is Overlap.REMOVES_NEEDED
+    assert meeting(forget, add(container(definition="r2"))) is Overlap.NONE
 
 
 def test_an_object_is_not_brought_back_when_a_colleague_took_its_definition_away():
-    assert add(container()).shifted_by(ForgetAsset("container", "r1")) is None
+    assert meeting(add(container()), ForgetAsset("container", "r1")) is Overlap.NEEDS_REMOVED
 
 
 # -- saved and read back -------------------------------------------------------------------------------------------

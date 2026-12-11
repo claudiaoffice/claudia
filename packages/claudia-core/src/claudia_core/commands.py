@@ -19,10 +19,11 @@ from __future__ import annotations
 import re
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, ClassVar, Literal
 
 from .errors import MissingUpcaster, RetiredSchema, SchemaTooNew, UnknownCommand
+from .footprint import DOCUMENT, NOBODYS_WORK, Footprint
 from .revision import Revision
 
 if TYPE_CHECKING:
@@ -40,8 +41,8 @@ class Command(ABC):
     """One change to a document: immutable, serializable, and able to return its exact inverse.
 
     Subclasses set ``kind`` (namespaced, e.g. ``computes.SetCells``) and ``schema``, implement ``apply``,
-    ``to_data`` and ``from_data``, and may override ``regions``, ``shifted_by`` (collaborative undo) and
-    ``redacted`` (E1.8). ``apply`` mutates the model and returns the command that undoes it."""
+    ``to_data``, ``from_data`` and ``footprint`` (collaborative undo, D2261), and may override ``regions``,
+    ``through`` and ``redacted`` (E1.8). ``apply`` mutates the model and returns the command that undoes it."""
 
     kind: ClassVar[str]
     schema: ClassVar[int] = 1
@@ -90,24 +91,23 @@ class Command(ABC):
         """The commands that really change something: ``self``, or the parts of a ``Batch`` in order."""
         yield self
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """This command as it must read after the *leaf* command ``other`` (by someone else) ran in between.
+    @abstractmethod
+    def footprint(self) -> Footprint:
+        """What this command writes and what must still be there for it (:mod:`claudia_core.footprint`), from its own
+        data. An undo is refused when a colleague's later step meets it there (D46, D2261)."""
 
-        Used when an author undoes an old step although colleagues have worked since. Commands that name
-        things by address or id (cell A1, object 7) are unaffected: the default returns ``self``. Commands
-        that name things by position (the 3rd character, row 12) shift. Return ``None`` if ``other`` makes
-        this command meaningless or would make it undo someone else's work: the undo is then refused (E1.4)."""
+    def through(self, other: Command) -> Command | None:
+        """This command as it must read after the *leaf* command ``other`` ran in between: the same, unless it names
+        things by position (the 3rd character, row 12) and ``other`` moved them. ``None``: the place is gone.
+
+        Whether ``other`` makes the command overwrite somebody's work is not this method's question but the
+        footprint's."""
         return self
 
     def moved_asset(self, kind: str, data: dict) -> dict | None:
         """The definition ``data`` of an asset of ``kind`` as it must read after this command moved what it points at
         (the cells a chart reads, when rows are inserted); ``None`` when that cannot be said. Default: unchanged."""
         return data
-
-    def ends_paragraph(self, paragraph_id: str) -> bool:
-        """Does this command make the paragraph ``paragraph_id`` part of another one, or take it away? A command that
-        names a paragraph by id (one that makes it a list item) cannot be undone past one that does. Default: no."""
-        return False
 
     def redacted(self) -> Command:
         """A replacement that keeps what other commands depend on but not the content (E1.8).
@@ -267,9 +267,26 @@ class Batch(Command):
         for command in self.commands:
             yield from command.leaves()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        shifted = [c.shifted_by(other) for c in self.commands]
-        return None if any(c is None for c in shifted) else Batch(tuple(shifted), self.name)  # type: ignore[arg-type]
+    def footprint(self) -> Footprint:
+        """All its parts' footprints."""
+
+        prints = [c.footprint() for c in self.commands]
+        return Footprint.of((k for p in prints for k in p.writes), (k for p in prints for k in p.needs))
+
+    def through(self, other: Command) -> Command | None:
+        followed: list[Command] = []
+        for command in self.commands:
+            moved = command.through(other)
+            if moved is None:
+                return None
+            followed.append(moved)
+        if all(new is old for new, old in zip(followed, self.commands, strict=True)):
+            return self
+        return self.with_commands(tuple(followed))
+
+    def with_commands(self, commands: tuple[Command, ...]) -> Batch:
+        """The same batch, of the same kind and name, holding ``commands``."""
+        return replace(self, commands=commands)
 
     def redacted(self) -> Command:
         return Batch(tuple(c.redacted() for c in self.commands), self.name)
@@ -296,10 +313,6 @@ class FollowUp(Batch):
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> FollowUp:
         return cls(tuple(registry.decode(item) for item in data["items"]), data.get("name"), data.get("of", ""))
-
-    def shifted_by(self, other: Command) -> Command | None:
-        shifted = super().shifted_by(other)
-        return None if shifted is None else FollowUp(shifted.commands, self.name, self.of)  # type: ignore[attr-defined]
 
     def redacted(self) -> Command:
         return FollowUp(tuple(c.redacted() for c in self.commands), self.name, self.of)
@@ -405,6 +418,10 @@ class Import(Command):
             tuple(OriginalLine.from_data(line) for line in data.get("original", ())),
         )
 
+    def footprint(self) -> Footprint:
+        """The whole document: an import replaces everything in it."""
+        return Footprint.of([DOCUMENT])
+
     def redacted(self) -> Command:
         """Only the app can blank an import: see :meth:`redacted_in`. Without the model nothing is taken away."""
         return self
@@ -452,6 +469,10 @@ class Redacted(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> Redacted:
         return cls(data["original_kind"], data.get("ids", {}))
 
+    def footprint(self) -> Footprint:
+        """Nobody's work: what is left of a step whose content was taken away (D720)."""
+        return NOBODYS_WORK
+
     def redacted(self) -> Command:
         return self
 
@@ -481,6 +502,10 @@ class Checkpoint(Command):
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> Checkpoint:
         return cls(data["label"], Revision.parse(data["marks"]))
+
+    def footprint(self) -> Footprint:
+        """Nobody's work: a mark in the history."""
+        return NOBODYS_WORK
 
     def redacted(self) -> Command:
         return self
@@ -521,6 +546,10 @@ class Redaction(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> Redaction:
         return cls(tuple(Revision.parse(t) for t in data["targets"]), tuple(data.get("chat", ())))
 
+    def footprint(self) -> Footprint:
+        """Nobody's work: it changes the history, not the document."""
+        return NOBODYS_WORK
+
     def redacted(self) -> Command:
         return self
 
@@ -556,6 +585,10 @@ class Restore(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> Restore:
         return cls(data["label"], Revision.parse(data["marks"]), data["from"])
 
+    def footprint(self) -> Footprint:
+        """Nobody's work: it starts a branch."""
+        return NOBODYS_WORK
+
     def redacted(self) -> Command:
         return self
 
@@ -584,6 +617,10 @@ class Switch(Command):
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> Switch:
         return cls(data["from"])
+
+    def footprint(self) -> Footprint:
+        """Nobody's work: it changes the branch shown."""
+        return NOBODYS_WORK
 
     def redacted(self) -> Command:
         return self

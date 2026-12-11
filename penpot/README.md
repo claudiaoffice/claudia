@@ -39,3 +39,46 @@ it only adds pages, components, text styles and tokens that the file lacks, and 
 The ids of the shapes come from the order they are made in, so whatever is new is built after everything that is
 already in the file, pages included. A new text style or radius would add a sample to Foundations (built first) and move
 every id after it: such tokens are listed in `LATER` (`src/tokens.mjs`) and shown on a page of their own instead.
+
+# Penpot file of the font designs
+
+`claudia-fonts.penpot` holds every font design of Claudia (E3.13, E3.3) and nothing else; `claudia.penpot` is not
+changed by it. Built by `node generator/build-fonts.mjs out/claudia-fonts.penpot` (from `generator/`, with the web app
+served at `CLAUDIA_URL`, default `http://127.0.0.1:8765/`, for measuring text; a static copy of `web/dist` is enough),
+then checked with `node tools/check.mjs out/claudia-fonts.penpot` (and `… render "<page>" out.png` to look at a page).
+This file is not hand-corrected yet, so it can simply be built again; once it is, add pages with `tools/extend.py`.
+
+Pages:
+- **Fonts · Overview**: every design, the page it is on, its status and its decisions.
+- **Fonts in the document (built)**: the notice on opening (D1051), Format ▸ Style ▸ Fonts… as an editor and as a
+  viewer, Replace… (D1042, D1052–D1055); the mock-ups 3 and 10 they were built from.
+- **Add font & Add to server (built)**: Add font… with the administrator's sign-in, Add to server… (D1056–D1059);
+  the mock-up 9.
+- **Server settings ▸ Fonts (built)**: the settings page and the check step of Add fonts… (slice f, D1041); the three
+  screenshots of slice f; the mock-ups 1 and 2.
+- **Get from a font source (agreed)**: E3.13 slice d (D1800–D1806), agreed 2026-12-01 and not built yet: the mock-up 11
+  (Get and Get all N in Fonts…, while getting, failures, the history lines, Server settings ▸ Fonts with the switch,
+  the space line and Remove collection…).
+- **Earlier explorations**: the mock-ups 4 to 8 (not built: board 4's parts went other ways, 5–7 are the "three
+  moments" of slice c, out of the g–k build, 8 waits for the owner) and the font banner (`requirements-01`,
+  superseded by the notice, D1051).
+- **Architecture**: the E3.13 diagrams (slices a + b, f, g–k, the importers' fonts) and E1 architecture 3 (its font
+  banner superseded).
+- **Fonts · Components**: Fonts / Status, May go, Verdict, Radio, Font notice, Design status, and the Button, Field,
+  Icon, Grip, Dialog header, Check box and Input of the main file's library that the screens use.
+
+Every design carries a label: title, status (Agreed & built · Agreed, not built yet · Superseded · Earlier
+exploration · As built (screenshot) · Architecture as built · Architecture, font part superseded), its decisions, and
+the file it comes from.
+
+What is editable:
+- The built screens are made of the tokens (Scheme and App themes switch them) and of components, like the main file
+  (`src/fonts.mjs`, from FontsDialog.vue, FontNotice.vue, ReplaceFontDialog.vue, AddFontDialog.vue, MoveFontDialog.vue,
+  AdminSignIn.vue, AdminShell.vue, AdminFonts.vue, AddFontsDialog.vue, with the product's English words). The mixed
+  colours the stylesheets write as `color-mix(…)` (status words, badges, the notice) are plain colours worked out for
+  the light scheme. The text styles they need (`FONT_TYPE`) are added by `extendScale` only in this build.
+- The SVG mock-ups and diagrams are brought in as layers by `src/svg-import.mjs`: every rect, circle, line, path and
+  text is a Penpot shape with the mock's own colours (not tokens); arrow heads are paths. Families Penpot lacks are
+  drawn in stand-ins: Liberation Sans → Arimo, Liberation Serif → Tinos, DejaVu Sans/Serif → Noto Sans/Serif, DejaVu
+  Sans Mono → JetBrains Mono. The drop shadow of the banner mock is not brought in.
+- `fonts-built-1-page`, `-2-check`, `-3-not-usable` are pictures (file media), not editable.

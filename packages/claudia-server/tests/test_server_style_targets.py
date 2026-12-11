@@ -12,6 +12,7 @@ import pytest
 from claudia_composes import TextModel
 from claudia_core import (
     BOX_FACET,
+    NOBODYS_WORK,
     SLOTS,
     Command,
     CommandRegistry,
@@ -222,6 +223,9 @@ class SetBackground(Command):
     @property
     def summary(self) -> str:
         return f"background {self.style}"
+
+    def footprint(self):
+        return NOBODYS_WORK
 
     def apply(self, ctx) -> Command:
         old = ctx.model.backgrounds[self.slide]

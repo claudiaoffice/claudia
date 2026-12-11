@@ -7,7 +7,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import ClassVar
 
-from claudia_core import Command, Context, Layout
+from claudia_core import Command, Context, Footprint, Layout
+from claudia_core.object_commands import thing
 
 from .events import LayoutsChanged, SlideLayoutChanged
 from .model import SlideModel
@@ -71,6 +72,10 @@ class DefineLayout(Command):
             data.get("parent", ""),
         )
 
+    def footprint(self) -> Footprint:
+        """The layout, made whole."""
+        return Footprint.of([thing(self.id)])
+
 
 @register
 @dataclass(frozen=True)
@@ -101,6 +106,10 @@ class RemoveLayout(Command):
     @classmethod
     def from_data(cls, data, registry) -> RemoveLayout:
         return cls(data["id"])
+
+    def footprint(self) -> Footprint:
+        """The whole layout: its name, purpose, place and every object on it."""
+        return Footprint.of([thing(self.id)])
 
 
 @register
@@ -134,6 +143,10 @@ class RenameLayout(Command):
     def from_data(cls, data, registry) -> RenameLayout:
         return cls(data["id"], data["name"], data.get("to_name", False))
 
+    def footprint(self) -> Footprint:
+        """The layout's name."""
+        return Footprint.of([thing(self.id, "name")])
+
 
 @register
 @dataclass(frozen=True)
@@ -165,6 +178,10 @@ class HideLayout(Command):
     def from_data(cls, data, registry) -> HideLayout:
         return cls(data["id"], data["hidden"])
 
+    def footprint(self) -> Footprint:
+        """Whether the layout is offered."""
+        return Footprint.of([thing(self.id, "hidden")])
+
 
 @register
 @dataclass(frozen=True)
@@ -194,6 +211,10 @@ class MoveLayout(Command):
     @classmethod
     def from_data(cls, data, registry) -> MoveLayout:
         return cls(data["id"], data["at"])
+
+    def footprint(self) -> Footprint:
+        """The layout's place in the list."""
+        return Footprint.of([thing(self.id, "place")])
 
 
 @register
@@ -240,6 +261,15 @@ class SetSlideLayout(Command):
         frames = tuple((object_id, tuple(place)) for object_id, place in data.get("frames", {}).items())
         return cls(data["slide"], data["layout"], tuple(data.get("rebind", {}).items()), frames)
 
+    def footprint(self) -> Footprint:
+        """The layout the slide follows, the bindings it gives and the frames it puts back; it needs the layout and the
+        placeholders it binds to."""
+        bound = [thing(o, "binding") for o, _ in self.rebind]
+        placed = [thing(o, "frame") for o, placeholder in self.rebind if placeholder]
+        looks = [thing(o, trait) for o, _ in self.frames for trait in ("frame", "box-style")]
+        placeholders = [thing(p) for _, p in self.rebind if p]
+        return Footprint.of([thing(self.slide, "layout"), *bound, *placed, *looks], [thing(self.layout), *placeholders])
+
 
 @register
 @dataclass(frozen=True)
@@ -273,6 +303,10 @@ class SetPlaceholder(Command):
     def from_data(cls, data, registry) -> SetPlaceholder:
         return cls(data["id"], data["purpose"])
 
+    def footprint(self) -> Footprint:
+        """Whether the object of a layout is a placeholder, and for what."""
+        return Footprint.of([thing(self.id, "placeholder")])
+
 
 @register
 @dataclass(frozen=True)
@@ -302,3 +336,7 @@ class DescribeLayout(Command):
     @classmethod
     def from_data(cls, data, registry) -> DescribeLayout:
         return cls(data["id"], data["purpose"])
+
+    def footprint(self) -> Footprint:
+        """What the layout is for."""
+        return Footprint.of([thing(self.id, "purpose")])

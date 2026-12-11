@@ -1,7 +1,7 @@
 """Commands of the text model (E9.1). Every one carries final values and returns its exact inverse.
 
 Text is addressed by paragraph id and offset, and a paragraph that is split or joined keeps its identity through its
-id, so a command written for the old structure can follow later structural edits (``follow`` and ``breaks``).
+id, so a command written for the old structure can follow later structural edits (``follow`` and ``through``).
 Typing, deleting, splitting, joining and styling are the ways people change a document; accepting a proposal is an
 ordinary edit by the person who accepts it (D63), made of the same steps.
 """
@@ -12,21 +12,25 @@ from dataclasses import dataclass, replace
 from typing import ClassVar
 
 from claudia_core import (
+    IDENTITY,
     Batch,
     Command,
     Context,
     DeleteText,
+    Footprint,
     InsertText,
     ObjectSet,
     PageSetup,
     Refusal,
     Region,
-    RemoveObject,
     SetLanguage,
     SetListItem,
+    Spot,
     clean_name,
+    words_of,
 )
 from claudia_core.language import normalize_language
+from claudia_core.object_commands import thing
 from claudia_core.paragraphs import languages_of
 
 from .bibliography import BibliographyChanged, KeptEntry
@@ -124,18 +128,22 @@ class SplitParagraph(TextCommand):
             return (self.new_id, start - self.offset, end - self.offset)
         return (paragraph, start, min(end, self.offset))
 
-    def breaks(self, span: Span) -> bool:
-        paragraph, start, end = span
-        return paragraph == self.paragraph and start < self.offset < end
-
-    def shifted_by(self, other: Command) -> Command | None:
+    def through(self, other: Command) -> Command | None:
+        """Where it splits moves with colleagues' typing."""
         if not isinstance(other, TextCommand):
             return self
-        span = (self.paragraph, self.offset, self.offset)
-        if other.breaks(span):
-            return None
-        paragraph, offset, _ = other.follow(span)
+        paragraph, offset, _ = other.follow((self.paragraph, self.offset, self.offset))
         return replace(self, paragraph=paragraph, offset=offset)
+
+    def footprint(self) -> Footprint:
+        """The place where it splits, and the new paragraph, made whole; it needs the new paragraph's style."""
+        return Footprint.of(
+            [words_of(self.paragraph, self.offset, self.offset), thing(self.new_id)], [Spot("style", self.style)]
+        )
+
+
+#: What a paragraph has of its own beside its words: lost when it is joined into the one before it.
+_OWN = ("style", "item", "generated", "language")
 
 
 @register
@@ -184,9 +192,6 @@ class JoinParagraphs(TextCommand):
     def to_data(self) -> dict:
         return {"paragraph": self.paragraph, "into": self.into, "at": self.at}
 
-    def ends_paragraph(self, paragraph_id: str) -> bool:
-        return paragraph_id == self.paragraph  # it is part of ``into`` now
-
     @classmethod
     def from_data(cls, data, registry) -> JoinParagraphs:
         return cls(data["paragraph"], data["into"], data["at"])
@@ -200,14 +205,24 @@ class JoinParagraphs(TextCommand):
             return (self.into, start + self.at, end + self.at)
         return span
 
-    def shifted_by(self, other: Command) -> Command | None:
+    def through(self, other: Command) -> Command | None:
+        """Where the joined words go moves with colleagues' typing."""
         if not isinstance(other, TextCommand):
             return self
-        span = (self.into, self.at, self.at)
-        if other.breaks(span):
-            return None
-        into, at, _ = other.follow(span)
+        into, at, _ = other.follow((self.into, self.at, self.at))
         return replace(self, into=into, at=at)
+
+    def footprint(self) -> Footprint:
+        """What the joined paragraph loses: the paragraph itself (:data:`~claudia_core.IDENTITY`: what points at it,
+        a cross-reference, needs it), its own style, item, table of contents, language, name and description. Its words
+        go on in ``into``, so a colleague's typing in them does not stop the join."""
+        return Footprint.of(
+            [
+                thing(self.paragraph, IDENTITY),
+                *(Spot("paragraph", self.paragraph, f) for f in _OWN),
+                *(thing(self.paragraph, f) for f in ("name", "description")),
+            ]
+        )
 
 
 @register
@@ -247,10 +262,9 @@ class SetStyle(TextCommand):
         length = len(model.paragraph(self.paragraph).text) if isinstance(model, TextModel) else 0
         return (TextRange(self.paragraph, 0, max(1, length)),)
 
-    def shifted_by(self, other: Command) -> Command | None:
-        if isinstance(other, JoinParagraphs) and other.paragraph == self.paragraph:
-            return None  # the paragraph is part of another one now; its style is that one's
-        return self
+    def footprint(self) -> Footprint:
+        """The paragraph's style; it needs that style."""
+        return Footprint.of([Spot("paragraph", self.paragraph, "style")], [Spot("style", self.style)])
 
 
 def _tag(language: str | None) -> str | None:
@@ -308,6 +322,10 @@ class SetParagraphLanguage(Command):
         # a paragraph not there yet is made by the step before in the same batch (the undo of a join)
         return tuple(TextRange(p, 0, max(1, len(here[p].text))) for p in self.paragraphs if p in here)
 
+    def footprint(self) -> Footprint:
+        """The stated language of each paragraph."""
+        return Footprint.of(Spot("paragraph", p, "language") for p in self.paragraphs)
+
 
 @register
 @dataclass(frozen=True)
@@ -360,16 +378,17 @@ class SetWordsLanguage(TextCommand):
     def regions(self, model) -> tuple[Region, ...]:
         return (TextRange(self.paragraph, self.start, self.end),)
 
-    def shifted_by(self, other: Command) -> Command | None:
+    def through(self, other: Command) -> Command | None:
+        """The words move with colleagues' typing; once words were typed into them or taken out, what to state
+        is no longer clear: their place is gone."""
         if not isinstance(other, TextCommand):
             return self
-        span = (self.paragraph, self.start, self.end)
-        if other.breaks(span):
-            return None
-        paragraph, start, end = other.follow(span)
-        if end - start != self.end - self.start:
-            return None  # words were typed into them or taken out meanwhile: what to state is no longer clear
-        return replace(self, paragraph=paragraph, start=start)
+        paragraph, start, end = other.follow((self.paragraph, self.start, self.end))
+        return None if end - start != self.end - self.start else replace(self, paragraph=paragraph, start=start)
+
+    def footprint(self) -> Footprint:
+        """The stated language of the words from ``start`` to ``end``."""
+        return Footprint.of([Spot("paragraph", self.paragraph, "words-language", (self.start, self.end))])
 
 
 @register
@@ -427,7 +446,9 @@ class MoveParagraphs(TextCommand):
         end = model.paragraphs[-1]
         return (TextRange(end.id, max(0, len(end.text) - 1), max(1, len(end.text))),)
 
-    def shifted_by(self, other: Command) -> Command | None:
+    def through(self, other: Command) -> Command | None:
+        """Colleagues' splits and joins are followed; a move whose first paragraph or drop point went into
+        another one has no place left."""
         if isinstance(other, JoinParagraphs):
             return self._after_join(other)
         if isinstance(other, SplitParagraph):
@@ -455,6 +476,10 @@ class MoveParagraphs(TextCommand):
         if join.paragraph == self.last:
             moved = replace(moved, last=join.into)
         return moved
+
+    def footprint(self) -> Footprint:
+        """Where the paragraphs of the section stand; no character changes."""
+        return Footprint.of(thing(p, "place") for p in dict.fromkeys((self.first, self.last, *self.paragraphs)))
 
     def redacted(self) -> Command:
         return self  # ids only, no words: what comes after depends on where the paragraphs stand
@@ -490,6 +515,10 @@ class SetPageSetup(Command):
     @classmethod
     def from_data(cls, data, registry) -> SetPageSetup:
         return cls(PageSetup.from_data(data["setup"]))
+
+    def footprint(self) -> Footprint:
+        """The page."""
+        return Footprint.of([Spot("setting", "page-setup")])
 
 
 # ------------------------------------------------------------------------------ the bibliography (E9.15, D2183–D2185)
@@ -539,6 +568,16 @@ class AddBibliographyEntry(Command):
     def from_data(cls, data, registry) -> AddBibliographyEntry:
         return cls(str(data["id"]), str(data["text"]), data.get("at"), str(data.get("name", "")))
 
+    def footprint(self) -> Footprint:
+        """The entry, made whole."""
+        return Footprint.of([Spot("bibliography", self.id)])
+
+    def through(self, other: Command) -> Command | None:
+        """An entry put back at its old place (the undo of a removal) has no place once colleagues added or
+        removed entries since: the places of the others moved."""
+        moved = isinstance(other, AddBibliographyEntry | RemoveBibliographyEntry)
+        return None if self.at is not None and moved else self
+
 
 @register
 @dataclass(frozen=True)
@@ -571,6 +610,10 @@ class RemoveBibliographyEntry(Command):
     @classmethod
     def from_data(cls, data, registry) -> RemoveBibliographyEntry:
         return cls(str(data["id"]))
+
+    def footprint(self) -> Footprint:
+        """The whole entry: what anybody did to it, and the citations that cite it need it."""
+        return Footprint.of([Spot("bibliography", self.id)])
 
 
 @register
@@ -607,6 +650,10 @@ class RenameBibliographyEntry(Command):
     @classmethod
     def from_data(cls, data, registry) -> RenameBibliographyEntry:
         return cls(str(data["id"]), str(data["name"]))
+
+    def footprint(self) -> Footprint:
+        """The entry's name; it needs the entry."""
+        return Footprint.of([Spot("bibliography", self.id, "name")], [Spot("bibliography", self.id)])
 
 
 # ------------------------------------------------------------------------------ the language (D915, D917)
@@ -682,6 +729,17 @@ class Propose(Command):
             data["reason"],
         )
 
+    def footprint(self) -> Footprint:
+        """The proposal, made whole."""
+        return Footprint.of([Spot("proposal", self.id)])
+
+    def through(self, other: Command) -> Command | None:
+        """The words it is about move with colleagues' typing."""
+        if not isinstance(other, TextCommand):
+            return self
+        paragraph, start, end = other.follow((self.paragraph, self.start, self.end))
+        return replace(self, paragraph=paragraph, start=start, end=end)
+
     def redacted(self) -> Command:
         blank = "█" * len(self.original)
         return replace(self, original=blank, replacement=None if self.replacement is None else blank, reason="")
@@ -740,10 +798,15 @@ class ResolveProposal(Command):
         anchor = data.get("anchor")
         return cls(data["id"], data["state"], None if anchor is None else (anchor[0], anchor[1], anchor[2]))
 
-    def shifted_by(self, other: Command) -> Command | None:
+    def through(self, other: Command) -> Command | None:
+        """The text it anchors the proposal to again moves with colleagues' typing."""
         if self.anchor is None or not isinstance(other, TextCommand):
             return self
         return replace(self, anchor=other.follow(self.anchor))
+
+    def footprint(self) -> Footprint:
+        """The proposal's state."""
+        return Footprint.of([Spot("proposal", self.id, "state")])
 
     def stub(self) -> dict:
         return {"id": self.id}
@@ -827,6 +890,17 @@ class AcceptProposal(TextCommand):
             span = leaf.follow(span)
         return span
 
+    def footprint(self) -> Footprint:
+        """The words it replaces, and the proposal's state."""
+        return Footprint.of([words_of(self.paragraph, self.start, self.end), Spot("proposal", self.id, "state")])
+
+    def through(self, other: Command) -> Command | None:
+        """The words it replaces move with colleagues' typing."""
+        if not isinstance(other, TextCommand):
+            return self
+        paragraph, start, end = other.follow((self.paragraph, self.start, self.end))
+        return replace(self, paragraph=paragraph, start=start, end=end)
+
     def redacted(self) -> Command:
         return replace(self, replacement="█" * len(self.replacement))
 
@@ -889,8 +963,9 @@ class SetObjectWrap(Command):
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, TextModel) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if isinstance(other, RemoveObject) and other.id == self.id else self
+    def footprint(self) -> Footprint:
+        """How the text flows round the object."""
+        return Footprint.of([thing(self.id, "wrap")])
 
     def redacted(self) -> Command:
         return self

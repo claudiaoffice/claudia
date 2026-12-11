@@ -37,6 +37,7 @@ from claudia_core import (
     Refusal,
     Region,
     Requirements,
+    Spot,
     StyleBook,
     StyleDef,
     VisualObject,
@@ -1302,6 +1303,31 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
     def value(self, sheet_id: SheetId, row: int, col: int) -> Value:
         """The value a cell shows (``None`` for an empty one)."""
         return self.sheet(sheet_id).grid.get((row, col))
+
+    def extents_meet(self, space: str, mine: tuple, theirs: tuple) -> bool:
+        """Blocks of cells and lines put in, as the workbook compares them; the kernel's spaces as the kernel does."""
+        from .footprints import workbook_extents_meet  # the footprints are built on the model's names
+
+        found = workbook_extents_meet(space, mine, theirs)
+        return super().extents_meet(space, mine, theirs) if found is None else found
+
+    def within(self, spot: Spot) -> tuple[Spot, ...]:
+        """What a part of the workbook lies in now (:mod:`claudia_core.footprint`): cells and lines in their sheet, an
+        object in what holds it and, pinned to a cell, in that cell, a name in the cells it names; tables as the
+        kernel's object model says."""
+        from .footprints import cells, name_parts
+
+        if spot.space in ("cells", "lines"):
+            return (Spot("thing", spot.id),)
+        if spot.space == "name":
+            found = self.names.get(name_parts(spot))
+            region = None if found is None else self.region_of(found)
+            return () if region is None else (cells(region[0], "", region[1:]),)
+        holders = self.objects_within(spot)
+        obj = self.objects.get(spot.id) if spot.space == "thing" else None
+        if obj is not None and isinstance(obj.anchor, CellAnchor):
+            return (*holders, cells(obj.anchor.sheet, "", (obj.anchor.row, obj.anchor.col) * 2))
+        return holders or super().within(spot)
 
     def region_from_data(self, data: dict) -> Region:
         from .region import CellRegion, ObjectSet
