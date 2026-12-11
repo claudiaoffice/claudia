@@ -53,8 +53,19 @@ const deletion = (over: Partial<StyleDeletion> = {}): StyleDeletion => ({
 })
 
 describe('the two ways, in the order the dialog offers them (D785)', () => {
-  it('are assign and then re-base', () => {
-    expect(DELETE_HOWS).toEqual(['assign', 'rebase'])
+  it('are assign and then re-base, and none for a word style', () => {
+    expect(DELETE_HOWS).toEqual(['assign', 'rebase', 'none'])
+  })
+
+  it('start a word style on none: its words look like their paragraph again, or take another word style (E9.35)', () => {
+    const term = deletion({ style: 'key-term', name: 'Key term', uses: 5, children: [], suggested: null, none: true, targets: [{ id: 'strong', name: 'Strong', changes_look: true, holds: true, reason: null }] })
+    const choice = new DeletionChoice(term)
+    expect(choice.wordsTake).toBeNull()
+    expect(choice.ready).toBe(true)
+    expect(choice.request).toEqual({ how: 'none', target: null })
+    choice.takeForWords('strong')
+    expect(choice.request).toEqual({ how: 'assign', target: 'strong' })
+    expect(deletedLine('Key term', 'none', null, undefined)).toBe('“Key term” deleted. Its words look like their paragraph again.')
   })
 
   it('start on assigning, with the plain style of the kind chosen', () => {

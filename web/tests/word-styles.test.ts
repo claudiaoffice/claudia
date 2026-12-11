@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Paragraph } from '~/lib/paragraphs'
 import type { StyleView } from '~/lib/style-css'
-import { hiddenIn, hiddenWords, looksTheSame, wordDescription, wordStyleAction, wordStyleChoices, wordStyleCss, wordTag } from '~/lib/word-styles'
+import { hiddenIn, hiddenWords, looksTheSame, rowValue, wordCeiling, wordDescription, wordRows, wordStyleAction, wordStyleChoices, wordStyleCss, wordStyleUses, wordTag } from '~/lib/word-styles'
 
 const style = (id: string, kind: string, resolved: Record<string, string>, name = id): StyleView => ({
   id,
@@ -85,5 +85,31 @@ describe('what the Word style button offers', () => {
 
   it('names the menu entry of each built-in and of None', () => {
     expect([null, 'emphasis', 'foreign-word', 'product'].map(wordStyleAction)).toEqual(['format.word-style.none', 'format.word-style.emphasis', 'format.word-style.foreign-word', undefined])
+  })
+})
+
+describe('word styles in All styles', () => {
+  it('counts one use per stretch of styled words, whoever wrote them', () => {
+    const paragraphs = [
+      para('a', 'body', [[2, 'ann', null], [3, 'ann', null, null, 'strong'], [2, 'bob', null, null, 'strong'], [1, 'ann', null], [2, 'ann', null, null, 'strong']]),
+      para('b', 'body', [[4, 'ann', null, null, 'emphasis']]),
+    ]
+    expect(wordStyleUses(paragraphs)).toEqual({ strong: 2, emphasis: 1 })
+  })
+
+  it('says past six word styles in use which are used least, Link and unused ones not counted', () => {
+    const many: Record<string, StyleView> = Object.fromEntries(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'link', 'unused'].map((id) => [id, style(id, 'word', {}, id.toUpperCase())]))
+    const uses = { a: 9, b: 1, c: 5, d: 4, e: 3, f: 2, link: 1 }
+    expect(wordCeiling(many, uses)).toBeNull() // six in use: a to f
+    expect(wordCeiling(many, { ...uses, g: 7 })).toEqual({ count: 7, least: [{ id: 'b', name: 'B', uses: 1 }, { id: 'f', name: 'F', uses: 2 }] })
+  })
+
+  it('offers each property a word style may set, starting on the paragraph’s, and reads what it sets', () => {
+    const rows = wordRows((s) => s)
+    expect(rows.map((r) => r.property)).toEqual(['font-weight', 'font-style', 'font-family', 'font-variant-caps', 'font-variant-position', 'text-decoration'])
+    expect(rows.every((r) => r.choices[0]!.value === null)).toBe(true)
+    expect(rowValue({ 'font-weight': 'bold' }, 'font-weight')).toBe('700')
+    expect(rowValue({ 'font-style': 'opposite' }, 'font-style')).toBe('opposite')
+    expect(rowValue({}, 'text-decoration')).toBeNull()
   })
 })

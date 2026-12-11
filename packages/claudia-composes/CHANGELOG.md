@@ -6,6 +6,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `TextModel.restyle_users(old, None)`: the words in the word style `old` take none (E9.35, deleting a word style
+  with "none").
 - Word styles (E9.35, D2241, D2242). `SetWordStyle(paragraph, start, styles)` gives words of a paragraph their word
   styles, one `(length, word style)` after the other (`None`: none); `SetWordStyle.of(paragraph, start, end, style)`
   styles a stretch with one, replacing what was there, and its undo puts back what each part had. Its event

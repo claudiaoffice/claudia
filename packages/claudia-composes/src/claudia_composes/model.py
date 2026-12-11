@@ -916,15 +916,18 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             or ObjectModel.style_in_use(self, style_id)
         )
 
-    def restyle_users(self, old: str, new: str) -> list[Command]:
+    def restyle_users(self, old: str, new: str | None) -> list[Command]:
         """The commands that put every paragraph, and every object (itself or its words), that has the style ``old``
-        under ``new`` instead (asked by the deletion of a style, D226)."""
+        under ``new`` instead (asked by the deletion of a style, D226). ``None`` is no style, which only words in a
+        word style can have (E9.35): they take none."""
         from .commands import SetStyle, SetWordStyle  # noqa: PLC0415  (commands import this module)
 
-        paragraphs: list[Command] = [SetStyle(b.id, new) for b in self.paragraphs if b.style == old]
         words: list[Command] = [
             SetWordStyle.of(b.id, start, end, new) for b in self.paragraphs for start, end in _styled_with(b, old)
         ]
+        if new is None:
+            return words
+        paragraphs: list[Command] = [SetStyle(b.id, new) for b in self.paragraphs if b.style == old]
         return [*paragraphs, *words, *ObjectModel.restyle_users(self, old, new)]
 
     def list_in_use(self, list_id: str) -> bool:

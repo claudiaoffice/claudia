@@ -978,8 +978,9 @@ def _free_name(book: StyleBook, name: str) -> str:
     return candidate
 
 
-#: How a style can be deleted (:func:`~claudia_core.plan_delete_style`), in the order a dialog offers them (D785).
-DELETE_HOWS: tuple[str, ...] = ("assign", "rebase")
+#: How a style can be deleted (:func:`~claudia_core.plan_delete_style`), in the order a dialog offers them (D785);
+#: ``none`` only for a word style, whose words may have none (E9.35, D2242).
+DELETE_HOWS: tuple[str, ...] = ("assign", "rebase", "none")
 
 
 def assign_changes_look(model: object, style_id: str, target: str) -> bool:
@@ -1030,6 +1031,9 @@ def plan_delete_style(model: object, style_id: str, *, how: str = "assign", targ
       maker names it (E9.7). The *look* is held (:func:`held_look`), so later changes to ``target`` reach everything
       that did not say otherwise. A deletion is refused (``ValueError``, nothing planned) if a look cannot be held.
 
+    - ``"none"``: **no style at all**, for a word style only (E9.35, D2242): its words take no word style and look
+      like their paragraph again. Refused while another word style is based on it (say which takes its place).
+
     ``target`` may be left out only when nothing has the style and nothing is based on it: then the style just goes.
 
     The style goes last. If something else began to use it since the plan was made, that last step is refused, and so
@@ -1052,6 +1056,8 @@ def plan_delete_style(model: object, style_id: str, *, how: str = "assign", targ
     if used and restyle is None:
         raise Refusal("The app cannot move what has the style “{name}” to another style", name=style.name)
     children = book.children(style_id)
+    if how == "none":
+        return _plan_unstyle(style, used, children, restyle)
     if target is None:
         if used or children:
             raise Refusal("“{name}” is in use: say which style takes its place", name=style.name)
@@ -1060,15 +1066,8 @@ def plan_delete_style(model: object, style_id: str, *, how: str = "assign", targ
     steps: list[Command] = []
     users: list[Command] = []
     if how == "assign":
-        if used:
-            users = list(_restyler(restyle)(style_id, target))
-        for child_id in children:
-            child = book.get(child_id)
-            steps.append(
-                RebaseStyle(
-                    child_id, target, dict(child.css), child.number_format, child.heading_level, child.numbering
-                )
-            )
+        users = list(_restyler(restyle)(style_id, target)) if used else []
+        steps.extend(_moved_under(book, children, target))
     else:
         base = _Look.of(book, target)
         if used:
@@ -1096,6 +1095,28 @@ def plan_delete_style(model: object, style_id: str, *, how: str = "assign", targ
     return Batch(tuple(steps), f"Delete style “{style.name}”")
 
 
+def _moved_under(book: StyleBook, children: Iterable[str], target: str) -> list[Command]:
+    """The styles ``children`` based on ``target`` instead, each saying what it said (deleting by assigning)."""
+    return [
+        RebaseStyle(child_id, target, dict(child.css), child.number_format, child.heading_level, child.numbering)
+        for child_id in children
+        for child in (book.get(child_id),)
+    ]
+
+
+def _plan_unstyle(style: StyleDef, used: bool, children: list[str], restyle: object) -> Batch:
+    """:func:`plan_delete_style` with ``how="none"``: the words of a word style take none (E9.35, D2242)."""
+    if style.kind != "word":
+        raise Refusal(
+            "Only a word style can leave its words with no style; say which style takes the place of “{name}”",
+            name=style.name,
+        )
+    if children:
+        raise Refusal("Other word styles are based on “{name}”: say which style takes its place", name=style.name)
+    users = list(_restyler(restyle)(style.id, None)) if used else []
+    return Batch((*users, RemoveStyle(style.id)), f"Delete style “{style.name}”")
+
+
 def _checked_target(book: StyleBook, style: StyleDef, target: str, how: str) -> StyleDef:
     """The style that takes the deleted one's place, if it can: of the same kind, and neither the style itself nor
     one based on it (that would be a cycle)."""
@@ -1121,7 +1142,7 @@ def _checked_target(book: StyleBook, style: StyleDef, target: str, how: str) -> 
     return parent
 
 
-def _restyler(restyle: object) -> Callable[[str, str], list[Command]]:
+def _restyler(restyle: object) -> Callable[[str, str | None], list[Command]]:
     """The model's ``restyle_users``, which is there whenever something uses the style (checked by the caller)."""
     if not callable(restyle):
         raise TypeError("The app cannot move what has the style to another style")

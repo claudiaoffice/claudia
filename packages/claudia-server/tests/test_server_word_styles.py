@@ -141,3 +141,36 @@ def test_a_typed_word_style_is_kept_in_the_log():
     off = InsertText("b1", 0, "x", styled=True)
     assert InsertText.from_data(off.to_data(), None) == off
     assert "word_style" not in InsertText("b1", 0, "x").to_data()
+
+
+def test_a_word_style_is_made_in_all_styles_and_deleted_with_none_for_its_words():
+    async def scenario():
+        hosted = await _text()
+        ann = Client(hosted, ANN)
+        made = await ann.ask(
+            "create_word_style",
+            {
+                "name": "Key term",
+                "purpose": "a term the text defines",
+                "set": {"font-weight": "bolder", "color": "@accent"},
+            },
+        )
+        style = made["result"]["style"]
+        found = hosted.document.model.styles.get(style)
+        assert (found.kind, found.name, found.purpose, found.css) == (
+            "word",
+            "Key term",
+            "a term the text defines",
+            {"font-weight": "bolder", "color": "@accent"},
+        )
+        await ann.ask("apply_word_style", {"ranges": [{"paragraph": "b1", "start": 2, "end": 6}], "style": style})
+        await ann.ask("delete_style", {"style": style, "how": "none"})
+        assert style not in hosted.document.model.styles
+        assert styles(hosted, "b1") == [(17, None)]
+        # a size, or a colour of its own, is no word style's
+        refused = await ann.ask("create_word_style", {"name": "Big", "set": {"font-size": "20pt"}})
+        assert refused["error"]["code"] == "command_error"
+        taken = await ann.ask("create_word_style", {"name": "Strong"})
+        assert taken["error"]["code"] == "command_error"
+
+    asyncio.run(scenario())

@@ -523,7 +523,7 @@
   "properties": []
  },
  "DELETE_HOWS": {
-  "value": "('assign', 'rebase')"
+  "value": "('assign', 'rebase', 'none')"
  },
  "DefineAsset": {
   "class": [

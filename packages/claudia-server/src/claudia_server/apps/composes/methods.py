@@ -504,6 +504,25 @@ def _apply_word_style(ctx, *, ranges, style, base):
     return done(ctx, parts[0] if len(parts) == 1 else Batch(tuple(parts), "Set word style"), base)
 
 
+@composes_methods.method(
+    "create_word_style", "name:str purpose:str? set:dict? base:revision?", write=True, effect=Effect.COMMAND
+)
+def _create_word_style(ctx, *, name, purpose, set, base):
+    """Make a new word style (E9.35, D2242): `name`, what it is for (`purpose`), and what it sets (`set`, CSS a word
+    style may hold: weight, slant, family, decoration, a palette colour, small caps, raised or lowered). A new word
+    style is made here only, never from a selection. Returns `{style, revision}`. `command_error` for a name another
+    style has, or CSS a word style may not hold."""
+    people_only(ctx)
+    book = _text(ctx).styles
+    css = own_css(set, None) or {}
+    made = StyleDef(book.unique_id(name), name, (purpose or "").strip(), None, css, kind="word")
+    try:
+        applied = ctx.document.execute(CreateStyle(made), author=ctx.user, base=base)
+    except ValueError as exc:
+        raise RequestError("command_error", message_of(exc)) from None
+    return {"style": made.id, "revision": applied.revision.to_data()}
+
+
 # ------------------------------------------------------------------------------ the page (D904)
 @composes_methods.method("page", effect=Effect.VIEW)
 def _page(ctx):

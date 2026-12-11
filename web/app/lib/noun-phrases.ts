@@ -111,6 +111,9 @@ export function usesCount(noun: string, n: number): string {
       return n === 1 ? t('1 cell') : t('{count} cells', { count: n })
     case 'object':
       return n === 1 ? t('1 object') : t('{count} objects', { count: n })
+    case 'use':
+      // stretches of styled words (E9.35): "5 uses"
+      return n === 1 ? t('1 use') : t('{count} uses', { count: n })
   }
   return n === 1 ? t('1 object') : t('{count} objects', { count: n })
 }

@@ -59,6 +59,7 @@ export const EFFECTS: Readonly<Record<string, Effect>> = {
   containers: "view",
   contents: "read",
   continue_list: "command",
+  create_word_style: "command",
   define_chart: "command",
   define_name: "command",
   define_pivot: "command",
@@ -596,6 +597,7 @@ export interface ComposesMethods {
   containers: Record<string, never>
   contents: Record<string, never>
   continue_list: { paragraph: string; base?: string | null }
+  create_word_style: { name: string; purpose?: string | null; set?: object | null; base?: string | null }
   delete_columns: { table: string; ids: readonly unknown[]; base?: string | null }
   delete_document: { password: string }
   delete_rows: { table: string; ids: readonly unknown[]; base?: string | null }

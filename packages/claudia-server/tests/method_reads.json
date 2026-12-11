@@ -21,6 +21,7 @@
  "as_planned": "history",
  "as_what_if": "content",
  "audit_log": "history",
+ "create_word_style": "content",
  "drop_object": "content",
  "free_name": "content",
  "insert_chart": "content",

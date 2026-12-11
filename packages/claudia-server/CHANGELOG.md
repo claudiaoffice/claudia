@@ -10,6 +10,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   paragraph), replacing the word styles they had; one already on every one of them comes off; `null` takes them off.
   One step for everybody; `command_error` for a style that is not a word style. The event `word_styles` carries the
   paragraph's runs, the word style fifth in each.
+- **`create_word_style`** (E9.35, D2242): make a word style from a name, a purpose and the CSS a word style may hold;
+  the only way a word style is made. `delete_style` takes `how` `none` for a word style (its words take none), and
+  `style_deletion` says `none` where that is on offer.
 - `replace_text` takes `word_style` and `styled`: the words put in take `word_style` (`null`: none), the one chosen
   with nothing selected, instead of that of the character before them; a table's box takes none.
 

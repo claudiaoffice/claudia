@@ -40,6 +40,7 @@
     "containers": {"write": false, "effect": "view", "params": []},
     "contents": {"write": false, "effect": "read", "params": []},
     "continue_list": {"write": true, "effect": "command", "params": [{"name": "paragraph", "type": "str", "required": true}, {"name": "base", "type": "revision", "required": false}]},
+    "create_word_style": {"write": true, "effect": "command", "params": [{"name": "name", "type": "str", "required": true}, {"name": "purpose", "type": "str", "required": false}, {"name": "set", "type": "dict", "required": false}, {"name": "base", "type": "revision", "required": false}]},
     "delete_columns": {"write": true, "effect": "command", "params": [{"name": "table", "type": "str", "required": true}, {"name": "ids", "type": "list", "required": true}, {"name": "base", "type": "revision", "required": false}]},
     "delete_document": {"write": false, "effect": "people", "params": [{"name": "password", "type": "str", "required": true}]},
     "delete_rows": {"write": true, "effect": "command", "params": [{"name": "table", "type": "str", "required": true}, {"name": "ids", "type": "list", "required": true}, {"name": "base", "type": "revision", "required": false}]},

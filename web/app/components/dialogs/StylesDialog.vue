@@ -11,11 +11,13 @@ import { StyleEditor, facetsOfKind, type StyleHost } from '~/lib/style-host'
 import { useI18n } from '~/lib/i18n'
 import { usesCount } from '~/lib/noun-phrases'
 import { actionForKey, deletedLine, mnemonic, type DeleteHow, type RowAction } from '~/lib/style-deletion'
+import { wordCeiling } from '~/lib/word-styles'
 
 const { t } = useI18n()
 
 /** `editFirst`: the style whose editor opens at once (Fonts… ▸ Used by, E3.13). */
-const props = defineProps<{ host: StyleHost; editFirst?: string }>()
+/** `newWord`: open on the word styles, making a new one (Look… on styled words, D2242). */
+const props = defineProps<{ host: StyleHost; editFirst?: string; newWord?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const onlyUnnamed = ref(false)
@@ -23,7 +25,41 @@ const uses = computed(() => props.host.uses())
 const unnamed = computed(() => props.host.styles.filter((s) => s.to_name).length)
 const showHidden = ref(false)
 const hiddenCount = computed(() => props.host.styles.filter((s) => s.hidden).length)
-const shown = computed(() => props.host.styles.filter((s) => (!onlyUnnamed.value || s.to_name) && (showHidden.value || !s.hidden)))
+// -- one tab per kind of style (E9.35): word styles are made here and only here, and kept few (D2242)
+const KIND_ORDER = ['paragraph', 'word', 'box', 'outline']
+const kinds = computed(() => KIND_ORDER.filter((k) => props.host.styles.some((s) => s.kind === k)).concat([...new Set(props.host.styles.map((s) => s.kind))].filter((k) => !KIND_ORDER.includes(k))))
+const firstKind = props.host.styles.find((s) => s.id === props.editFirst)?.kind ?? (props.host.styles.some((s) => s.kind === 'paragraph') ? 'paragraph' : (props.host.styles[0]?.kind ?? 'paragraph'))
+const kind = ref(props.newWord ? 'word' : firstKind)
+const kindLabel = (k: string) => ({ paragraph: t('Paragraph styles'), word: t('Word styles'), box: t('Box styles'), outline: t('Outline styles') })[k] ?? k
+const shown = computed(() => props.host.styles.filter((s) => (kinds.value.length < 2 || s.kind === kind.value) && (!onlyUnnamed.value || s.to_name) && (showHidden.value || !s.hidden)))
+/** Past six word styles in use, the note and a merge of the least used one into another (D2242). */
+const ceiling = computed(() => (kind.value === 'word' ? wordCeiling(Object.fromEntries(props.host.styles.map((s) => [s.id, s])), uses.value) : null))
+const mergeTargets = computed(() => {
+  const from = ceiling.value?.least[0]
+  return from ? props.host.styles.filter((s) => s.kind === 'word' && s.id !== from.id) : []
+})
+async function mergeInto(event: Event) {
+  const select = event.target as HTMLSelectElement
+  const from = ceiling.value?.least[0]
+  const target = select.value
+  select.value = ''
+  if (!from || !target || !props.host.deletion) return
+  const done = await props.host.deletion.remove(from.id, 'assign', target)
+  if (done && !('refused' in done)) deleted({ name: from.name, how: 'assign', standIn: null, target: props.host.styles.find((s) => s.id === target)?.name })
+}
+const making = ref(!!props.newWord)
+const newName = ref('')
+const newPurpose = ref('')
+async function makeWordStyle() {
+  const name = newName.value.trim()
+  if (!name || !props.host.createWordStyle) return
+  const made = await props.host.createWordStyle(name, newPurpose.value.trim())
+  if (!made) return
+  making.value = false
+  newName.value = ''
+  newPurpose.value = ''
+  edit(made)
+}
 const renaming = ref<string | null>(null)
 const deleting = ref<StyleView | null>(null)
 /** What the last deletion did, as the announcement beside Undo and Name it… (`style-delete-and-hide.svg`, D). */
@@ -84,8 +120,10 @@ function rowKey(event: KeyboardEvent) {
 }
 function count(id: string) {
   const n = uses.value[id] ?? 0
-  return usesCount(props.host.usesNoun ?? props.host.noun, n)
+  return usesCount(nounOf(id), n)
 }
+/** What one use of a style is: a paragraph, a cell, an object — or, for a word style, a stretch of words. */
+const nounOf = (id: string) => (props.host.styles.find((s) => s.id === id)?.kind === 'word' ? 'use' : (props.host.usesNoun ?? props.host.noun))
 </script>
 
 <template>
@@ -100,6 +138,18 @@ function count(id: string) {
               <button type="button" class="link" data-testid="undo-delete" @click="undo">{{ t('Undo') }}</button>
             </span>
           </div>
+        </div>
+        <div v-if="kinds.length > 1" class="tabs" role="tablist" :aria-label="t('Kinds of style')">
+          <button v-for="k in kinds" :key="k" type="button" role="tab" :aria-selected="k === kind" :data-kind="k" @click="(kind = k), (editing = null)">{{ kindLabel(k) }}</button>
+        </div>
+        <div v-if="ceiling" class="ceiling" role="note" data-testid="word-ceiling">
+          <p class="head">{{ t('{count} word styles are in use. Documents read better with few word styles.', { count: ceiling.count }) }}</p>
+          <p>{{ t('Least used: {styles}.', { styles: ceiling.least.map((x) => `${x.name} (${usesCount('use', x.uses)})`).join(', ') }) }}</p>
+          <p class="small">{{ t('Link and word styles not in use are not counted.') }}</p>
+          <select v-if="host.deletion && !host.readOnly && ceiling.least[0]" :aria-label="t('Merge “{name}” into…', { name: ceiling.least[0].name })" data-testid="merge-into" @change="mergeInto">
+            <option value="">{{ t('Merge “{name}” into…', { name: ceiling.least[0].name }) }}</option>
+            <option v-for="x in mergeTargets" :key="x.id" :value="x.id">{{ x.name }}</option>
+          </select>
         </div>
         <label v-if="hiddenCount && !editing" class="filter"><input v-model="showHidden" type="checkbox" data-testid="show-hidden" > {{ t('Show hidden styles') }}</label>
         <label v-if="unnamed && !editing" class="filter"><input v-model="onlyUnnamed" type="checkbox" > {{ t('Only the {unnamed} waiting for a name', { unnamed }) }}</label>
@@ -132,6 +182,14 @@ function count(id: string) {
             </template>
           </li>
         </ul>
+        <template v-if="kind === 'word' && host.createWordStyle && !host.readOnly">
+          <form v-if="making" class="new-word" data-testid="new-word-style" @submit.prevent="makeWordStyle" @keydown.esc.stop="making = false">
+            <input v-model="newName" :aria-label="t('Name')" :placeholder="t('Name')" autofocus autocomplete="off" >
+            <input v-model="newPurpose" :aria-label="t('Purpose')" :placeholder="t('What it is for')" autocomplete="off" >
+            <button class="btn primary" type="submit" :disabled="!newName.trim()">{{ t('Make') }}</button>
+          </form>
+          <button v-else type="button" class="link" data-testid="new-word-style-button" @click="making = true">{{ t('+ New word style…') }}</button>
+        </template>
       </div>
       <section v-if="edited" class="editor-pane" data-testid="style-editor-pane" :aria-label="t('Edit {name}', { name: edited.name })">
         <button v-if="narrow" type="button" class="link back" @click="editing = null">{{ t('← Styles') }}</button>
@@ -142,7 +200,8 @@ function count(id: string) {
           </div>
           <button v-if="!host.readOnly" type="button" class="link" :data-rename="edited.id" @click="(editing = null), rename(edited.id, edited.to_name ? '' : edited.name)">{{ edited.to_name ? t('Name it') : t('Rename') }}</button>
         </header>
-        <StyleSpec :host="host" :editor="editor" :facets="facets" fixed />
+        <WordStyleSpec v-if="edited.kind === 'word'" :host="host" :style="edited" />
+        <StyleSpec v-else :host="host" :editor="editor" :facets="facets" fixed />
       </section>
     </div>
     <p v-if="host.deletion && !host.readOnly && !editing" class="keys">{{ t('Alt + the underlined letter acts on the style the focus is on.') }}</p>
@@ -152,6 +211,44 @@ function count(id: string) {
 </template>
 
 <style scoped>
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+.tabs button {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font-weight: 500;
+}
+.tabs button[aria-selected='true'] {
+  background: color-mix(in srgb, var(--app) 14%, transparent);
+}
+.ceiling {
+  display: grid;
+  gap: 4px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--apricot) 14%, white);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+.ceiling p {
+  margin: 0;
+}
+.ceiling .head {
+  font-weight: 600;
+}
+.ceiling .small {
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+.new-word {
+  display: grid;
+  gap: 6px;
+}
 .panes.two {
   display: grid;
   grid-template-columns: 240px 1fr;

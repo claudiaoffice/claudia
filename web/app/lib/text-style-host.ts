@@ -47,6 +47,7 @@ export function textStyleHost(session: TextSession): StyleHost {
     rename: (style, name) => session.renameStyle(style, name),
     check: (text) => session.checkCss(text),
     setRole: (role, colour) => session.setRole(role, colour),
+    createWordStyle: (name, purpose) => session.createWordStyle(name, purpose),
     lookAlikes: (style) => {
       const { paragraphs, styles } = session.state
       const own = styles[style]

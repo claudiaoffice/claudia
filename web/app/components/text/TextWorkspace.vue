@@ -52,6 +52,7 @@ import { NO_LANGUAGE, documentChoices, installedChoices, languageItems, type Lan
 import { printAssets } from '~/lib/print/assets'
 import GlossPopover from '~/components/text/GlossPopover.vue'
 import { BUILTIN_WORD_STYLES } from '~/lib/word-styles'
+import { usesCount } from '~/lib/noun-phrases'
 
 const props = defineProps<{ session: TextSession }>()
 const emit = defineEmits<{ leave: [opts?: { startFresh?: boolean }] }>()
@@ -213,8 +214,30 @@ const exportFormats = [
 
 function openStyleMenu(at = editor.value?.caretPoint() ?? { x: 80, y: 120 }, mode: 'edit' | 'apply' = 'edit') {
   if (!state.box) editor.value?.syncCaret() // a caret in a box of a table stays there
+  // Look… on styled words changes their word style everywhere, or leads to a new one: never these words only (D2242)
+  const word = mode === 'edit' && !state.box ? session.wordStyle() : null
+  if (word && state.styles[word]?.kind === 'word') {
+    wordLookMenu.value = { ...at, style: word }
+    return
+  }
   styleMenu.value = { ...at, mode }
 }
+
+const wordLookMenu = ref<{ x: number; y: number; style: string } | null>(null)
+const newWordStyle = ref(false)
+const wordLookItems = computed<MenuItem[]>(() => {
+  const open = wordLookMenu.value
+  const style = open ? state.styles[open.style] : undefined
+  if (!open || !style) return []
+  const uses = session.uses()[style.id] ?? 0
+  return [
+    { label: t('“{name}”: {uses}', { name: style.name, uses: usesCount('use', uses) }), disabled: true },
+    { label: t('Change This Word Style Everywhere…'), action: () => ((wordLookMenu.value = null), editStyle(style.id)) },
+    { label: t('New Word Style…'), hint: t('in All styles'), action: () => ((wordLookMenu.value = null), (newWordStyle.value = true), (dialog.value = 'styles')) },
+    { separator: true, label: '' },
+    { label: t('The Paragraph’s Look…'), action: () => ((styleMenu.value = { x: open.x, y: open.y, mode: 'edit' }), (wordLookMenu.value = null)) },
+  ]
+})
 
 function closeStyleMenu() {
   styleMenu.value = null
@@ -846,7 +869,8 @@ const SHORTCUT_NOTES = computed<[string, string][]>(() => [
       <ProposalPopover v-if="opened" :id="opened.id" :key="opened.id" :session="session" :x="opened.x" :y="opened.y" @close="closeProposal" @next="pickNext(opened.id)" />
       <StyleMenu v-if="styleMenu" :host="styleHost" :x="styleMenu.x" :y="styleMenu.y" :mode="styleMenu.mode" @close="closeStyleMenu" @styles="(styleMenu = null), (dialog = 'styles')" />
       <ImageImportDialog v-if="dialog === 'image'" :add="addPicture" @close="dialog = null" @inserted="pictureInserted" />
-      <StylesDialog v-if="dialog === 'styles'" :host="styleHost" :edit-first="styleToEdit" @close="(dialog = null), (styleToEdit = undefined)" />
+      <StylesDialog v-if="dialog === 'styles'" :host="styleHost" :edit-first="styleToEdit" :new-word="newWordStyle" @close="(dialog = null), (styleToEdit = undefined), (newWordStyle = false)" />
+      <ContextMenu v-if="wordLookMenu" :x="wordLookMenu.x" :y="wordLookMenu.y" :items="wordLookItems" :width="280" :label="t('Look of these words')" @close="(wordLookMenu = null), editor?.focus()" />
       <ReferencePicker v-if="picker" :x="picker.x" :y="picker.y" :targets="(q) => session.referenceTargets(q)" @choose="putReference" @close="(picker = null), editor?.focus()" />
       <CitationPicker v-if="citePicker" :x="citePicker.x" :y="citePicker.y" :entries="state.bibliography" @choose="putCitation" @close="(citePicker = null), editor?.focus()" />
       <NameAndDescribeDialog v-if="nameDialog.details.value" :details="nameDialog.details.value" :taken="nameDialog.taken.value" :refused="nameDialog.refused.value" @save="nameDialog.save" @close="nameDialog.close" />

@@ -108,3 +108,59 @@ export function hiddenWords(id: string, paragraphs: readonly Paragraph[], styles
   for (const b of paragraphs) if (b.style === id) for (const r of b.runs) if (r[4] && r[0] > 0) used.add(r[4])
   return [...used].flatMap((w) => (styles[w]?.kind === 'word' && looksTheSame(styles[w].resolved, paragraph.resolved) ? [styles[w]] : []))
 }
+
+// ------------------------------------------------------------------------------------------------ All styles
+/** How many places have each word style: one stretch of styled words is one use, as the server counts them. */
+export function wordStyleUses(paragraphs: readonly Paragraph[]): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const b of paragraphs) {
+    let before: string | null = null
+    for (const run of b.runs) {
+      const style: string | null = run[0] > 0 ? (run[4] ?? null) : before
+      if (style && style !== before) out[style] = (out[style] ?? 0) + 1
+      before = style
+    }
+  }
+  return out
+}
+
+/** Past this many word styles in use, All styles says that documents read better with few (D2242). */
+export const WORD_STYLE_CEILING = 6
+
+/** What All styles says past the ceiling: how many word styles are in use, and the two used least, which are the
+ *  first to merge. Link and word styles nothing has are not counted. `null` at or under the ceiling. */
+export function wordCeiling(styles: Readonly<Record<string, StyleView>>, uses: Readonly<Record<string, number>>): { count: number; least: { id: string; name: string; uses: number }[] } | null {
+  const used = Object.values(styles)
+    .filter((s) => s.kind === 'word' && s.id !== 'link' && (uses[s.id] ?? 0) > 0)
+    .map((s) => ({ id: s.id, name: s.name, uses: uses[s.id] ?? 0 }))
+  if (used.length <= WORD_STYLE_CEILING) return null
+  return { count: used.length, least: [...used].sort((a, b) => a.uses - b.uses).slice(0, 2) }
+}
+
+/** One row of the word style editor: a property and the few values it may take; `null` is "as the paragraph", the
+ *  property unset. Never a size, a spacing or a colour of its own (D2241). */
+export interface WordRow {
+  property: string
+  label: string
+  choices: { value: string | null; label: string }[]
+}
+
+/** The rows of the word style editor (`ws-3-all-styles.png`), in its order; the colour row comes from the palette. */
+export function wordRows(t: (text: string) => string): WordRow[] {
+  return [
+    { property: 'font-weight', label: t('Weight'), choices: [{ value: null, label: t('Same') }, { value: 'bolder', label: t('Bolder') }, { value: '700', label: t('Bold') }, { value: '400', label: t('Normal') }] },
+    { property: 'font-style', label: t('Slant'), choices: [{ value: null, label: t('Same') }, { value: 'opposite', label: t('Opposite') }, { value: 'italic', label: t('Italic') }, { value: 'normal', label: t('Upright') }] },
+    { property: 'font-family', label: t('Font'), choices: [{ value: null, label: t("Paragraph's") }, { value: 'monospace', label: t('Monospace') }, { value: 'sans-serif', label: t('Sans') }, { value: 'serif', label: t('Serif') }] },
+    { property: 'font-variant-caps', label: t('Letters'), choices: [{ value: null, label: t('As written') }, { value: 'small-caps', label: t('Small caps') }] },
+    { property: 'font-variant-position', label: t('Position'), choices: [{ value: null, label: t('On the line') }, { value: 'super', label: t('Raised') }, { value: 'sub', label: t('Lowered') }] },
+    { property: 'text-decoration', label: t('Line'), choices: [{ value: null, label: t('None') }, { value: 'underline', label: t('Underline') }, { value: 'line-through', label: t('Strike') }] },
+  ]
+}
+
+/** The value a row shows for a word style: what it sets itself, `null` for nothing (the weight `bold` is `700`). */
+export function rowValue(css: Css, property: string): string | null {
+  const v = css[property]
+  if (v === undefined) return null
+  if (property === 'font-weight') return v === 'bold' ? '700' : v === 'normal' ? '400' : v
+  return v
+}

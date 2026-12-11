@@ -151,6 +151,32 @@ def test_a_word_style_in_use_is_in_use_and_its_deletion_moves_its_words_to_anoth
     assert styled(paragraph(doc)) == [("a ", None), ("term", "key-term"), (" defined here", None)]
 
 
+def test_deleting_a_word_style_with_none_leaves_its_words_plain_and_is_one_step():
+    doc = text("a term defined here")
+    doc.execute(
+        CreateStyle(StyleDef("key-term", "Key term", "", None, {"font-weight": "bolder"}, kind="word")), author="ann"
+    )
+    doc.execute(SetWordStyle.of("b1", 2, 6, "key-term"), author="ann")
+    doc.execute(plan_delete_style(doc.model, "key-term", how="none"), author="ann")
+    assert "key-term" not in doc.model.styles
+    assert styled(paragraph(doc)) == [("a term defined here", None)]
+    doc.undo("ann")
+    assert styled(paragraph(doc)) == [("a ", None), ("term", "key-term"), (" defined here", None)]
+
+
+def test_only_a_word_style_leaves_what_had_it_with_no_style():
+    doc = text("words")
+    doc.execute(CreateStyle(StyleDef("aside", "Aside", "", "body", {"font-style": "italic"})), author="ann")
+    with pytest.raises(Refusal, match="Only a word style"):
+        plan_delete_style(doc.model, "aside", how="none")
+    doc.execute(CreateStyle(StyleDef("term", "Term", "", None, {"font-weight": "bolder"}, kind="word")), author="ann")
+    doc.execute(
+        CreateStyle(StyleDef("new-term", "New term", "", "term", {"font-style": "opposite"}, kind="word")), author="ann"
+    )
+    with pytest.raises(Refusal, match="based on"):
+        plan_delete_style(doc.model, "term", how="none")
+
+
 # ------------------------------------------------------------------------------------------------- kept and sent
 def test_a_text_with_word_styles_is_restored_as_it_was():
     doc = text("it is never cool")

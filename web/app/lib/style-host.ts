@@ -63,6 +63,9 @@ export interface StyleHost {
   /** The word styles that look just like a paragraph style they sit in (E9.35, D2242), for the style `style` (a word
    *  style, or a paragraph style): each pair once. Only a host whose words can take a word style has it. */
   lookAlikes?(style: string): { word: StyleView; paragraph: StyleView }[]
+  /** Make a new word style, called `name`, for `purpose` (E9.35): its id, or `null` when it was refused. Word styles
+   *  are made in All styles only, never from a selection (D2242). Only a host whose words take word styles has it. */
+  createWordStyle?(name: string, purpose: string): Promise<string | null>
   /** Make a paragraph style give a heading level (E9.22); only a host whose paragraphs can be headings has it. */
   setHeadingLevel?(style: string, level: number | 'body' | null): Promise<boolean>
   /** Number a heading style in a list (E9.22; `'none'`: not numbered, `null`: as its parent), and the lists and

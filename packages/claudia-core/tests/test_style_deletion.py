@@ -355,7 +355,7 @@ def test_set_heading_level_is_untouched_by_all_of_this(doc):
 
 # ------------------------------------------------------------------------------------ assigning (D785)
 def test_the_two_ways_come_in_the_order_a_dialog_offers_them():
-    assert DELETE_HOWS == ("assign", "rebase")
+    assert DELETE_HOWS == ("assign", "rebase", "none")
 
 
 def test_assigning_puts_what_has_the_style_and_what_is_based_on_it_under_the_other_style(doc):

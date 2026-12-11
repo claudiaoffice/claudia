@@ -109,3 +109,27 @@ underline is kept for links, with Emphasis, Strong and Got it. A phone's or the 
 **Not in this slice.** The words typed but not yet sent are drawn in the paragraph's look until they are sent. A
 document's own word styles have no menu entry (the button has them). Nothing was tried in a browser: a journey for
 the button, the keys and the hint is the next thing to run, with the owner's go-ahead.
+
+## Slice 4: word styles in All styles
+
+**Making one.** `create_word_style(name, purpose, set)` is the only way a word style is made (D2242): All styles ▸
+Word styles ▸ "+ New word style…" asks for a name and what it is for, then opens its editor. Look… on styled words
+offers "Change This Word Style Everywhere…" (All styles, its editor open), "New Word Style…" and the paragraph's own
+look; there is no "these words only".
+
+**Tabs and the editor.** All styles has a tab per kind of style the document has (paragraph, word, box, outline).
+A word style's editor (`WordStyleSpec.vue`) is a row of choices per property a word style may set, each starting on
+"as the paragraph" (unset): weight (bolder, bold, normal), slant (opposite, italic, upright), font (monospace, sans,
+serif), letters (small caps), position (raised, lowered), line (underline, strike) and the palette's colours. It says
+where the word style would look like the paragraph around it (`lookAlikes`).
+
+**Kept few.** Past six word styles in use (Link and unused ones not counted, `wordCeiling`), the Word styles tab says
+how many, names the two used least, and offers "Merge … into…": the least used one is deleted by assigning the one
+chosen, one step. A use of a word style is a stretch of styled words (`wordStyleUses`), counted as "uses".
+
+**Deleting.** `plan_delete_style(how="none")`: the words take no word style, one step; only for a word style that no
+other word style is based on. `style_deletion` says `none`, and the dialog then asks only "Their words take:", with
+"None (plain paragraph words)" first, or another word style (assigning it).
+
+**Not in this slice.** A word style's purpose is given when it is made and cannot be changed yet (no command changes
+a style's purpose). The "waiting for a name" filter shows the ceiling note only on the Word styles tab.

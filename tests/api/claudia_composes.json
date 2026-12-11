@@ -865,7 +865,7 @@
    "requirements": "(self) -> 'Requirements'",
    "restore": "(state: 'dict') -> 'Self'",
    "restyle": "(self, paragraph_id: 'str', style: 'str') -> 'None'",
-   "restyle_users": "(self, old: 'str', new: 'str') -> 'list[Command]'",
+   "restyle_users": "(self, old: 'str', new: 'str | None') -> 'list[Command]'",
    "room_for_new_object": "(self, anchor: 'ParagraphAnchor | None') -> 'int | None'",
    "serialize": "(self) -> 'dict'",
    "set_item": "(self, paragraph_id: 'str', item: 'ListItem | None') -> 'None'",

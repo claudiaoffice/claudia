@@ -167,6 +167,7 @@ used._set_style  # composes_methods.method("set_style")
 used._set_paragraph_language  # composes_methods.method("set_paragraph_language"), E17.7
 used._set_words_language  # composes_methods.method("set_words_language"), E17.7
 used._apply_word_style  # composes_methods.method("apply_word_style"), E9.35
+used._create_word_style  # composes_methods.method("create_word_style"), E9.35
 used._set_page  # composes_methods.method("set_page")
 used._bibliography  # composes_methods.method("bibliography")
 used._add_bibliography_entry  # composes_methods.method("add_bibliography_entry")

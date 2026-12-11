@@ -4,6 +4,7 @@
 // Typing is the one thing that is not shown only after the answer: the characters of the word being typed wait in
 // `pending` (drawn at the caret, marked as not yet written) and go out as one request when the word ends, after a pause,
 // or before anything else the person does. So a word is one step in the history, and typing does not wait for the network.
+import { wordStyleUses } from './word-styles'
 import { parseFence } from './containers'
 import { dismissalOf, type Dismissal, type GlossFrame, type GlossView } from './glasses'
 import { BaseSession, type BaseState, type SessionOptions } from './base-session'
@@ -1316,6 +1317,13 @@ export class TextSession extends BaseSession<TextState> {
     return out
   }
 
+  /** Make a new word style (E9.35, D2242): its id, or `null` when the server refused (the person is told why). */
+  async createWordStyle(name: string, purpose: string): Promise<string | null> {
+    const done = await this.write('create_word_style', { name, purpose })
+    if (done === false) return null
+    return done.style as string // the styles event brings it
+  }
+
   /**
    * Put the word style `style` on the words selected (`null`: none), replacing whatever word styles they had; one that is
    * already on all of them comes off (D2242). With nothing selected it is switched on or off for what is typed next.
@@ -1438,7 +1446,8 @@ export class TextSession extends BaseSession<TextState> {
 
   /** How many paragraphs have each style. */
   uses(): Record<string, number> {
-    return styleUses(this.state.paragraphs)
+    // a paragraph is one use of its style, a stretch of styled words one use of its word style (E9.35)
+    return { ...styleUses(this.state.paragraphs), ...wordStyleUses(this.state.paragraphs) }
   }
 
   /**
