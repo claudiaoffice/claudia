@@ -53,6 +53,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | SEC-43 | P2 | Security / security | CodeQL's first open findings: a formula in an ODS file can hang its import (exponential regex), and the layout library's regexes are quadratic on a document's attributes | in progress | 2026-12-07 |  |
 | PROC-94 | P2 | Process / e2e / process / tests | A local end-to-end run can still hang without end, --browser both runs the specs in Chromium only, and a stopped run leaves its servers running and loses their logs | in progress | 2026-12-07 |  |
 | UX-146 | P2 | UX / all apps | The editor of a text box or shape no longer fills the box: an empty one has no width, and a click beside the words ends the writing | in progress (ready for test) | 2026-12-07 |  |
+| CODE-182 | P2 | Code / creates / import | A 4:3 PowerPoint deck loses its pictures on import: the deck is stretched onto the 16:9 slide, so no picture keeps its proportions and each is dropped | new, open | 2026-12-10 |  |
+| UX-148 | P2 | UX / composes | Enter on a heading in the outline does not go into the text after its level was changed with Alt+Shift+Right: the caret is nowhere | in progress (ready for test) | 2026-12-10 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -75,14 +77,13 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-03 | P3 | Code | README is out of date | open (not re-checked) |  |  |
 | CODE-04 | P3 | Code | Untyped functions escape the type check | verified open |  |  |
 | CODE-06 | P3 | Code | `--max-connections` is per document, not per server | open |  |  |
-| CODE-19 | P3 | Code | A debugging scan of the garbage collector and a 10 s sleep loop left in the journal | **new, open** |  |  |
-| CODE-21 | P3 | Code | `claudia_server/computes.py` holds every computes method (1,228 lines) | open; search split out 2026-11-13; 1,121 lines at `7994b00` (see CODE-27, CODE-29) |  |  |
+| CODE-21 | P3 | Code | `claudia_server/computes.py` holds every computes method (1,228 lines) | in progress (ready for test) |  |  |
 | CODE-28 | P3 | Code / Arch | An app's server wiring is spread over five tables in `apps.py` | **new, open** |  |  |
-| CODE-29 | P3 | Code / Arch | `claudia_server` is flat: app glue next to infrastructure | **new, open** |  |  |
+| CODE-29 | P3 | Code / Arch | `claudia_server` is flat: app glue next to infrastructure | in progress (ready for test) |  |  |
 | CODE-30 | P3 | Code / server | Parameters are validated twice, and a handler's bug answers `command_error` | **new, open** |  |  |
 | CODE-32 | P3 | Code / clients | The menu's one source lives inside the Linux shell, and the web menus are a second copy | **new, open** |  |  |
 | CODE-38 | P3 | Code / naming | computes kept the generic names (`Session`, `Workspace.vue`, `standin.py`) | **new, open** |  |  |
-| CODE-39 | P3 | Code / web | `OpenDialog.vue` does five jobs in 1,615 lines | **new, open** |  |  |
+| CODE-39 | P3 | Code / web | `OpenDialog.vue` does five jobs in 1,615 lines | in progress (ready for test) |  |  |
 | CODE-41 | P3 | Code / Arch | Import cycles in computes are worked around with 29 function-level imports | **new, open** |  |  |
 | CODE-47 | P3 | Code / Import | Words of a docx with a font of their own are a `formatting` loss | open, **postponed** by the owner (2026-11-25; D2004 decided, not built) |  |  |
 | CODE-53 | P3 | Code / web | The failure text of a rendered container is clipped in a small frame and cannot be read in full | open |  |  |
@@ -103,20 +104,19 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | SEC-31 | P3 | Security / privacy | A viewer's office export of a document whose imported file was kept still carries that file's own authors and dates (metadata, tracked changes) | **needs decision** (read) | 2026-11-26 |  |
 | PROC-72 | P3 | Process / tests | The composes-computes-creates scenario "The way back stays until I use it or start working" failed once in creates when the machine was busy: the text box on slide 9 was not there to click within 30 s | **new, open** (measured once) | 2026-11-26 |  |
 | PROC-74 | P3 | Process / tests | `tests/test_must_not_break.py` fails on `main`: eight stories that are `done` have no test marked `must not break` (E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2, E6.1); since 2026-12-01 eleven more (E10.7, E10.8, E2.8, E5.11, E6.20, E6.5, E8.1, E9.10, E9.28, E9.3, E9.32) | **new, open** (measured) | 2026-11-29 |  |
-| CODE-113 | P3 | Code / tooling | `ruff check clients/linux` reports four errors (three `PLR0917`, one `PLW0108`) and `ruff format --check scripts` would reformat three scripts, on `main` already | **new, open** (measured) | 2026-11-29 |  |
+| CODE-113 | P3 | Code / tooling | `ruff check clients/linux` reports four errors (three `PLR0917`, one `PLW0108`) and `ruff format --check scripts` would reformat three scripts, on `main` already | in progress (ready for test) | 2026-11-29 |  |
 | CODE-127 | P3 | Code / Import | The import loss codes have no words (`turn`, `rotated-object`, `off-slide-object`, `unfit-object`, `unplaced-object`, `overhanging-object`), and the Open dialog shows only a count | **new, open** (read) | 2026-11-30 |  |
-| CODE-128 | P3 | Code / docs | The docstring of composes' `objects` method describes the anchor as `container: <paragraph id>`; the key is `holder` | **new, open** (read) | 2026-11-30 |  |
+| CODE-128 | P3 | Code / docs | The docstring of composes' `objects` method describes the anchor as `container: <paragraph id>`; the key is `holder` | in progress (ready for test) | 2026-11-30 |  |
 | CODE-133 | P3 | composes I/O | A turned text box in a fresh docx shows its words upright in LibreOffice 24.2 | **new, open** (measured) | 2026-11-30 |  |
 | CODE-137 | P3 | Code / architecture | `ObjectModel` holds two more modules than it should: the names of things and the words of an object | **new, open** (read) | 2026-12-01 |  |
-| CODE-139 | P3 | Code / Performance | Add to server… (`add_font_to_server`) reloads the server's whole font catalogue on the request path, holding every open document's requests meanwhile | **new, open** (read) | 2026-11-30 |  |
 | UX-102 | P3 | UX / print | The preview says "An object cannot be printed: …" for the page-reference and wrap notes, which are not about an object | **new, open** (read) | 2026-11-30 |  |
 | CODE-114 | P3 | Code / i18n | The web client has no plural forms: about 35 places pick a singular or a plural text with `=== 1`, which only fits languages with two forms | **new, open** (read) | 2026-11-30 |  |
 | UX-105 | P3 | UX / accessibility, all apps | Every notice goes away after 6 seconds, also the warning "Your last edit was not saved", which should stay until it is dismissed (BITV 2.2.1) | **new, open** (read) | 2026-12-01 |  |
 | PROC-76 | P3 | Process / tests | The e2e notice recorder misses a notice that replaces one still on screen: the `.toast` element is reused and recorded once | **new, open** (measured) | 2026-12-01 |  |
 | PROC-78 | P3 | Process / web | 21 Vue components write colours as literal hex values instead of tokens, so they cannot follow dark mode or a theme file; some are deliberate (app icons, the palette's own defaults) | **new, open** (read; size 3) | 2026-12-02 |  |
 | PROC-79 | P3 | Process / CI | A green CI run does not show what its end-to-end tests skipped and why: the log says "see its log", and that log is uploaded only when a job fails | **in progress** (measured; size 3; fixed on `proc-79-80-e2e-reporting`, D2019) | 2026-12-04 |  |
-| CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | **new, open** (read) | 2026-12-01 |  |
-| CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
+| CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | in progress (ready for test) | 2026-12-01 |  |
+| CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | in progress (ready for test) | 2026-12-01 |  |
 | UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
 | UX-107 | P3 | UX / composes I/O | An empty container (nothing written in it yet) is not written to an OpenDocument or Word file: the file read back has no object | in progress (ready for test) | 2026-12-01 |  |
 | CODE-146 | P3 | composes I/O | docx: a file written fresh says English for East Asian and Arabic for complex-script text whatever the document's language (`en-US`, `ar-SA` from the template), and says spelling and grammar were already checked (`w:proofState` clean) | in progress (ready for test) | 2026-12-01 |  |
@@ -126,35 +126,35 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-113 | P3 | UX / all apps | An export to another office format shows no progress: a large file is made for a long while with only a busy button | **new, open** (owner, 2026-12-01; size 2) | 2026-12-01 |  |
 | UX-114 | P3 | UX / all apps | The Export dialog says the file is saved "even if you close this window": true of the dialog, but closing the browser tab or window loses the file | **new, open** (read; size 3) | 2026-12-02 |  |
 | UX-115 | P3 | UX / all apps | A choice that cannot be chosen in Add font… greys only its round button: its label and description stay in full colour ("Add to <server>" when the tab cannot sign in, or for a font that comes with Windows) | **new, open** (seen in the E2E screenshot of CODE-148; size 3) | 2026-12-02 |  |
-| UX-121 | P3 | UX / all apps | A refused undo or redo is said in English to every reader: the kernel's `UndoConflict` sentence is not translated | **new, open** (read; size 3) | 2026-12-04 |  |
+| UX-121 | P3 | UX / all apps | A refused undo or redo is said in English to every reader: the kernel's `UndoConflict` sentence is not translated | in progress (ready for test) | 2026-12-04 |  |
 | UX-122 | P3 | UX / computes | On a slide, a press on a chart's margin goes through the chart to the slide | **new, open** (read; size 3) | 2026-12-04 |  |
 | UX-123 | P3 | UX / computes | Move to Sheet can leave part of a chart outside the sheet as shown, in its two last-resort places | **needs decision** (read; proposed: pull it in; size 3) | 2026-12-04 |  |
-| CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
+| CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | in progress (ready for test) | 2026-12-02 |  |
 | CODE-158 | P3 | Code / web | `SlideCanvas.vue` holds the Objects here list besides the slide itself (about 1,300 lines): the list's state and handlers want a component or composable of their own | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-153 | P3 | fonts | A document unloaded while a long Get runs never gets its pin step | **new, open** (read; size 3) | 2026-12-02 |  |
-| CODE-154 | P3 | fonts | Hidden staging folders left by a server stopped mid-add are ignored but never deleted | **new, open** (read; size 3) | 2026-12-02 |  |
-| CODE-155 | P3 | tests | `layout/tests/fonts.ts` says no font file is committed (D93), which D500 made untrue | **new, open** (read; size 3) | 2026-12-02 |  |
+| CODE-154 | P3 | fonts | Hidden staging folders left by a server stopped mid-add are ignored but never deleted | in progress (ready for test) | 2026-12-02 |  |
+| CODE-155 | P3 | tests | `layout/tests/fonts.ts` says no font file is committed (D93), which D500 made untrue | in progress (ready for test) | 2026-12-02 |  |
 | PERF-19 | P3 | Performance | Server settings ▸ Fonts loads a preview font of every family when it opens, so the first change waits about 6 s | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-20 | P3 | Performance | Gets running at once hold whole families in memory, bounded only by the space limit | **new, open** (read; size 3) | 2026-12-02 |  |
-| CODE-159 | P3 | Code / import | A reader error that cannot be pickled (lxml's `XMLSyntaxError`) comes back from the worker pool as a `TypeError`, so the log names the wrong error | **new, open** (measured; size 3) | 2026-12-04 |  |
 | CODE-160 | P3 | tests | "Export offers a paragraph's description as a comment" fails between local midnight and midnight UTC: the comment is dated by the UTC day, the test expects the local one | **needs decision** (measured; size 3; which day is "today" for the comment) | 2026-12-04 |  |
 | PERF-22 | P3 | Performance / composes | Typing in a 40,000-paragraph text in the web app is slow: "Checked " reached the history as two steps 30 s apart, though the model takes about 50 ms a keystroke | **new, open** (seen; size 2; cause not measured) | 2026-12-04 |  |
-| PERF-23 | P3 | Performance / import | `distinct_name` builds the set of taken names on every call, so naming the paragraphs of an import with many named bookmarks is quadratic in them | **new, open** (read; size 3) | 2026-12-04 |  |
-| PERF-24 | P3 | Performance / import | `fonts_in` opens a docx or odt once more on every import, besides the one reading of D2021 | **new, open** (measured; size 3) | 2026-12-04 |  |
-| PERF-25 | P3 | Performance | `original_may_go` (copying a document) reads the kept original on the event loop, as an export did before D2022 | **new, open** (read; size 3) | 2026-12-04 |  |
-| PROC-82 | P3 | Process / tests | The coverage floors of claudia-render (92, measured 96) and claudia-test-documents (89, measured 94) lag behind what the tests reach | **new, open** (measured; size 3) | 2026-12-04 |  |
+| PERF-23 | P3 | Performance / import | `distinct_name` builds the set of taken names on every call, so naming the paragraphs of an import with many named bookmarks is quadratic in them | in progress (ready for test) | 2026-12-04 |  |
+| PERF-24 | P3 | Performance / import | `fonts_in` opens a docx or odt once more on every import, besides the one reading of D2021 | in progress (ready for test) | 2026-12-04 |  |
+| PERF-25 | P3 | Performance | `original_may_go` (copying a document) reads the kept original on the event loop, as an export did before D2022 | in progress (ready for test) | 2026-12-04 |  |
+| PROC-82 | P3 | Process / tests | The coverage floors of claudia-render (92, measured 96) and claudia-test-documents (89, measured 94) lag behind what the tests reach | in progress (ready for test) | 2026-12-04 |  |
 | CODE-163 | P3 | creates I/O | pptx: typing in a kept file's box that holds a field (a slide number, a date) writes the field as plain words, without a loss | in progress (ready for test) | 2026-12-04 |  |
 | CODE-164 | P3 | composes I/O | odt: a heading (`text:h`) with a paragraph style of the file's own that sets no outline level stays a heading of its level and drops its style without a `style` loss | in progress (ready for test) | 2026-12-04 |  |
 | CODE-165 | P3 | composes I/O | odt: a file style whose internal name does not survive decoding and encoding again (`P_Custom`) gets a second style when a paragraph in it is patched | in progress (ready for test) | 2026-12-04 |  |
 | SEC-39 | P3 | Security / import / security | Four readers parsed a file's XML with lxml's default parser, against SEC-15's rule (pptx presProps on every import, xlsx worksheet parts on export) | in progress (ready for test) | 2026-12-06 |  |
 | SEC-41 | P3 | Security / desktop clients / linux client / security | The Linux client takes a native message from any frame of a server's page: it checks the main view's address, not the sender's frame | new, open | 2026-12-06 |  |
-| PERF-26 | P3 | Performance / computes / performance / server | A heavy formula that always overruns its 30 s is sent again on every later change to the document, and holds the document's turn and a server token each time | new, open | 2026-12-06 |  |
-| PERF-30 | P3 | Performance / performance / server | A language package is read on first use under a lock, for seconds, and a passing OSError is kept for ever: the first writing-tools method called from the loop will stall the server | new, open | 2026-12-06 |  |
+| PERF-26 | P3 | Performance / computes / performance / server | A heavy formula that always overruns its 30 s is sent again on every later change to the document, and holds the document's turn and a server token each time | in progress (ready for test) | 2026-12-06 |  |
+| PERF-30 | P3 | Performance / performance / server | A language package is read on first use under a lock, for seconds, and a passing OSError is kept for ever: the first writing-tools method called from the loop will stall the server | in progress (ready for test) | 2026-12-06 |  |
 | UX-143 | P3 | UX / a11y | Tag suggestions in Name & Describe can only be picked with the mouse: no arrow keys, Tab hides the list, no combobox role | new, open | 2026-12-06 |  |
 | CODE-174 | P3 | Code / tests | The web app's coverage thresholds are global, so modules with no test hide behind well-tested ones: slide-host, use-draggable (every Modal), text-style-host, use-search, font-faces, switch-session | new, open | 2026-12-06 |  |
-| CODE-178 | P3 | Code / computes | Removing a sheet may leave its pivot's definition behind: the PIVOT() cell and the names go, the entry in model.pivots stays and keeps its name taken | new, open | 2026-12-06 |  |
-| PERF-31 | P3 | Performance / performance / server | An office upload's zip is opened three times by its probes, and a late answer is encoded twice | new, open | 2026-12-07 |  |
+| CODE-178 | P3 | Code / computes | Removing a sheet may leave its pivot's definition behind: the PIVOT() cell and the names go, the entry in model.pivots stays and keeps its name taken | in progress (ready for test) | 2026-12-06 |  |
+| PERF-31 | P3 | Performance / performance / server | An office upload's zip is opened three times by its probes, and a late answer is encoded twice | in progress (ready for test) | 2026-12-07 |  |
 | CODE-179 | P3 | Code / computes / export / print | A workbook's page setup and print area are not written to xlsx or ods, and a sheet's print setup changed in a kept file is reported lost instead of patched in | new, open | 2026-12-07 |  |
+| CODE-181 | P3 | Code / tests | "A failed sync fails the turns that wait behind it" is flaky: the second turn can be refused before the test expects it | in progress (ready for test) | 2026-12-09 |  |
 
 ## Security
 
@@ -380,18 +380,6 @@ a closed store; the write fails, nothing was acknowledged, and the result is rec
 PERF-02 too). **Acceptance:** the hub stops taking heavy results, then stops the pool, then lets the documents go; a
 test with a heavy job that ends during the stop.
 
-### CODE-139 · Add to server… reloads the whole font catalogue on the request path · P3 · size 3 · open
-**Read** 2026-11-30 on `fonts-in-document` at `da3c360` (technical debt of E3.13 slice k). `add_font_to_server`
-(`document_fonts/methods.py`) calls `ServerFonts.add` (`admin_fonts.py`), whose `_change` writes the collection and
-then runs `FontService.reload`, which reads every collection of the server again, inside the document's request on the
-server's event loop (Server settings ▸ Fonts does the same change in a thread). With the shipped fonts that is about
-50 ms during which no open document's request is answered; with hundreds of fonts it is longer. The worker pool is
-where such work goes (D134: the worker pool in core; D436: heavy jobs are offloaded to the pool first). **Acceptance:**
-the add and the reload run off the request path (in the pool, or at least off the event loop), and the new catalogue is
-swapped in whole when it is read, so that a request of another document is answered while a font is being added (a
-test holds the reload and shows another document's request answered meanwhile); the step that pins the server's files
-is applied only after the swap.
-
 ### UX-106 · The history entry of Bring to front / Send to back names no object · P3 · size 3 · open
 **Measured** 2026-12-01 while building E10.33 step 2 (branch `e10-1-order-and-groups`, `claudia_core/object_commands.py`,
 `RestackObject.summary`): the entry reads "Brought an object to the front: 3 → 1 of 3". D1741 asks for an entry that
@@ -468,13 +456,6 @@ shows: the switch disabled with one line, here "This app's AI acts; it cannot su
 default. Recommendation: (b) now, (a) as planned. **Test:** `demo.cjs` asks `@ai` without touching the switch and sees
 a change.
 **Owner (2026-11-13):** not a P1: the AI is not fully built yet, and this is addressed with it. Deferred.
-
-### CODE-19 · Debugging code left in the journal · P3 · new, open
-`claudia_container/journal.py` keeps `_open_in_this_process` (scans every object of the garbage collector) from the
-Windows CI hunt, and `_replace` sleeps up to ~10 s on Windows on the event loop (with PERF-02). The CI cause was
-Controlled Folder Access. **Fix:** drop the diagnostic; move the retry off the loop with PERF-02.
-
-**Re-checked 2026-11-24 (bug eater triage):** the scan and the retry now live in `claudia_file_writer/atomic.py` (lines 56–95), not in `journal.py`; part of the execution-model work (A1 in `notes/bug-eater-queue.md`).
 
 ### CODE-21 · One module for every computes method · P3 · new, open
 `claudia_server/computes.py` is 1,228 lines: cells, names, SQL, styles, images, charts, random numbers, outcomes, search.
@@ -949,13 +930,6 @@ it covers cells. **Acceptance** (once decided): after Move to Sheet, a chart lie
 source in the last rows, in the last columns, and for a second chart at the same cell.
 ## Found while fixing batch 7 (2026-12-04; branch `batch-7`)
 
-### CODE-159 · An lxml reader error comes back from the pool as a `TypeError` · P3 · size 3 · open
-**Measured** (2026-12-04, while fixing SEC-19): a reader that raises lxml's `XMLSyntaxError` in a worker cannot send it
-back, because its `error_log` (`lxml.etree._ListErrorLog`) cannot be pickled; the pool raises
-`TypeError: cannot pickle 'lxml.etree._ListErrorLog' object` instead. The person reads "… cannot be read" either way;
-the log names the wrong error. **Acceptance (first test):** a docx with broken XML imported through the pool logs the
-reader's error (its type and message), and the person reads that the file cannot be read.
-
 ### CODE-160 · The export's comment date and the test's "today" disagree after midnight · P3 · needs decision
 **Measured** (2026-12-04, 00:30 CET): `test_names.py::test_export_offers_a_paragraphs_description_as_a_comment_d1318`
 failed with `('docx', 'ann', '2026-12-03')`: the comment in the file carries the UTC day, the test takes the local day
@@ -1268,3 +1242,60 @@ wide as they are. A press in the box beside the words misses the span, its `blur
 first line as `ParagraphWords` draws it; the specs above pass.
 
 Size 2.
+
+## Reported in Taiga, 2026-12-11
+
+### CODE-181 · "A failed sync fails the turns that wait behind it" is flaky: the second turn can be refused before the test expects it · P3 · in progress (ready for test)
+#### A failed sync fails the turns that wait behind it is flaky · P3 · size 2 · open
+**Measured** (2026-12-09, a full run of `packages/claudia-server/tests` on `code-159-worker-errors` at `a0df2288`, main
+@ `9798adc9`): `test_server_pack_in_thread.py::test_a_failed_sync_fails_the_turns_that_wait_behind_it` failed once:
+
+```
+claudia_server.journal_queue.NotSaved: the journal of this document could not be written
+```
+
+The error was raised at line 96, `done = queue.in_turn(lambda: "never")`. The file passes when run on its own.
+
+**Cause (read, not measured):** the test submits `b"bad"` and then asks for a turn, expecting the turn's future to fail
+with `NotSaved` inside `pytest.raises`. When the writer thread has already failed the sync before `in_turn` is called,
+`JournalQueue._refuse_if_failed` raises `NotSaved` from `in_turn` itself, outside the `pytest.raises` block. Whether the
+test passes depends on which thread runs first. `journal_queue.py` itself behaves as intended: a turn asked after a
+failed sync is refused at once.
+
+**Fix:** let the test decide the order, not the clock (D1660). Either hold the sink's write until the turn is queued and
+then let it fail, or accept `NotSaved` from either the call or its future.
+
+**Acceptance (first test):** the test fails reliably with the sink failing before `in_turn` is called, and passes after
+the change; it never depends on thread timing.
+
+### CODE-182 · A 4:3 PowerPoint deck loses its pictures on import: the deck is stretched onto the 16:9 slide, so no picture keeps its proportions and each is dropped · P2 · new, open
+**Seen** (measured, 2026-12-10, while finishing E1.13): a pptx made with python-pptx's default 4:3 slide size (10 × 7.5
+in) with three pictures imports into creates with no pictures at all; the same file at 16:9 brings all three.
+
+**Why** (read): `_slide_scale` in `claudia_creates_io/pptx.py` maps the deck onto 1600×900 with separate x and y scales,
+so a 2:1 picture becomes 320×120. `held_picture` (`pptx_pictures.py`) then fails `keeps_proportions`
+(`claudia_core/file_pictures.py`, `ASPECT_TOLERANCE = 1`) and `_classify` leaves the shape out as beyond-claudia
+content.
+
+**Acceptance:** a test with a 4:3 deck whose pictures arrive, in their proportions, where they were on the slide (one
+scale for both axes, the slide fitted rather than stretched, or another way the owner chooses). Every 4:3 deck is
+affected, so most older presentations.
+
+Found by: the names spec (`specs/objects/names.feature`, "Importing a file names everything that the file does not
+name"), whose test deck is now 16:9 so that it tests names only.
+
+### UX-148 · Enter on a heading in the outline does not go into the text after its level was changed with Alt+Shift+Right: the caret is nowhere · P2 · in progress (ready for test)
+**Seen** in the @core spec "Choosing a heading in the outline shows it in the text and keeps the outline at hand"
+(`claudiaoffice-log/specs/composes/outline.feature`, `tests/e2e/specs/test_outline.py`), Chromium, on main 79d674b9 and
+on github/main 41850a2c: it fails every time (4 runs of 4). Choosing "Results" and Alt+Shift+Right pass ("Results"
+becomes Heading 2); the last step, "When I press Enter, Then I am typing at the start of "Results"", finds no caret:
+`None != ('Results', 0)` (`test_outline.py:225`). The other three outline scenarios pass.
+
+**Cause (not confirmed):** the panel sends `go` on Enter from the focused row (`OutlinePanel.vue`, `Enter: () =>
+emit('go', row.heading)`). Alt+Shift+Right draws the row again at its new level, and the keyboard may no longer be on a
+row afterwards, so Enter reaches nothing. 8523c936 ("a click on an outline row keeps the keys on the row") is near this.
+
+**Acceptance:** after Alt+Shift+← or → on a chosen row the keys stay on that row, and Enter puts the caret at the start
+of its heading; the scenario passes in Chromium and Firefox.
+
+Size 1.

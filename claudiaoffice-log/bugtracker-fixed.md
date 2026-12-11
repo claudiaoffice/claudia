@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (354)
+### Fixed (357)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -200,6 +200,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | CODE-16 | P2 | Code / macOS | The macOS client's generated creates menu had no Format ▸ Apply Style…, and nothing checked it | **fixed** 2026-11-12 |  | 2026-11-12 |
 | CODE-17 | P3 | Code / tests | Three names for "use this browser" in the tests (`CHROME`, `CHROMIUM`, `CLAUDIA_CHROMIUM`) | **fixed** 2026-11-22 (D1453, `e2e-guard`) |  | 2026-11-22 |
 | CODE-18 | P2 | Code / Arch | The search panel and protocol "for all three apps" speak only in sheet, row and column | **fixed** 2026-11-13 (D289) |  | 2026-11-13 |
+| CODE-19 | P3 | Code | A debugging scan of the garbage collector and a 10 s sleep loop left in the journal | fixed 2026-12-11 (closed in Taiga) |  | 2026-12-11 |
 | CODE-20 | P3 | Code / Supply chain | The Dockerfile copies `uv:latest`: the image's build tool is not pinned | **fixed** 2026-11-25 (batch 1 of the bug eater, `batch-1`) |  |  |
 | CODE-22 | P2 | Code / Import | An xlsx with an array formula failed to import; one edit dropped a sheet's lists, icon sets and spill marks | **fixed** 2026-11-13 |  | 2026-11-13 |
 | CODE-23 | P2 | Code / clients | The Windows and macOS menus lacked Insert ▸ Container: their generated menus were stale and CI's client job red (CODE-16 again) | **fixed** 2026-11-15 |  | 2026-11-15 |
@@ -364,6 +365,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | CODE-132 | P2 | composes / print | A paragraph that an object pushes off a page was printed under the object, and the text never settled | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
 | CODE-134 | P2 | creates I/O | pptx: when an object's words change, the patch of the kept file also rewrites the words' look (font size), though the person did not change it | fixed 2026-12-07 (closed in Taiga) | 2026-11-30 | 2026-12-04 |
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | fixed 2026-12-07 (closed in Taiga) | 2026-11-30 | 2026-12-04 |
+| CODE-139 | P3 | Code / Performance | Add to server… (`add_font_to_server`) reloads the server's whole font catalogue on the request path, holding every open document's requests meanwhile | wontfix (rejected in Taiga, 2026-12-11) | 2026-11-30 | 2026-12-11 |
 | CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | fixed 2026-12-07 (closed in Taiga) | 2026-12-01 | 2026-12-04 |
 | CODE-150 | P3 | composes / export | An export can be asked for before the words typed last are sent (`exportOffice` goes through `attempt`, not the typing queue), so the file may miss them | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-12-01 | 2026-12-02 |
 | CODE-156 | P3 | core / objects | Undoing Bring to front after a colleague added an object to the slide put it one place off, and after a colleague removed one was refused | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
@@ -374,6 +376,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | SEC-40 | P3 | Security / privacy / security / server | With the list of documents switched off, someone who may not make documents can find out whether a name is taken: a hello with an upload says "is here already" before credentials | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
 | SEC-42 | P2 | Security / containers / security | A sealed document's rendered containers lie unencrypted in the server's render cache | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
 | CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **fixed** 2026-12-02 (`font-sources`, E3.13 slice d, D1806; accepted by the owner) | 2026-12-01 | 2026-12-02 |
+| CODE-159 | P3 | Code / import | A reader error that cannot be pickled (lxml's `XMLSyntaxError`) comes back from the worker pool as a `TypeError`, so the log names the wrong error | fixed 2026-12-11 (closed in Taiga) | 2026-12-04 | 2026-12-11 |
 | CODE-161 | P3 | Code / creates | Undoing a slide's layout change did not give an object that had taken a placeholder's place its own place back | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
 | CODE-162 | P3 | Code / creates | A layout's id could not be named as a part to redact; only the whole document redacted the words on layouts | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
 | CODE-166 | P2 | Code / creates i / o | pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) | fixed 2026-12-07 (closed in Taiga) | 2026-12-04 | 2026-12-07 |
@@ -3879,8 +3882,7 @@ while a field is written in, or in a dialog or a menu, which have Escape of thei
 **Acceptance:** with nothing focused, Escape leaves the layout editor for the slide it came from; the step "I press
 Escape" now presses it so, and the Escape row passes (it failed every time before the fix).
 
-### UX-126 · A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description · P3 · fixed
-#### UX-124 · A screen reader does not hear an object's own name · P3 · size 2–3 · open
+### UX-126 · A screen reader does not hear an object's own name · P3 · size 2–3 · fixed
 **Seen** in the composes invariant "A <kind> has a name nobody else has, and a description for people who cannot see it"
 (text box row): after a text box is given a description in Name & describe…, its accessible name is "Text box: What we
 grow, by crop, Above and below the object" and it has no accessible description. `objectName`
@@ -3890,22 +3892,22 @@ Name & describe… and the `#` list) is not in it. Creates' slide (`SlideCanvas.
 objects (`SheetGrid.vue`) name them their own way. A table was fixed the same way (UX-89). **Acceptance:** the
 invariant's rows of every pilot kind in the three apps: a screen reader reads the object by its name, and its
 description as its description (the kind and the wrap may follow the name, as the table does). The rows are
-`@pending:UX-124` until then.
+`@pending:UX-126` until then.
 **Fix:** an object is read by the name it goes by (D550), and its description is its accessible description, in the
 three apps (`spoken`, `descriptions.ts`; `TextObjectLayer.vue`, `SlideCanvas.vue`, `SheetGrid.vue`): the name is its
 `aria-label`, the description a hidden element its `aria-describedby` points at. One with no name yet, or a decoration,
 is read as before (`objectName`). **Tests:** `web/tests/descriptions.test.ts`; the rows of "A <kind> has a name nobody
 else has, and a description …" in the three invariants files, `@pending` no more.
 
-### UX-127 · A composes text box reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it · P3 · fixed
-#### UX-125 · Enter on a composes text box reached with Tab only selects it · P3 · size 1 · open
+### UX-127 · Enter on a composes text box or shape reached with Tab only selects it · P3 · size 1 · fixed
 **Seen** in the composes invariant "I can work in a new <kind> straight away" (text box row): from the words, Tab puts
 the keyboard on the text box, but Enter only selects it; a second Enter opens it for writing. `onKey` in
 `TextObjectLayer.vue` means Enter (or F2) to open it at once (`beginEdit`). A keyboard user who presses Enter once and
-types writes nowhere. **Acceptance:** Tab to the text box, one Enter, and what is typed goes into its words; the
-invariant's text box row of that scenario is `@pending:UX-125` until then.
-**Cause:** Enter on a box that was not selected yet opened its editor and asked for the box (its lock) at once; the
-lock came back and the layer was drawn again, the new editor lost the keyboard and closed. **Fix:** `beginEdit`
+types writes nowhere. A shape does the same (seen in the shape row). **Acceptance:** Tab to the text box or the shape,
+one Enter, and what is typed goes into its words; the invariant's text box and shape rows of that scenario are
+`@pending:UX-127` until then.
+**Cause:** Enter on a box that was not selected yet opened its editor and asked for the box (its lock) at once; the lock
+came back and the layer was drawn again, the new editor lost the keyboard and closed. **Fix:** `beginEdit`
 (`TextObjectLayer.vue`) waits for the box to be selected (its lock) before it opens the editor, as a slide does.
 **Tests:** the composes text box and shape rows of "I can work in a new <kind> straight away", `@pending` no more.
 
@@ -4336,3 +4338,31 @@ moves; the next message can be written at once.
 
 **Acceptance:** a click on send sends the message and empties the box (seen in Chromium);
 `web/tests/chat-send-button.test.ts`.
+
+## Synced from Taiga, 2026-12-11
+
+### CODE-19 · Debugging code left in the journal · P3 · new, open
+`claudia_container/journal.py` keeps `_open_in_this_process` (scans every object of the garbage collector) from the
+Windows CI hunt, and `_replace` sleeps up to ~10 s on Windows on the event loop (with PERF-02). The CI cause was
+Controlled Folder Access. **Fix:** drop the diagnostic; move the retry off the loop with PERF-02.
+
+**Re-checked 2026-11-24 (bug eater triage):** the scan and the retry now live in `claudia_file_writer/atomic.py` (lines 56–95), not in `journal.py`; part of the execution-model work (A1 in `notes/bug-eater-queue.md`).
+
+### CODE-139 · Add to server… reloads the whole font catalogue on the request path · P3 · size 3 · open
+**Read** 2026-11-30 on `fonts-in-document` at `da3c360` (technical debt of E3.13 slice k). `add_font_to_server`
+(`document_fonts/methods.py`) calls `ServerFonts.add` (`admin_fonts.py`), whose `_change` writes the collection and
+then runs `FontService.reload`, which reads every collection of the server again, inside the document's request on the
+server's event loop (Server settings ▸ Fonts does the same change in a thread). With the shipped fonts that is about
+50 ms during which no open document's request is answered; with hundreds of fonts it is longer. The worker pool is
+where such work goes (D134: the worker pool in core; D436: heavy jobs are offloaded to the pool first). **Acceptance:**
+the add and the reload run off the request path (in the pool, or at least off the event loop), and the new catalogue is
+swapped in whole when it is read, so that a request of another document is answered while a font is being added (a
+test holds the reload and shows another document's request answered meanwhile); the step that pins the server's files
+is applied only after the swap.
+
+### CODE-159 · An lxml reader error comes back from the pool as a `TypeError` · P3 · size 3 · open
+**Measured** (2026-12-04, while fixing SEC-19): a reader that raises lxml's `XMLSyntaxError` in a worker cannot send it
+back, because its `error_log` (`lxml.etree._ListErrorLog`) cannot be pickled; the pool raises
+`TypeError: cannot pickle 'lxml.etree._ListErrorLog' object` instead. The person reads "… cannot be read" either way;
+the log names the wrong error. **Acceptance (first test):** a docx with broken XML imported through the pool logs the
+reader's error (its type and message), and the person reads that the file cannot be read.
