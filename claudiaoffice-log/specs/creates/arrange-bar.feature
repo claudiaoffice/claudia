@@ -1,7 +1,7 @@
 # The arrange bar: aligning, sizing and distributing the objects of a selection on a slide (E10.37, tasks 1 to 6 · Taiga
 # #928–#933; decisions D2501–D2511; mock-up notes/mockups/creates-arrange-on-a-slide on branch slide-alignment, panels A and B). Written
-# 2026-12-10 for the owner's review. The commands are in the bar only, not in Format ▸ Arrange (D2511).
-@draft
+# 2026-12-10; approved by the owner 2026-12-11 and bound in tests/e2e/specs/test_arrange_bar.py. The commands are in
+# the bar only, not in Format ▸ Arrange (D2511).
 Feature: I line up, size alike or space out the objects I have selected with one click
   With two or more objects selected, a bar floats above them. Its buttons align their left edges, centres, right edges,
   tops, middles or bottoms, make them the same width, height or size, space them out across or down, evenly or with a fixed gap, stack them, dock them to the anchor, fill or stretch them up to it, or swap two. They line up with the anchor, the object I picked last, which carries a pin; or with the
