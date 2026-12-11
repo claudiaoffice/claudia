@@ -101,7 +101,10 @@ describe('word styles in All styles', () => {
     const many: Record<string, StyleView> = Object.fromEntries(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'link', 'unused'].map((id) => [id, style(id, 'word', {}, id.toUpperCase())]))
     const uses = { a: 9, b: 1, c: 5, d: 4, e: 3, f: 2, link: 1 }
     expect(wordCeiling(many, uses)).toBeNull() // six in use: a to f
-    expect(wordCeiling(many, { ...uses, g: 7 })).toEqual({ count: 7, least: [{ id: 'b', name: 'B', uses: 1 }, { id: 'f', name: 'F', uses: 2 }] })
+    expect(wordCeiling(many, { ...uses, g: 7 })).toEqual({ count: 7, least: [{ id: 'b', name: 'B', uses: 1 }, { id: 'f', name: 'F', uses: 2 }], mergeable: { id: 'b', name: 'B', uses: 1 } })
+    // a built-in can only be hidden, so the least used of the document's own is the one offered to merge
+    const builtIns = { ...many, b: { ...many.b!, origin: 'builtin' as const }, f: { ...many.f!, origin: 'builtin' as const } }
+    expect(wordCeiling(builtIns, { ...uses, g: 7 })!.mergeable).toEqual({ id: 'e', name: 'E', uses: 3 })
   })
 
   it('offers each property a word style may set, starting on the paragraph’s, and reads what it sets', () => {

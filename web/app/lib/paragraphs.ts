@@ -290,6 +290,15 @@ const charBefore = (text: string, offset: number) => (text.codePointAt(offset - 
 /** The character that starts at `offset`. */
 const charAfter = (text: string, offset: number) => String.fromCodePoint(text.codePointAt(offset)!)
 
+/** The word `offset` is in or touches (`[start, end)`), or `null` where letters touch it on neither side. */
+export function wordAround(text: string, offset: number): [number, number] | null {
+  let start = offset
+  while (start > 0 && WORD.test(charBefore(text, start))) start -= charBefore(text, start).length
+  let end = offset
+  while (end < text.length && WORD.test(charAfter(text, end))) end += charAfter(text, end).length
+  return start < end ? [start, end] : null
+}
+
 /** The start of the word before `offset` (or of the whitespace and punctuation in between), as Ctrl+Backspace goes. */
 export function wordStart(text: string, offset: number): number {
   let i = offset

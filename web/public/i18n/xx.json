@@ -2962,6 +2962,7 @@
   "a title of a chart has at most {limit} characters": "[à tîtlé ôf à chàrt hàs àt môst {limit} chàràctérs~~~~~~~~~~~~~~~~~~~~]",
   "a whole number from bottom to top, both included.": "[à whôlé nûmbér frôm bôttôm tô tôp, bôth înclûdéd.~~~~~~~~~~~~~~~~~~~~]",
   "a word": "[à wôrd~~]",
+  "a word style is an id, or false for none": "[à wôrd stylé îs àn îd, ôr fàlsé fôr nôné~~~~~~~~~~~~~~~~]",
   "a {thing} has no slot “{slot}”; it has {slots}": "[à {thing} hàs nô slôt “{slot}”; ît hàs {slots}~~~~~~~~~~~~~~~~~~]",
   "about this cell": "[àbôût thîs céll~~~~~~]",
   "about {size}": "[àbôût {size}~~~~~]",

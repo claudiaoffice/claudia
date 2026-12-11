@@ -11857,6 +11857,10 @@ msgstr ""
 msgid "a word"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
+msgid "a word style is an id, or false for none"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/style_targets.py
 msgid "a {thing} has no slot “{slot}”; it has {slots}"
 msgstr ""

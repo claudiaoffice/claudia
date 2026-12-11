@@ -111,7 +111,18 @@ describe('a word style for what is typed next', () => {
     expect(link.sent('apply_word_style')).toEqual([])
     session.type(' island ')
     await session.flush()
-    expect(link.sent('replace_text').at(-1)).toMatchObject({ text: ' island ', word_style: 'strong', styled: true })
+    expect(link.sent('replace_text').at(-1)).toMatchObject({ text: ' island ', word_style: 'strong' })
+  })
+
+  it('keeps showing the word style chosen while the words are typed, before they are sent', async () => {
+    const { session } = await opened([plain('b1', 'the heat', [[4, 'ann', null], [4, 'ann', null, null, 'strong']])])
+    session.setSelection(at(8))
+    await session.applyWordStyle('strong')
+    expect(session.wordStyle()).toBeNull()
+    session.type('ef')
+    expect(session.wordStyle()).toBeNull()
+    session.setSelection(at(10)) // the page puts the caret behind the letters typed
+    expect(session.wordStyle()).toBeNull()
   })
 
   it('switches Strong off inside Strong words: the next words take none', async () => {
@@ -122,7 +133,7 @@ describe('a word style for what is typed next', () => {
     expect(session.wordStyle()).toBeNull()
     session.type(' effect ')
     await session.flush()
-    expect(link.sent('replace_text').at(-1)).toMatchObject({ text: ' effect ', word_style: null, styled: true })
+    expect(link.sent('replace_text').at(-1)).toMatchObject({ text: ' effect ', word_style: false })
   })
 
   it('sends typed words without a word style when none was chosen there', async () => {
@@ -132,6 +143,17 @@ describe('a word style for what is typed next', () => {
     session.setSelection(at(8)) // the caret moved away: the choice was for the place it was made
     session.type(' x ')
     await session.flush()
-    expect(link.sent('replace_text').at(-1)).not.toHaveProperty('styled')
+    expect(link.sent('replace_text').at(-1)).not.toHaveProperty('word_style')
+  })
+})
+
+describe('the word at the caret', () => {
+  it('is selected from inside a word, as These Words… takes it, and not from between words', async () => {
+    const { session } = await opened([plain('b1', 'the Stadtklima  now')])
+    session.setSelection(at(7))
+    expect(session.selectWordAtCaret()).toBe(true)
+    expect(session.state.selection).toEqual({ anchor: at(4), focus: at(14) })
+    session.setSelection(at(15))
+    expect(session.selectWordAtCaret()).toBe(false)
   })
 })

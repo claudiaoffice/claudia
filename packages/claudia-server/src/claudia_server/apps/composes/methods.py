@@ -72,6 +72,7 @@ from claudia_composes import (
     word_window,
 )
 from claudia_core import (
+    AS_BEFORE,
     CITE_MODES,
     FIELD_CHAR,
     Batch,
@@ -79,6 +80,7 @@ from claudia_core import (
     Command,
     CreateStyle,
     StyleDef,
+    TypedStyle,
     free_names,
     plain,
     validate_css,
@@ -365,29 +367,26 @@ def _named(text: str, lines: int) -> str:
 
 @composes_methods.method(
     "replace_text",
-    "paragraph:str start:int end_paragraph:str end:int text:text word_style:str? styled:bool=false base:revision?",
+    "paragraph:str start:int end_paragraph:str end:int text:text word_style:any? base:revision?",
     write=True,
     effect=Effect.COMMAND,
 )
-def _replace_text(ctx, *, paragraph, start, end_paragraph, end, text, word_style, styled, base):
+def _replace_text(ctx, *, paragraph, start, end_paragraph, end, text, word_style, base):
     """Replace the text from `paragraph`:`start` up to `end_paragraph`:`end` by `text` (offsets count characters). A
     line break in `text` starts a new paragraph; a range that spans paragraphs joins what is left of them. Typing is an
     empty range, deleting is empty text. One request is one step in the history. Returns the revision and where the
     cursor ends up: `{revision, paragraph, offset}`. Refused with `locked` where a colleague holds the text.
 
-    The words put in take the word style of the character before them; with `styled` they take `word_style` instead
-    (`null`: none), the one chosen with nothing selected (E9.35, D2242). A table's box takes no word style."""
+    The words put in take `word_style`, the one chosen with nothing selected (E9.35, D2242; `false`: no word style);
+    left out, the word style of the character before them. A table's box takes no word style."""
     model = _text(ctx)
-    if styled and word_style is not None:
-        _word_style_or_refusal(model, word_style)
+    chosen = _typed_style(model, word_style)
     commands, (cursor, offset) = edit_plan(
         model, paragraph, start, last=end_paragraph, end=end, text=text, label=paragraph_label(ctx)
     )
-    if styled:
+    if chosen is not AS_BEFORE:
         commands = [
-            replace(c, word_style=word_style, styled=True)
-            if isinstance(c, InsertText) and "/" not in c.paragraph and not model.is_entry(c.paragraph)
-            else c
+            replace(c, word_style=chosen) if isinstance(c, InsertText) and _takes_word_styles(model, c.paragraph) else c
             for c in commands
         ]
     result = {"paragraph": cursor, "offset": offset}
@@ -469,6 +468,24 @@ def _set_words_language(ctx, *, ranges, language, base):
 
 
 # ------------------------------------------------------------------------------ word styles (E9.35, D2241, D2242)
+def _typed_style(model: TextModel, word_style: object) -> str | None | TypedStyle:
+    """What `replace_text`'s `word_style` asks typed words to take: left out the one before, `false` none, or an id."""
+    if word_style is None:
+        return AS_BEFORE
+    if word_style is False:
+        return None
+    if not isinstance(word_style, str):
+        raise RequestError("invalid", msg("a word style is an id, or false for none"))
+    _word_style_or_refusal(model, word_style)
+    return word_style
+
+
+def _takes_word_styles(model: TextModel, paragraph: str) -> bool:
+    """Whether words typed into `paragraph` can take a word style: a paragraph of the text, not a box of a table nor
+    an object's words (D306), as `TextModel.word_style_for_typing` says."""
+    return paragraph not in model.objects and not model.is_entry(paragraph)
+
+
 def _word_style_or_refusal(model: TextModel, style: str) -> None:
     try:
         model.check_word_style(style)

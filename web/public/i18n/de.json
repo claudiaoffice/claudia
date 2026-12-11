@@ -2962,6 +2962,7 @@
   "a title of a chart has at most {limit} characters": "Ein Titel eines Diagramms hat höchstens {limit} Zeichen",
   "a whole number from bottom to top, both included.": "eine ganze Zahl von bottom bis top, beide eingeschlossen.",
   "a word": "ein Wort",
+  "a word style is an id, or false for none": "ein Wortformat ist eine Kennung, oder false für keines",
   "a {thing} has no slot “{slot}”; it has {slots}": "Ein {thing} hat keinen Platz „{slot}“; es gibt {slots}",
   "about this cell": "zu dieser Zelle",
   "about {size}": "etwa {size}",

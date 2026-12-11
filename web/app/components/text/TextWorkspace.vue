@@ -280,6 +280,9 @@ function closeLanguageMenu() {
 async function applyWordStyle(id: string | null) {
   if (state.box) return
   editor.value?.syncCaret()
+  // Foreign word asks for a language, so it goes on the word the caret is in, as These Words… does (E17.7); inside
+  // no word it is switched on for what is typed next, like any word style (D2242)
+  if (id === 'foreign-word' && session.isCollapsed()) session.selectWordAtCaret()
   const words = !session.isCollapsed()
   const done = await session.applyWordStyle(id)
   if (done && words && id === 'foreign-word' && session.wordStyle() === 'foreign-word') void openLanguageMenu('words')

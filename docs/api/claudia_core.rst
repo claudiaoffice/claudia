@@ -146,6 +146,9 @@ Typing
 .. currentmodule:: claudia_core
 
 .. autoclass:: claudia_core.InsertText
+.. autoclass:: claudia_core.TypedStyle
+   :members:
+.. autodata:: claudia_core.AS_BEFORE
 .. autoclass:: claudia_core.DeleteText
 .. autoclass:: claudia_core.TextCommand
 .. autoclass:: claudia_core.TypingHost

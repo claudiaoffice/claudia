@@ -13,8 +13,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - **`create_word_style`** (E9.35, D2242): make a word style from a name, a purpose and the CSS a word style may hold;
   the only way a word style is made. `delete_style` takes `how` `none` for a word style (its words take none), and
   `style_deletion` says `none` where that is on offer.
-- `replace_text` takes `word_style` and `styled`: the words put in take `word_style` (`null`: none), the one chosen
-  with nothing selected, instead of that of the character before them; a table's box takes none.
+- `replace_text` takes `word_style`: the words put in take it (`false`: none), the one chosen with nothing selected;
+  left out, that of the character before them. A table's box and an object's words take none.
 
 ## [0.56.0] - 2026-12-10
 

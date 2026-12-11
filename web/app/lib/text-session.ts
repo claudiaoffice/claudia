@@ -19,6 +19,7 @@ import {
   runsToUnits,
   unitOf,
   wordEnd,
+  wordAround,
   wordStart,
   textBetween,
   type Paragraph,
@@ -774,8 +775,8 @@ export class TextSession extends BaseSession<TextState> {
       end_paragraph: b.paragraph,
       end: pointOf(this.textOf(b.paragraph), b.offset),
       text,
-      // a word style chosen with nothing selected goes with the words (D2242); else they take the one before them
-      ...(wordStyle !== undefined ? { word_style: wordStyle, styled: true } : {}),
+      // a word style chosen with nothing selected goes with the words, false for none (D2242); else they take the one before
+      ...(wordStyle !== undefined ? { word_style: wordStyle ?? false } : {}),
       base: s.revision,
     }
     const done = await this.attempt('replace_text', params)
@@ -1297,7 +1298,9 @@ export class TextSession extends BaseSession<TextState> {
     const s = this.state
     if (same(r[0], r[1])) {
       if (s.typingStyle && same(s.typingStyle.at, r[0])) return s.typingStyle.style
-      if (s.pending && s.pending.wordStyle !== undefined && same(s.pending.at, r[0])) return s.pending.wordStyle
+      // the words being typed, wherever the page has put the caret among them
+      const typing = s.pending
+      if (typing && typing.wordStyle !== undefined && typing.at.paragraph === r[0].paragraph && r[0].offset >= typing.at.offset && r[0].offset <= typing.at.offset + typing.text.length) return typing.wordStyle
       const p = s.paragraphs.find((b) => b.id === r[0].paragraph)
       if (!p) return null
       const at = r[0].offset > 0 ? r[0].offset - 1 : 0
@@ -1315,6 +1318,17 @@ export class TextSession extends BaseSession<TextState> {
       at += length
     }
     return out
+  }
+
+  /** With a caret in a word (or touching one), select that word: Foreign word asks for the language of the word the
+   *  caret is in (E17.7). `false` where no letters touch the caret, or there is a selection already. */
+  selectWordAtCaret(): boolean {
+    const r = this.range()
+    if (!r || !same(r[0], r[1])) return false
+    const word = wordAround(this.textOf(r[0].paragraph), r[0].offset)
+    if (!word) return false
+    this.setSelection({ paragraph: r[0].paragraph, offset: word[0] }, { paragraph: r[0].paragraph, offset: word[1] })
+    return true
   }
 
   /** Make a new word style (E9.35, D2242): its id, or `null` when the server refused (the person is told why). */

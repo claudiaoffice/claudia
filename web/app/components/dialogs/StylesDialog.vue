@@ -35,12 +35,12 @@ const shown = computed(() => props.host.styles.filter((s) => (kinds.value.length
 /** Past six word styles in use, the note and a merge of the least used one into another (D2242). */
 const ceiling = computed(() => (kind.value === 'word' ? wordCeiling(Object.fromEntries(props.host.styles.map((s) => [s.id, s])), uses.value) : null))
 const mergeTargets = computed(() => {
-  const from = ceiling.value?.least[0]
+  const from = ceiling.value?.mergeable
   return from ? props.host.styles.filter((s) => s.kind === 'word' && s.id !== from.id) : []
 })
 async function mergeInto(event: Event) {
   const select = event.target as HTMLSelectElement
-  const from = ceiling.value?.least[0]
+  const from = ceiling.value?.mergeable
   const target = select.value
   select.value = ''
   if (!from || !target || !props.host.deletion) return
@@ -146,8 +146,8 @@ const nounOf = (id: string) => (props.host.styles.find((s) => s.id === id)?.kind
           <p class="head">{{ t('{count} word styles are in use. Documents read better with few word styles.', { count: ceiling.count }) }}</p>
           <p>{{ t('Least used: {styles}.', { styles: ceiling.least.map((x) => `${x.name} (${usesCount('use', x.uses)})`).join(', ') }) }}</p>
           <p class="small">{{ t('Link and word styles not in use are not counted.') }}</p>
-          <select v-if="host.deletion && !host.readOnly && ceiling.least[0]" :aria-label="t('Merge “{name}” into…', { name: ceiling.least[0].name })" data-testid="merge-into" @change="mergeInto">
-            <option value="">{{ t('Merge “{name}” into…', { name: ceiling.least[0].name }) }}</option>
+          <select v-if="host.deletion && !host.readOnly && ceiling.mergeable" :aria-label="t('Merge “{name}” into…', { name: ceiling.mergeable.name })" data-testid="merge-into" @change="mergeInto">
+            <option value="">{{ t('Merge “{name}” into…', { name: ceiling.mergeable.name }) }}</option>
             <option v-for="x in mergeTargets" :key="x.id" :value="x.id">{{ x.name }}</option>
           </select>
         </div>

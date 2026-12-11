@@ -691,7 +691,7 @@ export interface ComposesMethods {
   reorder_objects: { ids: readonly unknown[]; base?: string | null }
   replace_font: { family: string; by: string; base?: string | null }
   replace_palette: { roles: readonly unknown[]; base?: string | null }
-  replace_text: { paragraph: string; start: number; end_paragraph: string; end: number; text: string; word_style?: string | null; styled?: boolean; base?: string | null }
+  replace_text: { paragraph: string; start: number; end_paragraph: string; end: number; text: string; word_style?: unknown | null; base?: string | null }
   replace_words: { paragraph: string; find: string; text: string; occurrence?: number; base?: string | null }
   report_output: { kind: string; format: string; pages: number }
   reset_scheme: { scheme: string; base?: string | null }

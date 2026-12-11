@@ -81,8 +81,9 @@ word style may set, after the relative ones are resolved.
 **The server.** `apply_word_style` puts a word style on `ranges` (one per paragraph a selection touches) and replaces
 what was there; when the word style is already on every character of the ranges it comes off (`null`: none). The
 toggle is worked out on the server, from the runs it holds, so two people never disagree about what "again" means.
-Typing with a word style chosen at the caret goes with `replace_text`'s `styled` and `word_style`, which become
-`InsertText.styled`/`word_style` (written to the log only when `styled`); a table's box takes none.
+Typing with a word style chosen at the caret goes with `replace_text`'s `word_style` (`false` none, left out the one
+before), which becomes `InsertText.word_style` (by default `AS_BEFORE`, then not written to the log); a table's box
+takes none.
 
 **The web session.** `TextSession.applyWordStyle(id)`: a selection goes to the server; with nothing selected it is a
 job (after the words typed so far are sent, so they keep theirs) that keeps `typingStyle` for the caret's place, which
@@ -133,3 +134,17 @@ other word style is based on. `style_deletion` says `none`, and the dialog then 
 
 **Not in this slice.** A word style's purpose is given when it is made and cannot be changed yet (no command changes
 a style's purpose). The "waiting for a name" filter shows the ceiling note only on the Word styles tab.
+
+## After the code review
+
+- `InsertText` lost its `styled` flag: `word_style` is one value with three meanings, a word style, `None`, or
+  `AS_BEFORE` (CONTRIBUTING §2, no flag arguments). On the wire `replace_text`'s `word_style` is `false` for none (a parameter sent as `null` reads as left out).
+- Merge into… past the ceiling offers the least used of the document's own word styles: a built-in can only be hidden,
+  so merging one was refused (`wordCeiling(…).mergeable`).
+- Foreign Word… at a caret in a word takes that word and asks its language (`selectWordAtCaret`, `wordAround`); between
+  words it is switched on for what is typed next, like any word style.
+- The Word style button reads the word style chosen for the words being typed wherever the page has put the caret
+  among them.
+- Not changed: the review's "stale offsets" finding. No method rebases a request onto later revisions; every text
+  method, typing included, applies the client's offsets to the document as it is, so the on/off check and the step it
+  decides look at the same characters.

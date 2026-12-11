@@ -1,6 +1,6 @@
 """Word styles over the wire (E9.35, D2242): `apply_word_style` puts a word style on a selection, replacing what was
 there, and takes it off when it already covers all of it; typing takes the word style chosen with nothing selected
-(`replace_text`'s `styled`), or that of the character before."""
+(`replace_text`'s `word_style`), or that of the character before."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import asyncio
 import json
 
 from claudia_composes import InsertText, SplitParagraph, TextModel
+from claudia_core import AS_BEFORE
 from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, MemoryProvider
@@ -111,7 +112,7 @@ def test_typing_takes_the_word_style_chosen_with_nothing_selected_or_the_one_bef
         # Strong switched off for what is typed next
         await ann.ask(
             "replace_text",
-            {"paragraph": "b2", "start": 22, "end_paragraph": "b2", "end": 22, "text": "!", "styled": True},
+            {"paragraph": "b2", "start": 22, "end_paragraph": "b2", "end": 22, "text": "!", "word_style": False},
         )
         assert styles(hosted, "b2") == [(4, None), (18, "strong"), (1, None)]
         # and Emphasis switched on at the start
@@ -124,23 +125,26 @@ def test_typing_takes_the_word_style_chosen_with_nothing_selected_or_the_one_bef
                 "end": 0,
                 "text": "Oh ",
                 "word_style": "emphasis",
-                "styled": True,
             },
         )
         assert styles(hosted, "b2")[0] == (3, "emphasis")
-        refused = await ann.ask("replace_text", {**at_end, "text": "x", "word_style": "body", "styled": True})
+        refused = await ann.ask("replace_text", {**at_end, "text": "x", "word_style": "body"})
         assert refused["error"]["code"] == "command_error"
 
     asyncio.run(scenario())
 
 
 def test_a_typed_word_style_is_kept_in_the_log():
-    typed = InsertText("b1", 0, "x", word_style="code", styled=True)
+    typed = InsertText("b1", 0, "x", word_style="code")
     assert typed.to_data()["word_style"] == "code"
     assert InsertText.from_data(typed.to_data(), None) == typed
-    off = InsertText("b1", 0, "x", styled=True)
+    off = InsertText("b1", 0, "x", word_style=None)
+    assert off.to_data()["word_style"] is None
     assert InsertText.from_data(off.to_data(), None) == off
-    assert "word_style" not in InsertText("b1", 0, "x").to_data()
+    before = InsertText("b1", 0, "x")
+    assert before.word_style is AS_BEFORE
+    assert "word_style" not in before.to_data()
+    assert InsertText.from_data(before.to_data(), None) == before
 
 
 def test_a_word_style_is_made_in_all_styles_and_deleted_with_none_for_its_words():

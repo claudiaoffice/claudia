@@ -16,9 +16,10 @@ replacement would, to whoever saved last.
 
 from __future__ import annotations
 
+import enum
 from abc import ABC
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, ClassVar, Protocol
+from typing import TYPE_CHECKING, ClassVar, Literal, Protocol
 
 from .commands import Command, CommandRegistry, core_commands
 from .fields import FIELD_CHAR, Field, field_from_data, plain
@@ -89,6 +90,17 @@ def _emit(ctx: Context, events: tuple[object, ...]) -> None:
         ctx.emit(event)
 
 
+class TypedStyle(enum.Enum):
+    """What word style typed words take when none was chosen for them (E9.35, D2242)."""
+
+    #: That of the character before them, as all typing does.
+    AS_BEFORE = "as before"
+
+
+#: Typed words take the word style of the character before them: :attr:`InsertText.word_style`'s default.
+AS_BEFORE = TypedStyle.AS_BEFORE
+
+
 @core_commands.register
 @dataclass(frozen=True)
 class InsertText(TextCommand):
@@ -107,10 +119,9 @@ class InsertText(TextCommand):
     fields: tuple[Field, ...] = ()
     #: Not written when false, so older logs read the same.
     keep: bool = False
-    #: The word style the typed words take when ``styled`` (``None``: none), chosen with nothing selected (D2242);
-    #: without it they take the word style of the character before them. Written only when ``styled``.
-    word_style: str | None = None
-    styled: bool = False
+    #: The word style the typed words take, chosen with nothing selected (D2242; ``None``: none); by default
+    #: :data:`AS_BEFORE`, that of the character before them. Written only when chosen.
+    word_style: str | None | Literal[TypedStyle.AS_BEFORE] = TypedStyle.AS_BEFORE
 
     @property
     def label(self) -> str:
@@ -140,7 +151,7 @@ class InsertText(TextCommand):
     def _styled_as(self, host: TypingHost) -> str | None:
         """The word style of the words she types: that of the character before them (E9.35, D2242). A host whose words
         take no word styles has no ``word_style_for_typing``."""
-        if self.styled:
+        if self.word_style is not TypedStyle.AS_BEFORE:
             return self.word_style
         found = getattr(host, "word_style_for_typing", None)
         return found(self.paragraph, self.offset) if found else None
@@ -153,7 +164,7 @@ class InsertText(TextCommand):
             data["fields"] = [f.to_data() for f in self.fields]
         if self.keep:
             data["keep"] = True
-        if self.styled:
+        if self.word_style is not TypedStyle.AS_BEFORE:
             data["word_style"] = self.word_style
         return data
 
@@ -161,7 +172,6 @@ class InsertText(TextCommand):
     def from_data(cls, data: dict, registry: CommandRegistry) -> InsertText:
         by = tuple(runs_from_data(data.get("by", [])))
         fields = tuple(field_from_data(f) for f in data.get("fields", ()))
-        styled = "word_style" in data
         return cls(
             data["paragraph"],
             data["offset"],
@@ -169,8 +179,7 @@ class InsertText(TextCommand):
             by,
             fields,
             data.get("keep", False),
-            data.get("word_style") if styled else None,
-            styled,
+            data.get("word_style") if "word_style" in data else TypedStyle.AS_BEFORE,
         )
 
     def regions(self, model: object) -> tuple[Region, ...]:

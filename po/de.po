@@ -11857,6 +11857,10 @@ msgstr "eine ganze Zahl von bottom bis top, beide eingeschlossen."
 msgid "a word"
 msgstr "ein Wort"
 
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
+msgid "a word style is an id, or false for none"
+msgstr "ein Wortformat ist eine Kennung, oder false für keines"
+
 #: packages/claudia-server/src/claudia_server/style_targets.py
 msgid "a {thing} has no slot “{slot}”; it has {slots}"
 msgstr "Ein {thing} hat keinen Platz „{slot}“; es gibt {slots}"

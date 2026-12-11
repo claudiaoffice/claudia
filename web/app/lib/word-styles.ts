@@ -127,14 +127,28 @@ export function wordStyleUses(paragraphs: readonly Paragraph[]): Record<string, 
 /** Past this many word styles in use, All styles says that documents read better with few (D2242). */
 export const WORD_STYLE_CEILING = 6
 
-/** What All styles says past the ceiling: how many word styles are in use, and the two used least, which are the
- *  first to merge. Link and word styles nothing has are not counted. `null` at or under the ceiling. */
-export function wordCeiling(styles: Readonly<Record<string, StyleView>>, uses: Readonly<Record<string, number>>): { count: number; least: { id: string; name: string; uses: number }[] } | null {
+/** The built-in word style of a link's look: it is the look of words that lead somewhere, not one more emphasis, so
+ *  the ceiling does not count it (D2242). */
+export const LINK_WORD_STYLE = 'link'
+
+/** A word style in use, as the ceiling counts it. */
+export interface UsedWordStyle {
+  id: string
+  name: string
+  uses: number
+}
+
+/** What All styles says past the ceiling: how many word styles are in use, the two used least, and the least used
+ *  one that can be merged into another, which is a document's own (a built-in can only be hidden, D226). Link and
+ *  word styles nothing has are not counted. `null` at or under the ceiling. */
+export function wordCeiling(styles: Readonly<Record<string, StyleView>>, uses: Readonly<Record<string, number>>): { count: number; least: UsedWordStyle[]; mergeable: UsedWordStyle | null } | null {
   const used = Object.values(styles)
-    .filter((s) => s.kind === 'word' && s.id !== 'link' && (uses[s.id] ?? 0) > 0)
-    .map((s) => ({ id: s.id, name: s.name, uses: uses[s.id] ?? 0 }))
+    .filter((s) => s.kind === 'word' && s.id !== LINK_WORD_STYLE && (uses[s.id] ?? 0) > 0)
+    .sort((a, b) => (uses[a.id] ?? 0) - (uses[b.id] ?? 0))
   if (used.length <= WORD_STYLE_CEILING) return null
-  return { count: used.length, least: [...used].sort((a, b) => a.uses - b.uses).slice(0, 2) }
+  const shown = (s: StyleView): UsedWordStyle => ({ id: s.id, name: s.name, uses: uses[s.id] ?? 0 })
+  const own = used.find((s) => !s.origin)
+  return { count: used.length, least: used.slice(0, 2).map(shown), mergeable: own ? shown(own) : null }
 }
 
 /** One row of the word style editor: a property and the few values it may take; `null` is "as the paragraph", the
