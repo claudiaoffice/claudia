@@ -1,5 +1,5 @@
 {
- "version": "0.56.0",
+ "version": "0.57.0",
  "AI_USER": {
   "value": "'ai'"
  },
@@ -31,7 +31,7 @@
   "class": [
    "object"
   ],
-  "init": "(admins: claudia_server.admin.AdminDirectory, sessions: claudia_server.admin_sessions.AdminSessions, settings: claudia_server.server_settings.ServerSettings, state_dir: pathlib.Path, ai_runtime: claudia_server.admin_api.AiRuntime, exposed: bool, fonts: claudia_server.fonts.FontService | None = None, templates: claudia_server.template_library.TemplateLibrary | None = None, kdf: claudia_server.kdf_policy.KdfPolicy | None = None, setup_code: claudia_server.setup_code.SetupCode | None = None, reset_note: claudia_server.admin_start.ResetNote | None = None, languages: claudia_server.languages.LanguageService | None = None) -> None",
+  "init": "(admins: claudia_server.admin.AdminDirectory, sessions: claudia_server.admin_sessions.AdminSessions, settings: claudia_server.server_settings.ServerSettings, state_dir: pathlib.Path, ai_runtime: claudia_server.admin_api.AiRuntime, exposed: bool, fonts: claudia_server.fonts.FontService | None = None, templates: claudia_server.apps.creates.template_library.TemplateLibrary | None = None, kdf: claudia_server.kdf_policy.KdfPolicy | None = None, setup_code: claudia_server.setup_code.SetupCode | None = None, reset_note: claudia_server.admin_start.ResetNote | None = None, languages: claudia_server.languages.LanguageService | None = None) -> None",
   "methods": {},
   "properties": []
  },
@@ -555,9 +555,10 @@
    "effect_of": "(self, name: 'str') -> 'Effect | None'",
    "extended": "(self) -> 'MethodTable'",
    "hashes_of": "(self, raw: 'str | bytes', user: 'str') -> 'list[tuple[str, str]]'",
+   "include": "(self, other: 'MethodTable') -> 'None'",
    "journaled": "(self, name: 'Any') -> 'bool'",
    "kind": "(self, name: 'str')",
-   "method": "(self, name: 'str', spec: 'str' = '', *, effect: 'Effect', write: 'bool' = False, reads: 'str' = 'content', hashes: 'tuple[tuple[str, str], ...]' = (), leaves: 'str | None' = None, late: 'bool' = False)",
+   "method": "(self, name: 'str', spec: 'str' = '', *, effect: 'Effect', write: 'bool' = False, reads: 'str' = 'content', hashes: 'tuple[tuple[str, str], ...]' = (), leaves: 'str | None' = None, late: 'bool' = False, replaces: 'bool' = False)",
    "names": "(self) -> 'set[str]'"
   },
   "properties": []

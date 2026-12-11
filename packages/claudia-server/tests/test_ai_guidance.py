@@ -18,7 +18,8 @@ from claudia_computes import WorkbookModel
 from claudia_core.testing import ListModel
 from claudia_creates import SlideModel
 from claudia_server.ai_guidance import Guidance, Skill, load_guidance, parse_skills
-from claudia_server.apps.registry import MODEL_METHODS, NOT_FOR_A_MODEL, _model_parts, methods_for
+from claudia_server.apps import APPS as SPECS
+from claudia_server.apps.registry import _model_parts, methods_for
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.model_engine import HIDDEN_PARAMS
@@ -28,7 +29,7 @@ APPS = {"computes": WorkbookModel, "composes": TextModel, "creates": SlideModel}
 
 def offered_by(app: str) -> set[str]:
     """Every request a model may be given in ``app``, to look or to change (what an owner in act mode is offered)."""
-    parts, _ = _model_parts(APPS[app], None)
+    parts = _model_parts(APPS[app], None)
     return {tool.name for tool in parts.tools}
 
 
@@ -107,7 +108,7 @@ def test_what_an_app_teaches_the_model_fits_the_size_cap(app):
 
 @pytest.mark.parametrize("app", APPS)
 def test_every_skill_names_requests_the_app_really_offers_a_model(app):
-    allowed = {name for name in MODEL_METHODS[app] if name not in NOT_FOR_A_MODEL.get(app, ())}
+    allowed = {name for name in SPECS[app].ai.writes if name not in SPECS[app].ai.not_told}
     for skill in load_guidance(APPS[app]).skills:
         assert skill.uses, skill.title
         unknown = set(skill.uses) - offered_by(app)
@@ -131,8 +132,8 @@ def test_the_examples_of_a_skill_are_requests_it_names_with_json_that_can_be_rea
 
 @pytest.mark.parametrize("app", APPS)
 def test_an_app_is_not_taught_the_requests_of_the_other_apps(app):
-    others = {name for other, names in MODEL_METHODS.items() if other != app for name in names}
-    own = set(MODEL_METHODS[app]) | offered_by(app)
+    others = {name for other, spec in SPECS.items() if other != app for name in spec.ai.writes}
+    own = set(SPECS[app].ai.writes) | offered_by(app)
     text = load_guidance(APPS[app])
     mentioned = {name for name in others - own if name in text.persona + " ".join(r.text for r in text.skills)}
     assert not mentioned, f"{app} mentions {sorted(mentioned)}"

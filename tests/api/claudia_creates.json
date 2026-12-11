@@ -10,10 +10,10 @@
   "init": "(body: 'ObjectBody', anchor: 'dict', at: 'int | None' = None, members: 'tuple[dict, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'AddObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -30,9 +30,9 @@
   "init": "(id: 'str', at: 'int | None' = None, notes: 'str' = '', seconds: 'int | None' = None, name: 'str' = '', description: 'str' = '', layout: 'str' = '') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'AddSlide'",
    "redacted": "(self) -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -70,6 +70,7 @@
   "init": "(id: 'str', name: 'str', at: 'int | None' = None, to_name: 'bool' = False, purpose: 'str' = '', origin: 'str' = 'document', hidden: 'bool' = False, parent: 'str' = '') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'DefineLayout'",
    "to_data": "(self) -> 'dict'"
   },
@@ -85,6 +86,7 @@
   "init": "(id: 'str', purpose: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'DescribeLayout'",
    "to_data": "(self) -> 'dict'"
   },
@@ -100,10 +102,10 @@
   "init": "(id: 'str', description: 'str', decorative: 'bool' = False) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'DescribeObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -125,6 +127,7 @@
   "init": "(id: 'str', hidden: 'bool') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'HideLayout'",
    "to_data": "(self) -> 'dict'"
   },
@@ -159,6 +162,7 @@
   "init": "(id: 'str', at: 'int') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'MoveLayout'",
    "to_data": "(self) -> 'dict'"
   },
@@ -174,10 +178,10 @@
   "init": "(id: 'str', anchor: 'dict', at: 'int | None' = None, refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'MoveObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[Region, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -192,9 +196,9 @@
   "init": "(id: 'str', at: 'int') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'MoveSlide'",
    "redacted": "(self) -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -302,6 +306,7 @@
   "init": "(id: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'RemoveLayout'",
    "to_data": "(self) -> 'dict'"
   },
@@ -317,11 +322,10 @@
   "init": "(id: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
-   "ends_paragraph": "(self, paragraph_id: 'str') -> 'bool'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RemoveObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -337,9 +341,9 @@
   "init": "(id: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'RemoveSlide'",
    "redacted": "(self) -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -354,6 +358,7 @@
   "init": "(id: 'str', name: 'str', to_name: 'bool' = False) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'RenameLayout'",
    "to_data": "(self) -> 'dict'"
   },
@@ -369,10 +374,10 @@
   "init": "(id: 'str', anchor: 'dict', w: 'int', h: 'int', refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ResizeObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -387,10 +392,10 @@
   "init": "(id: 'str', rotation: 'int', anchor: 'dict | None' = None, refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RotateObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -421,6 +426,7 @@
   "init": "(language: 'str | None') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetLanguage'",
    "to_data": "(self) -> 'dict'"
   },
@@ -436,10 +442,10 @@
   "init": "(id: 'str', style: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetParagraphStyle'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -454,6 +460,7 @@
   "init": "(id: 'str', purpose: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'SetPlaceholder'",
    "to_data": "(self) -> 'dict'"
   },
@@ -469,6 +476,7 @@
   "init": "(setup: 'PrintSetup') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'SetPrintSetup'",
    "to_data": "(self) -> 'dict'"
   },
@@ -484,6 +492,7 @@
   "init": "(slide: 'str', layout: 'str', rebind: 'tuple[tuple[str, str], ...]' = (), frames: 'tuple[tuple[str, tuple], ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'SetSlideLayout'",
    "to_data": "(self) -> 'dict'"
   },
@@ -499,9 +508,9 @@
   "init": "(slide: 'str', notes: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'SetSlideNotes'",
    "redacted": "(self) -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -517,9 +526,9 @@
   "init": "(slide: 'str', seconds: 'int | None') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'SetSlideTime'",
    "redacted": "(self) -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -534,10 +543,10 @@
   "init": "(id: 'str', snap: 'bool') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetSnap'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -552,6 +561,7 @@
   "init": "(template: 'TemplateInfo | None') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'SetTemplate'",
    "to_data": "(self) -> 'dict'"
   },
@@ -567,10 +577,10 @@
   "init": "(id: 'str', text: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetText'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -701,7 +711,8 @@
    "time_of": "(self, slide: 'str') -> 'int | None'",
    "total_time": "(self) -> 'int'",
    "turned_anchor": "(self, obj: 'SlideObject', rotation: 'int') -> 'SlideAnchor'",
-   "unnamed_things": "(self)"
+   "unnamed_things": "(self)",
+   "within": "(self, spot: 'Spot') -> 'tuple[Spot, ...]'"
   },
   "properties": [
    "structure_version"

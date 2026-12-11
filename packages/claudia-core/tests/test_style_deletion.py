@@ -12,6 +12,7 @@ import pytest
 from claudia_core import (
     DELETE_HOWS,
     INITIAL_CSS,
+    NOBODYS_WORK,
     Batch,
     Command,
     CommandRegistry,
@@ -83,6 +84,9 @@ class Use(Command):
     @property
     def summary(self) -> str:
         return f"{self.item} uses {self.style}"
+
+    def footprint(self):
+        return NOBODYS_WORK
 
     def apply(self, ctx):
         if self.style not in ctx.model.styles:
@@ -295,10 +299,13 @@ def test_somebody_using_the_style_while_it_is_deleted_refuses_the_deletion_and_c
 
 def test_a_change_to_the_style_by_somebody_else_drops_the_deletion_rather_than_applying_a_stale_one():
     plan = RebaseStyle("small-quote", "body", {}, None, None, None)
-    from claudia_core import ChangeStyle
+    from claudia_core import ChangeStyle, Overlap, overlap
 
-    assert plan.shifted_by(ChangeStyle("small-quote", {"color": "red"})) is None
-    assert plan.shifted_by(ChangeStyle("plain", {"color": "red"})) is plan
+    def meets(other):
+        return overlap(plan.footprint(), other.footprint(), lambda spot: ()) is not Overlap.NONE
+
+    assert meets(ChangeStyle("small-quote", {"color": "red"}))
+    assert not meets(ChangeStyle("plain", {"color": "red"}))
 
 
 # ------------------------------------------------------------------------------------ hiding

@@ -1,9 +1,9 @@
 """``/api/admin/templates``: Server settings ▸ Templates (E10.22, D1537). Administrators only.
 
-The page lists the templates of the server (:class:`~claudia_server.template_library.TemplateLibrary`): the built-in
-Basic one and those added here. Adding is check first, then add, and nothing on the server changes before the second
-step. The file is the body of the request, as for ``/api/uploads``: a template is a few hundred kilobytes, so it is
-sent again rather than held between the two steps.
+The page lists the templates of the server (:class:`~claudia_server.apps.creates.template_library.TemplateLibrary`): the
+built-in Basic one and those added here. Adding is check first, then add, and nothing on the server changes before the
+second step. The file is the body of the request, as for ``/api/uploads``: a template is a few hundred kilobytes, so it
+is sent again rather than held between the two steps.
 
 * ``POST /api/admin/templates/check`` says what the file would become: ``{name, purpose, language, layouts}``; 400 with
   a sentence for a file that is no template or has a name another template has.
@@ -23,7 +23,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from claudia_creates.template import TemplateRefused
 from claudia_document_file import ExportRefused
 
-from .template_library import MAX_TEMPLATE_BYTES, TemplateLibrary, describe, offered_layouts
+from .apps.creates.template_library import MAX_TEMPLATE_BYTES, TemplateLibrary, describe, offered_layouts
 from .uploads import read_body
 
 ADMIN_TEMPLATES_FORMAT = 1

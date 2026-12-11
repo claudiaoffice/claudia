@@ -118,7 +118,7 @@ class Ai:
 
     ``max_waiting`` is how many questions may wait behind the one being answered; further ones are refused at once
     with a message (``None``: no limit). ``allowed_methods`` are the write methods its account may call (SEC-10):
-    whoever makes the ai for an app passes its entry of ``apps.MODEL_METHODS``, so the engine's plan is
+    whoever makes the ai for an app passes its entry of ``AppSpec.ai``, so the engine's plan is
     checked at dispatch, not only by its own filtering of what the model wrote. The default, no methods, is a safe
     one to fall back to, not a convenience: an ai made without thinking about this writes nothing."""
 

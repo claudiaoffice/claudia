@@ -7,10 +7,10 @@
   "init": "(body: 'ObjectBody', anchor: 'dict', at: 'int | None' = None, members: 'tuple[dict, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'AddObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -27,6 +27,7 @@
   "init": "(id: 'SheetId', name: 'str', index: 'int | None' = None, legacy_names: 'bool' = False) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'AddSheet'",
    "redacted": "(self) -> 'Command'",
    "stub": "(self) -> 'dict'",
@@ -44,6 +45,7 @@
   "init": "(id: 'str', name: 'str', index: 'int | None' = None, description: 'str' = '') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'AddSlide'",
    "redacted": "(self) -> 'Command'",
    "stub": "(self) -> 'dict'",
@@ -81,6 +83,7 @@
   "init": "(sheet: 'SheetId', row: 'int', col: 'int', value: 'Value | Matrix') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'ApplyCalculated'",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'"
@@ -242,9 +245,10 @@
   "init": "(name: 'NamedRange', legacy_names: 'bool' = False) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'DefineName'",
    "regions": "(self, model) -> 'tuple[CellRegion, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -275,10 +279,10 @@
   "init": "(id: 'str', description: 'str', decorative: 'bool' = False) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'DescribeObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -338,10 +342,10 @@
   "init": "(id: 'str', anchor: 'dict', at: 'int | None' = None, refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'MoveObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[Region, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -672,8 +676,8 @@
   "init": "(scope: 'SheetId | None', name: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'RemoveName'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -688,11 +692,10 @@
   "init": "(id: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
-   "ends_paragraph": "(self, paragraph_id: 'str') -> 'bool'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RemoveObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -708,6 +711,7 @@
   "init": "(id: 'SheetId') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'RemoveSheet'",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'"
@@ -724,6 +728,7 @@
   "init": "(id: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'RemoveSlide'",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'"
@@ -740,8 +745,8 @@
   "init": "(scope: 'SheetId | None', old: 'str', new: 'str', legacy_names: 'bool' = False) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'RenameName'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -756,6 +761,7 @@
   "init": "(steps: 'int' = 1) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'Resample'",
    "to_data": "(self) -> 'dict'"
   },
@@ -771,9 +777,10 @@
   "init": "(sheet: 'SheetId', axis: 'str', sizes: 'tuple[tuple[int, float | None], ...]') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'ResizeLines'",
    "redacted": "(self) -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -788,10 +795,10 @@
   "init": "(id: 'str', anchor: 'dict', w: 'int', h: 'int', refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ResizeObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -807,9 +814,10 @@
   "methods": {
    "after": "(back: 'StructuralEdit', charts: 'Iterable[ChartSpec]', model: 'WorkbookModel') -> 'RestoreCharts'",
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'RestoreCharts'",
    "redacted": "(self) -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -823,8 +831,9 @@
   "init": "(entries: 'tuple[tuple[NameKey, NamedRange | None], ...]') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'RestoreNames'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -839,10 +848,10 @@
   "init": "(id: 'str', rotation: 'int', anchor: 'dict | None' = None, refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RotateObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -868,11 +877,12 @@
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
    "applying": "(model: 'WorkbookModel', sheet: 'SheetId', slot: 'str', area: 'Area', style: 'str | None') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'SetCellStyle'",
    "put": "(sheet: 'SheetId', slot: 'str', area: 'Area', style: 'str | None') -> 'SetCellStyle'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model) -> 'tuple[CellRegion, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -887,11 +897,12 @@
   "init": "(sheet: 'SheetId', cells: 'tuple[tuple[int, int, Content], ...]') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'SetCells'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model) -> 'tuple[CellRegion, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -906,10 +917,10 @@
   "init": "(id: 'str', style: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetParagraphStyle'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -924,8 +935,8 @@
   "init": "(name: 'str', entry: 'PivotEntry | None') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'SetPivot'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -940,6 +951,7 @@
   "init": "(page: 'PageSetup') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'SetPrintPage'",
    "to_data": "(self) -> 'dict'"
   },
@@ -955,6 +967,7 @@
   "init": "(seed: 'int') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'SetRandomSeed'",
    "to_data": "(self) -> 'dict'"
   },
@@ -970,6 +983,7 @@
   "init": "(sheet: 'str', setup: 'SheetPrintSetup') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'SetSheetPrint'",
    "to_data": "(self) -> 'dict'"
   },
@@ -985,10 +999,10 @@
   "init": "(id: 'str', snap: 'bool') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetSnap'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -1003,10 +1017,10 @@
   "init": "(id: 'str', text: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetText'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -1062,11 +1076,12 @@
   "init": "(edit: 'StructuralEdit') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data, registry) -> 'Structure'",
    "moved_asset": "(self, kind: 'str', data: 'dict') -> 'dict | None'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model) -> 'tuple[CellRegion, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -1177,6 +1192,7 @@
    "draft_drawing": "(self, definition: 'dict', reader: 'Reader' = Reader(symbols=Symbols(decimal='.', group=',', months=('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'), months_short=('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'), days=('Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'), days_short=('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'), short_date='m/d/yyyy'), translate=<class 'str'>)) -> 'Drawing'",
    "drop_sheet": "(self, sheet_id: 'SheetId') -> 'tuple[dict[SheetId, Cells], NameRestores]'",
    "empty": "() -> 'Self'",
+   "extents_meet": "(self, space: 'str', mine: 'tuple', theirs: 'tuple') -> 'bool'",
    "get": "(self, sheet_id: 'SheetId', row: 'int', col: 'int') -> 'Content'",
    "grow_names": "(self, sheet_id: 'SheetId', positions: 'list[Position]') -> 'NameRestores'",
    "header_edited": "(self, sheet_id: 'SheetId', positions: 'list[Position]') -> 'None'",
@@ -1223,7 +1239,8 @@
    "thing_name": "(self, thing_id: 'str') -> 'str'",
    "trace": "(self, sheet_id: 'SheetId', row: 'int', col: 'int', *, reach: 'str' = 'group', window: 'Window | None' = None) -> 'Trace'",
    "turned_anchor": "(self, obj: 'VisualObject[CellAnchor | SlideAnchor]', rotation: 'int') -> 'CellAnchor | SlideAnchor'",
-   "value": "(self, sheet_id: 'SheetId', row: 'int', col: 'int') -> 'Value'"
+   "value": "(self, sheet_id: 'SheetId', row: 'int', col: 'int') -> 'Value'",
+   "within": "(self, spot: 'Spot') -> 'tuple[Spot, ...]'"
   },
   "properties": []
  },

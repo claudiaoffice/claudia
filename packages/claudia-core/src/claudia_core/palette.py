@@ -40,6 +40,7 @@ from typing import TYPE_CHECKING, ClassVar
 from .commands import Command, CommandRegistry, core_commands
 from .css import rgb_of, roles_used
 from .errors import Refusal
+from .footprint import Footprint, Spot
 from .styles import StylesChanged, palette_colours
 
 if TYPE_CHECKING:
@@ -367,9 +368,9 @@ class SetRole(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> SetRole:
         return cls(data["role"], data["colour"])
 
-    def shifted_by(self, other: Command) -> Command | None:
-        touched = (isinstance(other, SetRole) and other.role == self.role) or isinstance(other, ReplacePalette)
-        return None if touched else self
+    def footprint(self) -> Footprint:
+        """The colour of one role."""
+        return Footprint.of([Spot("palette", "", f"role:{self.role}")])
 
 
 @core_commands.register
@@ -404,5 +405,6 @@ class ReplacePalette(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> ReplacePalette:
         return cls(tuple(ColourRole.from_data(item) for item in data["roles"]))
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if isinstance(other, SetRole | ReplacePalette) else self
+    def footprint(self) -> Footprint:
+        """The whole palette."""
+        return Footprint.of([Spot("palette", "")])

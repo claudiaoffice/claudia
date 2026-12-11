@@ -19,6 +19,7 @@ from claudia_core import (
     RemoveObject,
     SetListItem,
     SetStyleNumbering,
+    SetText,
     TextStructure,
     UndoConflict,
 )
@@ -100,6 +101,16 @@ def test_an_item_cannot_be_undone_once_a_colleague_took_its_text_box_away(deck):
     deck.execute(RemoveObject("a"), author="ben")
     with pytest.raises(UndoConflict):
         deck.undo("ann")
+
+
+def test_undo_of_new_words_is_refused_once_a_colleague_made_them_an_item(deck):
+    """#958: putting back the old paragraph would take ben's list item with it."""
+    deck.execute(add(text_box("a", text="first")), author="ann")
+    deck.execute(SetText("a", "second"), author="ann")
+    deck.execute(SetListItem("a", ListItem("l1")), author="ben")
+    with pytest.raises(UndoConflict):
+        deck.undo("ann")
+    assert markers(deck) == {"a": "1."}
 
 
 def test_numbering_the_slide_title_style_numbers_every_title_in_slide_order(deck):

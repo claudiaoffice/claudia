@@ -51,6 +51,8 @@ from claudia_document_file import Part
 from claudia_document_file.slots import PrivateNotesKey
 
 from .ai_consent import ConsentBook
+from .apps import spec_of
+from .apps.spec import load
 from .audience import Reader, may_read, shape_for
 from .auth import AI_COLOR, ROLES, Account, UserDirectory
 from .document_executor import DocumentExecutor, LocalTokens, Tokens
@@ -593,13 +595,21 @@ class Connection:
 
 
 def _heavy_dispatch_for(document: Document, executor: DocumentExecutor | None) -> HeavyDispatcher | None:
-    """Who runs a document's heavy formulas in its worker: only a workbook has any (D37, D1314, D1884). The dispatcher,
-    and the workbook's model with it, is loaded for a workbook only: a text's process does not load computes (#705)."""
-    if executor is None or document.model.app != "computes":
+    """Who runs a document's heavy formulas in its worker: the app's spec names it for an app that has any (D37,
+    D1314, D1884). It is loaded for such a document only: a text's process does not load computes (#705)."""
+    spec = spec_of(document.model.app)
+    if executor is None or spec is None or spec.heavy_dispatch is None:
         return None
-    from .heavy_dispatch import HeavyDispatcher  # loads claudia_computes
+    return load(spec.heavy_dispatch)(document, executor)
 
-    return HeavyDispatcher(document, executor)
+
+def _glasses_for(model: Any, languages: Callable[[], LanguageService | None]) -> GlassesDesk | None:
+    """Who wears which glasses on a document (E17.6, D1841), and the reading after an edit pauses: for an app whose
+    spec says its words are read through glasses."""
+    spec = spec_of(model.app)
+    if spec is None or not spec.wears_glasses:
+        return None
+    return GlassesDesk(lambda: model.paragraphs, lambda: model.language, languages)
 
 
 class HostedDocument:
@@ -663,13 +673,7 @@ class HostedDocument:
         self.executor = executor  # its heavy jobs, in a worker of its own (D1882): an export, an import, a formula
         self.exports = Exports()  # who is having a file of this document made now (one at a time each, D1824)
         self.heavy_dispatch = _heavy_dispatch_for(document, executor)
-        # A text's glasses (E17.6, D1841): who wears which, and the reading after an edit pauses. Only composes reads.
-        model = document.model
-        self.glasses: GlassesDesk | None = (
-            GlassesDesk(lambda: model.paragraphs, lambda: model.language, languages)  # type: ignore[attr-defined]
-            if model.app == "composes"
-            else None
-        )
+        self.glasses = _glasses_for(document.model, languages)
         self.journal = journal_of(document)
         self.durable_mark = self.journal_position()  # what was queued before the document was hosted is on disk
         if self.journal is not None:

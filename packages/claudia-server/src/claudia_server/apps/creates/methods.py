@@ -44,7 +44,7 @@ from ...containers import add_container_methods
 from ...document_fonts import add_fonts_in_document_methods
 from ...i18n import message_of, msg
 from ...object_methods import Placement, add_object_methods
-from ...office_export import document_info, export_later
+from ...office_export import document_info, export_later, export_method
 from ...printing import add_language_methods, people_only
 from ...protocol import Context, Effect, MethodTable, RequestError, core_methods
 from ...replay import add_replay_methods
@@ -57,6 +57,7 @@ from ...what_if import add_what_if_methods
 from ...wire import current_revision, done, fresh_id
 from .layouts import add_layout_methods
 from .search import add_search_methods
+from .spec import SPEC
 from .templates import add_template_methods
 
 
@@ -225,15 +226,13 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
             "seconds": deck.time_of(slide),
         }
 
-    @table.method("export_office", "format:str", leaves="export", late=True, effect=Effect.READ)
+    @export_method(table, SPEC.formats)
     def _export_office(ctx, *, format):
         """The document's current content as bytes of a PowerPoint file (`format` `"pptx"`) or an OpenDocument
         presentation (`"odp"`), wrapped for the wire as `{format, content_type, data}` (`data` base64); an odp's
         answer also has `losses` (a pptx's too), what the file could not hold, as `{kind, detail, count}` codes. No
         tracked changes, no history, no chat -- just the deck as it stands now (D212); an odp says in its metadata
         when the deck was made and last changed, and by whom, read from the log (D411)."""
-        if format not in ("pptx", "odp"):
-            raise RequestError("bad_request", msg('export_office: format must be "pptx" or "odp"'))
         _deck(ctx)  # a document of this app (else `command_error`, as every method of it says)
         info = document_info(ctx.reader.log(ctx.document), ctx.document.branch)  # none from a history she cannot read
         return export_later(ctx, format, info)

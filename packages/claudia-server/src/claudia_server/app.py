@@ -88,6 +88,8 @@ from ._version import __version__
 from .admin_api import AdminContext, admin_router
 from .admin_fonts import ServerFonts
 from .app_host import AppHost, Entered, Guards, Hello, greeting
+from .apps.creates.template_library import TemplateLibrary
+from .apps.creates.template_routes import template_router
 from .auth import Account, AuthRefused, Credentials, UserDirectory
 from .client_address import ClientAddress
 from .font_getting import FontGetter
@@ -113,8 +115,6 @@ from .protocol import (
 )
 from .security_headers import SecurityHeaders, WebScriptHashes
 from .suite import Suite
-from .template_library import TemplateLibrary
-from .template_routes import template_router
 from .throttle import Throttle
 from .uploads import Upload, UploadDesk, UploadRefused, file_name, read_body
 

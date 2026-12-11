@@ -13,7 +13,17 @@ from claudia_composes import (
     SplitParagraph,
     TextModel,
 )
-from claudia_core import WORD_KIND, CreateStyle, DeleteText, Document, MemoryStore, StyleDef, plan_delete_style
+from claudia_core import (
+    WORD_KIND,
+    CreateStyle,
+    DeleteText,
+    Document,
+    Footprint,
+    MemoryStore,
+    Spot,
+    StyleDef,
+    plan_delete_style,
+)
 from claudia_core.errors import Refusal
 from claudia_core.paragraphs import Paragraph
 
@@ -205,9 +215,16 @@ def test_the_command_is_written_to_the_history_and_says_what_it_did():
 
 def test_styled_words_follow_a_colleague_s_typing_before_them_and_give_way_to_typing_inside():
     words = SetWordStyle.of("b1", 5, 9, "strong")
-    assert words.shifted_by(InsertText("b1", 0, "ab")) == SetWordStyle.of("b1", 7, 11, "strong")
-    assert words.shifted_by(InsertText("b1", 7, "x")) is None
-    assert words.shifted_by(DeleteText("b1", 6, 2)) is None
+    assert words.through(InsertText("b1", 0, "ab")) == SetWordStyle.of("b1", 7, 11, "strong")
+    assert words.through(InsertText("b1", 7, "x")) is None
+    assert words.through(DeleteText("b1", 6, 2)) is None
+
+
+def test_the_footprint_is_the_words_word_style_and_needs_the_word_styles_it_gives():  # D2261
+    command = SetWordStyle("b1", 3, ((2, "strong"), (4, None), (1, "emphasis")))
+    assert command.footprint() == Footprint.of(
+        [Spot("paragraph", "b1", "words-style", (3, 10))], [Spot("style", "emphasis"), Spot("style", "strong")]
+    )
 
 
 def test_the_word_styles_event_carries_the_paragraph_and_its_runs():

@@ -5,15 +5,15 @@ import pytest
 
 from claudia_composes import TextModel
 from claudia_core import Document, MemoryStore
+from claudia_server.apps import APPS
 from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.apps.composes.words import MAX_READ, locate
-from claudia_server.apps.registry import MODEL_METHODS, PROPOSE_METHODS
 from claudia_server.auth import Account
 from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")
 VERA = Account("vera", "viewer")
-AI = Account.for_ai(MODEL_METHODS["composes"])
+AI = Account.for_ai(APPS["composes"].ai.writes)
 
 
 @pytest.fixture
@@ -150,7 +150,7 @@ def test_the_ai_writes_words_for_a_person_who_chose_act(paper):
 
 def test_for_a_person_who_chose_propose_the_ai_can_only_propose(paper):
     write(paper, "We utilize it.")
-    proposing = acting(mode_writes=PROPOSE_METHODS["composes"])
+    proposing = acting(mode_writes=APPS["composes"].ai.proposes)
     for name, params in (
         ("replace_words", {"paragraph": "b1", "find": "utilize", "text": "use"}),
         ("set_style", {"paragraph": "b1", "style": "quote"}),
@@ -183,7 +183,7 @@ def test_offsets_are_never_written_for_a_person_who_chose_propose(paper):
             paper,
             "replace_text",
             {"paragraph": "b1", "start": 0, "end_paragraph": "b1", "end": 0, "text": "x"},
-            acting(mode_writes=PROPOSE_METHODS["composes"]),
+            acting(mode_writes=APPS["composes"].ai.proposes),
         )
 
 

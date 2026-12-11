@@ -1,7 +1,7 @@
 """``/api/templates``: the templates a person can start a presentation from (E10.4, E10.22, D1538).
 
-* ``GET /api/templates?locale=de`` lists them (:func:`~claudia_server.template_library.describe`), the built-in one in
-  the language asked.
+* ``GET /api/templates?locale=de`` lists them (:func:`~claudia_server.apps.creates.template_library.describe`), the
+  built-in one in the language asked.
 * ``POST /api/templates/{id}/upload?locale=de`` makes the new presentation the template starts, as a file held like any
   upload (``POST /api/uploads``) and answers what the upload answers. What makes it a document is the usual way in:
   ``hello`` with ``create: true`` and ``upload: <token>``, so the person who asks becomes its owner and nothing is
@@ -22,11 +22,11 @@ from claudia_creates import SlideModel
 from claudia_creates.template import start_from_template
 from claudia_document_file import write_export
 
-from .protocol import normalize_locale
-from .suite import Suite
+from ...protocol import normalize_locale
+from ...suite import Suite
+from ...thing_names import name_unnamed_things
+from ...uploads import Upload, UploadDesk, UploadRefused
 from .template_library import SUFFIX, TemplateLibrary, describe, slug
-from .thing_names import name_unnamed_things
-from .uploads import Upload, UploadDesk, UploadRefused
 
 
 def template_router(

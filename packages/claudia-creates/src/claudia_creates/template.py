@@ -28,10 +28,12 @@ from claudia_core import (
     Context,
     CreateStyle,
     DefineAsset,
+    Footprint,
     Layout,
     Refusal,
     RemoveObject,
     ReplacePalette,
+    Spot,
     Theme,
     theme_commands,
 )
@@ -89,6 +91,10 @@ class SetTemplate(Command):
     @classmethod
     def from_data(cls, data, registry) -> SetTemplate:
         return cls(TemplateInfo.from_data(data["template"]) if data["template"] else None)
+
+    def footprint(self) -> Footprint:
+        """The note of the template the presentation came from."""
+        return Footprint.of([Spot("setting", "template")])
 
 
 def template_state(model: SlideModel, info: TemplateInfo) -> dict:

@@ -44,6 +44,7 @@ from claudia_core import (
     Run,
     SchemeBook,
     SetLanguage,
+    Spot,
     StyleBook,
     StyleDef,
     TableDef,
@@ -644,6 +645,11 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
                     reason="",
                 )
         self.blank_objects(None if parts is None else parts & set(self.objects))
+
+    def within(self, spot: Spot) -> tuple[Spot, ...]:
+        """Objects and tables as the kernel's object model says, anything else as the kernel says
+        (:mod:`claudia_core.footprint`)."""
+        return self.objects_within(spot) or super().within(spot)
 
     def region_from_data(self, data: dict) -> Region:
         """Read a region a client sent: a stretch of text, or a selection of floating objects."""

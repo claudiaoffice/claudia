@@ -44,43 +44,44 @@ from .randomness import add_random_methods
 from .search import add_search_methods
 from .workbook import workbook_of
 
-computes_methods = core_methods.extended()
-# ``styles``, ``palette``, ``change_style``, ``rename_style``, ``check_css``, ``set_object_style`` and the one style
-# API (``apply_style``, ``deviate``) are the same in every app (E1.10, D200); a workbook's targets are its floating
-# objects and its cells. A workbook has no rule of its own about who may change them.
-add_style_methods(computes_methods, targets=(OBJECTS, CellTargets()))
-add_name_methods(computes_methods)
-add_replay_methods(computes_methods)
-add_what_if_methods(computes_methods)
-add_scrapbook_methods(computes_methods)
-add_fonts_in_document_methods(computes_methods)
-add_search_methods(computes_methods, workbook=workbook_of)
-add_language_methods(computes_methods)  # ``language`` and ``set_language``: the layout hyphenates by it (D915)
-add_sheet_methods(computes_methods)
-add_cell_methods(computes_methods)
-add_cell_style_methods(computes_methods)
-add_workbook_object_methods(computes_methods)
-add_export_methods(computes_methods)
-add_random_methods(computes_methods)
-add_print_methods(computes_methods)
-add_outcome_methods(computes_methods)
-add_chart_methods(computes_methods)
-add_chart_definition_methods(computes_methods)
-add_chart_placing_methods(computes_methods)
-add_function_methods(computes_methods)
-add_range_name_methods(computes_methods)
-add_query_methods(computes_methods)
-add_pivot_methods(computes_methods)
-add_pivot_sql_methods(computes_methods)
-add_workbook_shape_methods(computes_methods, ShapeLibrary.load())
-
 
 def computes_methods_with(library: ShapeLibrary) -> MethodTable:
-    """The method table of workbooks on a server whose shape library is ``library``: the outlines a slide's shapes
-    are drawn from."""
-    table = computes_methods.extended()
+    """The method table of workbooks on a server whose shape library is ``library`` (the outlines a slide's shapes
+    are drawn from): the one way it is built (AR-24)."""
+    table = core_methods.extended()
+    # ``styles``, ``palette``, ``change_style``, ``rename_style``, ``check_css``, ``set_object_style`` and the one style
+    # API (``apply_style``, ``deviate``) are the same in every app (E1.10, D200); a workbook's targets are its floating
+    # objects and its cells. A workbook has no rule of its own about who may change them.
+    add_style_methods(table, targets=(OBJECTS, CellTargets()))
+    add_name_methods(table)
+    add_replay_methods(table)
+    add_what_if_methods(table)
+    add_scrapbook_methods(table)
+    add_fonts_in_document_methods(table)
+    add_search_methods(table, workbook=workbook_of)
+    add_language_methods(table)  # ``language`` and ``set_language``: the layout hyphenates by it (D915)
+    add_sheet_methods(table)
+    add_cell_methods(table)
+    add_cell_style_methods(table)
+    add_workbook_object_methods(table)
+    add_export_methods(table)
+    add_random_methods(table)
+    add_print_methods(table)
+    add_outcome_methods(table)
+    add_chart_methods(table)
+    add_chart_definition_methods(table)
+    add_chart_placing_methods(table)
+    add_function_methods(table)
+    add_range_name_methods(table)
+    add_query_methods(table)
+    add_pivot_methods(table)
+    add_pivot_sql_methods(table)
     add_workbook_shape_methods(table, library)
     return table
+
+
+#: The method table of workbooks, with the built-in shapes.
+computes_methods = computes_methods_with(ShapeLibrary.load())
 
 
 __all__ = ["computes_methods", "computes_methods_with"]

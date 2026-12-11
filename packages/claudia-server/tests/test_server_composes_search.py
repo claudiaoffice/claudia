@@ -4,14 +4,14 @@ import pytest
 
 from claudia_composes import InsertText, ParagraphAnchor, SetStyle, SplitParagraph, TextModel
 from claudia_core import Document, MemoryStore, ObjectBody, TableRegion, VisualObject, paragraph_for
+from claudia_server.apps import APPS
 from claudia_server.apps.composes.methods import composes_methods
-from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
 from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
-AI = Account.for_ai(MODEL_METHODS["composes"])  # as a server gives it (SEC-10, D640)
+AI = Account.for_ai(APPS["composes"].ai.writes)  # as a server gives it (SEC-10, D640)
 
 
 @pytest.fixture

@@ -250,7 +250,7 @@ def ensure_templates(state: str | Path, makers: Sequence[Path] = TEMPLATE_MAKERS
     """Put the checkout's own creates templates into the server's library, ``STATE/templates``, as their scripts make
     them now: a file that is missing or differs is written, so a changed script shows on the next start and a removed
     template comes back. The ids written."""
-    from claudia_server.template_library import SUFFIX, slug
+    from claudia_server.apps.creates.template_library import SUFFIX, slug
 
     folder = Path(state) / "templates"
     written = []

@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar
 
 from .commands import Command, CommandRegistry, core_commands
+from .footprint import Footprint, Spot
 
 if TYPE_CHECKING:
     from .context import Context
@@ -94,3 +95,7 @@ class SetLanguage(Command):
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> SetLanguage:
         return cls(data["language"])
+
+    def footprint(self) -> Footprint:
+        """The document's language."""
+        return Footprint.of([Spot("setting", "language")])

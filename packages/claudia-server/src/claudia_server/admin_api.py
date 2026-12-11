@@ -40,6 +40,7 @@ from .admin_templates import template_admin_routes
 from .ai import Ai
 from .ai_desk import ProviderDesk, Runner
 from .ai_server_runner import AiServerRunner, AiServerStart
+from .apps.creates.template_library import TemplateLibrary
 from .apps.registry import has_lens, routed_ai_for
 from .fonts import FontService
 from .http_refusal import Refused
@@ -64,7 +65,6 @@ from .server_settings import (
 )
 from .setup_code import SetupCode, remove_code
 from .suite import Suite
-from .template_library import TemplateLibrary
 from .typeset_check import check_identity
 
 log = logging.getLogger("claudia_server")

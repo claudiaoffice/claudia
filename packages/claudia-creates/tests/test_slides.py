@@ -10,8 +10,10 @@ from claudia_core import (
     AssetsChanged,
     Batch,
     CreateStyle,
+    DeleteText,
     Document,
     ForgetAsset,
+    InsertText,
     MemoryStore,
     RegionHeld,
     RemoveStyle,
@@ -297,6 +299,45 @@ def test_taking_back_my_new_box_is_refused_when_a_colleague_worked_on_it(doc):
     with pytest.raises(UndoConflict):
         doc.undo("ana")
     assert doc.model.get("t1").body.paragraph.text == "ben's idea"
+
+
+def test_undo_of_my_words_is_refused_when_a_colleague_typed_into_them(doc):
+    """#958: the undo puts back the whole old paragraph, so it would take ben's typing with it."""
+    put(doc, text_box(text="Hello"))
+    doc.execute(SetText("t1", "Hi there"), author="ana")
+    doc.execute(InsertText("t1", 8, " Bob"), author="ben")
+    with pytest.raises(UndoConflict) as caught:
+        doc.undo("ana")
+    assert "ben" in str(caught.value)
+    assert doc.model.get("t1").body.paragraph.text == "Hi there Bob"
+
+
+def test_undo_of_my_words_is_refused_when_a_colleague_deleted_some_of_them(doc):
+    put(doc, text_box(text="Hello"))
+    doc.execute(SetText("t1", "Hi there"), author="ana")
+    doc.execute(DeleteText("t1", 2, 6), author="ben")
+    with pytest.raises(UndoConflict):
+        doc.undo("ana")
+    assert doc.model.get("t1").body.paragraph.text == "Hi"
+
+
+def test_undo_of_my_words_goes_through_when_a_colleague_only_moved_the_box(doc):
+    put(doc, text_box(text="Hello"))
+    doc.execute(SetText("t1", "Hi there"), author="ana")
+    doc.execute(move("t1", 300, 300), author="ben")
+    doc.undo("ana")
+    assert doc.model.get("t1").body.paragraph.text == "Hello"
+    assert (doc.model.get("t1").anchor.x, doc.model.get("t1").anchor.y) == (300, 300), "ben's move stays"
+
+
+def test_taking_back_my_new_box_is_refused_when_a_colleague_typed_into_it(doc):
+    """#958: removing the box would remove ben's words with it."""
+    put(doc, text_box())
+    doc.execute(InsertText("t1", 0, "ben's notes"), author="ben")
+    with pytest.raises(UndoConflict) as caught:
+        doc.undo("ana")
+    assert "ben" in str(caught.value)
+    assert doc.model.get("t1").body.paragraph.text == "ben's notes"
 
 
 def test_taking_back_my_new_shape_is_refused_while_a_colleague_uses_the_same_outline(doc):

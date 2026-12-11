@@ -24,6 +24,7 @@ from openpyxl.worksheet.table import Table, TableColumn
 
 from claudia_computes import NamedRange, RangeRef, SheetId, WorkbookModel
 from claudia_computes.refs import column_name, quote_sheet_name
+from claudia_opc_io import parse_xml
 
 from ._named import is_table, writable
 from .xlsx_patch import PackagePatch, serialized
@@ -244,7 +245,7 @@ class XlsxNamesPatch:
         self.patch.parts[part] = serialized(root)
         self.patch.declare(part, _TABLE_TYPE)
         rid = self.patch.add_relationship(sheet.part, "table", part)
-        worksheet = etree.fromstring(self.patch.parts[sheet.part])
+        worksheet = parse_xml(self.patch.parts[sheet.part])
         holder = worksheet.find("x:tableParts", NS)
         if holder is None:
             holder = etree.Element(q("x", "tableParts"))
@@ -264,7 +265,7 @@ class XlsxNamesPatch:
             (rid for rid, _, target in relationships(self.patch.parts, sheet_part) if target == entry.part),
             None,
         )
-        worksheet = etree.fromstring(self.patch.parts[sheet_part])
+        worksheet = parse_xml(self.patch.parts[sheet_part])
         holder = worksheet.find("x:tableParts", NS)
         if holder is not None and rid is not None:
             for each in [e for e in holder if e.get(q("r", "id")) == rid]:

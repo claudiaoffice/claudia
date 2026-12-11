@@ -9,6 +9,30 @@ two systems had a package each, `clients/macos` and `clients/windows`; their his
 - `menu.composes.json` has Format ▸ Apply Word Style ▸; the Windows menus show the keys `.`, `,`, Space and `\`
   (`gtkAccelToWindowsShortcut`).
 
+### Added (E2.14 #914, D2210): Preferences ▸ Signing… on Windows
+- The Windows shell offers `signing` too: the key is kept in `%LOCALAPPDATA%\Claudia\signing-key.dpapi`, which only
+  the person's Windows account can open (DPAPI, D2210; Credential Manager holds at most 2,560 bytes an entry, too
+  little for RSA keys), and the passphrase is typed in a Windows Forms window that PowerShell shows top-most
+  (`src/platform/windows-passphrase.ts`); its words go in the environment, what was typed comes back on stdout.
+- `src/signing/passphrase-window.ts`: the window's words and its "again, with the reason" rule, shared by both
+  platforms.
+- The key store's PowerShell runs without a console window (`windowsHide`).
+- Not run on a real Windows machine yet (README, "Not verified").
+
+### Added (E2.14 #914, D2208, D2209): Preferences ▸ Signing… on a Mac
+- The Mac's shell offers `signing`: the page's `signing_status`, `signing_import`, `signing_create` and `signing_turn`
+  go through the shell page to the core, whose signing desk (`src/signing/desk.ts`, the flows of the Linux shell's
+  `signing_desk.py`) shows the Open panel for a key file (at most 1 MiB), asks for the passphrase in the desktop app's
+  own window, checks or makes the key with openpgp.js in the core, keeps it in the login keychain and answers
+  `signing_state`. Only the fields of each request reach the core (D2209); the page never gets the passphrase or the
+  private key. Import and create one at a time (`busy`).
+- `src/platform/macos-passphrase.ts`: the passphrase window, AppKit's NSAlert with secure fields through `osascript`
+  (JXA), in front like the panels; what was typed comes back on standard output, never on a command line. A new key's
+  passphrase is asked twice and again with the reason until it has 8 characters and both are the same
+  (`src/signing/passphrases.ts`, the Linux rule).
+- `Settings.loadSigningOn` / `saveSigningOn`: `"signing": {"on": …}` in `shell.json`, as on Linux.
+- Not run on a real Mac yet (README, "Not verified").
+
 ### Added (E2.14 #914, D2201, D2206): the signing key on this device
 - `src/signing/keys.ts`: import a private key (armored or binary, as GnuPG exports it) and check its passphrase and
   that it can sign, or create an Ed25519 key; hands out the public key as binary packets for a document and the

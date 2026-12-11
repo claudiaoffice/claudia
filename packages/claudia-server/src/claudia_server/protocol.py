@@ -389,7 +389,8 @@ class Context:
     render_outcomes: Callable[[], dict[str, dict]] = field(default=lambda: {})
     # The fonts this server has, as a ``claudia_fonts.Catalogue`` (anything that ``resolve``s a family), or ``None``.
     font_catalogue: Callable[[], Any] = field(default=lambda: None)
-    # The templates this server offers, as a ``claudia_server.template_library.TemplateLibrary``, or ``None``.
+    # The templates this server offers, as a ``claudia_server.apps.creates.template_library.TemplateLibrary``, or
+    # ``None``.
     template_library: Callable[[], Any] = field(default=lambda: None)
     # What the owners allowed a remote AI provider in this document (E7.11); ``None``: a context that keeps none.
     consent: ConsentBook | None = None
@@ -579,6 +580,7 @@ class MethodTable:
         hashes: tuple[tuple[str, str], ...] = (),
         leaves: str | None = None,
         late: bool = False,
+        replaces: bool = False,
     ):
         """Decorator: register ``fn(ctx, **params)`` as method ``name``.
 
@@ -589,11 +591,19 @@ class MethodTable:
         confirms by hashing (``"@user"`` stands for the person asking), so that the server can do that slow work
         outside its event loop first (SEC-21, ``hashes_of``). ``leaves="export"`` marks a method whose answer is the
         document in a readable form: after it succeeds the server records the export (D1271). ``late=True`` marks a
-        method that returns a ``Later`` (D1823)."""
+        method that returns a ``Later`` (D1823).
+
+        A name is registered once (AR-24): a second registration fails, unless it says ``replaces=True``, which in turn
+        needs an earlier one to replace. So which method a person reaches never depends on the order a table was built
+        in."""
         if reads not in tuple(Part):
             raise ValueError(f"reads must be one of {', '.join(Part)}, not {reads!r}")
 
         def register(fn):
+            if replaces and name not in self._methods:
+                raise ValueError(f"{name} says it replaces a method, but the table has none of that name")
+            if not replaces and name in self._methods:
+                raise ValueError(f"{name} is registered already: say replaces=True to replace it")
             self._methods[name] = Method(
                 name,
                 _parse_params(spec),
@@ -620,6 +630,15 @@ class MethodTable:
             return check
 
         return register
+
+    def include(self, other: MethodTable) -> None:
+        """Add the methods and parameter types of ``other``: an app's own methods, kept in a table of their own, into
+        the table its constructor builds (AR-24). A name this table has already fails, as a second registration does."""
+        taken = sorted(other._methods.keys() & self._methods.keys())
+        if taken:
+            raise ValueError(f"{', '.join(taken)} registered already: include no table that repeats a method")
+        self._methods.update(other._methods)
+        self._kinds.update(other._kinds)
 
     def extended(self) -> MethodTable:
         """A copy an app can add to without changing this table."""

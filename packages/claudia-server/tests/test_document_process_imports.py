@@ -71,6 +71,12 @@ def test_the_hub_loads_no_app():
     assert sorted(packages_loaded_by("claudia_server.hub") & set(APPS.values())) == []
 
 
+def test_the_specs_of_the_apps_load_no_app():
+    """The hub asks a document's spec what it needs (heavy formulas, glasses) while a text's process must not load
+    computes (#705): a spec names its app's parts without importing them (E11.13)."""
+    assert sorted(packages_loaded_by("claudia_server.hub", "claudia_server.apps") & set(APPS.values())) == []
+
+
 def test_every_name_the_package_offers_is_the_one_its_module_holds():
     """The package loads its names when they are first used (``__getattr__``), so a name in ``__all__`` that the
     table of where they live forgot would only fail at the first use."""

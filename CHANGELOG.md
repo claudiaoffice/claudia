@@ -22,6 +22,9 @@ While the major version is 0, a minor version may break the API; every break is 
   `paragraphs.with_word_style` and `word_styles_of` set and read it over a stretch, `Paragraph.word_style_at` says
   what words typed at an offset take, and `InsertText` gives typed words the word style of the character before them
   when the model offers `word_style_for_typing`.
+- `ObjectModel.members_resize_command(frames)` (E10.37, D2504): several members of groups resized, each to
+  `(x, y, w, h)` in its group's plane, as one step, their groups refitted once around them (the arrange bar's *Same
+  size*).
 - `errors.Templated` (UX-121): the base of `Refusal` and now of `UndoConflict`, an error that keeps its `template` and
   `params` so that the server says it in the reader's language; a refused undo or redo is one now, and a redo says
   "Redoing" and "can no longer be redone". `UndoConflict(template, **params)`; a plain text still works.
@@ -89,6 +92,26 @@ While the major version is 0, a minor version may break the API; every break is 
   computes 20.
 - **Breaking** — the what-if's `Proposal` is `WhatIfProposal` and `ProposalOutdated` is `WhatIfProposalOutdated`
   (E1.18, D1430, D1439): the glossary's Proposal is composes'. The error's wire code `proposal_outdated` is unchanged.
+- **Breaking** — every command declares its footprint (D2261, Taiga story #959): `Command.footprint()` is abstract and
+  returns a `Footprint`, the `Spot`s it writes and needs; `claudia_core.overlap` decides whether an undo meets a
+  colleague's later step (`Overlap.WROTE`, `REMOVES_NEEDED`, `NEEDS_REMOVED` or `NONE`), with what holds what from the
+  new `DocumentModel.within` and `ObjectModel.objects_within`. `Command.shifted_by`, `Command.ends_paragraph`,
+  `TextCommand.breaks` and the table commands' `needs()` and `overwrites()` are gone; what moves a command by position
+  is `Command.through(other)`; how extents meet is `DocumentModel.extents_meet`. New in `claudia_core`: `Footprint`,
+  `Spot`, `Overlap`, `overlap`, `refuses`, `prepare`, `Prepared`, `DOCUMENT`, `IDENTITY`, `NOBODYS_WORK`,
+  `extents_meet`, `Extent`, `span_meets`, `same_extent`, `words_of`; in `claudia_core.footprint` also `Meets` and `Within`.
+
+### Fixed
+- Undo never overwrites a colleague's work where the old lists missed it (D2261): a style property after a colleague
+  rebased the style, a new style a colleague hid, a new chart a colleague changed, typing in a box after a colleague
+  set its whole text, a colleague's box style, list item or text style under an undo that puts back the whole words,
+  a group a colleague moved a member of, a style, list, scheme or asset a colleague's later step uses, and a
+  bibliography entry a colleague cites.
+- `SetText`, `SetParagraph` and `RemoveObject` (Taiga #958, D46): undoing new words of an object, or adding it, is
+  refused once a colleague typed or deleted in its words, set a field or made them a list item or a table of contents.
+  Before, the undo put back the old paragraph, or removed the object, with the colleague's words.
+- `ForgetTable.overwrites()` (Taiga #826, E1.4): every box. Undoing an inserted table is refused once a colleague
+  typed into it; before, the undo removed the table with the colleague's words.
 
 ### Security
 - **Breaking** — a picture's saved path is part of the document (SEC-27): everyone who can open it reads the same

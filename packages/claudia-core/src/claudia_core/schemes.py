@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, ClassVar
 
 from .commands import Command, CommandRegistry, core_commands
 from .errors import N_, Refusal
+from .footprint import Footprint, Spot
 from .paragraphs import MAX_LIST_LEVEL
 
 if TYPE_CHECKING:
@@ -410,6 +411,10 @@ class CreateScheme(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> CreateScheme:
         return cls(Scheme.from_data(data))
 
+    def footprint(self) -> Footprint:
+        """The scheme, made whole."""
+        return Footprint.of([Spot("scheme", self.scheme.id)])
+
 
 @core_commands.register
 @dataclass(frozen=True)
@@ -449,8 +454,9 @@ class RemoveScheme(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> RemoveScheme:
         return cls(data["scheme"])
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if isinstance(other, ChangeScheme) and other.scheme.id == self.scheme else self
+    def footprint(self) -> Footprint:
+        """The whole scheme: the lists that use it need it."""
+        return Footprint.of([Spot("scheme", self.scheme)])
 
 
 @core_commands.register
@@ -483,5 +489,6 @@ class ChangeScheme(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> ChangeScheme:
         return cls(Scheme.from_data(data))
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if isinstance(other, ChangeScheme) and other.scheme.id == self.scheme.id else self
+    def footprint(self) -> Footprint:
+        """What the scheme is."""
+        return Footprint.of([Spot("scheme", self.scheme.id, "definition")])

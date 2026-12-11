@@ -77,6 +77,8 @@ from .admin_start import AdminOptions, AdminStart, prepare_administrators
 from .ai import Ai
 from .ai_desk import ProviderDesk, Runner
 from .app import DEFAULT_MAX_WAITING, DEFAULT_MAX_WAITING_PER_ADDRESS, MIN_ACCESS_SECRET, create_app
+from .apps import spec_of
+from .apps.creates.template_library import TemplateLibrary
 from .apps.registry import methods_for
 from .auth import ScryptDirectory, UserDirectory
 from .certs import Certificate, CertificateError, ensure_certificate
@@ -111,7 +113,6 @@ from .server_settings import (
 from .state import default_state_dir
 from .suite import APP_MODELS, Module, Suite
 from .supervisor import Supervisor
-from .template_library import TemplateLibrary
 
 
 class UsageError(Exception):
@@ -514,9 +515,9 @@ def _models(args: argparse.Namespace) -> tuple[list[type[DocumentModel]], bool]:
 
 
 def _shapes(args: argparse.Namespace, models: list[type[DocumentModel]]) -> ShapeLibrary | None:
-    """The shape library of the presentations (``None`` on a server without creates: the other apps have no
-    shapes)."""
-    if all(model.app != "creates" for model in models):
+    """The shape library of the server (``None`` on a server without an app whose spec takes ``--shapes`` folders:
+    the others have the built-in shapes)."""
+    if not any((spec := spec_of(model.app)) is not None and spec.shape_folders for model in models):
         if args.shapes:
             raise UsageError("--shapes: only servers of presentations use shapes")
         return None

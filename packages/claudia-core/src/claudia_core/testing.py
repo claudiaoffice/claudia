@@ -17,6 +17,7 @@ from typing import ClassVar, Self
 
 from .commands import Command, CommandRegistry, new_registry
 from .context import Context
+from .footprint import Extent, Footprint, Spot, span_meets
 from .model import DocumentModel
 from .region import Region
 
@@ -149,6 +150,11 @@ class Interval:
 lists = new_registry()
 
 
+def _items(start: int, end: int) -> Spot:
+    """The spot of the elements ``start <= i < end`` of the list (a place where ``start == end``)."""
+    return Spot("items", "", "elements", (start, end))
+
+
 def _shift(index: int, other: Command, *, target: bool) -> int | None:
     """Where position ``index`` is after ``other`` ran. ``target``: the command acts *on* the element there
     (so a colleague removing or replacing that element makes it meaningless -> None) rather than at a gap."""
@@ -193,6 +199,10 @@ class ListModel(DocumentModel):
     def region_from_data(self, data: dict) -> Region:
         return Interval(data["start"], data["end"])
 
+    def extents_meet(self, space: str, mine: Extent, theirs: Extent) -> bool:
+        """The list's elements meet as spans do: a place where one went in meets only a stretch around it."""
+        return span_meets(mine, theirs) if space == "items" else super().extents_meet(space, mine, theirs)
+
 
 @lists.register
 @dataclass(frozen=True)
@@ -222,7 +232,10 @@ class Insert(Command):
     def regions(self, model) -> tuple[Region, ...]:
         return (Interval(self.index, self.index + 1),)
 
-    def shifted_by(self, other: Command) -> Command | None:
+    def footprint(self) -> Footprint:
+        return Footprint.of([_items(self.index, self.index)])
+
+    def through(self, other: Command) -> Command | None:
         index = _shift(self.index, other, target=False)
         return None if index is None else Insert(index, self.value)
 
@@ -256,7 +269,10 @@ class Remove(Command):
     def regions(self, model) -> tuple[Region, ...]:
         return (Interval(self.index, self.index + 1),)
 
-    def shifted_by(self, other: Command) -> Command | None:
+    def footprint(self) -> Footprint:
+        return Footprint.of([_items(self.index, self.index + 1)])
+
+    def through(self, other: Command) -> Command | None:
         index = _shift(self.index, other, target=True)
         return None if index is None else Remove(index)
 
@@ -292,7 +308,10 @@ class Replace(Command):
     def regions(self, model) -> tuple[Region, ...]:
         return (Interval(self.index, self.index + 1),)
 
-    def shifted_by(self, other: Command) -> Command | None:
+    def footprint(self) -> Footprint:
+        return Footprint.of([_items(self.index, self.index + 1)])
+
+    def through(self, other: Command) -> Command | None:
         index = _shift(self.index, other, target=True)
         return None if index is None else Replace(index, self.value)
 

@@ -11,6 +11,7 @@ from claudia_core import Document, MemoryStore, SetRole
 from claudia_creates import DefineLayout, SlideModel
 from claudia_creates.template import TemplateInfo
 from claudia_server import create_app
+from claudia_server.apps.creates.template_library import TemplateLibrary, read_template_file, template_file
 from claudia_server.apps.registry import methods_for
 from claudia_server.document_host import DocumentProcesses, ProcessHost
 from claudia_server.document_plan import PLAIN, DocumentPlan, model_spec
@@ -18,7 +19,6 @@ from claudia_server.filestore import FileDirectory, FileProvider
 from claudia_server.hub import Hub
 from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.suite import Suite
-from claudia_server.template_library import TemplateLibrary, read_template_file, template_file
 
 PASSWORD = "Correct-Horse-9"
 TALK = TemplateInfo("Conference talk", "Talks of twenty minutes", "en")

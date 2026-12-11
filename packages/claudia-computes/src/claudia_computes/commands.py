@@ -7,8 +7,9 @@ resize, rotate, retext, snap — is shared with composes and creates and lives i
 :mod:`claudia_computes.chart_steps` (E6.31).
 
 Every command carries final values and returns its exact inverse, so undo, replay and checkpoints work on the
-kernel without any computes-specific code in it. ``shifted_by`` is what lets one author undo an old step after
-colleagues have inserted or deleted rows, or have written to the same cells, in between (E1.4).
+kernel without any computes-specific code in it. ``through`` is what lets one author undo an old step after
+colleagues have inserted or deleted rows in between, and the footprint refuses it when they wrote to the same cells
+(E1.4, D2261).
 """
 
 from __future__ import annotations
@@ -17,9 +18,24 @@ import re
 from dataclasses import dataclass, replace
 from typing import ClassVar
 
-from claudia_core import N_, SLOTS, AddObject, AssetsChanged, Batch, Command, Context, PageSetup, Refusal, fits
+from claudia_core import (
+    N_,
+    NOBODYS_WORK,
+    SLOTS,
+    AddObject,
+    AssetsChanged,
+    Batch,
+    Command,
+    Context,
+    Footprint,
+    PageSetup,
+    Refusal,
+    Spot,
+    fits,
+)
 from claudia_core.asset_store import CHART
 from claudia_core.commands import Sender
+from claudia_core.object_commands import taken_name, thing
 from claudia_core.slides import Slide
 
 from .cellstyles import CELL_SLOTS, LAYERS, Area, Piece, check_area, layer_of
@@ -35,6 +51,7 @@ from .events import (
     StructureChanged,
     TabsChanged,
 )
+from .footprints import TAB_ORDER, blocks, cells, line_size, lines, put_in, sheet_of, styled_lines
 from .formula import parse_formula
 from .formula.rewrite import adjusted
 from .model import (
@@ -166,6 +183,12 @@ class AddSheet(Command):
     def from_data(cls, data, registry) -> AddSheet:
         return cls(SheetId(data["id"]), data["name"], data.get("index"), data.get("legacy_names", False))
 
+    def footprint(self) -> Footprint:
+        """The sheet, made whole, and its name. One put back at its place among the tabs writes their order, which
+        nothing moves."""
+        order = [] if self.index is None else [TAB_ORDER]
+        return Footprint.of([thing(self.id), taken_name(self.name), *order])
+
     def stub(self) -> dict:
         return {"sheet": self.id}
 
@@ -198,6 +221,10 @@ class RemoveSheet(Command):
     @property
     def summary(self) -> str:
         return "remove a sheet"
+
+    def footprint(self) -> Footprint:
+        """The whole sheet: its cells, looks, sizes and print setup, the objects on it, its name (CODE-173)."""
+        return Footprint.of([thing(self.id)])
 
     def apply(self, ctx: Context[WorkbookModel]) -> Command:
         model = ctx.model
@@ -308,6 +335,12 @@ class AddSlide(Command):
     def from_data(cls, data, registry) -> AddSlide:
         return cls(data["id"], data["name"], data.get("index"), data.get("description", ""))
 
+    def footprint(self) -> Footprint:
+        """The slide, made whole, and its name. One put at a place among the tabs writes their order, which nothing
+        moves."""
+        order = [] if self.index is None else [TAB_ORDER]
+        return Footprint.of([thing(self.id), taken_name(self.name), *order])
+
     def stub(self) -> dict:
         return {"slide": self.id}
 
@@ -345,6 +378,10 @@ class RemoveSlide(Command):
     def from_data(cls, data, registry) -> RemoveSlide:
         return cls(data["id"])
 
+    def footprint(self) -> Footprint:
+        """The whole slide, with the objects on it."""
+        return Footprint.of([thing(self.id)])
+
     def redacted(self) -> Command:
         return self
 
@@ -362,6 +399,11 @@ class TakeBackSlide(RemoveSlide):
         if ctx.model.stack_of(self.id):
             return Batch(())  # it stays, and so there is nothing to put back
         return super().apply(ctx)
+
+    def footprint(self) -> Footprint:
+        """Only what it would lose taking back an empty slide: its name and description. A slide a colleague
+        put something on stays (E6.31), so their objects do not refuse it."""
+        return Footprint.of([thing(self.id, "name"), thing(self.id, "description")])
 
 
 @register
@@ -429,22 +471,22 @@ class SetCells(Command):
         cols = [c for _, c, _ in self.cells]
         return (CellRegion.of(self.sheet, min(rows), min(cols), max(rows), max(cols)),)
 
-    def shifted_by(self, other: Command) -> Command | None:
-        if isinstance(other, Structure) and other.edit.sheet == self.sheet:
-            moved = []
-            for row, col, content in self.cells:
-                target = other.edit.map_index(row if other.edit.axis == "row" else col)
-                if target is not None:  # cells whose line was deleted no longer exist: nothing to restore
-                    followed = _followed(content, other.edit, self.sheet)
-                    moved.append((target, col, followed) if other.edit.axis == "row" else (row, target, followed))
-            return SetCells(self.sheet, tuple(moved)) if moved else None
-        if isinstance(other, SetCells) and other.sheet == self.sheet:
-            mine = {(r, c) for r, c, _ in self.cells}
-            if any((r, c) in mine for r, c, _ in other.cells):
-                return None  # a colleague wrote these cells after us: undoing would overwrite their work
-        if isinstance(other, RemoveSheet) and other.id == self.sheet:
-            return None
-        return self
+    def footprint(self) -> Footprint:
+        """What was typed into the cells, as blocks; it needs the sheet."""
+        return Footprint.of(blocks(self.sheet, "content", ((r, c) for r, c, _ in self.cells)), sheet_of(self.sheet))
+
+    def through(self, other: Command) -> Command | None:
+        """Cells follow the lines a structural edit moved, and their formulas what they point at; the cells of deleted
+        lines are gone, and with all of them the command."""
+        if not (isinstance(other, Structure) and other.edit.sheet == self.sheet):
+            return self
+        moved = []
+        for row, col, content in self.cells:
+            target = other.edit.map_index(row if other.edit.axis == "row" else col)
+            if target is not None:
+                followed = _followed(content, other.edit, self.sheet)
+                moved.append((target, col, followed) if other.edit.axis == "row" else (row, target, followed))
+        return SetCells(self.sheet, tuple(moved)) if moved else None
 
     def stub(self) -> dict:
         return {"sheet": self.sheet, "positions": [[r, c] for r, c, _ in self.cells]}
@@ -504,6 +546,10 @@ class ApplyCalculated(Command):
         else:
             value = _calculated(content)
         return cls(SheetId(data["sheet"]), data["row"], data["col"], value)
+
+    def footprint(self) -> Footprint:
+        """Nobody's work: the server's result for a formula a person typed (D1314)."""
+        return NOBODYS_WORK
 
     def redacted(self) -> Command:
         return ApplyCalculated(self.sheet, self.row, self.col, None)
@@ -610,24 +656,24 @@ class Structure(Command):
             return (CellRegion.of(e.sheet, e.at, 0, MAX_ROWS - 1, MAX_COLS - 1),)
         return (CellRegion.of(e.sheet, 0, e.at, MAX_ROWS - 1, MAX_COLS - 1),)
 
-    def shifted_by(self, other: Command) -> Command | None:
+    def footprint(self) -> Footprint:
+        """Deleted lines whole (their cells, looks and sizes, what sits or is named in them); lines put in are new."""
         e = self.edit
-        if isinstance(other, Structure) and other.edit.sheet == e.sheet and other.edit.axis == e.axis:
-            if e.insert:  # putting lines back: a gap, it only moves
-                at = other.edit.map_index(e.at)
-                return self if at == e.at else Structure(replace(e, at=e.at if at is None else at))
-            span = other.edit.map_span(e.at, e.at + e.count - 1)  # removing lines: they must still exist whole
-            if span is None or span[1] - span[0] + 1 != e.count:
-                return None
-            return self if span[0] == e.at else Structure(replace(e, at=span[0]))
-        if isinstance(other, SetCells) and other.sheet == e.sheet and not e.insert:
-            index = 0 if e.axis == "row" else 1
-            lines = range(e.at, e.at + e.count)
-            if any((r, c)[index] in lines and content is not None for r, c, content in other.cells):
-                return None  # a colleague typed into the lines we would delete
-        if isinstance(other, RemoveSheet) and other.id == e.sheet:
+        made = put_in(e.sheet, e.axis, e.at) if e.insert else lines(e.sheet, e.axis, e.at, e.count)
+        return Footprint.of([made], sheet_of(e.sheet))
+
+    def through(self, other: Command) -> Command | None:
+        """Lines put back go where their gap moved to; lines to delete must still be there, all of them."""
+        e = self.edit
+        if not (isinstance(other, Structure) and other.edit.sheet == e.sheet and other.edit.axis == e.axis):
+            return self
+        if e.insert:
+            at = other.edit.map_index(e.at)
+            return self if at == e.at else Structure(replace(e, at=e.at if at is None else at))
+        span = other.edit.map_span(e.at, e.at + e.count - 1)
+        if span is None or span[1] - span[0] + 1 != e.count:
             return None
-        return self
+        return self if span[0] == e.at else Structure(replace(e, at=span[0]))
 
     def redacted(self) -> Command:
         return self
@@ -733,16 +779,16 @@ class SetCellStyle(Command):
         r0, c0, r1, c1 = self.area
         return (CellRegion.of(self.sheet, r0, c0, r1, c1),)
 
-    def shifted_by(self, other: Command) -> Command | None:
-        if isinstance(other, Structure) and other.edit.sheet == self.sheet:
-            return None  # the cells moved under the style: undoing by position would style the wrong cells
-        if isinstance(other, SetCellStyle) and (other.sheet, other.slot) == (self.sheet, self.slot):
-            a, b = self.area, other.area
-            if other.layer == self.layer and a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]:
-                return None  # a colleague styled some of the same cells after us
-        if isinstance(other, RemoveSheet) and other.id == self.sheet:
-            return None
-        return self
+    def footprint(self) -> Footprint:
+        """The looks of one slot and layer over the area; it needs the sheet. The looks of whole columns or rows belong
+        to those lines as such (as their sizes do): putting rows in or taking them out elsewhere leaves a column's
+        looks as they are."""
+        where = styled_lines(self.layer, self.area)
+        return Footprint.of([cells(self.sheet, f"style:{self.slot}:{self.layer}", where)], sheet_of(self.sheet))
+
+    def through(self, other: Command) -> Command | None:
+        """A style is put on cells by their place: once lines of the sheet moved, it would style the wrong ones."""
+        return None if isinstance(other, Structure) and other.edit.sheet == self.sheet else self
 
     def redacted(self) -> Command:
         return self  # a style name is a name the document's own style book carries anyway
@@ -823,21 +869,16 @@ class ResizeLines(Command):
     # No ``regions()`` override: a size is layout, not cell content, so a colleague's cell lock never blocks a
     # resize and a resize never needs to hold anything either (the default — nothing lockable — is exactly right).
 
-    def shifted_by(self, other: Command) -> Command | None:
-        if isinstance(other, Structure) and other.edit.sheet == self.sheet and other.edit.axis == self.axis:
-            moved = []
-            for index, size in self.sizes:
-                target = other.edit.map_index(index)
-                if target is not None:  # a line whose index moved: the resize still applies, at its new index
-                    moved.append((target, size))
-            return ResizeLines(self.sheet, self.axis, tuple(moved)) if moved else None
-        if isinstance(other, ResizeLines) and other.sheet == self.sheet and other.axis == self.axis:
-            mine = {i for i, _ in self.sizes}
-            if any(i in mine for i, _ in other.sizes):
-                return None  # a colleague resized these lines after us: undoing would overwrite their work
-        if isinstance(other, RemoveSheet) and other.id == self.sheet:
-            return None
-        return self
+    def footprint(self) -> Footprint:
+        """The size of each line; it needs the sheet."""
+        return Footprint.of((line_size(self.sheet, self.axis, i) for i, _ in self.sizes), sheet_of(self.sheet))
+
+    def through(self, other: Command) -> Command | None:
+        """Each size follows its line; the sizes of deleted lines are gone, and with all of them the command."""
+        if not (isinstance(other, Structure) and other.edit.sheet == self.sheet and other.edit.axis == self.axis):
+            return self
+        moved = [(target, size) for index, size in self.sizes if (target := other.edit.map_index(index)) is not None]
+        return ResizeLines(self.sheet, self.axis, tuple(moved)) if moved else None
 
     def redacted(self) -> Command:
         return self  # a size is layout, not content with anything to hide (same reasoning as Structure)
@@ -878,6 +919,10 @@ class Resample(Command):
     def from_data(cls, data, registry) -> Resample:
         return cls(data["steps"])
 
+    def footprint(self) -> Footprint:
+        """Nothing anybody could lose: it moves every random draw on by steps, and its undo back by as many."""
+        return Footprint()
+
 
 @register
 @dataclass(frozen=True)
@@ -910,6 +955,10 @@ class SetRandomSeed(Command):
     def from_data(cls, data, registry) -> SetRandomSeed:
         return cls(data["seed"])
 
+    def footprint(self) -> Footprint:
+        """The workbook's random seed."""
+        return Footprint.of([Spot("setting", "random-seed")])
+
 
 # ------------------------------------------------------------------------------ printing (E6.19)
 @register
@@ -941,6 +990,10 @@ class SetPrintPage(Command):
     @classmethod
     def from_data(cls, data, registry) -> SetPrintPage:
         return cls(PageSetup.from_data(data["page"]))
+
+    def footprint(self) -> Footprint:
+        """The workbook's page for printing."""
+        return Footprint.of([Spot("setting", "print-page")])
 
 
 @register
@@ -980,3 +1033,7 @@ class SetSheetPrint(Command):
     @classmethod
     def from_data(cls, data, registry) -> SetSheetPrint:
         return cls(data["sheet"], SheetPrintSetup.from_data(data["setup"]))
+
+    def footprint(self) -> Footprint:
+        """How the sheet prints; it needs the sheet."""
+        return Footprint.of([thing(self.sheet, "print")], sheet_of(self.sheet))

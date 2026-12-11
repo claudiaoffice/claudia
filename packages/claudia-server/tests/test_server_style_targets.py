@@ -12,6 +12,7 @@ import pytest
 from claudia_composes import TextModel
 from claudia_core import (
     BOX_FACET,
+    NOBODYS_WORK,
     SLOTS,
     Command,
     CommandRegistry,
@@ -24,10 +25,10 @@ from claudia_core import (
     new_registry,
 )
 from claudia_creates import SlideModel
+from claudia_server.apps import APPS
 from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.apps.computes.methods import computes_methods
 from claudia_server.apps.creates.methods import creates_methods
-from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
 from claudia_server.protocol import Context, Limits, RequestError, core_methods
 from claudia_server.style_targets import add_target_methods
@@ -143,7 +144,7 @@ def test_an_unknown_style_is_refused(deck):
 
 def test_the_ai_as_deployed_does_not_restyle_a_text(paper):
     """Not one of the methods a server lets the ai write through in a text (SEC-10, D640)."""
-    deployed = Account.for_ai(MODEL_METHODS["composes"])
+    deployed = Account.for_ai(APPS["composes"].ai.writes)
     with pytest.raises(RequestError) as caught:
         call(
             paper,
@@ -222,6 +223,9 @@ class SetBackground(Command):
     @property
     def summary(self) -> str:
         return f"background {self.style}"
+
+    def footprint(self):
+        return NOBODYS_WORK
 
     def apply(self, ctx) -> Command:
         old = ctx.model.backgrounds[self.slide]

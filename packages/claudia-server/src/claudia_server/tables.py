@@ -60,24 +60,6 @@ from .thing_names import default_name
 from .wire import done, fresh_id
 
 COLUMN_SETTINGS = ("kind", "total", "width")
-#: The methods that change a table. The ai may call them (``apps.MODEL_METHODS``): a table is read by ids, not
-#: by counting, so a model can work in it; they are changes, so in *propose* mode it makes none of them.
-TABLE_METHODS = (
-    "add_table",
-    "remove_table",
-    "set_entries",
-    "insert_rows",
-    "delete_rows",
-    "move_rows",
-    "sort_rows",
-    "insert_columns",
-    "delete_columns",
-    "move_columns",
-    "set_column",
-    "set_table_options",
-    "merge_cells",
-    "split_cell",
-)
 
 
 # ------------------------------------------------------------------------------------------------------ helpers
@@ -521,4 +503,4 @@ def add_table_methods[M: ObjectModel](
     )
 
 
-__all__ = ["TABLE_METHODS", "add_table_methods", "one_line", "table_view"]
+__all__ = ["add_table_methods", "one_line", "table_view"]

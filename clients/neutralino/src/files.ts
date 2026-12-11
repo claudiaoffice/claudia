@@ -62,6 +62,11 @@ export class Files {
 
   constructor(private readonly options: FilesOptions) {}
 
+  /** The dialogs this desk shows, for the Open dialog of a signing key (core.ts). */
+  get dialogs(): Dialogs {
+    return this.options.dialogs
+  }
+
   private log(message: string): void {
     this.options.log?.(message)
   }

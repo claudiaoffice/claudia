@@ -84,7 +84,17 @@ from .css import (
     roles_used,
     validate_css,
 )
-from .document import Applied, BranchInfo, Changes, CheckpointInfo, Document, Look, RedactionPlan, environment_of
+from .document import (
+    Applied,
+    BranchInfo,
+    Changes,
+    CheckpointInfo,
+    Document,
+    Look,
+    RedactionPlan,
+    environment_of,
+    refuses,
+)
 from .errors import (
     N_,
     KernelError,
@@ -164,6 +174,22 @@ from .font_pins import (
     PinnedFile,
     WithFontPins,
     pins_wanted,
+)
+from .footprint import (
+    DOCUMENT,
+    IDENTITY,
+    NOBODYS_WORK,
+    Extent,
+    Footprint,
+    Overlap,
+    Prepared,
+    Spot,
+    extents_meet,
+    overlap,
+    prepare,
+    same_extent,
+    span_meets,
+    words_of,
 )
 from .generated import (
     CONTENTS_STYLE,
@@ -727,6 +753,21 @@ __all__ = [
     "SetLanguage",
     "Setup",
     "FollowUp",
+    "Footprint",
+    "Spot",
+    "NOBODYS_WORK",
+    "DOCUMENT",
+    "Extent",
+    "IDENTITY",
+    "same_extent",
+    "Overlap",
+    "Prepared",
+    "prepare",
+    "overlap",
+    "refuses",
+    "extents_meet",
+    "span_meets",
+    "words_of",
     "Import",
     "OriginalLine",
     "SetText",

@@ -9,7 +9,7 @@ replacement would, to whoever saved last.
 * A *span* is ``(paragraph, start, end)``: characters ``start <= i < end`` of one paragraph; a caret is an empty span.
   Carets, zones, proposals and the commands that undo old steps hold spans, and all of them follow edits made by
   somebody else. The rule for each command lives with the command (:meth:`~claudia_core.TextCommand.follow`);
-  regions, proposals and ``shifted_by`` only ask.
+  regions, proposals and an undo's ``through`` only ask.
 * The model says how it finds a paragraph and what it tells the clients (:class:`TypingHost`): composes for the
   paragraphs of its text and the words of its floating objects, creates for the words of its objects.
 """
@@ -22,7 +22,8 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, ClassVar, Literal, Protocol
 
 from .commands import Command, CommandRegistry, core_commands
-from .fields import FIELD_CHAR, Field, field_from_data, plain
+from .fields import FIELD_CHAR, Field, field_from_data, needed_by, plain
+from .footprint import Footprint, words_of
 from .paragraphs import Run, runs_from_data, runs_to_data
 
 if TYPE_CHECKING:
@@ -44,12 +45,6 @@ class TextCommand(Command, ABC):
     def follow(self, span: Span) -> Span:
         """Where ``span`` is after this command ran. Never fails: a stretch that was cut away becomes empty."""
         return span
-
-    def breaks(self, span: Span) -> bool:
-        """Does this command make ``span`` meaningless for undoing a step that was written for it?
-
-        A colleague typing inside a passage, deleting part of it or splitting it in two does."""
-        return False
 
 
 class TypingHost(Protocol):
@@ -193,17 +188,15 @@ class InsertText(TextCommand):
             return (paragraph, start, end + n)
         return span
 
-    def breaks(self, span: Span) -> bool:
-        paragraph, start, end = span
-        return paragraph == self.paragraph and start < self.offset < end
+    def footprint(self) -> Footprint:
+        """The place in the paragraph where the words go; it needs what their fields point at or cite."""
+        place = words_of(self.paragraph, self.offset)
+        return Footprint.of([place], (spot for field in self.fields for spot in needed_by(field)))
 
-    def shifted_by(self, other: Command) -> Command | None:
+    def through(self, other: Command) -> Command | None:
         if not isinstance(other, TextCommand):
             return self
-        span = (self.paragraph, self.offset, self.offset)
-        if other.breaks(span):
-            return None
-        paragraph, offset, _ = other.follow(span)
+        paragraph, offset, _ = other.follow((self.paragraph, self.offset, self.offset))
         return replace(self, paragraph=paragraph, offset=offset)
 
     def redacted(self) -> Command:
@@ -263,18 +256,15 @@ class DeleteText(TextCommand):
 
         return (paragraph, moved(start), moved(end))
 
-    def breaks(self, span: Span) -> bool:
-        paragraph, start, end = span
-        return paragraph == self.paragraph and start < end and self.offset < end and self.offset + self.length > start
+    def footprint(self) -> Footprint:
+        """The words it cuts."""
+        return Footprint.of([words_of(self.paragraph, self.offset, self.offset + self.length)])
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """Deleting what I typed: follow colleagues' typing before it; refuse if they typed in it or cut part of it."""
+    def through(self, other: Command) -> Command | None:
+        """Deleting what I typed follows colleagues' typing before it."""
         if not isinstance(other, TextCommand):
             return self
-        span = (self.paragraph, self.offset, self.offset + self.length)
-        if other.breaks(span):
-            return None
-        paragraph, start, end = other.follow(span)
+        paragraph, start, end = other.follow((self.paragraph, self.offset, self.offset + self.length))
         return replace(self, paragraph=paragraph, offset=start, length=end - start)
 
     def redacted(self) -> Command:

@@ -24,6 +24,7 @@ from .css import INITIAL_CSS, resolve_css, validate_css
 from .css import _split_families as split_families
 from .errors import N_, Refusal
 from .facets import WORD_KIND, check_kind
+from .footprint import Footprint, Spot
 from .stand_ins import GENERIC_ALIASES, css_name
 
 if TYPE_CHECKING:
@@ -554,11 +555,9 @@ def _known(book: StyleBook, style_id: str) -> StyleDef:
         raise ValueError(exc.args[0]) from None
 
 
-def _same_style_touched(other: Command, style_id: str) -> bool:
-    """Did ``other`` change, name or build on the style ``style_id``?"""
-    if isinstance(other, ChangeStyle | RenameStyle | SetHeadingLevel | SetStyleNumbering | RebaseStyle):
-        return other.style == style_id
-    return isinstance(other, CreateStyle) and other.style.based_on == style_id
+def based_on(style_id: str | None) -> list[Spot]:
+    """What a style needs: the style it builds on."""
+    return [] if style_id is None else [Spot("style", style_id)]
 
 
 @core_commands.register
@@ -595,6 +594,10 @@ class CreateStyle(Command):
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> CreateStyle:
         return cls(StyleDef.from_data(data), data.get("before"))
+
+    def footprint(self) -> Footprint:
+        """The style, made whole; it needs the style it builds on."""
+        return Footprint.of([Spot("style", self.style.id)], based_on(self.style.based_on))
 
 
 @core_commands.register
@@ -634,8 +637,9 @@ class RemoveStyle(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> RemoveStyle:
         return cls(data["style"])
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if _same_style_touched(other, self.style) else self
+    def footprint(self) -> Footprint:
+        """The whole style: what anybody set in it, and what uses it needs it."""
+        return Footprint.of([Spot("style", self.style)])
 
 
 @core_commands.register
@@ -676,11 +680,9 @@ class ChangeStyle(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> ChangeStyle:
         return cls(data["style"], dict(data["set"]), tuple(data["unset"]))
 
-    def shifted_by(self, other: Command) -> Command | None:
-        if isinstance(other, ChangeStyle) and other.style == self.style:
-            touched = {*other.set, *other.unset}
-            return None if touched & {*self.set, *self.unset} else self
-        return self
+    def footprint(self) -> Footprint:
+        """Each property it sets or takes away, on its own."""
+        return Footprint.of(Spot("style", self.style, "css", (p,)) for p in (*self.set, *self.unset))
 
 
 @core_commands.register
@@ -715,8 +717,9 @@ class RenameStyle(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> RenameStyle:
         return cls(data["style"], data["name"], data["to_name"])
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if isinstance(other, RenameStyle) and other.style == self.style else self
+    def footprint(self) -> Footprint:
+        """The style's name."""
+        return Footprint.of([Spot("style", self.style, "name")])
 
 
 @core_commands.register
@@ -755,8 +758,9 @@ class SetHeadingLevel(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> SetHeadingLevel:
         return cls(data["style"], data["level"])
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if isinstance(other, SetHeadingLevel) and other.style == self.style else self
+    def footprint(self) -> Footprint:
+        """The style's heading level."""
+        return Footprint.of([Spot("style", self.style, "heading-level")])
 
 
 @core_commands.register
@@ -804,8 +808,10 @@ class SetStyleNumbering(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> SetStyleNumbering:
         return cls(data["style"], data["numbering"])
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if isinstance(other, SetStyleNumbering) and other.style == self.style else self
+    def footprint(self) -> Footprint:
+        """Which list numbers the style's paragraphs; it needs that list."""
+        lists = [] if not self.numbering or self.numbering == NO_NUMBERING else [Spot("list", self.numbering)]
+        return Footprint.of([Spot("style", self.style, "numbering")], lists)
 
 
 @core_commands.register
@@ -864,8 +870,10 @@ class RebaseStyle(Command):
             data["numbering"],
         )
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if _same_style_touched(other, self.style) else self
+    def footprint(self) -> Footprint:
+        """All the style holds of its own: what it builds on, every property, number format, level, numbering."""
+        own = ("css", "based-on", "number-format", "heading-level", "numbering")
+        return Footprint.of((Spot("style", self.style, trait) for trait in own), based_on(self.based_on))
 
 
 @core_commands.register
@@ -901,8 +909,9 @@ class SetStyleHidden(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> SetStyleHidden:
         return cls(data["style"], data["hidden"])
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if isinstance(other, SetStyleHidden) and other.style == self.style else self
+    def footprint(self) -> Footprint:
+        """Whether the style is hidden."""
+        return Footprint.of([Spot("style", self.style, "hidden")])
 
 
 # --------------------------------------------------------------------------- deleting

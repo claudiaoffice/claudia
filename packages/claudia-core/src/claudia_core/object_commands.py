@@ -14,7 +14,8 @@ from .assets import MAX_ALT_CHARS
 from .commands import Batch, Command, CommandRegistry, core_commands
 from .errors import Refusal
 from .fields import plain
-from .names import clean_name
+from .footprint import Footprint, Spot, words_of
+from .names import clean_name, name_key
 from .object_groups import GROUP
 from .object_parts import (
     HoldsObjects,
@@ -49,28 +50,49 @@ def _anchor_of(ctx: Context, data: dict):
     return object_model_of(ctx).read_anchor(data)
 
 
-def _target(command: Command) -> str | None:
-    """The id of the object a command is about, if it is about one."""
-    if isinstance(command, AddObject):
-        return command.object_id
-    kinds = (
-        MoveObject
-        | ResizeObject
-        | SetText
-        | SetParagraph
-        | SetSnap
-        | DescribeObject
-        | SetParagraphStyle
-        | RotateObject
-        | RemoveObject
-        | RenameThing
-        | UngroupObject
-    )
-    if isinstance(command, kinds):
-        return command.id
-    if isinstance(command, GroupObjects):
-        return command.body.id
-    return None
+def thing(thing_id: str, trait: str = "") -> Spot:
+    """The spot of a thing (an object, a slide, a sheet, a group) or of one trait of it."""
+    return Spot("thing", thing_id, trait)
+
+
+#: What a group is of its own, apart from its members: what ungrouping takes away with it.
+GROUP_FACETS = ("frame", "name", "description", "box-style", "stack", "snap")
+
+
+def taken_name(name: str) -> Spot:
+    """The spot of a name a thing takes: two things never have the same one, whatever their kind (D552)."""
+    return Spot("name", name_key(name))
+
+
+def holder_of(anchor: dict) -> tuple[Spot, ...]:
+    """What an anchor needs: the thing that holds the object."""
+    holder = anchor.get("holder")
+    return (thing(holder),) if isinstance(holder, str) and holder else ()
+
+
+def anchored(anchor: dict | None) -> list[Spot]:
+    """The words of the paragraph an anchor names a place in (``offset``): nothing moves that place when an old step is
+    undone, so it is refused once anybody wrote in those words rather than putting the object at the wrong character
+    (D2261). An anchor without such a place (a slide, a cell) names nothing here."""
+    if not anchor or "offset" not in anchor or not isinstance(anchor.get("holder"), str):
+        return []
+    return [words_of(anchor["holder"])]
+
+
+def frames(object_id: str, refit: tuple[Refit, ...] = ()) -> list[Spot]:
+    """The frame of an object and of the groups a command refits around it."""
+    return [thing(object_id, "frame"), *(thing(r.id, "frame") for r in refit)]
+
+
+def shown_by(body: ObjectBody) -> tuple[Spot, ...]:
+    """What an object shows and needs to be there: its image, shape, diagram or table."""
+    kind = KIND_BY_OBJECT.get(body.kind)
+    return (asset_spot(kind.name, body.ref),) if kind is not None and body.ref else ()
+
+
+def asset_spot(asset_kind: str, asset_id: str) -> Spot:
+    """The spot of an asset of a kind."""
+    return Spot("asset", f"{asset_kind}/{asset_id}")
 
 
 def _body_of(data: dict) -> dict:
@@ -94,16 +116,6 @@ def _emit_frames(ctx: Context, model: ObjectModel, frames: tuple[Refit, ...]) ->
         by_holder.setdefault(obj.holder, []).append(obj)
     for holder, changed in by_holder.items():
         ctx.emit(model.objects_changed(holder, changed=tuple(changed)))
-
-
-def _touches(other: Command, object_id: str) -> bool:
-    return _target(other) == object_id
-
-
-def _changes_frame(other: Command, object_id: str) -> bool:
-    """Did ``other`` place, size, turn, remove or re-create the object? (Its text is another matter.)"""
-    kinds = MoveObject | ResizeObject | RotateObject | RemoveObject | AddObject
-    return isinstance(other, kinds) and _target(other) == object_id
 
 
 @core_commands.register
@@ -189,15 +201,11 @@ class AddObject(Command):
         holder = self.anchor.get("holder")
         return (ObjectSet(holder, frozenset({self.object_id})),) if isinstance(holder, str) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """Bringing an object back is refused when somebody made another one with its id, or took its shape,
-        image or chart away."""
-        if isinstance(other, AddObject) and other.object_id == self.object_id:
-            return None
-        # (asset_commands builds on this module, so the command that forgets an asset is known by its kind)
-        kind = KIND_BY_OBJECT.get(self.body.kind)
-        forgotten = other.kind == "core.ForgetAsset" and kind is not None and other.asset_kind == kind.name  # type: ignore[attr-defined]
-        return None if forgotten and other.id == self.body.ref else self  # type: ignore[attr-defined]
+    def footprint(self) -> Footprint:
+        """The object, made whole (with what a group holds); it needs its holder and what it shows."""
+        made = (self.object_id, *(m["id"] for m in self.members))
+        writes = (*(thing(i) for i in made), *anchored(self.anchor))
+        return Footprint.of(writes, (*holder_of(self.anchor), *shown_by(self.body)))
 
     def redacted(self) -> Command:
         members = tuple({**m, **blank_body(ObjectBody.from_data(_body_of(m))).to_data()} for m in self.members)
@@ -239,15 +247,12 @@ class RemoveObject(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> RemoveObject:
         return cls(data["id"])
 
-    def ends_paragraph(self, paragraph_id: str) -> bool:
-        return paragraph_id == self.id  # an object's words are the paragraph with its id
-
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """Never destroy what a colleague has done to the object since (this is the undo of adding it)."""
-        return None if _touches(other, self.id) else self
+    def footprint(self) -> Footprint:
+        """The whole object: what anybody did to it, its words, what it holds."""
+        return Footprint.of([thing(self.id)])
 
     def redacted(self) -> Command:
         return self
@@ -323,8 +328,9 @@ class MoveObject(Command):
             return own
         return own + tuple(objects.place_regions(anchor))  # into a paragraph a colleague holds: refused (D1351)
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if _changes_frame(other, self.id) else self
+    def footprint(self) -> Footprint:
+        """Its frame and those of the groups it refits; it needs the holder it goes to."""
+        return Footprint.of([*frames(self.id, self.refit), *anchored(self.anchor)], holder_of(self.anchor))
 
     def redacted(self) -> Command:
         return self
@@ -380,8 +386,9 @@ class ResizeObject(Command):
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if _changes_frame(other, self.id) else self
+    def footprint(self) -> Footprint:
+        """Its frame and those of the groups it refits."""
+        return Footprint.of([*frames(self.id, self.refit), *anchored(self.anchor)])
 
     def redacted(self) -> Command:
         return self
@@ -435,10 +442,9 @@ class RestackObject(Command):
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """Undoing a move in the stack is refused once somebody took the object away or made it again; anything else
-        colleagues added or removed does not shift it, as it goes back behind its neighbour (``under``)."""
-        return None if isinstance(other, RemoveObject | AddObject) and _target(other) == self.id else self
+    def footprint(self) -> Footprint:
+        """Its place in the stack."""
+        return Footprint.of([thing(self.id, "stack")])
 
     def redacted(self) -> Command:
         return self
@@ -491,9 +497,10 @@ class GroupObjects(Command):
             return ()
         return tuple(r for member_id, *_ in self.members for r in model.selection_of(member_id))
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """Grouping again (redo, or the undo of an ungroup) is refused once somebody changed one of the members."""
-        return None if any(_touches(other, member_id) for member_id, *_ in self.members) else self
+    def footprint(self) -> Footprint:
+        """The group, made whole, and the frames of its members, which now lie in it."""
+        members = (thing(member_id, "frame") for member_id, *_ in self.members)
+        return Footprint.of((thing(self.body.id), *members, *anchored(self.anchor)), holder_of(self.anchor))
 
     def redacted(self) -> Command:
         return GroupObjects(blank_body(self.body), self.anchor, self.at, self.members)
@@ -542,10 +549,11 @@ class UngroupObject(Command):
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """Ungrouping again is refused once somebody changed the group or one of its members."""
-        changed = _touches(other, self.id) or any(_touches(other, m) for m, *_ in self.members)
-        return None if changed else self
+    def footprint(self) -> Footprint:
+        """What the group is of its own, which goes with it, and the frames of its members, which come out. Not the
+        whole group: its members stay, and what a colleague did to one of them besides its frame stays with it."""
+        own = (thing(self.id, trait) for trait in GROUP_FACETS)
+        return Footprint.of((*own, *(thing(m.id, "frame") for m in self.members)))
 
     def redacted(self) -> Command:
         return self
@@ -607,9 +615,9 @@ class ChangeGroup(Command):
         changed = (self.id, *(other for other, *_ in self.refit))
         return tuple(dict.fromkeys(r for object_id in changed for r in model.selection_of(object_id)))
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """Refused once somebody changed the object or one of the groups it refits."""
-        return None if any(_touches(other, i) for i in (self.id, *(o for o, *_ in self.refit))) else self
+    def footprint(self) -> Footprint:
+        """Its frame (it goes into or out of a group) and those of the groups it refits."""
+        return Footprint.of([*frames(self.id, self.refit), *anchored(self.anchor)])
 
     def redacted(self) -> Command:
         return self
@@ -672,8 +680,9 @@ class RotateObject(Command):
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if _changes_frame(other, self.id) else self
+    def footprint(self) -> Footprint:
+        """Its frame and those of the groups it refits."""
+        return Footprint.of([*frames(self.id, self.refit), *anchored(self.anchor)])
 
     def redacted(self) -> Command:
         return self
@@ -725,10 +734,9 @@ class SetText(Command):
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """Moving or resizing the box does not matter to its words; another text or a removal does."""
-        kinds = SetText | SetParagraph | RemoveObject | AddObject
-        return None if isinstance(other, kinds) and _target(other) == self.id else self
+    def footprint(self) -> Footprint:
+        """All the words of the object's paragraph (its id, D181)."""
+        return Footprint.of([words_of(self.id)])
 
     def redacted(self) -> Command:
         return SetText(self.id, "")
@@ -779,9 +787,9 @@ class SetParagraph(Command):
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        kinds = SetText | SetParagraph | RemoveObject | AddObject
-        return None if isinstance(other, kinds) and _target(other) == self.id else self
+    def footprint(self) -> Footprint:
+        """The object's whole paragraph: words, style, item and fields."""
+        return Footprint.of([Spot("paragraph", self.id)])
 
     def redacted(self) -> Command:
         return SetParagraph(self.id, self.paragraph.with_text("", ()))
@@ -832,9 +840,9 @@ class SetObjectStyle(Command):
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        kinds = SetObjectStyle | RemoveObject | AddObject
-        return None if isinstance(other, kinds) and _target(other) == self.id else self
+    def footprint(self) -> Footprint:
+        """The style of the box; it needs that style."""
+        return Footprint.of([thing(self.id, "box-style")], [Spot("style", self.style)])
 
     def redacted(self) -> Command:
         return self
@@ -881,9 +889,9 @@ class SetParagraphStyle(Command):
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        kinds = SetParagraphStyle | RemoveObject | AddObject
-        return None if isinstance(other, kinds) and _target(other) == self.id else self
+    def footprint(self) -> Footprint:
+        """The style of the object's words; it needs that style."""
+        return Footprint.of([Spot("paragraph", self.id, "style")], [Spot("style", self.style)])
 
     def redacted(self) -> Command:
         return self
@@ -927,10 +935,9 @@ class SetSnap(Command):
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """Moving, resizing or editing the box does not matter to its snap; another snap change or a
-        removal/re-creation does."""
-        return None if isinstance(other, SetSnap | RemoveObject | AddObject) and _target(other) == self.id else self
+    def footprint(self) -> Footprint:
+        """Whether the object snaps."""
+        return Footprint.of([thing(self.id, "snap")])
 
     def redacted(self) -> Command:
         return self
@@ -992,9 +999,9 @@ class RenameThing(Command):
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """A rename undoes cleanly unless the thing was renamed, removed or made again by somebody since."""
-        return None if isinstance(other, RenameThing | RemoveObject | AddObject) and _target(other) == self.id else self
+    def footprint(self) -> Footprint:
+        """The thing's name, and the name it takes, which no two things share (D552)."""
+        return Footprint.of([thing(self.id, "name"), taken_name(self.name)])
 
     def stub(self) -> dict:
         return {"id": self.id}
@@ -1050,12 +1057,9 @@ class DescribeObject(Command):
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """Moving, sizing or retexting the object does not matter to how it is described; another description or
-        a removal/re-creation does."""
-        return (
-            None if isinstance(other, DescribeObject | RemoveObject | AddObject) and _target(other) == self.id else self
-        )
+    def footprint(self) -> Footprint:
+        """How the object is described."""
+        return Footprint.of([thing(self.id, "description")])
 
     def redacted(self) -> Command:
         return DescribeObject(self.id, "", self.decorative)
@@ -1105,13 +1109,9 @@ class DescribeThing(Command):
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """A description undoes cleanly unless the thing was described again, removed or made again since."""
-        if isinstance(other, DescribeThing):
-            return None if other.id == self.id else self
-        return (
-            None if isinstance(other, DescribeObject | RemoveObject | AddObject) and _target(other) == self.id else self
-        )
+    def footprint(self) -> Footprint:
+        """How the thing is described."""
+        return Footprint.of([thing(self.id, "description")])
 
     def redacted(self) -> Command:
         return DescribeThing(self.id, "")

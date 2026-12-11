@@ -15,7 +15,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import ClassVar
 
-from claudia_core import AddObject, Command, Context
+from claudia_core import Command, Context, Footprint, Spot
+from claudia_core.object_commands import taken_name, thing
 
 from .events import PrintSetupChanged, SlideNotesChanged, SlidesChanged, SlideTimeChanged
 from .model import SlideModel
@@ -79,8 +80,10 @@ class AddSlide(Command):
             data.get("layout", ""),
         )
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if isinstance(other, AddSlide) and other.id == self.id else self
+    def footprint(self) -> Footprint:
+        """The slide, made whole, and the name it takes (D552); it needs the layout it follows."""
+        named = [taken_name(self.name)] if self.name else []
+        return Footprint.of([thing(self.id), *named], [thing(self.layout)] if self.layout else [])
 
     def redacted(self) -> Command:
         """Notes and the description are content (E1.8); the slide itself is what later commands refer to."""
@@ -119,9 +122,9 @@ class RemoveSlide(Command):
     def from_data(cls, data, registry) -> RemoveSlide:
         return cls(data["id"])
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """A colleague put something on the slide meanwhile: it is no longer mine to take away."""
-        return None if isinstance(other, AddObject) and other.anchor.get("holder") == self.id else self
+    def footprint(self) -> Footprint:
+        """The whole slide: its notes, time, layout, name, description and every object on it (E1.4)."""
+        return Footprint.of([thing(self.id)])
 
     def redacted(self) -> Command:
         return self
@@ -157,10 +160,9 @@ class MoveSlide(Command):
     def from_data(cls, data, registry) -> MoveSlide:
         return cls(data["id"], data["at"])
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """A colleague moved or removed the same slide after me: putting it back would overwrite their order, or the
-        slide is gone."""
-        return None if isinstance(other, MoveSlide | RemoveSlide) and other.id == self.id else self
+    def footprint(self) -> Footprint:
+        """The slide's place in the order."""
+        return Footprint.of([thing(self.id, "place")])
 
     def redacted(self) -> Command:
         return self
@@ -195,6 +197,10 @@ class SetPrintSetup(Command):
     def from_data(cls, data, registry) -> SetPrintSetup:
         return cls(PrintSetup.from_data(data["setup"]))
 
+    def footprint(self) -> Footprint:
+        """How the presentation is printed."""
+        return Footprint.of([Spot("setting", "print-setup")])
+
 
 @register
 @dataclass(frozen=True)
@@ -226,12 +232,9 @@ class SetSlideNotes(Command):
     def from_data(cls, data, registry) -> SetSlideNotes:
         return cls(data["slide"], data["notes"])
 
-    def shifted_by(self, other: Command) -> Command | None:
-        """Notes are one piece of text: undoing mine must not overwrite what a colleague wrote since, nor notes of a
-        slide that is gone."""
-        if isinstance(other, SetSlideNotes | RemoveSlide) and _slide_of(other) == self.slide:
-            return None
-        return self
+    def footprint(self) -> Footprint:
+        """The slide's speaker notes: one piece of text."""
+        return Footprint.of([thing(self.slide, "notes")])
 
     def redacted(self) -> Command:
         return SetSlideNotes(self.slide, "")
@@ -271,15 +274,9 @@ class SetSlideTime(Command):
     def from_data(cls, data, registry) -> SetSlideTime:
         return cls(data["slide"], data.get("seconds"))
 
-    def shifted_by(self, other: Command) -> Command | None:
-        if isinstance(other, SetSlideTime | RemoveSlide) and _slide_of(other) == self.slide:
-            return None
-        return self
+    def footprint(self) -> Footprint:
+        """The slide's planned time."""
+        return Footprint.of([thing(self.slide, "time")])
 
     def redacted(self) -> Command:
         return self
-
-
-def _slide_of(command: SetSlideNotes | SetSlideTime | RemoveSlide) -> str:
-    """The slide a notes, time or removal command is about."""
-    return command.id if isinstance(command, RemoveSlide) else command.slide

@@ -19,10 +19,10 @@
   "init": "(body: 'ObjectBody', anchor: 'dict', at: 'int | None' = None, members: 'tuple[dict, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'AddObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -107,13 +107,15 @@
   "init": "(commands: 'tuple[Command, ...]', name: 'str | None' = None) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'Batch'",
    "leaves": "(self) -> 'Iterator[Command]'",
    "redacted": "(self) -> 'Command'",
    "redacted_in": "(self, model: 'type[DocumentModel]') -> 'Command'",
    "regions": "(self, model: 'DocumentModel') -> 'tuple[Region, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
-   "to_data": "(self) -> 'dict'"
+   "through": "(self, other: 'Command') -> 'Command | None'",
+   "to_data": "(self) -> 'dict'",
+   "with_commands": "(self, commands: 'tuple[Command, ...]') -> 'Batch'"
   },
   "properties": [
    "label",
@@ -166,10 +168,10 @@
   "init": "(id: 'str', anchor: 'dict', rotation: 'int', at: 'int', refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ChangeGroup'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[Region, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -184,8 +186,8 @@
   "init": "(list: 'ListDef') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ChangeList'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -200,8 +202,8 @@
   "init": "(scheme: 'Scheme') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ChangeScheme'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -216,8 +218,8 @@
   "init": "(style: 'str', set: 'dict[str, str]', unset: 'tuple[str, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ChangeStyle'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -274,6 +276,7 @@
   "init": "(label_text: 'str', marks: 'Revision') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'Checkpoint'",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'"
@@ -356,15 +359,15 @@
   "init": "()",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
-   "ends_paragraph": "(self, paragraph_id: 'str') -> 'bool'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'Command'",
    "leaves": "(self) -> 'Iterator[Command]'",
    "moved_asset": "(self, kind: 'str', data: 'dict') -> 'dict | None'",
    "redacted": "(self) -> 'Command'",
    "redacted_in": "(self, model: 'type[DocumentModel]') -> 'Command'",
    "regions": "(self, model: 'DocumentModel') -> 'tuple[Region, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -466,6 +469,7 @@
   "init": "(list: 'ListDef') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'CreateList'",
    "to_data": "(self) -> 'dict'"
   },
@@ -481,6 +485,7 @@
   "init": "(scheme: 'Scheme') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'CreateScheme'",
    "to_data": "(self) -> 'dict'"
   },
@@ -496,6 +501,7 @@
   "init": "(style: 'StyleDef', before: 'str | None' = None) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'CreateStyle'",
    "to_data": "(self) -> 'dict'"
   },
@@ -525,6 +531,9 @@
  "DELETE_HOWS": {
   "value": "('assign', 'rebase', 'none')"
  },
+ "DOCUMENT": {
+  "value": "<Spot>"
+ },
  "DefineAsset": {
   "class": [
    "Command"
@@ -532,10 +541,11 @@
   "init": "(asset_kind: 'str', data: 'dict') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'DefineAsset'",
    "redacted": "(self) -> 'Command'",
    "redacted_in": "(self, model: 'type[DocumentModel] | None') -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -550,9 +560,9 @@
   "init": "(definition: 'dict') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'DefineTable'",
    "redacted": "(self) -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -567,9 +577,8 @@
   "init": "(table: 'str', ids: 'tuple[str, ...]', merges: 'tuple[Merge, ...] | None' = None) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'DeleteColumns'",
-   "needs": "(self)",
-   "overwrites": "(self)",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'",
    "touched": "(self)"
@@ -586,9 +595,8 @@
   "init": "(table: 'str', ids: 'tuple[str, ...]', merges: 'tuple[Merge, ...] | None' = None) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'DeleteRows'",
-   "needs": "(self)",
-   "overwrites": "(self)",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'",
    "touched": "(self)"
@@ -605,12 +613,12 @@
   "init": "(paragraph: 'str', offset: 'int', length: 'int', keep: 'bool' = False) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
-   "breaks": "(self, span: 'Span') -> 'bool'",
    "follow": "(self, span: 'Span') -> 'Span'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'DeleteText'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[Region, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -625,10 +633,10 @@
   "init": "(id: 'str', description: 'str', decorative: 'bool' = False) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'DescribeObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -644,10 +652,10 @@
   "init": "(id: 'str', description: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'DescribeThing'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -719,6 +727,7 @@
    "blank": "(self, parts: 'frozenset[str] | None') -> 'None'",
    "describe_regions": "(self, command: 'Command') -> 'tuple[Region, ...]'",
    "empty": "() -> 'Self'",
+   "extents_meet": "(self, space: 'str', mine: 'Extent', theirs: 'Extent') -> 'bool'",
    "load_state": "(self, state: 'dict') -> 'None'",
    "mark_stale": "(self, functions: 'Iterable[str]') -> 'None'",
    "region_from_data": "(self, data: 'dict') -> 'Region'",
@@ -726,7 +735,8 @@
    "restore": "(state: 'dict') -> 'Self'",
    "serialize": "(self) -> 'dict'",
    "settle": "(self, ctx: 'Context') -> 'None'",
-   "setup_commands": "(language: 'str | None', *, translate: 'Callable[[str], str] | None' = None) -> 'tuple[Command, ...]'"
+   "setup_commands": "(language: 'str | None', *, translate: 'Callable[[str], str] | None' = None) -> 'tuple[Command, ...]'",
+   "within": "(self, spot: 'Spot') -> 'tuple[Spot, ...]'"
   },
   "properties": [
    "font_pins"
@@ -797,6 +807,9 @@
    "subscribe_batches": "(self, callback: 'Callable[[list[Event]], None]') -> 'Callable[[], None]'"
   },
   "properties": []
+ },
+ "Extent": {
+  "function": "(iterable=(), /)"
  },
  "FACETS": {
   "value": "(Facet(name='text', properties=('font-family', 'font-size', 'font-weight', 'font-style', 'text-decoration', 'color', 'letter-spacing', 'word-spacing', 'font-variant-caps', 'font-variant-position')), Facet(name='paragraph', properties=('text-align', 'line-height', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'hyphens')), Facet(name='box', properties=('background-color', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'border-top', 'border-right', 'border-bottom', 'border-left', 'vertical-align', 'white-space')), Facet(name='outline', properties=('fill', 'stroke', 'stroke-width')))"
@@ -875,7 +888,6 @@
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'FollowUp'",
    "redacted": "(self) -> 'Command'",
    "redacted_in": "(self, model: 'type[DocumentModel]') -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": []
@@ -948,6 +960,16 @@
   "methods": {},
   "properties": []
  },
+ "Footprint": {
+  "class": [
+   "object"
+  ],
+  "init": "(writes: 'frozenset[Spot]' = <factory>, needs: 'frozenset[Spot]' = <factory>) -> None",
+  "methods": {
+   "of": "(writes: 'Iterable[Spot]' = (), needs: 'Iterable[Spot]' = ()) -> 'Footprint'"
+  },
+  "properties": []
+ },
  "ForgetAsset": {
   "class": [
    "Command"
@@ -955,9 +977,9 @@
   "init": "(asset_kind: 'str', id: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ForgetAsset'",
    "redacted": "(self) -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -972,6 +994,7 @@
   "init": "(table: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ForgetTable'",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'"
@@ -1057,10 +1080,10 @@
   "init": "(body: 'ObjectBody', anchor: 'dict', at: 'int', members: 'tuple[tuple[str, dict, int], ...]') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'GroupObjects'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[Region, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -1107,6 +1130,9 @@
   "init": "(owner: 'str', regions: 'tuple[Region, ...]', expires: 'float | None') -> None",
   "methods": {},
   "properties": []
+ },
+ "IDENTITY": {
+  "value": "'identity'"
  },
  "IMAGE_STYLE": {
   "value": "'plain-image'"
@@ -1157,6 +1183,7 @@
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "blanked": "(self, model: 'type[DocumentModel]', parts: 'frozenset[str] | None' = None) -> 'Import'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'Import'",
    "redacted": "(self) -> 'Command'",
    "redacted_in": "(self, model: 'type[DocumentModel]') -> 'Command'",
@@ -1173,8 +1200,8 @@
   "init": "(table: 'str', columns: 'tuple[ColumnSpec, ...]', merges: 'tuple[Merge, ...] | None' = None) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'InsertColumns'",
-   "needs": "(self)",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'",
    "touched": "(self)"
@@ -1191,8 +1218,8 @@
   "init": "(table: 'str', rows: 'tuple[RowSpec, ...]', merges: 'tuple[Merge, ...] | None' = None) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'InsertRows'",
-   "needs": "(self)",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'",
    "touched": "(self)"
@@ -1209,12 +1236,12 @@
   "init": "(paragraph: 'str', offset: 'int', text: 'str', by: 'tuple[Run, ...]' = (), fields: 'tuple[Field, ...]' = (), keep: 'bool' = False, word_style: 'str | None | Literal[TypedStyle.AS_BEFORE]' = <TypedStyle.AS_BEFORE: 'as before'>) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
-   "breaks": "(self, span: 'Span') -> 'bool'",
    "follow": "(self, span: 'Span') -> 'Span'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'InsertText'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[Region, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -1244,6 +1271,7 @@
   "init": "(pin: 'FontPin') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'KeepFont'",
    "to_data": "(self) -> 'dict'"
   },
@@ -1259,6 +1287,7 @@
   "init": "(on: 'bool') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'KeepServerFonts'",
    "to_data": "(self) -> 'dict'"
   },
@@ -1537,16 +1566,19 @@
   "init": "(id: 'str', anchor: 'dict', at: 'int | None' = None, refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'MoveObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[Region, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
    "label",
    "summary"
   ]
+ },
+ "NOBODYS_WORK": {
+  "value": "<Footprint>"
  },
  "NO_NUMBERING": {
   "value": "'none'"
@@ -1648,6 +1680,7 @@
    "member_command": "(self, object_id: 'str', x: 'int', y: 'int') -> 'MoveObject'",
    "member_resize_command": "(self, object_id: 'str', x: 'int', y: 'int', w: 'int', h: 'int') -> 'ResizeObject'",
    "members_command": "(self, places: 'Mapping[str, tuple[int, int]]') -> 'Command'",
+   "members_resize_command": "(self, frames: 'Mapping[str, tuple[int, int, int, int]]') -> 'Command'",
    "name_holder": "(self, thing_id: 'str', name: 'str', ignoring: 'tuple[str, ...]' = ()) -> 'tuple[str, str] | None'",
    "name_is_fixed": "(self, thing_id: 'str') -> 'bool'",
    "named_things": "(self) -> 'Iterator[tuple[str, str, str]]'",
@@ -1660,6 +1693,7 @@
    "objects_changed": "(self, holder: 'str', *, changed: 'tuple[VisualObject[A], ...]' = (), removed: 'tuple[str, ...]' = ()) -> 'ObjectsChanged'",
    "objects_on": "(self, holder: 'str') -> 'list[VisualObject[A]]'",
    "objects_to_data": "(self) -> 'list[dict]'",
+   "objects_within": "(self, spot: 'Spot') -> 'tuple[Spot, ...]'",
    "open_holder": "(self, holder: 'str') -> 'None'",
    "outermost": "(self, object_id: 'str') -> 'str'",
    "painting_order": "(self, holder: 'str') -> 'list[VisualObject[A]]'",
@@ -1772,6 +1806,14 @@
    "from_data": "(data: 'dict') -> 'OriginalLine'",
    "to_data": "(self) -> 'dict'"
   },
+  "properties": []
+ },
+ "Overlap": {
+  "class": [
+   "Enum"
+  ],
+  "init": "(*values)",
+  "methods": {},
   "properties": []
  },
  "PAIRINGS": {
@@ -1888,6 +1930,7 @@
   "init": "(pins: 'tuple[FontPin, ...]', unpin: 'tuple[str, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'PinFonts'",
    "to_data": "(self) -> 'dict'"
   },
@@ -1912,6 +1955,14 @@
    "tuple"
   ],
   "init": "(paragraph: Paragraph, holder: str, main: bool, place: str | None)",
+  "methods": {},
+  "properties": []
+ },
+ "Prepared": {
+  "class": [
+   "object"
+  ],
+  "init": "(footprint: 'Footprint', written: 'dict[tuple[str, str], list[Spot]]', needed: 'dict[tuple[str, str], list[Spot]]') -> None",
   "methods": {},
   "properties": []
  },
@@ -1955,8 +2006,8 @@
   "init": "(style: 'str', based_on: 'str | None', css: 'dict[str, str]', number_format: 'str | None', heading_level: 'HeadingLevel', numbering: 'str | None') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RebaseStyle'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -1981,6 +2032,7 @@
   "init": "(original_kind: 'str', ids: 'dict' = <factory>) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'Redacted'",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'"
@@ -2006,6 +2058,7 @@
   "init": "(targets: 'tuple[Revision, ...]', chat: 'tuple[int, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'Redaction'",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'"
@@ -2089,8 +2142,8 @@
   "init": "(list: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RemoveList'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2105,11 +2158,10 @@
   "init": "(id: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
-   "ends_paragraph": "(self, paragraph_id: 'str') -> 'bool'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RemoveObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -2125,8 +2177,8 @@
   "init": "(scheme: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RemoveScheme'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2141,8 +2193,8 @@
   "init": "(style: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RemoveStyle'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2157,8 +2209,8 @@
   "init": "(style: 'str', name: 'str', to_name: 'bool' = False) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RenameStyle'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2173,9 +2225,9 @@
   "init": "(id: 'str', name: 'str', legacy_names: 'bool' = False, was: 'str' = '') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RenameThing'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -2191,8 +2243,8 @@
   "init": "(roles: 'tuple[ColourRole, ...]') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ReplacePalette'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2237,10 +2289,10 @@
   "init": "(id: 'str', anchor: 'dict', w: 'int', h: 'int', refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ResizeObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2255,10 +2307,10 @@
   "init": "(id: 'str', place: 'int', was: 'int', of: 'int', under: 'str' = '') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RestackObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2273,6 +2325,7 @@
   "init": "(label_text: 'str', marks: 'Revision', from_branch: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'Restore'",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'"
@@ -2327,10 +2380,10 @@
   "init": "(id: 'str', rotation: 'int', anchor: 'dict | None' = None, refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RotateObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2489,8 +2542,8 @@
   "init": "(table: 'str', column: 'Column') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetColumn'",
-   "needs": "(self)",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'",
    "touched": "(self)"
@@ -2507,9 +2560,10 @@
   "init": "(table: 'str', order: 'tuple[str, ...]') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetColumnOrder'",
    "redacted": "(self) -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'",
    "touched": "(self)"
   },
@@ -2525,9 +2579,8 @@
   "init": "(table: 'str', changes: 'tuple[tuple[str, str, dict | None], ...]') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetEntries'",
-   "needs": "(self)",
-   "overwrites": "(self)",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'",
    "touched": "(self)"
@@ -2544,6 +2597,7 @@
   "init": "(paragraph: 'str', index: 'int', field: 'Field') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetField'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[Region, ...]'",
@@ -2561,9 +2615,9 @@
   "init": "(paragraph: 'str', generated: 'Generated | None') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetGenerated'",
    "regions": "(self, model: 'object') -> 'tuple[Region, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2578,8 +2632,8 @@
   "init": "(style: 'str', level: 'HeadingLevel') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetHeadingLevel'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2594,6 +2648,7 @@
   "init": "(language: 'str | None') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetLanguage'",
    "to_data": "(self) -> 'dict'"
   },
@@ -2609,9 +2664,9 @@
   "init": "(paragraph: 'str', item: 'ListItem | None') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetListItem'",
    "regions": "(self, model: 'object') -> 'tuple[Region, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2626,10 +2681,10 @@
   "init": "(table: 'str', row: 'str', col: 'str', rows: 'int' = 1, cols: 'int' = 1) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetMerge'",
-   "needs": "(self)",
    "redacted": "(self) -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'",
    "touched": "(self)"
   },
@@ -2645,10 +2700,10 @@
   "init": "(id: 'str', style: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetObjectStyle'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2663,10 +2718,10 @@
   "init": "(id: 'str', paragraph: 'Paragraph') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetParagraph'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -2682,10 +2737,10 @@
   "init": "(id: 'str', style: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetParagraphStyle'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2700,8 +2755,8 @@
   "init": "(role: 'str', colour: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetRole'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2716,9 +2771,10 @@
   "init": "(table: 'str', order: 'tuple[str, ...]', sorted_by: 'str | None' = None) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetRowOrder'",
    "redacted": "(self) -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'",
    "touched": "(self)"
   },
@@ -2734,10 +2790,10 @@
   "init": "(id: 'str', snap: 'bool') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetSnap'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2752,8 +2808,8 @@
   "init": "(style: 'str', hidden: 'bool') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetStyleHidden'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2768,8 +2824,8 @@
   "init": "(style: 'str', numbering: 'str | None') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetStyleNumbering'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -2784,6 +2840,7 @@
   "init": "(table: 'str', options: 'tuple[tuple[str, object], ...]') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetTableOptions'",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'"
@@ -2800,10 +2857,10 @@
   "init": "(id: 'str', text: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'SetText'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
   },
@@ -2936,6 +2993,18 @@
  "Span": {
   "function": "(iterable=(), /)"
  },
+ "Spot": {
+  "class": [
+   "object"
+  ],
+  "init": "(space: 'str', id: 'str', trait: 'str' = '', extent: 'Extent | None' = None) -> None",
+  "methods": {
+   "outward": "(self) -> 'Iterator[Spot]'"
+  },
+  "properties": [
+   "whole"
+  ]
+ },
  "StaleEdit": {
   "class": [
    "KernelError"
@@ -3020,6 +3089,7 @@
   "init": "(from_branch: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'Switch'",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'"
@@ -3146,7 +3216,6 @@
   ],
   "init": "()",
   "methods": {
-   "breaks": "(self, span: 'Span') -> 'bool'",
    "follow": "(self, span: 'Span') -> 'Span'"
   },
   "properties": []
@@ -3271,10 +3340,10 @@
   "init": "(id: 'str', members: 'tuple[MemberPlace, ...]') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'UngroupObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -3305,10 +3374,11 @@
   "init": "(asset_kind: 'str', id: 'str', data: 'dict') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
+   "footprint": "(self) -> 'Footprint'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'UpdateAsset'",
    "redacted": "(self) -> 'Command'",
    "redacted_in": "(self, model: 'type[DocumentModel] | None') -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "through": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -3385,8 +3455,7 @@
   "init": "(commands: 'tuple[Command, ...]', name: 'str | None' = None) -> None",
   "methods": {
    "redacted": "(self) -> 'Command'",
-   "redacted_in": "(self, model: 'type[DocumentModel]') -> 'Command'",
-   "shifted_by": "(self, other: 'Command') -> 'Command | None'"
+   "redacted_in": "(self, model: 'type[DocumentModel]') -> 'Command'"
   },
   "properties": [
    "label",
@@ -3474,6 +3543,9 @@
  "environment_of": {
   "function": "(model_cls: 'type[DocumentModel]', *, functions=None, fonts=(), providable_fonts=()) -> 'Environment'"
  },
+ "extents_meet": {
+  "function": "(space: 'str', mine: 'Extent', theirs: 'Extent') -> 'bool'"
+ },
  "facet_of": {
   "function": "(prop: 'str') -> 'Facet'"
  },
@@ -3546,6 +3618,9 @@
  "object_texts": {
   "function": "(model: 'ObjectModel', holders: 'Iterable[str]', sources: 'Iterable[str]' = ('box', 'label', 'description')) -> 'Iterator[ObjectText]'"
  },
+ "overlap": {
+  "function": "(mine: 'Footprint | Prepared', theirs: 'Footprint | Prepared', within: 'Within', meets: 'Meets' = <function extents_meet>) -> 'Overlap'"
+ },
  "paragraph_for": {
   "function": "(object_id: 'str', style: 'str', text: 'str' = '', author: 'str | None' = None) -> 'Paragraph'"
  },
@@ -3585,8 +3660,14 @@
  "points_of": {
   "function": "(css: 'dict[str, str]', prop: 'str', pt_per_unit: 'float') -> 'float | None'"
  },
+ "prepare": {
+  "function": "(footprint: 'Footprint', within: 'Within') -> 'Prepared'"
+ },
  "primitive": {
   "function": "(shape_id: 'str') -> 'ShapeDefinition'"
+ },
+ "refuses": {
+  "function": "(undo: 'Command', later: 'Command', model: 'DocumentModel') -> 'bool'"
  },
  "replace_spans": {
   "function": "(paragraph: 'Paragraph', edits: 'Iterable[tuple[int, int, str]]', author: 'str | None') -> 'Paragraph'"
@@ -3615,8 +3696,14 @@
  "runs_to_data": {
   "function": "(runs: 'Iterable[Run]') -> 'list[list]'"
  },
+ "same_extent": {
+  "function": "(a: 'Extent', b: 'Extent') -> 'bool'"
+ },
  "slice_runs": {
   "function": "(runs: 'Iterable[Run]', start: 'int', end: 'int') -> 'list[Run]'"
+ },
+ "span_meets": {
+  "function": "(mine: 'Extent', theirs: 'Extent') -> 'bool'"
  },
  "theme_commands": {
   "function": "(styles: 'StyleBook', palette: 'Palette', theme: 'Theme') -> 'tuple[Command, ...]'"
@@ -3638,5 +3725,8 @@
  },
  "word_changes": {
   "function": "(paragraph: 'str', old: 'str', new: 'str') -> 'tuple[TextCommand, ...]'"
+ },
+ "words_of": {
+  "function": "(paragraph: 'str', start: 'int | None' = None, end: 'int | None' = None) -> 'Spot'"
  }
 }

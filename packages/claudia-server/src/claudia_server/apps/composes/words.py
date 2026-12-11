@@ -11,7 +11,7 @@ the text app, open to people and scripts as well:
 * ``propose_words``: the ai only, propose a change of the quoted words or remark on them, as ``propose`` does
   (D262: the propose mode of composes).
 
-Which of them the ai may call for whom is ``apps.MODEL_METHODS`` and the asker's mode and role (D261, D262),
+Which of them the ai may call for whom is ``AppSpec.ai`` and the asker's mode and role (D261, D262),
 checked at dispatch like every other write.
 """
 
