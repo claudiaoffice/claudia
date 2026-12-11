@@ -3345,6 +3345,9 @@
    "id"
   ]
  },
+ "WORD_KIND": {
+  "value": "'word'"
+ },
  "WhatIf": {
   "class": [
    "object"

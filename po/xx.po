@@ -1237,6 +1237,10 @@ msgstr "[Àpply~~]"
 msgid "Apply Style “…”"
 msgstr "[Àpply Stylé “…”~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Apply Word Style"
+msgstr "[Àpply Wôrd Stylé~~~~~~]"
+
 #: web/app/components/admin/AdminAi.vue
 msgid "Apply asks Claude one test question first."
 msgstr "[Àpply àsks Clàûdé ôné tést qûéstîôn fîrst.~~~~~~~~~~~~~~~~~]"
@@ -4973,6 +4977,10 @@ msgstr "[Néw préséntàtîôn~~~~~~]"
 msgid "New sheet"
 msgstr "[Néw shéét~~~~]"
 
+#: web/app/components/text/StyleBar.vue
+msgid "New word style…"
+msgstr "[Néw wôrd stylé…~~~~~~]"
+
 #: web/app/components/text/ProposalPopover.vue
 msgid "Next ({others})"
 msgstr "[Néxt ({others})~~~~~~]"
@@ -8413,10 +8421,6 @@ msgstr "[Thé Ôpén dîàlôg côûld nôt bé shôwn: {reason}~~~~~~~~~~~~~~~~
 msgid "The Paragraph's"
 msgstr "[Thé Pàràgràph's~~~~~~]"
 
-#: web/app/components/text/TextWorkspace.vue
-msgid "The Paragraph’s Look…"
-msgstr "[Thé Pàràgràph’s Lôôk…~~~~~~~~]"
-
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The Pearson correlation of two ranges (the same as CORREL)."
 msgstr "[Thé Péàrsôn côrrélàtîôn ôf twô ràngés (thé sàmé às CÔRRÉL).~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -11149,10 +11153,6 @@ msgstr "[Wîthôût ôné, ônly thîs màchîné mày créàté dôcûménts.~~
 msgid "Without what you picked, these steps no longer work, so they are blanked too."
 msgstr "[Wîthôût whàt yôû pîckéd, thésé stéps nô lôngér wôrk, sô théy àré blànkéd tôô.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py
-msgid "Word Style"
-msgstr "[Wôrd Stylé~~~~]"
-
 #: web/app/components/text/TextWorkspace.vue
 msgid "Word document (.docx)"
 msgstr "[Wôrd dôcûmént (.dôcx)~~~~~~~~]"
@@ -12705,7 +12705,7 @@ msgstr "[îmàgé~~]"
 msgid "imported from {file}"
 msgstr "[împôrtéd frôm {file}~~~~~~~~]"
 
-#: web/app/components/text/TextWorkspace.vue
+#: web/app/components/text/StyleBar.vue web/app/components/text/TextWorkspace.vue
 msgid "in All styles"
 msgstr "[în Àll stylés~~~~~]"
 

@@ -10,7 +10,7 @@ import { weightOf } from '../fonts/resolve'
 import type { FontSet } from '../fonts/fontset'
 import { cssLengthToMpt, mulDivRound } from '../units'
 import { COLOR_NAMES } from './color-names'
-import { BLACK, LOWER_EM, type ParagraphStyle, RAISE_EM, type Rgba, SCRIPT_SCALE, type TextAlign, type WordLook } from './style'
+import { BLACK, type ParagraphStyle, type Rgba, scriptOf, type TextAlign, type WordLook } from './style'
 
 export type Css = Readonly<Record<string, string>>
 
@@ -211,9 +211,8 @@ export function wordCss(word: Css, paragraph: Css): Record<string, string> {
 export function wordLookFromCss(word: Css, paragraph: Css, around: ParagraphStyle, resolver: FontResolver): { look: WordLook; font: Resolution } | null {
   const css = { ...paragraph, ...wordCss(word, paragraph) }
   // small caps and raised or lowered letters are the word style's own: a paragraph's are not drawn yet
-  const position = (word['font-variant-position'] ?? 'normal').trim().toLowerCase()
-  const script = position === 'super' || position === 'sub'
-  const size = script ? Math.round(around.size * SCRIPT_SCALE) : around.size
+  const script = scriptOf(word['font-variant-position'])
+  const size = script ? Math.round(around.size * script.scale) : around.size
   const font = resolver.resolve(css['font-family'] ?? 'sans-serif', weightOf(css['font-weight']), slants(css, false), size)
   if (!font) return null
   const deco = (word['text-decoration'] ?? '').toLowerCase()
@@ -224,7 +223,8 @@ export function wordLookFromCss(word: Css, paragraph: Css, around: ParagraphStyl
       color: parseColor(word.color) ?? around.color,
       underline: deco.includes('underline'),
       strike: deco.includes('line-through'),
-      rise: position === 'super' ? Math.round(around.size * RAISE_EM) : position === 'sub' ? -Math.round(around.size * LOWER_EM) : 0,
+      // rounded away from the line, up or down alike
+      rise: script ? Math.sign(script.rise) * Math.round(around.size * Math.abs(script.rise)) : 0,
       smallCaps: (word['font-variant-caps'] ?? '').trim().toLowerCase() === 'small-caps',
     },
     font,

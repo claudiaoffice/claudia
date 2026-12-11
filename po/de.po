@@ -1237,6 +1237,10 @@ msgstr "Anwenden"
 msgid "Apply Style “…”"
 msgstr "Stil „…“ anwenden"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Apply Word Style"
+msgstr "Wortformat anwenden"
+
 #: web/app/components/admin/AdminAi.vue
 msgid "Apply asks Claude one test question first."
 msgstr "Beim Anwenden wird Claude zuerst eine Testfrage gestellt."
@@ -4973,6 +4977,10 @@ msgstr "Neue Präsentation"
 msgid "New sheet"
 msgstr "Neues Blatt"
 
+#: web/app/components/text/StyleBar.vue
+msgid "New word style…"
+msgstr "Neues Wortformat…"
+
 #: web/app/components/text/ProposalPopover.vue
 msgid "Next ({others})"
 msgstr "Weiter ({others})"
@@ -8413,10 +8421,6 @@ msgstr "Der Öffnen-Dialog konnte nicht angezeigt werden: {reason}"
 msgid "The Paragraph's"
 msgstr "Die des Absatzes"
 
-#: web/app/components/text/TextWorkspace.vue
-msgid "The Paragraph’s Look…"
-msgstr "Aussehen des Absatzes…"
-
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The Pearson correlation of two ranges (the same as CORREL)."
 msgstr "Die Pearson-Korrelation zweier Bereiche (dasselbe wie CORREL)."
@@ -11149,10 +11153,6 @@ msgstr "Ohne Schlüssel darf nur dieser Rechner Dokumente erstellen."
 msgid "Without what you picked, these steps no longer work, so they are blanked too."
 msgstr "Ohne das Ausgewählte funktionieren diese Schritte nicht mehr, deshalb werden sie mit geschwärzt."
 
-#: clients/contract/src/claudia_menus/manifest.py
-msgid "Word Style"
-msgstr "Wortformat"
-
 #: web/app/components/text/TextWorkspace.vue
 msgid "Word document (.docx)"
 msgstr "Word-Dokument (.docx)"
@@ -12705,7 +12705,7 @@ msgstr "Bild"
 msgid "imported from {file}"
 msgstr "importiert aus {file}"
 
-#: web/app/components/text/TextWorkspace.vue
+#: web/app/components/text/StyleBar.vue web/app/components/text/TextWorkspace.vue
 msgid "in All styles"
 msgstr "in „Alle Formate“"
 

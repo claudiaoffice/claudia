@@ -6,10 +6,10 @@ import { computed, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdat
 import { leaderCss } from '@claudia/layout'
 import { viewTints } from '~/lib/replay-tint'
 import { colorOf } from '~/lib/people'
-import type { Paragraph, Pos } from '~/lib/paragraphs'
+import { wordStyleOf, type Paragraph, type Pos } from '~/lib/paragraphs'
 import { headingNumberLayout, itemLayout } from '~/lib/list-layout'
 import { headingAttrs, paragraphCss, semanticTag } from '~/lib/style-css'
-import { wordDescription, wordStyleCss, wordTag } from '~/lib/word-styles'
+import { isWordStyle, wordDescription, wordStyleCss, wordTag } from '~/lib/word-styles'
 import type { TextSession } from '~/lib/text-session'
 import { FIELD_CHAR, fieldIndex, fieldTarget, partsOf, type Shown } from '~/lib/references'
 import type { TextMark } from '~/lib/text-search-host'
@@ -127,7 +127,8 @@ function segmentsOf(paragraph: Paragraph): Seg[] {
     let at = 0
     paragraph.runs.forEach((run, i) => {
       at += run[0]
-      if (props.authors || (run[4] ?? null) !== (paragraph.runs[i + 1]?.[4] ?? null)) cuts.add(at)
+      const next = paragraph.runs[i + 1]
+      if (props.authors || !next || wordStyleOf(run) !== wordStyleOf(next)) cuts.add(at)
     })
   }
   const marks = state.proposals.filter((s) => s.paragraph === paragraph.id)
@@ -212,7 +213,7 @@ function segmentsOf(paragraph: Paragraph): Seg[] {
       found: hit ? (hit.current ? 'current' : 'match') : null,
       gloss: gloss?.id ?? null,
       glasses: gloss?.glasses ?? null,
-      wordStyle: (origin?.[4] && state.styles[origin[4]]?.kind === 'word' ? origin[4] : null) ?? null,
+      wordStyle: origin && isWordStyle(state.styles[wordStyleOf(origin) ?? '']) ? wordStyleOf(origin) : null,
     })
   })
   return out

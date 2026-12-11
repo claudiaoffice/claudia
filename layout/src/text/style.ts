@@ -86,6 +86,16 @@ export const SCRIPT_SCALE = 0.7
 export const RAISE_EM = 0.35
 export const LOWER_EM = 0.2
 
+/** How raised (`super`) or lowered (`sub`) words are made, for `font-variant-position`: their size as a share of the
+ *  paragraph's, and how far they move, in the paragraph's em (up is positive). `null` for words on the line. The
+ *  layout and the editor both draw them by this, whatever the font has. */
+export function scriptOf(position: string | undefined): { scale: number; rise: number } | null {
+  const p = (position ?? '').trim().toLowerCase()
+  if (p === 'super') return { scale: SCRIPT_SCALE, rise: RAISE_EM }
+  if (p === 'sub') return { scale: SCRIPT_SCALE, rise: -LOWER_EM }
+  return null
+}
+
 export const BLACK: Rgba = { r: 0, g: 0, b: 0, a: 255 }
 
 /** A style with every optional part at its default, for tests and simple callers. */

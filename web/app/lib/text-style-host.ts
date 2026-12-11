@@ -3,7 +3,7 @@
 import type { HostSlot, StyleHost } from './style-host'
 import type { TextSession } from './text-session'
 import { deletionHost } from './style-deletion'
-import { hiddenIn, hiddenWords } from './word-styles'
+import { hiddenIn, hiddenWords, isWordStyle } from './word-styles'
 
 import { translate as t } from './i18n'
 export function textStyleHost(session: TextSession): StyleHost {
@@ -51,7 +51,7 @@ export function textStyleHost(session: TextSession): StyleHost {
     lookAlikes: (style) => {
       const { paragraphs, styles } = session.state
       const own = styles[style]
-      if (own?.kind === 'word') return hiddenIn(style, paragraphs, styles).map((paragraph) => ({ word: own, paragraph }))
+      if (own && isWordStyle(own)) return hiddenIn(style, paragraphs, styles).map((paragraph) => ({ word: own, paragraph }))
       return own ? hiddenWords(style, paragraphs, styles).map((word) => ({ word, paragraph: own })) : []
     },
     setHeadingLevel: (style, level) => session.setHeadingLevel(style, level),

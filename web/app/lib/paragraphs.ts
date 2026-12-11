@@ -9,6 +9,33 @@ import { fieldIndex, type Field, type Shown } from './references'
  * (E17.7, D1843; none: their paragraph's), and the word style they are in, when they are in one (E9.35, D2241). */
 export type Run = [number, string | null, string | null, (string | null)?, (string | null)?]
 
+/** The language stated for a run's words (E17.7), `null` for their paragraph's. */
+export const languageOf = (run: Run): string | null => run[3] ?? null
+/** The word style of a run's words (E9.35), `null` for none. */
+export const wordStyleOf = (run: Run): string | null => run[4] ?? null
+
+/** A stretch of a paragraph's words that share something: `[start, end)` and what they share. */
+export interface Stretch {
+  start: number
+  end: number
+  value: string | null
+}
+
+/** The runs cut where `of` changes, whoever wrote the words (a word style: `wordStyleOf`; a language: `languageOf`).
+ *  One stretch of styled words is one use of its word style. Empty runs are left out. */
+export function stretchesOf(runs: readonly Run[], of: (run: Run) => string | null): Stretch[] {
+  const out: Stretch[] = []
+  let at = 0
+  for (const run of runs) {
+    const value = of(run)
+    const last = out.at(-1)
+    if (last && last.value === value) last.end = at + run[0]
+    else if (run[0] > 0) out.push({ start: at, end: at + run[0], value })
+    at += run[0]
+  }
+  return out
+}
+
 /** A run as short as it can be written: no word style and no language are left out. */
 export function runOf(length: number, author: string | null, via: string | null, language?: string | null, wordStyle?: string | null): Run {
   if (wordStyle) return [length, author, via, language ?? null, wordStyle]
@@ -81,7 +108,7 @@ export function normalizeRuns(runs: Run[]): Run[] {
   for (const run of runs) {
     if (run[0] <= 0) continue
     const last = out.at(-1)
-    if (last && last[1] === run[1] && last[2] === run[2] && (last[3] ?? null) === (run[3] ?? null) && (last[4] ?? null) === (run[4] ?? null)) last[0] += run[0]
+    if (last && last[1] === run[1] && last[2] === run[2] && languageOf(last) === languageOf(run) && wordStyleOf(last) === wordStyleOf(run)) last[0] += run[0]
     else out.push([...run])
   }
   return out

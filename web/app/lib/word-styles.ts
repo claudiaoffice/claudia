@@ -2,10 +2,21 @@
 // their paragraph, and whether a word style would not stand out from a paragraph it sits in. What a word style may hold
 // is the server's (`facets.WORD_PROPERTIES`); the relative slant and weight are resolved as the layout library does,
 // so the editor and the printed page agree.
-import { LOWER_EM, RAISE_EM, SCRIPT_SCALE, wordCss } from '@claudia/layout'
-import type { Paragraph } from './paragraphs'
+import { scriptOf, wordCss } from '@claudia/layout'
+import { stretchesOf, wordStyleOf, type Paragraph } from './paragraphs'
+import { KEYS } from './menus.generated'
 import { hintOf } from './shortcuts'
 import { type Css, type StyleView, withDisplayInk } from './style-css'
+
+/** The kind of a word style (`StyleView.kind`), as the server's `KINDS` names it (D2241). */
+export const WORD_KIND = 'word'
+
+/** Whether a style is a word style: it goes on some words, never on a paragraph. */
+export const isWordStyle = (style: Pick<StyleView, 'kind'> | undefined): boolean => style?.kind === WORD_KIND
+
+/** What one use of a style is called when All styles counts it: a stretch of words for a word style ("5 uses"),
+ *  else the host's own noun (a paragraph, a cell, an object). */
+export const usesNounOf = (style: Pick<StyleView, 'kind'> | undefined, noun: string): string => (isWordStyle(style) ? 'use' : noun)
 
 /** The built-in word styles drawn as what they mean (D2242); any other word style is a `span`. */
 const TAGS: Readonly<Record<string, string>> = { emphasis: 'em', strong: 'strong', code: 'code', raised: 'sup', lowered: 'sub' }
@@ -29,21 +40,26 @@ export function wordDescription(id: string, styles: Readonly<Record<string, Styl
  */
 export function wordStyleCss(word: Css, paragraph: Css): Css {
   const out: Css = wordCss(word, paragraph)
-  const position = out['font-variant-position']
+  const script = scriptOf(out['font-variant-position'])
   delete out['font-variant-position']
-  if (position === 'super' || position === 'sub') {
-    const shift = (position === 'super' ? RAISE_EM : -LOWER_EM) / SCRIPT_SCALE
-    Object.assign(out, { 'font-size': `${Math.round(SCRIPT_SCALE * 1000) / 10}%`, 'vertical-align': `${Math.round(shift * 1000) / 1000}em`, 'line-height': '0' })
+  if (script) {
+    // `em` of `vertical-align` is the words' own, already scaled: the paragraph's em is that over the scale
+    const shift = script.rise / script.scale
+    Object.assign(out, { 'font-size': `${Math.round(script.scale * 1000) / 10}%`, 'vertical-align': `${Math.round(shift * 1000) / 1000}em`, 'line-height': '0' })
   }
   return withDisplayInk(out)
 }
 
-/** The built-in word styles, in the order they are offered: each has an entry under Format ▸ Word Style and a key. */
-export const BUILTIN_WORD_STYLES = ['emphasis', 'strong', 'code', 'foreign-word', 'small-caps', 'raised', 'lowered', 'link'] as const
+const ACTION = 'format.word-style.'
+/** The built-in word styles: each has an entry under Format ▸ Apply Word Style and a key, so the generated key table
+ *  lists them (`tests/test_word_styles_agree.py` holds it to the server's built-ins). */
+export const BUILTIN_WORD_STYLES: readonly string[] = Object.keys(KEYS)
+  .filter((id) => id.startsWith(ACTION) && id !== `${ACTION}none`)
+  .map((id) => id.slice(ACTION.length))
 
 /** The menu entry of a word style (`null`: None), when it has one. */
 export const wordStyleAction = (id: string | null): string | undefined =>
-  id === null ? 'format.word-style.none' : (BUILTIN_WORD_STYLES as readonly string[]).includes(id) ? `format.word-style.${id}` : undefined
+  id === null ? `${ACTION}none` : BUILTIN_WORD_STYLES.includes(id) ? `${ACTION}${id}` : undefined
 
 /** One choice of the Word style button: a word style (`null`: None), drawn in its own look, never at its size (D300). */
 export interface WordStyleChoice {
@@ -66,7 +82,7 @@ function listCss(resolved: Css): Css {
  *  them, the hidden ones left out; each with its key, where it has one. */
 export function wordStyleChoices(styles: Readonly<Record<string, StyleView>>, none: { name: string; purpose: string }): WordStyleChoice[] {
   const key = (id: string | null) => hintOf(wordStyleAction(id))
-  const own = Object.values(styles).filter((s) => s.kind === 'word' && !s.hidden)
+  const own = Object.values(styles).filter((s) => isWordStyle(s) && !s.hidden)
   return [
     { id: null, ...none, css: {}, ...(key(null) ? { key: key(null) } : {}) },
     ...own.map((s) => ({ id: s.id, name: s.name, purpose: s.purpose, css: listCss(s.resolved), ...(key(s.id) ? { key: key(s.id)! } : {}) })),
@@ -94,33 +110,29 @@ export function looksTheSame(word: Css, paragraph: Css): boolean {
 /** The paragraph styles the word style `id` is used in, where its words look like the paragraph's (style editor). */
 export function hiddenIn(id: string, paragraphs: readonly Paragraph[], styles: Readonly<Record<string, StyleView>>): StyleView[] {
   const word = styles[id]
-  if (!word || word.kind !== 'word') return []
+  if (!word || !isWordStyle(word)) return []
   const around = new Set<string>()
-  for (const b of paragraphs) if (b.runs.some((r) => r[4] === id && r[0] > 0)) around.add(b.style)
+  for (const b of paragraphs) if (b.runs.some((r) => wordStyleOf(r) === id && r[0] > 0)) around.add(b.style)
   return [...around].flatMap((s) => (styles[s] && looksTheSame(word.resolved, styles[s].resolved) ? [styles[s]] : []))
 }
 
 /** The word styles used in paragraphs in the style `id` whose words look like that paragraph's (style editor). */
 export function hiddenWords(id: string, paragraphs: readonly Paragraph[], styles: Readonly<Record<string, StyleView>>): StyleView[] {
   const paragraph = styles[id]
-  if (!paragraph || paragraph.kind === 'word') return []
+  if (!paragraph || isWordStyle(paragraph)) return []
   const used = new Set<string>()
-  for (const b of paragraphs) if (b.style === id) for (const r of b.runs) if (r[4] && r[0] > 0) used.add(r[4])
-  return [...used].flatMap((w) => (styles[w]?.kind === 'word' && looksTheSame(styles[w].resolved, paragraph.resolved) ? [styles[w]] : []))
+  for (const b of paragraphs) if (b.style === id) for (const { value } of stretchesOf(b.runs, wordStyleOf)) if (value) used.add(value)
+  return [...used].flatMap((w) => {
+    const word = styles[w]
+    return word && isWordStyle(word) && looksTheSame(word.resolved, paragraph.resolved) ? [word] : []
+  })
 }
 
 // ------------------------------------------------------------------------------------------------ All styles
 /** How many places have each word style: one stretch of styled words is one use, as the server counts them. */
 export function wordStyleUses(paragraphs: readonly Paragraph[]): Record<string, number> {
   const out: Record<string, number> = {}
-  for (const b of paragraphs) {
-    let before: string | null = null
-    for (const run of b.runs) {
-      const style: string | null = run[0] > 0 ? (run[4] ?? null) : before
-      if (style && style !== before) out[style] = (out[style] ?? 0) + 1
-      before = style
-    }
-  }
+  for (const b of paragraphs) for (const { value } of stretchesOf(b.runs, wordStyleOf)) if (value) out[value] = (out[value] ?? 0) + 1
   return out
 }
 
@@ -143,7 +155,7 @@ export interface UsedWordStyle {
  *  word styles nothing has are not counted. `null` at or under the ceiling. */
 export function wordCeiling(styles: Readonly<Record<string, StyleView>>, uses: Readonly<Record<string, number>>): { count: number; least: UsedWordStyle[]; mergeable: UsedWordStyle | null } | null {
   const used = Object.values(styles)
-    .filter((s) => s.kind === 'word' && s.id !== LINK_WORD_STYLE && (uses[s.id] ?? 0) > 0)
+    .filter((s) => isWordStyle(s) && s.id !== LINK_WORD_STYLE && (uses[s.id] ?? 0) > 0)
     .sort((a, b) => (uses[a.id] ?? 0) - (uses[b.id] ?? 0))
   if (used.length <= WORD_STYLE_CEILING) return null
   const shown = (s: StyleView): UsedWordStyle => ({ id: s.id, name: s.name, uses: uses[s.id] ?? 0 })

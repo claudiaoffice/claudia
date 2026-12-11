@@ -19,7 +19,9 @@ import {
   runsToUnits,
   unitOf,
   wordEnd,
+  stretchesOf,
   wordAround,
+  wordStyleOf,
   wordStart,
   textBetween,
   type Paragraph,
@@ -1311,13 +1313,9 @@ export class TextSession extends BaseSession<TextState> {
   }
 
   private wordStylesIn(paragraph: Paragraph, start: number, end: number): (string | null)[] {
-    const out: (string | null)[] = []
-    let at = 0
-    for (const [length, , , , style] of paragraph.runs) {
-      if (at < end && at + length > start) out.push(style ?? null)
-      at += length
-    }
-    return out
+    return stretchesOf(paragraph.runs, wordStyleOf)
+      .filter((x) => x.start < end && x.end > start)
+      .map((x) => x.value)
   }
 
   /** With a caret in a word (or touching one), select that word: Foreign word asks for the language of the word the

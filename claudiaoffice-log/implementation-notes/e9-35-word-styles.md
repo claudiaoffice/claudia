@@ -97,7 +97,7 @@ order (hidden ones left out), each in its look but never its size or height (`wo
 key. A choice goes to `TextWorkspace.applyWordStyle`, which also takes the menu entries and keys; Foreign word then
 opens the language list of the words (Format ▸ Language ▸ These Words…).
 
-**Menus and keys.** Format ▸ Word Style ▸ in the menu definition and the owner's workbook (Menus rows 128–136):
+**Menus and keys.** Format ▸ Apply Word Style ▸, right after Style, in the menu definition and the owner's workbook (Menus rows 61–69):
 None Ctrl+Space (Cmd+\ on a Mac), Emphasis Ctrl+I, Strong Ctrl+B, Code Alt+M, Foreign Word… Alt+G, Small Caps Alt+K,
 Raised Ctrl+., Lowered Ctrl+, and Link Ctrl+K; proposed, for the owner to confirm. Only the built-ins are entries
 (their ids are fixed; a document's own word styles are on the button, as the manifest's rule for data-driven content
@@ -148,3 +148,26 @@ a style's purpose). The "waiting for a name" filter shows the ceiling note only 
 - Not changed: the review's "stale offsets" finding. No method rebases a request onto later revisions; every text
   method, typing included, applies the client's offsets to the document as it is, so the on/off check and the step it
   decides look at the same characters.
+
+**Second round.**
+- One walk over styled stretches: `claudia_core.paragraphs.styled_stretches` (and `word_styles_of` from it) in Python,
+  `stretchesOf(runs, wordStyleOf | languageOf)` in the web (the session, print, the use counts).
+- Names for what was spelled out: `WORD_KIND` (Python and web, with `isWordStyle` and `usesNounOf`), `wordStyleOf`
+  and `languageOf` for a run's slots, `LINK_WORD_STYLE`, and `scriptOf` in the layout library for how raised and
+  lowered words are made (the layout and the editor both use it).
+- The built-ins are listed once by the server: the web takes them from the generated key table, and
+  `tests/test_word_styles_agree.py` holds the menu entries and the web's `TAGS` to the composes style book.
+- The menu is Format ▸ Apply Word Style ▸, right after Style (the spec's and ws-2's words and place); the workbook's
+  rows moved there (Menus rows 61–69), and the Read me's row numbers after them moved with them.
+- The Word style ▾ list ends in "New word style…" (ws-1). The Look… button on styled words offers only "Change This
+  Word Style Everywhere…" and "New Word Style…" (D2242); the paragraph's look is Format ▸ Style ▸ Edit… and the
+  paragraph's menu, which are always the paragraph's.
+
+**Left as they are, on purpose.**
+- The web counts uses of word styles itself, as it counts paragraph uses (`styleUses`); the server's counts are for
+  deleting. The caret's on/off for typing is the client's (nothing is sent until words are typed); the selection's is
+  the server's.
+- History summaries ("styled 5 characters as …") are built the way every command's summary is; making them
+  translatable is a question for all commands, not this story.
+- For the owner: the six keys beyond the spec's (proposed), Foreign word drawn in the opposite slant (as foreign words
+  are set), and a phone's or the browser's own bold and italic meaning Strong and Emphasis (D2242's keys by purpose).

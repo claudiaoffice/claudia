@@ -75,6 +75,7 @@ from claudia_core import (
     AS_BEFORE,
     CITE_MODES,
     FIELD_CHAR,
+    WORD_KIND,
     Batch,
     CiteField,
     Command,
@@ -532,7 +533,7 @@ def _create_word_style(ctx, *, name, purpose, set, base):
     people_only(ctx)
     book = _text(ctx).styles
     css = own_css(set, None) or {}
-    made = StyleDef(book.unique_id(name), name, (purpose or "").strip(), None, css, kind="word")
+    made = StyleDef(book.unique_id(name), name, (purpose or "").strip(), None, css, kind=WORD_KIND)
     try:
         applied = ctx.document.execute(CreateStyle(made), author=ctx.user, base=base)
     except ValueError as exc:

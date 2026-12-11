@@ -1237,6 +1237,10 @@ msgstr ""
 msgid "Apply Style “…”"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Apply Word Style"
+msgstr ""
+
 #: web/app/components/admin/AdminAi.vue
 msgid "Apply asks Claude one test question first."
 msgstr ""
@@ -4973,6 +4977,10 @@ msgstr ""
 msgid "New sheet"
 msgstr ""
 
+#: web/app/components/text/StyleBar.vue
+msgid "New word style…"
+msgstr ""
+
 #: web/app/components/text/ProposalPopover.vue
 msgid "Next ({others})"
 msgstr ""
@@ -8413,10 +8421,6 @@ msgstr ""
 msgid "The Paragraph's"
 msgstr ""
 
-#: web/app/components/text/TextWorkspace.vue
-msgid "The Paragraph’s Look…"
-msgstr ""
-
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The Pearson correlation of two ranges (the same as CORREL)."
 msgstr ""
@@ -11149,10 +11153,6 @@ msgstr ""
 msgid "Without what you picked, these steps no longer work, so they are blanked too."
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py
-msgid "Word Style"
-msgstr ""
-
 #: web/app/components/text/TextWorkspace.vue
 msgid "Word document (.docx)"
 msgstr ""
@@ -12705,7 +12705,7 @@ msgstr ""
 msgid "imported from {file}"
 msgstr ""
 
-#: web/app/components/text/TextWorkspace.vue
+#: web/app/components/text/StyleBar.vue web/app/components/text/TextWorkspace.vue
 msgid "in All styles"
 msgstr ""
 

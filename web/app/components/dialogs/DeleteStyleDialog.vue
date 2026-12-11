@@ -9,6 +9,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from '~/lib/i18n'
 import type { StyleHost } from '~/lib/style-host'
 import type { StyleView } from '~/lib/style-css'
+import { usesNounOf } from '~/lib/word-styles'
 import {
   DeletionChoice,
   basedOnLine,
@@ -37,7 +38,7 @@ onMounted(async () => {
   else choice.value = reactive(new DeletionChoice(found)) as DeletionChoice
 })
 
-const noun = computed(() => (props.style.kind === 'word' ? 'use' : (props.host.usesNoun ?? props.host.noun)))
+const noun = computed(() => usesNounOf(props.style, props.host.usesNoun ?? props.host.noun))
 const deletion = computed<StyleDeletion | null>(() => choice.value?.deletion ?? null)
 const byId = (id: string | undefined) => (id ? props.host.styles.find((s) => s.id === id) : undefined)
 const assigned = computed(() => choice.value?.target('assign'))

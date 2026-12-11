@@ -34,7 +34,7 @@ export type { Catalogue, CatalogueFont, Generics, Resolution } from './fonts/res
 export { CLOSENESS, SAME_WIDTHS, STAND_IN_GENERICS } from './fonts/stand-ins.generated'
 export type { Closeness } from './fonts/stand-ins.generated'
 
-export { BLACK, LOWER_EM, paragraphStyle, RAISE_EM, SCRIPT_SCALE } from './text/style'
+export { BLACK, LOWER_EM, paragraphStyle, RAISE_EM, SCRIPT_SCALE, scriptOf } from './text/style'
 export type { ParagraphStyle, Rgba, StyledWords, TextAlign, WordLook } from './text/style'
 export { badness, layoutParagraph, MAX_STRETCH } from './text/paragraph'
 export type { Line, ParagraphLayout, ParagraphOptions, PlacedWord } from './text/paragraph'

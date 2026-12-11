@@ -894,7 +894,7 @@ def _word_style(name: str, label: str, tooltip: str, key: str, mac: str | None =
 
 
 WORD_STYLE = Submenu(
-    "Word Style",
+    "Apply Word Style",
     (
         _word_style(
             "none",
@@ -931,6 +931,7 @@ def _format_menu(
     arranging: tuple[MenuEntry, ...] = (),
     templates: tuple[MenuEntry, ...] = (),
     language: tuple[MenuEntry, ...] = (),
+    word_styles: tuple[MenuEntry, ...] = (),
 ) -> Menu:
     """Style ▸, List ▸ and Palette…, one shape in every app (D300). Style ▸ Fonts… lists the document's fonts for
     anyone who can open it (E3.13). Computes adds Style ▸ Clear. ``headings`` is what
@@ -938,7 +939,8 @@ def _format_menu(
     went to Edit, Rotate and Wrap Text to the object's context menu (D1602). ``arranging``: what the app has to put
     objects in order and in groups (creates: :data:`ARRANGING`, E10.33, E10.34). ``templates``: what the app has to
     give a document the look of a template or make one of it (creates: :data:`TEMPLATE`, E10.4). ``language``: how the
-    app states the language of words (composes: :data:`LANGUAGE`, E17.7)."""
+    app states the language of words (composes: :data:`LANGUAGE`, E17.7). ``word_styles``: how the app puts a purpose
+    on some words, right after Style (composes: :data:`WORD_STYLE`, E9.35)."""
     clear = (
         (
             _page(
@@ -1043,7 +1045,7 @@ def _format_menu(
         key="<Primary><Alt>k",
         fits=EDITORS,
     )
-    return Menu("Format", ((style, lists, palette, *language, *arranging, *templates),))
+    return Menu("Format", ((style, *word_styles, lists, palette, *language, *arranging, *templates),))
 
 
 HEADINGS = ("Number Headings", "Number every heading style: 1, 1.1, 1.2, 2 …", EDITORS)
@@ -1568,7 +1570,10 @@ def composes() -> Manifest:
             _edit_menu(native=True),
             insert,
             _format_menu(
-                look="Change how this kind of paragraph looks", headings=HEADINGS, language=(LANGUAGE, WORD_STYLE)
+                look="Change how this kind of paragraph looks",
+                headings=HEADINGS,
+                language=(LANGUAGE,),
+                word_styles=(WORD_STYLE,),
             ),
             view,
             tools,

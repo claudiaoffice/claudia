@@ -159,15 +159,23 @@ def with_word_style(runs: Iterable[Run], start: int, styles: Iterable[tuple[int,
     return normalized(out + slice_runs(kept, at, total(kept)))
 
 
+def styled_stretches(runs: Iterable[Run]) -> list[tuple[int, int, str | None]]:
+    """The runs cut where the word style changes, whoever wrote the words: ``(start, end, word style)``, ``None`` for
+    words in none (E9.35). One stretch of styled words is one use of its word style."""
+    out: list[tuple[int, int, str | None]] = []
+    at = 0
+    for run in runs:
+        if out and out[-1][2] == run.word_style:
+            out[-1] = (out[-1][0], at + run.length, run.word_style)
+        elif run.length:
+            out.append((at, at + run.length, run.word_style))
+        at += run.length
+    return out
+
+
 def word_styles_of(runs: Iterable[Run], start: int, end: int) -> tuple[tuple[int, str | None], ...]:
     """What :func:`with_word_style` takes to give the characters ``start <= i < end`` the word styles they have now."""
-    out: list[tuple[int, str | None]] = []
-    for run in slice_runs(runs, start, end):
-        if out and out[-1][1] == run.word_style:
-            out[-1] = (out[-1][0] + run.length, run.word_style)
-        else:
-            out.append((run.length, run.word_style))
-    return tuple(out)
+    return tuple((to - at, style) for at, to, style in styled_stretches(slice_runs(runs, start, end)))
 
 
 #: The deepest level of a list: levels run from 0 to this.

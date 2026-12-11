@@ -11,7 +11,7 @@ import { StyleEditor, facetsOfKind, type StyleHost } from '~/lib/style-host'
 import { useI18n } from '~/lib/i18n'
 import { usesCount } from '~/lib/noun-phrases'
 import { actionForKey, deletedLine, mnemonic, type DeleteHow, type RowAction } from '~/lib/style-deletion'
-import { wordCeiling } from '~/lib/word-styles'
+import { WORD_KIND, isWordStyle, usesNounOf, wordCeiling } from '~/lib/word-styles'
 
 const { t } = useI18n()
 
@@ -26,17 +26,17 @@ const unnamed = computed(() => props.host.styles.filter((s) => s.to_name).length
 const showHidden = ref(false)
 const hiddenCount = computed(() => props.host.styles.filter((s) => s.hidden).length)
 // -- one tab per kind of style (E9.35): word styles are made here and only here, and kept few (D2242)
-const KIND_ORDER = ['paragraph', 'word', 'box', 'outline']
+const KIND_ORDER = ['paragraph', WORD_KIND, 'box', 'outline']
 const kinds = computed(() => KIND_ORDER.filter((k) => props.host.styles.some((s) => s.kind === k)).concat([...new Set(props.host.styles.map((s) => s.kind))].filter((k) => !KIND_ORDER.includes(k))))
 const firstKind = props.host.styles.find((s) => s.id === props.editFirst)?.kind ?? (props.host.styles.some((s) => s.kind === 'paragraph') ? 'paragraph' : (props.host.styles[0]?.kind ?? 'paragraph'))
-const kind = ref(props.newWord ? 'word' : firstKind)
+const kind = ref(props.newWord ? WORD_KIND : firstKind)
 const kindLabel = (k: string) => ({ paragraph: t('Paragraph styles'), word: t('Word styles'), box: t('Box styles'), outline: t('Outline styles') })[k] ?? k
 const shown = computed(() => props.host.styles.filter((s) => (kinds.value.length < 2 || s.kind === kind.value) && (!onlyUnnamed.value || s.to_name) && (showHidden.value || !s.hidden)))
 /** Past six word styles in use, the note and a merge of the least used one into another (D2242). */
-const ceiling = computed(() => (kind.value === 'word' ? wordCeiling(Object.fromEntries(props.host.styles.map((s) => [s.id, s])), uses.value) : null))
+const ceiling = computed(() => (kind.value === WORD_KIND ? wordCeiling(Object.fromEntries(props.host.styles.map((s) => [s.id, s])), uses.value) : null))
 const mergeTargets = computed(() => {
   const from = ceiling.value?.mergeable
-  return from ? props.host.styles.filter((s) => s.kind === 'word' && s.id !== from.id) : []
+  return from ? props.host.styles.filter((s) => isWordStyle(s) && s.id !== from.id) : []
 })
 async function mergeInto(event: Event) {
   const select = event.target as HTMLSelectElement
@@ -123,7 +123,7 @@ function count(id: string) {
   return usesCount(nounOf(id), n)
 }
 /** What one use of a style is: a paragraph, a cell, an object — or, for a word style, a stretch of words. */
-const nounOf = (id: string) => (props.host.styles.find((s) => s.id === id)?.kind === 'word' ? 'use' : (props.host.usesNoun ?? props.host.noun))
+const nounOf = (id: string) => usesNounOf(props.host.styles.find((s) => s.id === id), props.host.usesNoun ?? props.host.noun)
 </script>
 
 <template>
@@ -182,7 +182,7 @@ const nounOf = (id: string) => (props.host.styles.find((s) => s.id === id)?.kind
             </template>
           </li>
         </ul>
-        <template v-if="kind === 'word' && host.createWordStyle && !host.readOnly">
+        <template v-if="kind === WORD_KIND && host.createWordStyle && !host.readOnly">
           <form v-if="making" class="new-word" data-testid="new-word-style" @submit.prevent="makeWordStyle" @keydown.esc.stop="making = false">
             <input v-model="newName" :aria-label="t('Name')" :placeholder="t('Name')" autofocus autocomplete="off" >
             <input v-model="newPurpose" :aria-label="t('Purpose')" :placeholder="t('What it is for')" autocomplete="off" >
@@ -200,7 +200,7 @@ const nounOf = (id: string) => (props.host.styles.find((s) => s.id === id)?.kind
           </div>
           <button v-if="!host.readOnly" type="button" class="link" :data-rename="edited.id" @click="(editing = null), rename(edited.id, edited.to_name ? '' : edited.name)">{{ edited.to_name ? t('Name it') : t('Rename') }}</button>
         </header>
-        <WordStyleSpec v-if="edited.kind === 'word'" :host="host" :style="edited" />
+        <WordStyleSpec v-if="isWordStyle(edited)" :host="host" :style="edited" />
         <StyleSpec v-else :host="host" :editor="editor" :facets="facets" fixed />
       </section>
     </div>

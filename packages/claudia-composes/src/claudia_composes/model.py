@@ -18,6 +18,7 @@ from claudia_core import (
     MAX_THING_NAME,
     N_,
     SLOTS,
+    WORD_KIND,
     Command,
     CommandRegistry,
     Context,
@@ -64,7 +65,7 @@ from claudia_core import (
     parse_entry_id,
     slice_runs,
 )
-from claudia_core.paragraphs import with_language, with_word_style
+from claudia_core.paragraphs import styled_stretches, with_language, with_word_style
 
 from .anchors import ParagraphAnchor
 from .bibliography import Bibliography
@@ -150,24 +151,24 @@ _THIN = "1px solid @text/45"
 _HAIR = "1px solid @text/20"
 _TINT = "@accent/8"
 _WORD_STYLES: tuple[StyleDef, ...] = (
-    _style("emphasis", "Emphasis", "stands out from the words around it", kind="word", **{"font-style": "opposite"}),
-    _style("strong", "Strong", "matters most in its sentence", kind="word", **{"font-weight": "bolder"}),
-    _style("code", "Code", "something typed, or read by a machine", kind="word", **{"font-family": "monospace"}),
+    _style("emphasis", "Emphasis", "stands out from the words around it", kind=WORD_KIND, **{"font-style": "opposite"}),
+    _style("strong", "Strong", "matters most in its sentence", kind=WORD_KIND, **{"font-weight": "bolder"}),
+    _style("code", "Code", "something typed, or read by a machine", kind=WORD_KIND, **{"font-family": "monospace"}),
     _style(
         "foreign-word",
         "Foreign word",
         "a word from another language, stated in its own",
-        kind="word",
+        kind=WORD_KIND,
         **{"font-style": "opposite"},
     ),
-    _style("small-caps", "Small caps", "acronyms and names", kind="word", **{"font-variant-caps": "small-caps"}),
-    _style("raised", "Raised", "a power, a footnote's figure", kind="word", **{"font-variant-position": "super"}),
-    _style("lowered", "Lowered", "an index, a chemical formula", kind="word", **{"font-variant-position": "sub"}),
+    _style("small-caps", "Small caps", "acronyms and names", kind=WORD_KIND, **{"font-variant-caps": "small-caps"}),
+    _style("raised", "Raised", "a power, a footnote's figure", kind=WORD_KIND, **{"font-variant-position": "super"}),
+    _style("lowered", "Lowered", "an index, a chemical formula", kind=WORD_KIND, **{"font-variant-position": "sub"}),
     _style(
         "link",
         "Link",
         "words that lead somewhere",
-        kind="word",
+        kind=WORD_KIND,
         **{"color": "@accent", "text-decoration": "underline"},
     ),
 )
@@ -417,25 +418,12 @@ _BUILTIN_IDS = frozenset(s.id for s in BUILTIN_STYLES)
 
 def _word_style_stretches(paragraph: Paragraph) -> list[str]:
     """The word style of each stretch of styled words of a paragraph, one entry per stretch."""
-    return [style for _, _, style in _styled_stretches(paragraph) if style is not None]
-
-
-def _styled_stretches(paragraph: Paragraph) -> list[tuple[int, int, str | None]]:
-    """The paragraph cut where its word style changes: ``(start, end, word style)``."""
-    out: list[tuple[int, int, str | None]] = []
-    at = 0
-    for run in paragraph.runs:
-        if out and out[-1][2] == run.word_style:
-            out[-1] = (out[-1][0], at + run.length, run.word_style)
-        else:
-            out.append((at, at + run.length, run.word_style))
-        at += run.length
-    return out
+    return [style for _, _, style in styled_stretches(paragraph.runs) if style is not None]
 
 
 def _styled_with(paragraph: Paragraph, style: str) -> list[tuple[int, int]]:
     """Where the paragraph's words have the word style ``style``: ``(start, end)`` per stretch."""
-    return [(start, end) for start, end, found in _styled_stretches(paragraph) if found == style]
+    return [(start, end) for start, end, found in styled_stretches(paragraph.runs) if found == style]
 
 
 def builtin_styles() -> StyleBook:

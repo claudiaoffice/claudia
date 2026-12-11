@@ -2,7 +2,7 @@
 // (paragraphs, styles, page, and the objects with the pictures, outlines and containers they point at, D1701) and the
 // tables the preview fetched with their totals. `source.ts` lays it out.
 import { utf8Decode, type ContainerInfo, type ImageInfo, type TextDocument } from '@claudia/layout'
-import type { Paragraph } from '../paragraphs'
+import { languageOf, stretchesOf, wordStyleOf, type Paragraph, type Run } from '../paragraphs'
 import type { ContainerDef } from '../containers'
 import { entryWords } from '../contents'
 import { translate as t } from '../i18n'
@@ -48,32 +48,17 @@ function printedParagraph(b: Paragraph): TextDocument['paragraphs'][number] {
 
 /** The stretches of a paragraph whose runs state a language (offsets of its words as they print, `at`). */
 function statedWords(runs: Paragraph['runs'], at: (offset: number) => number): { start: number; end: number; language: string }[] {
-  const out: { start: number; end: number; language: string }[] = []
-  let offset = 0
-  for (const [length, , , language] of runs) {
-    const start = offset
-    offset += length
-    if (!language || !length) continue
-    const last = out.at(-1)
-    if (last && last.language === language && last.end === at(start)) last.end = at(offset)
-    else out.push({ start: at(start), end: at(offset), language })
-  }
-  return out
+  return printed(runs, languageOf, at).map(({ start, end, value }) => ({ start, end, language: value }))
 }
 
 /** The stretches of a paragraph in a word style (E9.35, D2241; offsets of its words as they print, `at`). */
 function styledWords(runs: Paragraph['runs'], at: (offset: number) => number): { start: number; end: number; style: string }[] {
-  const out: { start: number; end: number; style: string }[] = []
-  let offset = 0
-  for (const [length, , , , style] of runs) {
-    const start = offset
-    offset += length
-    if (!style || !length) continue
-    const last = out.at(-1)
-    if (last && last.style === style && last.end === at(start)) last.end = at(offset)
-    else out.push({ start: at(start), end: at(offset), style })
-  }
-  return out
+  return printed(runs, wordStyleOf, at).map(({ start, end, value }) => ({ start, end, style: value }))
+}
+
+/** The stretches that have something (`of`), where they print. */
+function printed(runs: Paragraph['runs'], of: (run: Run) => string | null, at: (offset: number) => number): { start: number; end: number; value: string }[] {
+  return stretchesOf(runs, of).flatMap(({ start, end, value }) => (value ? [{ start: at(start), end: at(end), value }] : []))
 }
 
 /** A paragraph's words as they print: each reference as what it reads as (step H), and a page reference left for the

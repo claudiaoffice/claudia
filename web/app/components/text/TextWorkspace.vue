@@ -51,7 +51,7 @@ import { loadLanguageData, type LanguageData } from '~/lib/language-data'
 import { NO_LANGUAGE, documentChoices, installedChoices, languageItems, type LanguageChoice, type LanguageTarget } from '~/lib/language-menu'
 import { printAssets } from '~/lib/print/assets'
 import GlossPopover from '~/components/text/GlossPopover.vue'
-import { BUILTIN_WORD_STYLES } from '~/lib/word-styles'
+import { BUILTIN_WORD_STYLES, isWordStyle } from '~/lib/word-styles'
 import { usesCount } from '~/lib/noun-phrases'
 
 const props = defineProps<{ session: TextSession }>()
@@ -214,15 +214,23 @@ const exportFormats = [
 
 function openStyleMenu(at = editor.value?.caretPoint() ?? { x: 80, y: 120 }, mode: 'edit' | 'apply' = 'edit') {
   if (!state.box) editor.value?.syncCaret() // a caret in a box of a table stays there
-  // Look… on styled words changes their word style everywhere, or leads to a new one: never these words only (D2242)
-  const word = mode === 'edit' && !state.box ? session.wordStyle() : null
-  if (word && state.styles[word]?.kind === 'word') {
-    wordLookMenu.value = { ...at, style: word }
-    return
-  }
   styleMenu.value = { ...at, mode }
 }
 
+/** The Look… button: on styled words it changes their word style everywhere, or leads to a new one, and never these
+ *  words only (D2242); elsewhere it is the paragraph's look. Format ▸ Style ▸ Edit… is always the paragraph's. */
+function openLook(at = editor.value?.caretPoint() ?? { x: 80, y: 120 }) {
+  if (!state.box) editor.value?.syncCaret()
+  const word = state.box ? null : session.wordStyle()
+  if (word && isWordStyle(state.styles[word])) wordLookMenu.value = { ...at, style: word }
+  else openStyleMenu(at)
+}
+
+/** All styles on the word styles, making a new one: the only place a word style is made (D2242). */
+function openNewWordStyle() {
+  newWordStyle.value = true
+  dialog.value = 'styles'
+}
 const wordLookMenu = ref<{ x: number; y: number; style: string } | null>(null)
 const newWordStyle = ref(false)
 const wordLookItems = computed<MenuItem[]>(() => {
@@ -233,9 +241,7 @@ const wordLookItems = computed<MenuItem[]>(() => {
   return [
     { label: t('“{name}”: {uses}', { name: style.name, uses: usesCount('use', uses) }), disabled: true },
     { label: t('Change This Word Style Everywhere…'), action: () => ((wordLookMenu.value = null), editStyle(style.id)) },
-    { label: t('New Word Style…'), hint: t('in All styles'), action: () => ((wordLookMenu.value = null), (newWordStyle.value = true), (dialog.value = 'styles')) },
-    { separator: true, label: '' },
-    { label: t('The Paragraph’s Look…'), action: () => ((styleMenu.value = { x: open.x, y: open.y, mode: 'edit' }), (wordLookMenu.value = null)) },
+    { label: t('New Word Style…'), hint: t('in All styles'), action: () => ((wordLookMenu.value = null), openNewWordStyle()) },
   ]
 })
 
@@ -841,7 +847,7 @@ const SHORTCUT_NOTES = computed<[string, string][]>(() => [
     @edit-style="editStyle"
   >
     <template #toolbar>
-      <StyleBar v-if="!printing" data-region="toolbar" :session="session" :view="view" :authors="authors" @view="view = $event" @authors="authors = $event" @styled="editor?.focus()" @look="openStyleMenu" @word-style="applyWordStyle" />
+      <StyleBar v-if="!printing" data-region="toolbar" :session="session" :view="view" :authors="authors" @view="view = $event" @authors="authors = $event" @styled="editor?.focus()" @look="openLook" @word-style="applyWordStyle" @new-word-style="openNewWordStyle" />
     </template>
     <PrintPreview v-if="printing" ref="preview" :source="printSource" @close="closePrint" />
     <TextEditor v-else ref="editor" data-region="document" :session="session" :view="view" :authors="authors" :active="active" :marks="searchMarks" :glosses="glossViews" :pages="pageNumbers" @gloss="openGloss($event)" @proposal="pick" @style-menu="textMenu = $event" @contents="openContents" @reference-menu="refMenu = $event" @table-options="openTableOptions" @object-menu="objectMenu = $event" @underline="onUnderline" />

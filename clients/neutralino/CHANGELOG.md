@@ -5,8 +5,8 @@ two systems had a package each, `clients/macos` and `clients/windows`; their his
 
 ## [0.3.0] - unreleased
 
-### Added (E9.35, D2242): Format ▸ Word Style
-- `menu.composes.json` has Format ▸ Word Style ▸; the Windows menus show the keys `.`, `,`, Space and `\`
+### Added (E9.35, D2242): Format ▸ Apply Word Style
+- `menu.composes.json` has Format ▸ Apply Word Style ▸; the Windows menus show the keys `.`, `,`, Space and `\`
   (`gtkAccelToWindowsShortcut`).
 
 ### Added (E2.14 #914, D2201, D2206): the signing key on this device

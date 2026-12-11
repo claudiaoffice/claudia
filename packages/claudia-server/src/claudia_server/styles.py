@@ -15,6 +15,7 @@ from collections.abc import Iterable
 
 from claudia_core import (
     BUILTIN_ROLES,
+    WORD_KIND,
     Batch,
     ChangeStyle,
     ColourRole,
@@ -406,7 +407,7 @@ def _add_deletion_methods(table: MethodTable) -> None:
         in_use = getattr(model, "style_in_use", None)
         uses = len(restyle(style, style)) if restyle is not None and in_use is not None and in_use(style) else 0
         protected = known.origin != "document"
-        unstyled = known.kind == "word" and not book.children(style)
+        unstyled = known.kind == WORD_KIND and not book.children(style)
         suggested = None if protected or unstyled else book.fallback(style)
         return {
             "style": style,

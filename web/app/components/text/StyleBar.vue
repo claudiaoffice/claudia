@@ -4,12 +4,12 @@ import { ref } from 'vue'
 import { colorOf } from '~/lib/people'
 import type { TextSession } from '~/lib/text-session'
 import { useI18n } from '~/lib/i18n'
-import { wordStyleChoices } from '~/lib/word-styles'
+import { isWordStyle, wordStyleChoices } from '~/lib/word-styles'
 
 const { t } = useI18n()
 
 const props = defineProps<{ session: TextSession; view: 'flow' | 'page'; authors: boolean }>()
-const emit = defineEmits<{ view: [view: 'flow' | 'page']; authors: [on: boolean]; styled: []; look: [at: { x: number; y: number }]; 'word-style': [id: string | null] }>()
+const emit = defineEmits<{ view: [view: 'flow' | 'page']; authors: [on: boolean]; styled: []; look: [at: { x: number; y: number }]; 'word-style': [id: string | null]; 'new-word-style': [] }>()
 
 const state = props.session.state
 // The list is a floating panel at the button, not a child of the bar: the bar scrolls sideways on a narrow window, which
@@ -33,7 +33,7 @@ function close() {
 
 const current = () => state.styles[props.session.currentStyle()] ?? Object.values(state.styles)[0]
 // Word styles go on some words, never on a paragraph, and get a button of their own (E9.35, D2242)
-const paragraphStyles = () => Object.values(state.styles).filter((s) => s.kind !== 'word')
+const paragraphStyles = () => Object.values(state.styles).filter((s) => !isWordStyle(s))
 
 function choose(id: string) {
   close()
@@ -131,6 +131,9 @@ const writers = () => [state.me.user, ...state.people.map((p) => p.user)].filter
             </button>
           </li>
         </ul>
+        <button v-if="!session.readOnly" type="button" class="new-word" data-testid="new-word-style-from-list" @mousedown.prevent @click="(wordsAt = null), emit('new-word-style')">
+          <span>{{ t('New word style…') }}</span><span class="key">{{ t('in All styles') }}</span>
+        </button>
       </Popover>
     </div>
     <button ref="look" class="tool" type="button" :disabled="session.readOnly" :title="t('How this style looks: font, size, colour, CSS (right-click in the text does the same)')" data-testid="look-button" @mousedown.prevent @click="emit('look', below(look))">{{ t('Look…') }}</button>
@@ -278,6 +281,21 @@ const writers = () => [state.me.user, ...state.people.map((p) => p.user)].filter
 }
 .name {
   font-weight: 500;
+}
+.new-word {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--app-text);
+  text-align: left;
+}
+.new-word:hover {
+  background: var(--mist);
 }
 .word-btn {
   width: 150px;

@@ -23,7 +23,7 @@ from .commands import Batch, Command, CommandRegistry, core_commands
 from .css import INITIAL_CSS, resolve_css, validate_css
 from .css import _split_families as split_families
 from .errors import N_, Refusal
-from .facets import check_kind
+from .facets import WORD_KIND, check_kind
 from .stand_ins import GENERIC_ALIASES, css_name
 
 if TYPE_CHECKING:
@@ -1097,16 +1097,18 @@ def plan_delete_style(model: object, style_id: str, *, how: str = "assign", targ
 
 def _moved_under(book: StyleBook, children: Iterable[str], target: str) -> list[Command]:
     """The styles ``children`` based on ``target`` instead, each saying what it said (deleting by assigning)."""
-    return [
-        RebaseStyle(child_id, target, dict(child.css), child.number_format, child.heading_level, child.numbering)
-        for child_id in children
-        for child in (book.get(child_id),)
-    ]
+    moved: list[Command] = []
+    for child_id in children:
+        child = book.get(child_id)
+        moved.append(
+            RebaseStyle(child_id, target, dict(child.css), child.number_format, child.heading_level, child.numbering)
+        )
+    return moved
 
 
 def _plan_unstyle(style: StyleDef, used: bool, children: list[str], restyle: object) -> Batch:
     """:func:`plan_delete_style` with ``how="none"``: the words of a word style take none (E9.35, D2242)."""
-    if style.kind != "word":
+    if style.kind != WORD_KIND:
         raise Refusal(
             "Only a word style can leave its words with no style; say which style takes the place of “{name}”",
             name=style.name,
