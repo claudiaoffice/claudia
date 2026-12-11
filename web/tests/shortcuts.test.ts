@@ -50,6 +50,8 @@ describe('chordLabel', () => {
   it('upper-cases a single-letter key but leaves a named key alone', () => {
     expect(chordLabel({ key: 's', ctrl: true })).toBe('Ctrl+S')
     expect(chordLabel({ key: 'F10', shift: true })).toBe('Shift+F10')
+    expect(chordLabel({ key: ' ', ctrl: true }, false)).toBe('Ctrl+Space') // Word style ▸ None (E9.35)
+    expect(chordLabel({ key: '\\', ctrl: true }, true)).toBe('Cmd+\\')
   })
   it('names Delete and Enter in the language chosen, as it does Ctrl (CODE-71: the object menu shows them)', async () => {
     const real = globalThis.fetch

@@ -7741,6 +7741,10 @@ msgstr "Quelle"
 msgid "Source field"
 msgstr "Quellfeld"
 
+#: web/app/lib/shortcuts.ts
+msgid "Space"
+msgstr "Leertaste"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Speaker Notes"
 msgstr "Referentennotizen"

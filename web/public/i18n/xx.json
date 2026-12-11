@@ -1933,6 +1933,7 @@
   "Sorts the rows of a range by a column (the first unless given), up or down; with by_col TRUE it sorts the columns by a row.": "[Sôrts thé rôws ôf à ràngé by à côlûmn (thé fîrst ûnléss gîvén), ûp ôr dôwn; wîth by_côl TRÛÉ ît sôrts thé côlûmns by à rôw.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]",
   "Source": "[Sôûrcé~~]",
   "Source field": "[Sôûrcé fîéld~~~~~]",
+  "Space": "[Spàcé~~]",
   "Speaker Notes": "[Spéàkér Nôtés~~~~~]",
   "Speaker notes": "[Spéàkér nôtés~~~~~]",
   "Speaker notes of slide {n}": "[Spéàkér nôtés ôf slîdé {n}~~~~~~~~~~]",

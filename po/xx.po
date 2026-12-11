@@ -7741,6 +7741,10 @@ msgstr "[Sôûrcé~~]"
 msgid "Source field"
 msgstr "[Sôûrcé fîéld~~~~~]"
 
+#: web/app/lib/shortcuts.ts
+msgid "Space"
+msgstr "[Spàcé~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Speaker Notes"
 msgstr "[Spéàkér Nôtés~~~~~]"

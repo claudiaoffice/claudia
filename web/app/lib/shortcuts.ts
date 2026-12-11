@@ -110,6 +110,7 @@ const ARROWS: Readonly<Record<string, string>> = { ArrowUp: 'â†‘', ArrowDown: 'â
 function keyName(key: string): string {
   if (key === 'Delete') return t('Del')
   if (key === 'Enter') return t('Enter')
+  if (key === ' ') return t('Space')
   return ARROWS[key] ?? (key.length === 1 ? key.toUpperCase() : key)
 }
 

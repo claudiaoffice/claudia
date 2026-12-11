@@ -1933,6 +1933,7 @@
   "Sorts the rows of a range by a column (the first unless given), up or down; with by_col TRUE it sorts the columns by a row.": "Sortiert die Zeilen eines Bereichs nach einer Spalte (der ersten, wenn nichts angegeben), auf- oder absteigend; mit by_col TRUE werden die Spalten nach einer Zeile sortiert.",
   "Source": "Quelle",
   "Source field": "Quellfeld",
+  "Space": "Leertaste",
   "Speaker Notes": "Referentennotizen",
   "Speaker notes": "Referentennotizen",
   "Speaker notes of slide {n}": "Referentennotizen von Folie {n}",
