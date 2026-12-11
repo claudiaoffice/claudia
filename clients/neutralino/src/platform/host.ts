@@ -43,8 +43,8 @@ export interface HostPlatform {
   windowBinary(appDir: string, downloaded: string, identity: AppIdentity): WindowBinary
   /** The Open and Save dialogs and the viewer that prints (D501, D502). */
   dialogs(log?: (message: string) => void): Dialogs
-  /** Where the signing key is kept and how its passphrase is asked (E2.14 #914); absent where this desktop app
-   * cannot sign yet (Windows, until its passphrase window is built). */
+  /** Where the signing key is kept and how its passphrase is asked (E2.14 #914): the keychain on a Mac, a DPAPI file
+   * on Windows (D2210); absent where this desktop app cannot sign. */
   readonly signing?: () => SigningParts
   /** Ends the process `pid` and everything it started (`false`: it could not); absent where signals to the process
    * group do that (POSIX). */
