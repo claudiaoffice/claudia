@@ -24,13 +24,13 @@ from claudia_server import sealed as sealed_module
 from claudia_server.ai import Ai, Call
 from claudia_server.ai_mode import ACT
 from claudia_server.app import _Live, create_app
+from claudia_server.apps.computes.standin import ScriptedEngine
 from claudia_server.auth import Account, Credentials, ScryptDirectory
 from claudia_server.filestore import FileProvider
 from claudia_server.hub import Hub
 from claudia_server.journal_queue import BOUND_BYTES, BOUND_RECORDS, JournalQueue, NotSaved, journal_threads
 from claudia_server.protocol import NOT_SAVED_CLOSE, Effect, RequestError
 from claudia_server.sealed import SealedDocuments, SealedStore
-from claudia_server.standin import ScriptedEngine
 from claudia_server.wire import done
 
 ANN = Account("ann", "owner")

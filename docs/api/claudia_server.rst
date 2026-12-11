@@ -406,11 +406,11 @@ The rest of what ``claudia_server.__all__`` lists, by the module that defines it
 
 .. autodata:: claudia_server.AI_USER
 
-.. rubric:: ``claudia_server.composes``
+.. rubric:: ``claudia_server.apps.composes.methods``
 
 .. autodata:: claudia_server.composes_methods
 
-.. rubric:: ``claudia_server.computes``
+.. rubric:: ``claudia_server.apps.computes.methods``
 
 .. autofunction:: claudia_server.computes_methods_with
 
@@ -427,7 +427,7 @@ The rest of what ``claudia_server.__all__`` lists, by the module that defines it
    The events the server sends that have a description of their own, each with what it carries; the state events of the apps are not in it. ``GET /api/protocol`` serves it, with them, as ``events``.
 .. autodata:: claudia_server.core_methods
 
-.. rubric:: ``claudia_server.standin_text``
+.. rubric:: ``claudia_server.apps.composes.standin``
 
 .. autoclass:: claudia_server.TextEngine
 

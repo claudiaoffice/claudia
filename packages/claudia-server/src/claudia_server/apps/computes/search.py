@@ -21,10 +21,10 @@ from claudia_computes.search import (
 )
 from claudia_search import Location
 
-from .i18n import msg
-from .protocol import Context, MethodTable, RequestError
-from .search_methods import SearchApp
-from .search_methods import add_search_methods as _add
+from ...i18n import msg
+from ...protocol import Context, MethodTable, RequestError
+from ...search_methods import SearchApp
+from ...search_methods import add_search_methods as _add
 
 MAX_REPLACED_CELLS = 10_000  # cells one replacement may change, as many as one ``set_cells``
 

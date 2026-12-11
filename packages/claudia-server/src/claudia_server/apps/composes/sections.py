@@ -17,9 +17,9 @@ from __future__ import annotations
 from claudia_composes import MoveParagraphs, TextModel
 from claudia_core import Section
 
-from .i18n import msg
-from .protocol import Context, Effect, MethodTable, RequestError
-from .wire import current_revision, done
+from ...i18n import msg
+from ...protocol import Context, Effect, MethodTable, RequestError
+from ...wire import current_revision, done
 
 
 def _text(ctx: Context) -> TextModel:

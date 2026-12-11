@@ -14,8 +14,8 @@ from claudia_composes import InsertText, SetLanguage, SplitParagraph, TextModel
 from claudia_core.testing import ListModel
 from claudia_language import Stated, read_languages
 from claudia_language.testing import write_packages
+from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
 from claudia_server.glasses import GlassesDesk, Gloss, SpellingGlasses, dismissal_of
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.i18n import msg

@@ -8,22 +8,22 @@ from claudia_ai import ModelRunner
 from claudia_core import Document, DocumentModel
 from claudia_creates import ShapeLibrary
 
-from .ai import Ai, AiTurn, Engine, Say, Task
-from .ai_desk import ProviderDesk
-from .ai_guidance import load_guidance
-from .ai_router import AiRouter, ModelParts
-from .composes import composes_methods, composes_methods_with
-from .computes import computes_methods, computes_methods_with
-from .creates import creates_methods, creates_methods_with
-from .document_lens import DocumentLens
-from .lens import Lens
-from .model_engine import Budget, ModelEngine, tools_of
-from .protocol import MethodTable, core_methods
-from .slide_lens import SlideLens
-from .standin import ScriptedEngine
-from .standin_text import TextEngine
-from .tables import TABLE_METHODS
-from .workbook_lens import WorkbookLens
+from ..ai import Ai, AiTurn, Engine, Say, Task
+from ..ai_desk import ProviderDesk
+from ..ai_guidance import load_guidance
+from ..ai_router import AiRouter, ModelParts
+from ..lens import Lens
+from ..model_engine import Budget, ModelEngine, tools_of
+from ..protocol import MethodTable, core_methods
+from ..tables import TABLE_METHODS
+from .composes.lens import DocumentLens
+from .composes.methods import composes_methods, composes_methods_with
+from .composes.standin import TextEngine
+from .computes.lens import WorkbookLens
+from .computes.methods import computes_methods, computes_methods_with
+from .computes.standin import ScriptedEngine
+from .creates.lens import SlideLens
+from .creates.methods import creates_methods, creates_methods_with
 
 _METHODS: dict[str, MethodTable] = {
     "computes": computes_methods,

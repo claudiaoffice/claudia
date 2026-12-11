@@ -11,7 +11,7 @@ from claudia_composes import TextModel
 from claudia_document_file import KdfParams, read_fonts, unlock
 from claudia_fonts.testing import make_font
 from claudia_server.app import create_app
-from claudia_server.composes import composes_methods
+from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.hub import Hub
 from claudia_server.sealed import SealedDocuments
 

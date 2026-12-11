@@ -23,10 +23,10 @@ from collections.abc import Iterable
 from claudia_core import WornGlasses
 from claudia_document_file.slots import PrivateNotesKey
 
-from .glasses import KNOWN_GLASSES, GlassesDesk, dismissal_of
-from .i18n import msg
-from .private_notes import PrivateNotesStore
-from .protocol import Context, Effect, Later, MethodTable, RequestError
+from ...glasses import KNOWN_GLASSES, GlassesDesk, dismissal_of
+from ...i18n import msg
+from ...private_notes import PrivateNotesStore
+from ...protocol import Context, Effect, Later, MethodTable, RequestError
 
 __all__ = ["add_glasses_methods"]
 

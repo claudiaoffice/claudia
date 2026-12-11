@@ -8,8 +8,8 @@ from test_server_creates import add_image, add_shape, add_text, call
 from claudia_computes import AddSheet, WorkbookModel
 from claudia_core import Document, MemoryStore, RenameThing
 from claudia_creates import SlideModel
+from claudia_server.apps.computes.methods import computes_methods
 from claudia_server.auth import Account
-from claudia_server.computes import computes_methods
 from claudia_server.i18n import translate
 from claudia_server.protocol import Context, Limits, RequestError, answered
 
@@ -83,7 +83,7 @@ def test_a_removed_things_default_name_comes_free_again(deck):
 
 def test_default_names_are_said_in_the_language_of_the_one_who_made_the_thing(deck):
     ctx = Context(deck, Account("ann", "owner"), Limits(), users=lambda: ["ann"], lock_seconds=30.0, locale="de")
-    from claudia_server.creates import creates_methods
+    from claudia_server.apps.creates.methods import creates_methods
 
     made = creates_methods.dispatch(
         ctx, "add_object", {"slide": "s1", "kind": "text", "x": 1, "y": 1, "w": 400, "h": 100}
@@ -265,7 +265,7 @@ def text():
 
 
 def on_text(doc, name, params=None, account=ANN, locale="en"):
-    from claudia_server.composes import composes_methods
+    from claudia_server.apps.composes.methods import composes_methods
 
     ctx = Context(doc, account, Limits(), users=lambda: ["ann", "ben"], lock_seconds=30.0, locale=locale)
     return answered(composes_methods.dispatch(ctx, name, params))

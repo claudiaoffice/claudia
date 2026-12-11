@@ -21,10 +21,10 @@ from claudia_composes.search import (
 )
 from claudia_search import Location
 
-from .i18n import message_of, msg
-from .protocol import Context, MethodTable, RequestError
-from .search_methods import SearchApp
-from .search_methods import add_search_methods as _add
+from ...i18n import message_of, msg
+from ...protocol import Context, MethodTable, RequestError
+from ...search_methods import SearchApp
+from ...search_methods import add_search_methods as _add
 
 MAX_REPLACED_TEXTS = 10_000  # paragraphs and object texts one replacement may change
 

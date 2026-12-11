@@ -7,7 +7,7 @@ from test_server_composes import AI, ANN, BEN, call
 from claudia_composes import TextModel
 from claudia_core import Document, MemoryStore
 from claudia_server import what_if
-from claudia_server.composes import composes_methods
+from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.protocol import Context, Limits, RequestError
 
 
@@ -208,8 +208,8 @@ def test_a_viewer_cannot_start_a_what_if_from_an_earlier_step(paper):
 
 
 def test_the_what_if_methods_are_in_every_apps_table():
-    from claudia_server.computes import computes_methods
-    from claudia_server.creates import creates_methods
+    from claudia_server.apps.computes.methods import computes_methods
+    from claudia_server.apps.creates.methods import creates_methods
 
     for table in (composes_methods, computes_methods, creates_methods):
         names = {"what_if_start", "what_if_apply", "as_what_if", "what_if_changes", "what_if_commit", "what_if_drop"}

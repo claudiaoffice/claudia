@@ -24,15 +24,16 @@ from functools import partial, update_wrapper
 from claudia_composes import Propose, SetStyle, SplitParagraph, TextModel
 from claudia_core import Batch, Command
 
-from .i18n import message_of, msg
-from .protocol import Context, Effect, MethodTable, RequestError
-from .thing_names import is_generic_name, paragraph_label
-from .wire import current_revision, done
+from ...i18n import message_of, msg
+from ...protocol import Context, Effect, MethodTable, RequestError
+from ...thing_names import is_generic_name, paragraph_label
+from ...wire import current_revision, done
 
 MAX_READ = 50  # paragraphs one ``read_paragraphs`` answer holds at most
 MAX_OUTLINE = 200  # headings one ``outline`` answer holds at most
 
-#: ``edit_plan`` of :mod:`claudia_server.composes`: the commands that replace a range by some text, and the cursor.
+#: ``edit_plan`` of :mod:`claudia_server.apps.composes.methods`: the commands that replace a range by some text, and
+#: the cursor.
 type EditPlan = Callable[..., tuple[list[Command], tuple[str, int]]]
 
 

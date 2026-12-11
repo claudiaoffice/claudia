@@ -15,7 +15,7 @@ from claudia_fonts import COLLECTION_FILE
 from claudia_fonts.testing import make_font
 from claudia_server.admin_fonts import ServerFonts
 from claudia_server.admin_sessions import AdminSessions
-from claudia_server.composes import composes_methods
+from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.document_fonts import DocumentFonts
 from claudia_server.fonts import FontService
 from claudia_server.protocol import Context, Limits, RequestError

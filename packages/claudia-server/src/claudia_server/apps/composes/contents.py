@@ -15,9 +15,9 @@ from __future__ import annotations
 from claudia_composes import DEFAULT_STYLE, InsertText, JoinParagraphs, SplitParagraph, TextModel
 from claudia_core import Batch, Command, SetGenerated, SetListItem, Toc
 
-from .i18n import msg
-from .protocol import Context, Effect, MethodTable, RequestError
-from .wire import done
+from ...i18n import msg
+from ...protocol import Context, Effect, MethodTable, RequestError
+from ...wire import done
 
 #: The style of the heading above a table of contents; a text from before it was built in has body text instead.
 CONTENTS_TITLE = "contents-title"

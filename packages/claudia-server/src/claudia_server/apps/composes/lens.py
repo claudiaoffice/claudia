@@ -2,7 +2,7 @@
 re-read of the paragraphs it touched.
 
 A model cannot count characters, so it is never asked to: it names a paragraph by its id (``b3``) and the words in it
-by quoting them, through the methods of :mod:`claudia_server.composes_words`. It starts with how that works, the
+by quoting them, through the methods of :mod:`claudia_server.apps.composes.words`. It starts with how that works, the
 paragraph styles it may give, the headings, the first paragraphs and the one the asker's cursor is in. Everything that
 comes out of the text is somebody's writing, so it is fenced as data (``lens.fence``).
 
@@ -28,10 +28,10 @@ from claudia_composes.events import (
 )
 from claudia_core import Document, TableDef, TablesChanged, parse_entry_id
 
-from .composes_words import paragraph_view
-from .lens import HELP_METHODS, fence, look_first, shorten, show_help
-from .lens import count as _count
-from .tables import table_view
+from ...lens import HELP_METHODS, fence, look_first, shorten, show_help
+from ...lens import count as _count
+from ...tables import table_view
+from .words import paragraph_view
 
 PREVIEW_PARAGRAPHS = 12  # paragraphs from the start shown at the beginning
 AROUND_ASKER = 2  # paragraphs before and after the asker's shown with it

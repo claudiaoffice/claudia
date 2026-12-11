@@ -212,7 +212,7 @@ def test_exporting_the_document_never_takes_anybodys_private_notes_along(tmp_pat
     import zipfile
 
     from claudia_composes import TextModel
-    from claudia_server.composes import composes_methods
+    from claudia_server.apps.composes.methods import composes_methods
 
     store = SealedDocuments(tmp_path, TextModel, kdf=CHEAP)
     with TestClient(create_app(Hub(store, methods=composes_methods), store)) as client:

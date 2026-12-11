@@ -9,10 +9,10 @@ from test_server_ai import ANN, Person
 from claudia_ai import ModelRunner
 from claudia_ai.testing import FakeModel
 from claudia_creates import SlideModel
-from claudia_server.apps import MODEL_METHODS, NO_MODEL, model_ai_for, stand_in_ai_for
-from claudia_server.creates import creates_methods
+from claudia_server.apps.creates.lens import SlideLens, describe_object
+from claudia_server.apps.creates.methods import creates_methods
+from claudia_server.apps.registry import MODEL_METHODS, NO_MODEL, model_ai_for, stand_in_ai_for
 from claudia_server.hub import Hub, MemoryProvider
-from claudia_server.slide_lens import SlideLens, describe_object
 
 
 def commands(*items):

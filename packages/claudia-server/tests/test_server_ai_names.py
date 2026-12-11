@@ -12,12 +12,12 @@ import pytest
 from claudia_computes import WorkbookModel
 from claudia_server.admin_api import AdminContext
 from claudia_server.ai import Ai
+from claudia_server.apps.computes.methods import computes_methods
+from claudia_server.apps.computes.standin import ScriptedEngine
 from claudia_server.auth import Account
 from claudia_server.cli import build_parser
-from claudia_server.computes import computes_methods
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.server_settings import ServerSettings
-from claudia_server.standin import ScriptedEngine
 
 
 def test_an_account_says_whether_it_is_the_ais():

@@ -23,8 +23,8 @@ from claudia_fonts import COLLECTION_FILE, FontSources
 from claudia_fonts.testing import make_font, served_from, write_font_sources
 from claudia_server.admin_fonts import ServerFonts
 from claudia_server.admin_sessions import AdminSessions
+from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
 from claudia_server.document_fonts import DocumentFonts
 from claudia_server.font_getting import FontGetter
 from claudia_server.fonts import FontService

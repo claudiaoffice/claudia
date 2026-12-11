@@ -14,9 +14,9 @@ from claudia_core import Document, MemoryStore
 from claudia_creates import SlideModel
 from claudia_fonts import COLLECTION_FILE, Catalogue
 from claudia_fonts.testing import make_font
-from claudia_server.composes import composes_methods
-from claudia_server.computes import computes_methods
-from claudia_server.creates import creates_methods
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.computes.methods import computes_methods
+from claudia_server.apps.creates.methods import creates_methods
 from claudia_server.document_fonts import DocumentFonts
 from claudia_server.protocol import Context, Limits
 

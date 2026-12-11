@@ -13,8 +13,8 @@ from claudia_composes import InsertText, SetLanguage, SetParagraphLanguage, SetW
 from claudia_core.paragraphs import Paragraph, Run
 from claudia_language import NO_LANGUAGE, Detection, Stated, WordLanguage, read_languages
 from claudia_language.testing import write_packages
+from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
 from claudia_server.glasses import SpellingGlasses, statement_of
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.languages import LanguageService

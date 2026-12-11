@@ -593,7 +593,7 @@ msgstr ""
 msgid "A placeholder needs a purpose label."
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/creates.py
+#: packages/claudia-server/src/claudia_server/apps/creates/methods.py
 msgid "A presentation keeps at least one slide."
 msgstr ""
 
@@ -945,7 +945,7 @@ msgstr ""
 msgid "Added {when}"
 msgstr ""
 
-#: web/app/components/SigningDialog.vue
+#: web/app/components/dialogs/SigningDialog.vue
 msgid "Adds a verifiable signature to entries you create. Off by default — most people don’t need this."
 msgstr ""
 
@@ -1353,7 +1353,7 @@ msgstr ""
 msgid "Average {value}"
 msgstr ""
 
-#: web/app/components/SigningDialog.vue web/app/components/admin/AddFontsDialog.vue web/app/components/start/OpenDialog.vue
+#: web/app/components/admin/AddFontsDialog.vue web/app/components/dialogs/SigningDialog.vue web/app/components/start/OpenDialog.vue
 msgid "Back"
 msgstr ""
 
@@ -1545,7 +1545,7 @@ msgstr ""
 msgid "Calculation step"
 msgstr ""
 
-#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py web/app/components/SigningDialog.vue web/app/components/admin/AddFontsDialog.vue web/app/components/admin/AdminAccessDocuments.vue web/app/components/admin/AdminDocuments.vue web/app/components/admin/AdminPageFooter.vue web/app/components/admin/AdminTemplates.vue web/app/components/admin/RemoveCollectionDialog.vue web/app/components/dialogs/AcceptOwnershipDialog.vue web/app/components/dialogs/AddFontDialog.vue web/app/components/dialogs/AiConsentDialog.vue web/app/components/dialogs/ChangePasswordDialog.vue web/app/components/dialogs/DeleteStyleDialog.vue web/app/components/dialogs/DownloadDialog.vue web/app/components/dialogs/ExportFormatDialog.vue web/app/components/dialogs/HandOverDialog.vue web/app/components/dialogs/ImageImportDialog.vue web/app/components/dialogs/LeaveDocumentDialog.vue web/app/components/dialogs/MoveFontDialog.vue web/app/components/dialogs/NameAndDescribeDialog.vue web/app/components/dialogs/PromptDialog.vue web/app/components/dialogs/RedactionDialog.vue web/app/components/dialogs/ReplaceFontDialog.vue web/app/components/dialogs/ShareDialog.vue web/app/components/document/RotatePopover.vue web/app/components/document/SidePanel.vue web/app/components/sheet/ChartPanel.vue web/app/components/sheet/LineSizeDialog.vue web/app/components/sheet/NameDefinePopover.vue web/app/components/sheet/NamesDialog.vue web/app/components/sheet/PivotCreateDialog.vue web/app/components/sheet/PivotDeleteDialog.vue web/app/components/sheet/PivotMembersDialog.vue web/app/components/sheet/PivotValueDialog.vue web/app/components/sheet/SqlEditor.vue web/app/components/slide/BuiltInLayoutDialog.vue web/app/components/slide/ChangeTemplateDialog.vue web/app/components/slide/NewLayoutDialog.vue web/app/components/slide/SaveTemplateDialog.vue web/app/components/slide/UpdateLayoutDialog.vue web/app/components/start/CollectionList.vue web/app/components/start/DeleteFromListDialog.vue web/app/components/start/DetailsDialog.vue web/app/components/start/ImportDialog.vue web/app/components/start/NewPresentationDialog.vue web/app/components/start/ServerList.vue web/app/components/text/AddBibliographyEntryDialog.vue web/app/components/text/TableDialog.vue
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py web/app/components/admin/AddFontsDialog.vue web/app/components/admin/AdminAccessDocuments.vue web/app/components/admin/AdminDocuments.vue web/app/components/admin/AdminPageFooter.vue web/app/components/admin/AdminTemplates.vue web/app/components/admin/RemoveCollectionDialog.vue web/app/components/dialogs/AcceptOwnershipDialog.vue web/app/components/dialogs/AddFontDialog.vue web/app/components/dialogs/AiConsentDialog.vue web/app/components/dialogs/ChangePasswordDialog.vue web/app/components/dialogs/DeleteStyleDialog.vue web/app/components/dialogs/DownloadDialog.vue web/app/components/dialogs/ExportFormatDialog.vue web/app/components/dialogs/HandOverDialog.vue web/app/components/dialogs/ImageImportDialog.vue web/app/components/dialogs/LeaveDocumentDialog.vue web/app/components/dialogs/MoveFontDialog.vue web/app/components/dialogs/NameAndDescribeDialog.vue web/app/components/dialogs/PromptDialog.vue web/app/components/dialogs/RedactionDialog.vue web/app/components/dialogs/ReplaceFontDialog.vue web/app/components/dialogs/ShareDialog.vue web/app/components/dialogs/SigningDialog.vue web/app/components/document/RotatePopover.vue web/app/components/document/SidePanel.vue web/app/components/sheet/ChartPanel.vue web/app/components/sheet/LineSizeDialog.vue web/app/components/sheet/NameDefinePopover.vue web/app/components/sheet/NamesDialog.vue web/app/components/sheet/PivotCreateDialog.vue web/app/components/sheet/PivotDeleteDialog.vue web/app/components/sheet/PivotMembersDialog.vue web/app/components/sheet/PivotValueDialog.vue web/app/components/sheet/SqlEditor.vue web/app/components/slide/BuiltInLayoutDialog.vue web/app/components/slide/ChangeTemplateDialog.vue web/app/components/slide/NewLayoutDialog.vue web/app/components/slide/SaveTemplateDialog.vue web/app/components/slide/UpdateLayoutDialog.vue web/app/components/start/CollectionList.vue web/app/components/start/DeleteFromListDialog.vue web/app/components/start/DetailsDialog.vue web/app/components/start/ImportDialog.vue web/app/components/start/NewPresentationDialog.vue web/app/components/start/ServerList.vue web/app/components/text/AddBibliographyEntryDialog.vue web/app/components/text/TableDialog.vue
 msgid "Cancel"
 msgstr ""
 
@@ -1701,7 +1701,7 @@ msgstr ""
 msgid "Changes {n} styles ({styles}). One step in the history; undo brings {font} back."
 msgstr ""
 
-#: web/app/components/SigningDialog.vue web/app/components/sheet/PivotPanel.vue
+#: web/app/components/dialogs/SigningDialog.vue web/app/components/sheet/PivotPanel.vue
 msgid "Change…"
 msgstr ""
 
@@ -1889,7 +1889,7 @@ msgstr ""
 msgid "Click something in the document to write a reference to it."
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/layout_methods.py
+#: packages/claudia-server/src/claudia_server/apps/creates/layouts.py
 msgid "Click to add text"
 msgstr ""
 
@@ -1897,7 +1897,7 @@ msgstr ""
 msgid "Click {what} in the document to pick them · {n} picked"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/SigningDialog.vue web/app/components/admin/AdminLogin.vue web/app/components/admin/AdminShell.vue web/app/components/dialogs/AboutDialog.vue web/app/components/dialogs/AiConsentDialog.vue web/app/components/dialogs/ContentsDialog.vue web/app/components/dialogs/FontsDialog.vue web/app/components/dialogs/HandOverDialog.vue web/app/components/dialogs/ImagePropertiesDialog.vue web/app/components/dialogs/MyRoleDialog.vue web/app/components/dialogs/NumberingDialog.vue web/app/components/dialogs/ShortcutsDialog.vue web/app/components/dialogs/StylesDialog.vue web/app/components/document/DocumentFrame.vue web/app/components/document/ScrapbookPanel.vue web/app/components/document/SearchPanel.vue web/app/components/sheet/ChartPanel.vue web/app/components/sheet/NamesDialog.vue web/app/components/sheet/OutcomePopover.vue web/app/components/sheet/PivotPanel.vue web/app/components/sheet/PivotSqlDialog.vue web/app/components/sheet/RandomDialog.vue web/app/components/text/BibliographyPanel.vue web/app/components/text/OutlinePanel.vue web/app/components/text/TableOptionsDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/admin/AdminLogin.vue web/app/components/admin/AdminShell.vue web/app/components/dialogs/AboutDialog.vue web/app/components/dialogs/AiConsentDialog.vue web/app/components/dialogs/ContentsDialog.vue web/app/components/dialogs/FontsDialog.vue web/app/components/dialogs/HandOverDialog.vue web/app/components/dialogs/ImagePropertiesDialog.vue web/app/components/dialogs/MyRoleDialog.vue web/app/components/dialogs/NumberingDialog.vue web/app/components/dialogs/ShortcutsDialog.vue web/app/components/dialogs/SigningDialog.vue web/app/components/dialogs/StylesDialog.vue web/app/components/document/DocumentFrame.vue web/app/components/document/ScrapbookPanel.vue web/app/components/document/SearchPanel.vue web/app/components/sheet/ChartPanel.vue web/app/components/sheet/NamesDialog.vue web/app/components/sheet/OutcomePopover.vue web/app/components/sheet/PivotPanel.vue web/app/components/sheet/PivotSqlDialog.vue web/app/components/sheet/RandomDialog.vue web/app/components/text/BibliographyPanel.vue web/app/components/text/OutlinePanel.vue web/app/components/text/TableOptionsDialog.vue
 msgid "Close"
 msgstr ""
 
@@ -2001,7 +2001,7 @@ msgstr ""
 msgid "Column width"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "Column {letter}"
 msgstr ""
 
@@ -2089,7 +2089,7 @@ msgstr ""
 msgid "Containers that are not drawn yet"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_contents.py web/app/components/document/PrintPreview.vue
+#: packages/claudia-server/src/claudia_server/apps/composes/contents.py web/app/components/document/PrintPreview.vue
 msgid "Contents"
 msgstr ""
 
@@ -2197,11 +2197,11 @@ msgstr ""
 msgid "Create"
 msgstr ""
 
-#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py web/app/components/SigningDialog.vue
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py web/app/components/dialogs/SigningDialog.vue
 msgid "Create Key"
 msgstr ""
 
-#: web/app/components/SigningDialog.vue
+#: web/app/components/dialogs/SigningDialog.vue
 msgid "Create a key"
 msgstr ""
 
@@ -2657,7 +2657,7 @@ msgstr ""
 msgid "Elapsed"
 msgstr ""
 
-#: web/app/components/SigningDialog.vue
+#: web/app/components/dialogs/SigningDialog.vue
 msgid "Email"
 msgstr ""
 
@@ -3705,7 +3705,7 @@ msgstr ""
 msgid "Import a Signing Key"
 msgstr ""
 
-#: web/app/components/SigningDialog.vue
+#: web/app/components/dialogs/SigningDialog.vue
 msgid "Import a key…"
 msgstr ""
 
@@ -4689,7 +4689,7 @@ msgstr ""
 msgid "My places and collections"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/SigningDialog.vue web/app/components/admin/AdminAccessDocuments.vue web/app/components/admin/AdminFonts.vue web/app/components/admin/AdminTemplates.vue web/app/components/dialogs/NumberingDialog.vue web/app/components/dialogs/ShareDialog.vue web/app/components/sheet/NameDefinePopover.vue web/app/components/sheet/NamesDialog.vue web/app/components/sheet/PivotCreateDialog.vue web/app/components/sheet/SheetWorkspace.vue web/app/components/slide/NewLayoutDialog.vue web/app/components/slide/SaveTemplateDialog.vue web/app/components/slide/SlideWorkspace.vue web/app/components/start/DetailsDialog.vue web/app/components/start/ImportDialog.vue web/app/components/styles/StyleSpec.vue web/app/lib/reference-labels.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/admin/AdminAccessDocuments.vue web/app/components/admin/AdminFonts.vue web/app/components/admin/AdminTemplates.vue web/app/components/dialogs/NumberingDialog.vue web/app/components/dialogs/ShareDialog.vue web/app/components/dialogs/SigningDialog.vue web/app/components/sheet/NameDefinePopover.vue web/app/components/sheet/NamesDialog.vue web/app/components/sheet/PivotCreateDialog.vue web/app/components/sheet/SheetWorkspace.vue web/app/components/slide/NewLayoutDialog.vue web/app/components/slide/SaveTemplateDialog.vue web/app/components/slide/SlideWorkspace.vue web/app/components/start/DetailsDialog.vue web/app/components/start/ImportDialog.vue web/app/components/styles/StyleSpec.vue web/app/lib/reference-labels.ts
 msgid "Name"
 msgstr ""
 
@@ -5497,7 +5497,7 @@ msgstr ""
 msgid "Only the owner can change this: {owner}."
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/layout_methods.py
+#: packages/claudia-server/src/claudia_server/apps/creates/layouts.py
 msgid "Only the picture box of a slide takes a picture this way."
 msgstr ""
 
@@ -6845,7 +6845,7 @@ msgstr ""
 msgid "Row or Column"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "Row {number}"
 msgstr ""
 
@@ -7513,7 +7513,7 @@ msgstr ""
 msgid "Sign in to {label}"
 msgstr ""
 
-#: web/app/components/SigningDialog.vue
+#: web/app/components/dialogs/SigningDialog.vue
 msgid "Sign my changes with a PGP key"
 msgstr ""
 
@@ -7533,7 +7533,7 @@ msgstr ""
 msgid "Signed in as {signedInAs}"
 msgstr ""
 
-#: web/app/components/SigningDialog.vue
+#: web/app/components/dialogs/SigningDialog.vue
 msgid "Signing"
 msgstr ""
 
@@ -7541,7 +7541,7 @@ msgstr ""
 msgid "Signing could not be set up."
 msgstr ""
 
-#: web/app/components/SigningDialog.vue
+#: web/app/components/dialogs/SigningDialog.vue
 msgid "Signing key"
 msgstr ""
 
@@ -8445,7 +8445,7 @@ msgstr ""
 msgid "The description and tags of {id} are saved."
 msgstr ""
 
-#: web/app/components/SigningDialog.vue
+#: web/app/components/dialogs/SigningDialog.vue
 msgid "The desktop app asks for the key file and its passphrase in a window of its own."
 msgstr ""
 
@@ -8997,7 +8997,7 @@ msgstr ""
 msgid "The outcomes"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/outcomes.py
 msgid "The outcomes could not be computed. Try again."
 msgstr ""
 
@@ -9489,7 +9489,7 @@ msgstr ""
 msgid "The text in small letters."
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py web/app/lib/fits/conditions.ts
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py web/app/lib/fits/conditions.ts
 msgid "The text of this cell is the name of no style to apply."
 msgstr ""
 
@@ -9845,7 +9845,7 @@ msgstr ""
 msgid "They come with the file and cannot be changed here — use Details… after it is in."
 msgstr ""
 
-#: web/app/components/SigningDialog.vue
+#: web/app/components/dialogs/SigningDialog.vue
 msgid "They go into the public key, which others see. The desktop app then asks for a passphrase."
 msgstr ""
 
@@ -9913,7 +9913,7 @@ msgstr ""
 msgid "This cell only"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "This chart has been changed by someone else"
 msgstr ""
 
@@ -9933,7 +9933,7 @@ msgstr ""
 msgid "This colour is not in the palette, so a palette change will leave it behind."
 msgstr ""
 
-#: web/app/components/SigningDialog.vue
+#: web/app/components/dialogs/SigningDialog.vue
 msgid "This device can sign your changes in any document you open."
 msgstr ""
 
@@ -10241,7 +10241,7 @@ msgstr ""
 msgid "This slide and {n} others follow “{name}”."
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/layout_methods.py
+#: packages/claudia-server/src/claudia_server/apps/creates/layouts.py
 msgid "This slide follows no layout to update."
 msgstr ""
 
@@ -11205,7 +11205,7 @@ msgstr ""
 msgid "Your role in this document is now “{role}”."
 msgstr ""
 
-#: web/app/components/SigningDialog.vue
+#: web/app/components/dialogs/SigningDialog.vue
 msgid "Your signing key is kept by the Claudia desktop app on your computer. Open this document there to sign; a browser signs through the desktop app."
 msgstr ""
 
@@ -11225,7 +11225,7 @@ msgstr ""
 msgid "a chart's range must be inside the sheet"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "a citation cites one or more bibliography entries, each once"
 msgstr ""
 
@@ -11425,7 +11425,7 @@ msgstr ""
 msgid "a pinned quote has 1 to {limit} characters"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/layout_methods.py
+#: packages/claudia-server/src/claudia_server/apps/creates/layouts.py
 msgid "a placeholder is text or a picture"
 msgstr ""
 
@@ -11433,7 +11433,7 @@ msgstr ""
 msgid "a planned time is a whole number of seconds from 1 to {limit}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "a proposal stays inside its paragraph; remark on new paragraphs instead"
 msgstr ""
 
@@ -11441,7 +11441,7 @@ msgstr ""
 msgid "a random number from the named distribution, for example RANDOM(\"normal\", 1000, 150). Without arguments it is RAND(). ``low`` and ``high`` cut the distribution (continuous ones only). Distributions: uniform, normal, lognormal, triangular, pert, exponential, weibull, beta, gamma, binomial, poisson, discrete."
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "a range stays inside one box of a table"
 msgstr ""
 
@@ -11449,7 +11449,7 @@ msgstr ""
 msgid "a recovery key, a name and a new password are needed"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "a remark proposes no change; dismiss it instead"
 msgstr ""
 
@@ -11481,7 +11481,7 @@ msgstr ""
 msgid "a scrapbook has at most {limit} notes"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_sections.py
+#: packages/claudia-server/src/claudia_server/apps/composes/sections.py
 msgid "a section can only be put before a heading of its own level or a higher one"
 msgstr ""
 
@@ -11645,7 +11645,7 @@ msgstr ""
 msgid "add_object: use add_image to put a picture here"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "add_sheet: the name must have 1 to {limit} characters"
 msgstr ""
 
@@ -11709,11 +11709,11 @@ msgstr ""
 msgid "an object is named by its id"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/objects.py
 msgid "an object on a sheet is placed with row and col"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/objects.py
 msgid "an object on a slide is placed with x and y"
 msgstr ""
 
@@ -11885,7 +11885,7 @@ msgstr ""
 msgid "cell looks"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "cell_styles: the window must not end before it starts"
 msgstr ""
 
@@ -11897,11 +11897,11 @@ msgstr ""
 msgid "cells is a list of rows, each a list of words"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "cells: the window must not end before it starts"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "cells: window too large (at most {limit} positions)"
 msgstr ""
 
@@ -12041,31 +12041,31 @@ msgstr ""
 msgid "count is from 1 to {limit} rows"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "count must be from 1 to {limit}"
 msgstr ""
 
-#: web/app/components/SigningDialog.vue
+#: web/app/components/dialogs/SigningDialog.vue
 msgid "created {date}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "define_chart: id and format are assigned by the server"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/pivots.py
 msgid "define_pivot: give the sheet it starts on or new_sheet, not both"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/pivots.py
 msgid "define_pivot: the name of the new sheet must have 1 to {limit} characters"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "define_sql: query must be text of at most {limit} characters"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "define_sql: {problem}"
 msgstr ""
 
@@ -12157,7 +12157,7 @@ msgstr ""
 msgid "each change is [row, column, text or null]"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "each range is a paragraph with a start before its end"
 msgstr ""
 
@@ -12233,27 +12233,27 @@ msgstr ""
 msgid "example.com:8420"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "export_office: format must be \"docx\" or \"odt\""
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/creates.py
+#: packages/claudia-server/src/claudia_server/apps/creates/methods.py
 msgid "export_office: format must be \"pptx\" or \"odp\""
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/export.py
 msgid "export_office: format must be \"xlsx\" or \"ods\""
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/export.py
 msgid "export_office: more chart pictures than there are objects"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/export.py
 msgid "export_office: the picture of a chart must be a PNG"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/export.py
 msgid "export_office: {id!r} is no chart"
 msgstr ""
 
@@ -12373,7 +12373,7 @@ msgstr ""
 msgid "give the table's rows and cols, or the words as cells"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/glasses_methods.py
+#: packages/claudia-server/src/claudia_server/apps/composes/glasses.py
 msgid "glasses are for people, not the ai"
 msgstr ""
 
@@ -12481,19 +12481,19 @@ msgstr ""
 msgid "insert"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "insert_chart: id and format are assigned by the server"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "insert_chart: row, col, w and h are whole numbers from 0"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "insert_chart: show_as is one of {kinds}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "insert_chart: the place of a chart shown as {how} is {keys}"
 msgstr ""
 
@@ -12613,15 +12613,15 @@ msgstr ""
 msgid "leave: at most {limit} at a time"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes_search.py
+#: packages/claudia-server/src/claudia_server/apps/computes/search.py
 msgid "leave: each is {at, match}, at being a cell {sheet, row, col} or the words of an object {slide, object, source}, and match a number or null"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_search.py
+#: packages/claudia-server/src/claudia_server/apps/composes/search.py
 msgid "leave: each is {at, match}, at being a place the search listed ({paragraph}, {paragraph, object, source} or {paragraph, table, row, col}) and match a number or null"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/creates_search.py
+#: packages/claudia-server/src/claudia_server/apps/creates/search.py
 msgid "leave: each is {at, match}, at being a place the search listed ({slide, object, source} or {slide, source}) and match a number or null"
 msgstr ""
 
@@ -12749,7 +12749,7 @@ msgstr ""
 msgid "mm"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "mode must be one of {modes}"
 msgstr ""
 
@@ -12781,11 +12781,11 @@ msgstr ""
 msgid "name"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "name at least one paragraph"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "name at least one word"
 msgstr ""
 
@@ -12793,7 +12793,7 @@ msgstr ""
 msgid "name one to {limit} objects"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/objects.py
 msgid "name the sheet or the slide the object goes on"
 msgstr ""
 
@@ -12849,11 +12849,11 @@ msgstr ""
 msgid "no font source has “{family}”"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/functions.py
 msgid "no function named {name!r}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/glasses_methods.py
+#: packages/claudia-server/src/claudia_server/apps/composes/glasses.py
 msgid "no glasses read this document"
 msgstr ""
 
@@ -12877,7 +12877,7 @@ msgstr ""
 msgid "no ownership transfer is waiting for you with that password"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/structure_methods.py
+#: packages/claudia-server/src/claudia_server/apps/composes/contents.py packages/claudia-server/src/claudia_server/structure_methods.py
 msgid "no paragraph {id!r}"
 msgstr ""
 
@@ -13061,7 +13061,7 @@ msgstr ""
 msgid "objects must be a list of at most {limit} object ids"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "occurrence counts from 1"
 msgstr ""
 
@@ -13073,7 +13073,7 @@ msgstr ""
 msgid "of {total}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "offset is outside the paragraph"
 msgstr ""
 
@@ -13117,7 +13117,7 @@ msgstr ""
 msgid "only a collection added in the server settings can be changed here"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_sections.py
+#: packages/claudia-server/src/claudia_server/apps/composes/sections.py
 msgid "only a heading starts a section that can be moved"
 msgstr ""
 
@@ -13173,7 +13173,7 @@ msgstr ""
 msgid "only something that is drawn can be marked as decoration"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "only the ai makes proposals"
 msgstr ""
 
@@ -13233,7 +13233,7 @@ msgstr ""
 msgid "other widths"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/outcomes.py
 msgid "outcome_table: combine must be \"all\" or \"pair\""
 msgstr ""
 
@@ -13269,7 +13269,7 @@ msgstr ""
 msgid "paragraphs must be a list of 1 to {limit} paragraph ids"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "paragraphs must be a list of at most {limit} paragraph ids"
 msgstr ""
 
@@ -13301,7 +13301,7 @@ msgstr ""
 msgid "peek"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "people add entries to the bibliography, not the ai"
 msgstr ""
 
@@ -13365,7 +13365,7 @@ msgstr ""
 msgid "portrait"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "preview_figure: id and format are assigned by the server"
 msgstr ""
 
@@ -13417,19 +13417,19 @@ msgstr ""
 msgid "raised and lowered text"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/randomness.py
 msgid "random_preview: params must be numbers"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/randomness.py
 msgid "random_preview: there is no distribution {distribution!r}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/randomness.py
 msgid "random_preview: {problem}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/randomness.py
 msgid "random_preview: {what} must be a number or null"
 msgstr ""
 
@@ -13473,23 +13473,23 @@ msgstr ""
 msgid "request failed"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "resize_lines: at most {limit} lines at a time"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "resize_lines: axis must be \"row\" or \"col\""
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "resize_lines: each line is [index, size]"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "resize_lines: size must be a number or null"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "resize_lines: size must be between {lo} and {hi}"
 msgstr ""
 
@@ -13541,11 +13541,11 @@ msgstr ""
 msgid "search help"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes_search.py
+#: packages/claudia-server/src/claudia_server/apps/computes/search.py
 msgid "search_replace: that would change {count} cells, at most {limit} at a time: narrow the search"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/creates_search.py
+#: packages/claudia-server/src/claudia_server/apps/composes/search.py packages/claudia-server/src/claudia_server/apps/creates/search.py
 msgid "search_replace: that would change {count} texts, at most {limit} at a time: narrow the search"
 msgstr ""
 
@@ -13569,15 +13569,15 @@ msgstr ""
 msgid "send"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "set_cells: at most {limit} cells at a time"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "set_cells: each cell is an object with row, col and input"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "set_cells: input must be text of at most {limit} characters"
 msgstr ""
 
@@ -13685,7 +13685,7 @@ msgstr ""
 msgid "spread of the logarithm"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "sql_preview: limit must be a whole number from 0 to {limit}"
 msgstr ""
 
@@ -13717,7 +13717,7 @@ msgstr ""
 msgid "structural edit would push cells off the sheet"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "structure: axis must be \"row\" or \"col\""
 msgstr ""
 
@@ -13773,7 +13773,7 @@ msgstr ""
 msgid "that is not your current password"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "that would make too many paragraphs"
 msgstr ""
 
@@ -13781,7 +13781,7 @@ msgstr ""
 msgid "the access secret needs at least {count} characters"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/protocol.py packages/claudia-server/src/claudia_server/template_methods.py
+#: packages/claudia-server/src/claudia_server/apps/creates/templates.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "the ai does not export the document"
 msgstr ""
 
@@ -13885,7 +13885,7 @@ msgstr ""
 msgid "the description is text of at most {limit} characters"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "the descriptions are written as comments, which the kept file cannot take"
 msgstr ""
 
@@ -14021,7 +14021,7 @@ msgstr ""
 msgid "the name of a template has at most {limit} letters"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
 msgid "the new style would look just like “{name}”"
 msgstr ""
 
@@ -14049,7 +14049,7 @@ msgstr ""
 msgid "the pivot table called ``name`` — the summary of a table the field panel of Tools ▸ Pivot Table describes. Written by the pivot's own commands, not by hand: change the pivot in its panel, not this formula. As the whole formula it fills the cells below and beside it; inside another formula it gives the first cell."
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/pivots.py
 msgid "the pivot table {name} gave nothing: there is no SQL to show"
 msgstr ""
 
@@ -14085,7 +14085,7 @@ msgstr ""
 msgid "the question, and the earlier chat between the person who asks and the ai"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "the range ends before it starts"
 msgstr ""
 
@@ -14265,7 +14265,7 @@ msgstr ""
 msgid "the whole table, header included"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "the words {find!r} are not in paragraph {paragraph}; read it again and quote it exactly"
 msgstr ""
 
@@ -14273,7 +14273,7 @@ msgstr ""
 msgid "there are no hyphenation patterns for {language}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_contents.py
+#: packages/claudia-server/src/claudia_server/apps/composes/contents.py
 msgid "there is a table of contents here already"
 msgstr ""
 
@@ -14301,7 +14301,7 @@ msgstr ""
 msgid "there is an open proposal; answer or withdraw it first"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "there is no bibliography entry {entry!r}"
 msgstr ""
 
@@ -14321,15 +14321,15 @@ msgstr ""
 msgid "there is no name “{old}”"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py packages/claudia-server/src/claudia_server/apps/computes/objects.py
 msgid "there is no object {id!r}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "there is no paragraph {paragraph!r}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/pivots.py
 msgid "there is no pivot table called {name!r}"
 msgstr ""
 
@@ -14337,11 +14337,11 @@ msgstr ""
 msgid "there is no pivot table called “{name}”"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "there is no sheet or slide {id!r}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py
 msgid "there is no slide {id!r}"
 msgstr ""
 
@@ -14353,11 +14353,11 @@ msgstr ""
 msgid "there is no such reference here"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/template_methods.py
+#: packages/claudia-server/src/claudia_server/apps/creates/templates.py
 msgid "there is no template {id!r} on this server"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "there is no text to add"
 msgstr ""
 
@@ -14377,7 +14377,7 @@ msgstr ""
 msgid "these cells’ own style"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/glasses_methods.py
+#: packages/claudia-server/src/claudia_server/apps/composes/glasses.py
 msgid "these glasses are not known here: {names}"
 msgstr ""
 
@@ -14429,15 +14429,15 @@ msgstr ""
 msgid "this document has nothing that can be named"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/creates.py packages/claudia-server/src/claudia_server/creates_search.py
+#: packages/claudia-server/src/claudia_server/apps/creates/methods.py packages/claudia-server/src/claudia_server/apps/creates/search.py
 msgid "this document is not a presentation"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/composes_sections.py packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/contents.py packages/claudia-server/src/claudia_server/apps/composes/methods.py packages/claudia-server/src/claudia_server/apps/composes/search.py packages/claudia-server/src/claudia_server/apps/composes/sections.py packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "this document is not a text"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/workbook.py
 msgid "this document is not a workbook"
 msgstr ""
 
@@ -14485,7 +14485,7 @@ msgstr ""
 msgid "this paragraph is not a list item"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/structure_methods.py
+#: packages/claudia-server/src/claudia_server/apps/composes/contents.py packages/claudia-server/src/claudia_server/structure_methods.py
 msgid "this paragraph is not a table of contents"
 msgstr ""
 
@@ -14505,7 +14505,7 @@ msgstr ""
 msgid "this preview is no longer kept; work the redaction out again"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "this proposal is not open any more"
 msgstr ""
 
@@ -14677,19 +14677,19 @@ msgstr ""
 msgid "too many tries; try again in {seconds} s"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "trace: reach must be one of {reaches}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "trace: the window must not end before it starts"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "trace: window is [row0, col0, row1, col1]"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/cells.py
 msgid "trace: window too large (at most {limit} positions)"
 msgstr ""
 
@@ -14725,7 +14725,7 @@ msgstr ""
 msgid "undo"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/layout_methods.py
+#: packages/claudia-server/src/claudia_server/apps/creates/layouts.py
 msgid "unknown layout {layout!r}"
 msgstr ""
 
@@ -14737,11 +14737,11 @@ msgstr ""
 msgid "unknown settings: {names}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py packages/claudia-server/src/claudia_server/apps/computes/names.py packages/claudia-server/src/claudia_server/apps/computes/objects.py
 msgid "unknown sheet {sheet!r}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/computes_search.py packages/claudia-server/src/claudia_server/creates.py packages/claudia-server/src/claudia_server/layout_methods.py
+#: packages/claudia-server/src/claudia_server/apps/computes/objects.py packages/claudia-server/src/claudia_server/apps/computes/search.py packages/claudia-server/src/claudia_server/apps/creates/layouts.py packages/claudia-server/src/claudia_server/apps/creates/methods.py
 msgid "unknown slide {slide!r}"
 msgstr ""
 
@@ -14921,7 +14921,7 @@ msgstr ""
 msgid "words"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "words must be from 0 to {limit}"
 msgstr ""
 
@@ -15229,7 +15229,7 @@ msgstr ""
 msgid "{file} is not used."
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/apps/composes/words.py
 msgid "{find!r} is {count} times in paragraph {paragraph}, not {occurrence}"
 msgstr ""
 
@@ -15465,19 +15465,19 @@ msgstr ""
 msgid "{method} cannot be tried on a preview"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes_search.py
+#: packages/claudia-server/src/claudia_server/apps/computes/search.py
 msgid "{method}: a range is [first row, first column, last row, last column]"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes_search.py
+#: packages/claudia-server/src/claudia_server/apps/computes/search.py
 msgid "{method}: a range is on a sheet: say which"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes_search.py
+#: packages/claudia-server/src/claudia_server/apps/computes/search.py
 msgid "{method}: a scope has a sheet and, on it, a range, or a slide"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes_search.py
+#: packages/claudia-server/src/claudia_server/apps/computes/search.py
 msgid "{method}: a sheet is named by its id"
 msgstr ""
 
@@ -15493,7 +15493,7 @@ msgstr ""
 msgid "{method}: {parameter} {reason}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/creates_search.py
+#: packages/claudia-server/src/claudia_server/apps/composes/search.py packages/claudia-server/src/claudia_server/apps/creates/search.py
 msgid "{method}: {why}"
 msgstr ""
 
@@ -15609,7 +15609,7 @@ msgstr ""
 msgid "{name} needs more memory to read than one file may take on this server"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/protocol.py
+#: packages/claudia-server/src/claudia_server/apps/computes/charts.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} needs the editor role"
 msgstr ""
 
@@ -15969,7 +15969,7 @@ msgstr ""
 msgid "{place} · {count}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/pivots.py
 msgid "{problem}"
 msgstr ""
 
@@ -16133,15 +16133,15 @@ msgstr ""
 msgid "{what} (kept as “{name}”)"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py
+#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
 msgid "{what} is outside the paragraph"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/workbook.py
 msgid "{what} must be a whole number from 0 to {last}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/randomness.py
 msgid "{what} must be a whole number from {low} to {high}"
 msgstr ""
 
@@ -16173,39 +16173,39 @@ msgstr ""
 msgid "{what}, {n} to {m} times"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "{what}: anchor is {{sheet, row, col}} on a sheet of this document"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "{what}: give a range or an anchor (the cell of a SQL() formula), not both"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "{what}: range is {{sheet, row0, col0, row1, col1}}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "{what}: scope must be a sheet id or null"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "{what}: the definition is an object with {allowed}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "{what}: the range must not end before it starts"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/workbook.py
 msgid "{what}: this document does not know the chart {chart_id!r}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py
 msgid "{what}: this document does not know the sheet {sheet!r}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py
+#: packages/claudia-server/src/claudia_server/apps/computes/names.py packages/claudia-server/src/claudia_server/apps/computes/pivots.py
 msgid "{what}: {problem}"
 msgstr ""
 

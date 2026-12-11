@@ -18,8 +18,8 @@ from claudia_server.admin_api import AdminContext, AiRuntime
 from claudia_server.admin_sessions import AdminSessions
 from claudia_server.ai_desk import Failure
 from claudia_server.app import create_app
+from claudia_server.apps.computes.methods import computes_methods
 from claudia_server.auth import ScryptDirectory
-from claudia_server.computes import computes_methods
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.server_settings import AiSettings, Changed, ServerSettings, load_settings, save_settings
 from claudia_server.setup_code import SetupCode

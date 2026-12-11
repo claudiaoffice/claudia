@@ -40,7 +40,7 @@ from .admin_templates import template_admin_routes
 from .ai import Ai
 from .ai_desk import ProviderDesk, Runner
 from .ai_server_runner import AiServerRunner, AiServerStart
-from .apps import has_lens, routed_ai_for
+from .apps.registry import has_lens, routed_ai_for
 from .fonts import FontService
 from .http_refusal import Refused
 from .i18n import message_of, msg

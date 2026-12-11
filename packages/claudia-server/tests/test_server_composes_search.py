@@ -4,9 +4,9 @@ import pytest
 
 from claudia_composes import InsertText, ParagraphAnchor, SetStyle, SplitParagraph, TextModel
 from claudia_core import Document, MemoryStore, ObjectBody, TableRegion, VisualObject, paragraph_for
-from claudia_server.apps import MODEL_METHODS
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
 from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")
@@ -167,7 +167,7 @@ def test_a_viewer_cannot_replace(paper):
 
 
 def test_a_replacement_that_would_change_too_much_is_refused(paper, monkeypatch):
-    monkeypatch.setattr("claudia_server.composes_search.MAX_REPLACED_TEXTS", 1)
+    monkeypatch.setattr("claudia_server.apps.composes.search.MAX_REPLACED_TEXTS", 1)
     with pytest.raises(RequestError) as caught:
         call(paper, "search_replace", {"query": text("red", "blue"), "kinds": ["text", "heading"]})
     assert caught.value.code == "bad_request" and words(paper)[0] == "A red start"

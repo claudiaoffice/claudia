@@ -18,7 +18,7 @@ from claudia_computes import WorkbookModel
 from claudia_core.testing import ListModel
 from claudia_creates import SlideModel
 from claudia_server.ai_guidance import Guidance, Skill, load_guidance, parse_skills
-from claudia_server.apps import MODEL_METHODS, NOT_FOR_A_MODEL, _model_parts, methods_for
+from claudia_server.apps.registry import MODEL_METHODS, NOT_FOR_A_MODEL, _model_parts, methods_for
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.model_engine import HIDDEN_PARAMS

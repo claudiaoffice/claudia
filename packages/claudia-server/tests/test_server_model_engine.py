@@ -11,8 +11,8 @@ from claudia_ai.testing import FakeModel
 from claudia_computes import AddSheet, WorkbookModel
 from claudia_core import Document, MemoryStore
 from claudia_core.testing import ListModel
-from claudia_server.apps import model_ai_for
-from claudia_server.computes import computes_methods
+from claudia_server.apps.computes.methods import computes_methods
+from claudia_server.apps.registry import model_ai_for
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.model_engine import Budget, tools_of
 from claudia_server.protocol import core_methods
@@ -268,7 +268,7 @@ def test_a_tool_that_the_table_does_not_have_is_a_mistake_at_start_up():
 
 
 def test_a_workbook_with_many_sheets_is_listed_in_part():
-    from claudia_server.apps import workbook_context
+    from claudia_server.apps.registry import workbook_context
 
     doc = Document(WorkbookModel(), store=MemoryStore())
     for n in range(60):

@@ -30,7 +30,7 @@ from claudia_fonts.testing import make_font
 from claudia_odf_io import odf_fonts, problems
 from claudia_opc_io import docx_fonts
 from claudia_server import Hub, MemoryProvider, ScryptDirectory, create_app, methods_for
-from claudia_server.composes import composes_methods
+from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.sealed import SealedDocuments
 from claudia_server.suite import Module, Suite
 

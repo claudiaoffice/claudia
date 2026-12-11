@@ -25,7 +25,7 @@ from claudia_opc_io import docx_fonts
 from claudia_server import Hub, create_app
 from claudia_server.admin_fonts import ServerFonts
 from claudia_server.admin_sessions import AdminSessions
-from claudia_server.composes import composes_methods
+from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.fonts import FontService
 from claudia_server.sealed import SealedDocuments
 

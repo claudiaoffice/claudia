@@ -12,7 +12,7 @@ from claudia_computes.events import CellsChanged, StructureChanged, TabsChanged
 from claudia_computes.refs import StructuralEdit
 from claudia_core import Document
 
-from .lens import HELP_METHODS, count, fence, look_first, shorten, show_help
+from ...lens import HELP_METHODS, count, fence, look_first, shorten, show_help
 
 MAX_LISTED_SHEETS = 50  # sheets named to the model; a small model has little room
 MAX_SHEET_NAME = 30
