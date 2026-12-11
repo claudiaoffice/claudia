@@ -106,9 +106,10 @@ MAX_CHANGES = 500
 
 
 def add_changes_since_method(table: MethodTable) -> None:
-    """Add ``changes_since`` to an app's method table."""
+    """Add ``changes_since`` to an app's method table, in place of the core's: an app's window asks where its document
+    changed (D553), not for the entries a replica of the list app catches up with."""
 
-    @table.method("changes_since", "revision:revision", reads="history", effect=Effect.READ)
+    @table.method("changes_since", "revision:revision", reads="history", effect=Effect.READ, replaces=True)
     def changes_since(ctx: Context, *, revision: Revision) -> dict:
         """Where the document has changed after the step `revision` (D553): `{regions, truncated}`, each place once, in
         the order it was first changed, as the same `{kind: cells|text|objects ...}` regions presence uses. What the

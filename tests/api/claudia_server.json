@@ -1,5 +1,5 @@
 {
- "version": "0.56.0",
+ "version": "0.57.0",
  "AI_USER": {
   "value": "'ai'"
  },
@@ -557,7 +557,7 @@
    "hashes_of": "(self, raw: 'str | bytes', user: 'str') -> 'list[tuple[str, str]]'",
    "journaled": "(self, name: 'Any') -> 'bool'",
    "kind": "(self, name: 'str')",
-   "method": "(self, name: 'str', spec: 'str' = '', *, effect: 'Effect', write: 'bool' = False, reads: 'str' = 'content', hashes: 'tuple[tuple[str, str], ...]' = (), leaves: 'str | None' = None, late: 'bool' = False)",
+   "method": "(self, name: 'str', spec: 'str' = '', *, effect: 'Effect', write: 'bool' = False, reads: 'str' = 'content', hashes: 'tuple[tuple[str, str], ...]' = (), leaves: 'str | None' = None, late: 'bool' = False, replaces: 'bool' = False)",
    "names": "(self) -> 'set[str]'"
   },
   "properties": []

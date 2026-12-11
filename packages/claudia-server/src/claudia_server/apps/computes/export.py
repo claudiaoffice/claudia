@@ -6,8 +6,9 @@ from claudia_computes.names import PURPOSES, key_of  # noqa: F401
 
 from ...i18n import msg
 from ...images import image_bytes
-from ...office_export import document_info, export_later
-from ...protocol import Effect, Limits, MethodTable, RequestError
+from ...office_export import document_info, export_later, export_method
+from ...protocol import Limits, MethodTable, RequestError
+from .spec import SPEC
 from .workbook import workbook_of
 
 
@@ -34,7 +35,7 @@ def _chart_pictures(workbook, given: dict) -> dict[str, bytes]:
 def add_export_methods(table: MethodTable) -> None:
     """Register the methods of ``export_office`` on computes' method table."""
 
-    @table.method("export_office", "format:str chart_pictures:dict?", leaves="export", late=True, effect=Effect.READ)
+    @export_method(table, SPEC.formats, "chart_pictures:dict?")
     def _export_office(ctx, *, format, chart_pictures=None):
         """The document's current content as bytes of an Excel file (`format` `"xlsx"`) or an OpenDocument spreadsheet
         (`"ods"`), wrapped for the wire as `{format, content_type, data}` (`data` base64); the answer also has `losses`,
@@ -46,8 +47,6 @@ def add_export_methods(table: MethodTable) -> None:
         `chart_pictures` are what the window drew of charts the format has no chart for (a heatmap; a box in ods), and
         of Excel's newer charts for a program that cannot draw them: `{object id: base64 PNG}` (E6.33 #607, D1942). The
         server draws no chart; a chart of such a kind without one is left out and said (`chart`, `unseen`)."""
-        if format not in ("xlsx", "ods"):
-            raise RequestError("bad_request", msg('export_office: format must be "xlsx" or "ods"'))
         workbook = workbook_of(ctx)  # a document of this app (else `command_error`, as every method of it says)
         pictures = _chart_pictures(workbook, chart_pictures or {})
         info = document_info(ctx.reader.log(ctx.document), ctx.document.branch)  # none from a history she cannot read

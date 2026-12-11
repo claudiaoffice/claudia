@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import functools
 import logging
 from collections.abc import Callable, Mapping
 from concurrent.futures.process import BrokenProcessPool
@@ -27,7 +28,7 @@ from claudia_core import CommandLog
 from .formats import CONTENT_TYPES
 from .i18n import msg
 from .imported import import_of
-from .protocol import Later, RequestError
+from .protocol import Effect, Later, MethodTable, RequestError
 from .workers import PoolBusy
 
 log = logging.getLogger("claudia_server")
@@ -127,6 +128,28 @@ class Exports:
     def give_back(self, user: str) -> None:
         """``user``'s file is made, or will not be."""
         self._making.discard(user)
+
+
+def export_method(table: MethodTable, formats: tuple[str, str], params: str = "") -> Callable[[Callable], Callable]:
+    """Decorator: register ``fn(ctx, *, format, **params)`` as an app's ``export_office``, the same way in every app
+    (AR-24): a read that answers late and leaves the document in a readable form (D1271, D1823), for one of the two
+    ``formats`` its app writes (``AppSpec.formats``) and refused for any other. ``params`` are the app's own
+    parameters beside ``format``; ``fn``'s docstring is the method's description."""
+    first, second = formats
+
+    def register(fn: Callable) -> Callable:
+        @functools.wraps(fn)
+        def checked(ctx, *, format, **rest):  # noqa: ANN001, ANN202 - a method of the table
+            if format not in formats:
+                refused = msg('export_office: format must be "{first}" or "{second}"', first=first, second=second)
+                raise RequestError("bad_request", refused)
+            return fn(ctx, format=format, **rest)
+
+        spec = f"format:str {params}".strip()
+        table.method("export_office", spec, leaves="export", late=True, effect=Effect.READ)(checked)
+        return fn
+
+    return register
 
 
 STILL_BEING_MADE = msg("Your export is still being made.")

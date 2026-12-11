@@ -44,18 +44,18 @@ class AppSpec:
     """One app of the suite, as the server hosts it.
 
     ``model`` is its document model, ``methods`` the method table of its documents with the built-in shapes and
-    ``methods_with`` what builds the table for a server's own shape library. ``formats`` are the office formats its
-    documents are read from and written to. ``lens`` is how a language model is shown its documents (none: no
-    model-driven AI), ``stand_in`` the engine that answers without a model (none: no AI without a model) and ``ai``
-    what either may write. ``heavy_dispatch`` runs its heavy formulas in the document's worker (D1884);
-    ``wears_glasses`` says a person can read its words through glasses (E17.6); ``shape_folders`` says the server's
-    ``--shapes`` folders are for it."""
+    ``methods_with`` what builds the table for a server's own shape library. ``formats`` are the two office formats
+    its documents are read from and written to: Office Open XML's and OpenDocument's. ``lens`` is how a language model
+    is shown its documents (none: no model-driven AI), ``stand_in`` the engine that answers without a model (none: no
+    AI without a model) and ``ai`` what either may write. ``heavy_dispatch`` runs its heavy formulas in the
+    document's worker (D1884); ``wears_glasses`` says a person can read its words through glasses (E17.6);
+    ``shape_folders`` says the server's ``--shapes`` folders are for it."""
 
     name: str
     model: str
     methods: str
     methods_with: str
-    formats: tuple[str, ...]
+    formats: tuple[str, str]
     lens: str | None = None
     stand_in: str | None = None
     ai: AiRights = AiRights()

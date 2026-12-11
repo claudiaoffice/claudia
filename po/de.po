@@ -12421,17 +12421,9 @@ msgstr "genau"
 msgid "example.com:8420"
 msgstr "example.com:8420"
 
-#: packages/claudia-server/src/claudia_server/apps/composes/methods.py
-msgid "export_office: format must be \"docx\" or \"odt\""
-msgstr "export_office: format muss „docx“ oder „odt“ sein"
-
-#: packages/claudia-server/src/claudia_server/apps/creates/methods.py
-msgid "export_office: format must be \"pptx\" or \"odp\""
-msgstr "export_office: format muss „pptx“ oder „odp“ sein"
-
-#: packages/claudia-server/src/claudia_server/apps/computes/export.py
-msgid "export_office: format must be \"xlsx\" or \"ods\""
-msgstr "export_office: format muss „xlsx“ oder „ods“ sein"
+#: packages/claudia-server/src/claudia_server/office_export.py
+msgid "export_office: format must be \"{first}\" or \"{second}\""
+msgstr "export_office: format muss „{first}“ oder „{second}“ sein"
 
 #: packages/claudia-server/src/claudia_server/apps/computes/export.py
 msgid "export_office: more chart pictures than there are objects"
