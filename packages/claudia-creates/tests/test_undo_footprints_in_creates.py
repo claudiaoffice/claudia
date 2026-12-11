@@ -44,10 +44,11 @@ from claudia_creates import (
 from claudia_creates.template import SetTemplate, TemplateInfo
 
 
-def refused(doc) -> None:
-    """Ann's undo is refused, naming ben, and changes nothing."""
+def refused(doc, told: str = "ben") -> None:
+    """Ann's undo is refused, and changes nothing. It names ben, or says why it would not run when that is a sentence
+    for people (D2261)."""
     before = doc.model.serialize()
-    with pytest.raises(UndoConflict, match="ben"):
+    with pytest.raises(UndoConflict, match=told):
         doc.undo("ann")
     assert doc.model.serialize() == before
 
@@ -112,7 +113,7 @@ def test_undo_of_my_slide_layout_goes_through_when_a_colleague_wrote_notes(doc):
 def test_taking_back_my_new_layout_is_refused_once_a_colleague_worked_on_it(doc, colleagues):
     doc.execute(DefineLayout("mine", "Mine"), author="ann")
     doc.execute(colleagues(), author="ben")
-    refused(doc)
+    refused(doc, told="ben|a slide still follows this layout")
     assert "mine" in doc.model.layouts
 
 
@@ -229,7 +230,7 @@ def test_taking_back_my_new_list_is_refused_once_a_colleague_numbered_a_box_with
     put(doc, text_box("t1", text="first"), author="ann")
     doc.execute(CreateList(ListDef("l1", "numbers")), author="ann")
     doc.execute(SetListItem("t1", ListItem("l1")), author="ben")
-    refused(doc)
+    refused(doc, told="is in use")
 
 
 def test_undo_of_my_restack_is_refused_once_a_colleague_restacked_the_same_box(doc):

@@ -132,7 +132,7 @@ def test_undoing_my_sheet_is_refused_once_a_colleague_worked_on_it(doc, work):
 def test_renaming_my_sheet_back_is_refused_once_a_colleague_took_its_old_name_for_a_range(doc):
     doc.execute(RenameThing(S1, "Plan"), author="ana")
     named(doc, "Sheet1", "A1:A2")
-    with pytest.raises(UndoConflict, match="ben"):
+    with pytest.raises(UndoConflict, match="There is already a named range called"):
         doc.undo("ana")
 
 
@@ -140,7 +140,7 @@ def test_bringing_my_sheet_back_is_refused_once_a_colleague_took_its_name(doc):
     doc.execute(AddSheet("s2", "Two"), author="ana")
     doc.execute(RemoveSheet("s2"), author="ana")
     doc.execute(AddSheet("s3", "Two"), author="ben")
-    with pytest.raises(UndoConflict, match="ben"):
+    with pytest.raises(UndoConflict, match="There is already a sheet called"):
         doc.undo("ana")
 
 
@@ -175,7 +175,7 @@ def test_undoing_my_deleted_slide_is_refused_once_a_colleague_took_its_name(doc)
     doc.execute(AddSlide("p1", "Slide 1"), author="ana")
     doc.execute(RemoveSlide("p1"), author="ana")
     doc.execute(AddSlide("p2", "Slide 1"), author="ben")
-    with pytest.raises(UndoConflict, match="ben"):
+    with pytest.raises(UndoConflict, match="There is already a slide called"):
         doc.undo("ana")
 
 

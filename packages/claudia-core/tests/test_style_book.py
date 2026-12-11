@@ -284,7 +284,7 @@ def test_undo_of_a_creation_is_refused_once_a_colleague_hid_the_style(paper):
 def test_undo_of_a_creation_is_refused_once_a_colleague_built_a_style_on_it(paper):
     paper.execute(CreateStyle(StyleDef("quote", "Quote", "", "body", {})), author="ann")
     paper.execute(CreateStyle(StyleDef("small", "Small quote", "", "quote", {})), author="ben")
-    with pytest.raises(UndoConflict, match="ben"):
+    with pytest.raises(UndoConflict, match="has styles based on it"):
         paper.undo("ann")
 
 

@@ -47,10 +47,10 @@ def with_box(doc):
     return doc
 
 
-def refused(doc, who="ann"):
-    with pytest.raises(UndoConflict) as caught:
+def refused(doc, who="ann", told="ben"):
+    """The undo is refused: it names ben, or says why it would not run when that is a sentence for people (D2261)."""
+    with pytest.raises(UndoConflict, match=told):
         doc.undo(who)
-    assert "ben" in str(caught.value)
 
 
 # -- the style and the language of a paragraph ----------------------------------------------------------------------
@@ -179,7 +179,7 @@ def test_undo_of_moving_a_section_is_refused_once_a_colleague_moved_it_again(doc
     doc.execute(SplitParagraph("b2", 5, "b3", "body"), author="ann")
     doc.execute(MoveParagraphs("b3", "b3", "b1"), author="ann")
     doc.execute(MoveParagraphs("b3", "b3", None), author="ben")
-    refused(doc)
+    refused(doc, told="would land where they are")
 
 
 def test_undo_of_typing_goes_through_when_a_colleague_joined_its_paragraph_into_the_one_before(doc):

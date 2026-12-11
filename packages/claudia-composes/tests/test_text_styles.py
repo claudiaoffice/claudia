@@ -155,7 +155,7 @@ def test_a_deviation_is_not_taken_back_while_somebody_else_uses_it():
     d = Document(TextModel([Paragraph("b1", "body"), Paragraph("b2", "body")]), store=MemoryStore())
     _, new = deviate(d, "body", color="#5B4BC4")
     d.execute(SetStyle("b2", new.id), author="ben")
-    with pytest.raises(UndoConflict, match="ben"):  # the undo would take away the style ben's paragraph needs
+    with pytest.raises(UndoConflict, match="in use"):
         d.undo("ann")
     assert d.model.paragraph("b1").style == new.id, (
         "the refused undo changed nothing, not even the half that would work"

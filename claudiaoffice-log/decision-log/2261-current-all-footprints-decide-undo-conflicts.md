@@ -39,4 +39,4 @@ footprint and is refused rather than landing in the wrong place.
 
 **Notes.** Replaces about 70 pairwise `shifted_by` lists, of which an audit found about 30 incomplete and 33 commands
 without any (AR-37 in `notes/architecture-reviews.xlsx`). The locks (`regions()`) stay as they are; they may later be
-derived from footprints. The refusal message is the one D46 always gave.
+derived from footprints. The refusal names the colleague and the step, as D46's always did; when the undo would not even run any more and the document says why in words for people (the slide it was on is gone, a colleague took the name), it says that instead, as before footprints (the undo is tried on a copy nobody sees).

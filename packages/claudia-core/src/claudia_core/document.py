@@ -26,6 +26,7 @@ from .errors import (
     N_,
     KernelError,
     RedactionError,
+    Refusal,
     RegionHeld,
     ReplayError,
     RevisionMismatch,
@@ -409,6 +410,7 @@ class Document:
             return None
         command = step.command
         meets = _Meeting(self.model.within, self.model.extents_meet)
+        refused: Step | None = None
         for entry in _standing(e for e in self.log.since(step.rev, self.branch) if not e.command.meta):
             # The step was written for the state right after step.rev. Everything that ran since moved things; so
             # follow all of it, our own undone steps too. A step undone right away is left out with its undo: the
@@ -418,14 +420,11 @@ class Document:
             colleague = entry.author != author
             for leaf in entry.command.leaves():
                 moved = command.through(leaf)
-                if colleague and (moved is None or meets(command, leaf)):
-                    raise UndoConflict(
-                        _OVERWRITES[redo, entry.author is not None],
-                        author=entry.author,
-                        change=entry.command.label,
-                        step=step.label,
-                    )
+                if refused is None and colleague and (moved is None or meets(command, leaf)):
+                    refused = entry
                 command = moved if moved is not None else command
+        if refused is not None:
+            raise self._refusal(command, refused, step.label, author, redo=redo)
         held = self.presence.conflicts(author, self.model.describe_regions(command))
         if held:
             raise UndoRefused(held)
@@ -435,6 +434,22 @@ class Document:
             raise
         except Exception as exc:  # the command validated and refused: nothing changed
             raise UndoConflict(_NO_LONGER[redo], step=step.label, reason=exc) from exc
+
+    def _refusal(self, command: Command, met: Step, label: str, author: str | None, *, redo: bool) -> UndoConflict:
+        """Why ``command``, an undo whose footprint met the colleague's ``met``, is refused (D46, D2261). When it would
+        not even run any more and the model says why in words for people (the slide it was on is gone, a colleague
+        took the name), that says more, as it did before footprints: it is tried on a copy of the document, which
+        nobody sees. Otherwise: the colleague changed it after you."""
+        copy = type(self.model).restore(self.model.serialize())
+        try:
+            command.apply(Context(copy, author, self._clock(), None, "redo" if redo else "undo"))
+        except Refusal as exc:  # it would not run, for a reason said to people: say it, as an undo that fails does
+            return UndoConflict(_NO_LONGER[redo], step=label, reason=exc)
+        except Exception:  # noqa: BLE001  (a reason not meant for people: the colleague's change says more)
+            pass
+        return UndoConflict(
+            _OVERWRITES[redo, met.author is not None], author=met.author, change=met.command.label, step=label
+        )
 
     # ------------------------------------------------------------------ presence and locks (E1.5, E1.6)
     def check_free(self, author: str | None, command: Command) -> None:

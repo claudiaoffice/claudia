@@ -59,8 +59,10 @@ never refuses.
 ## Assumptions
 
 - A redacted step keeps its own footprint when it is blanked in place; a tombstone (`Redacted`) is nobody's work.
-- The refusal message is the one D46 always gave; the footprint now refuses before an apply that would have failed,
-  so a few refusals name the colleague instead of giving the apply's sentence.
+- The refusal names the colleague and the step, as D46's always did. When the undo would not run any more and the
+  model says why with a `Refusal` (a sentence for people: "the slide it was on is gone", "There is already a slide
+  called …"), the person reads that instead, as before footprints: `Document._refusal` tries the undo on a copy of
+  the model that nobody sees. A reason not meant for people (an `IndexError`) never replaces the colleague's name.
 - An undo of several parts (a row delete's undo) is compared part by part, the colleague's step moved through each
   earlier part first. Without it, the parts after the first were read in other places than the colleague's step.
 
