@@ -20,6 +20,7 @@ from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from claudia_core import PAPERS, LanguageError, PageSetup, PageSetupError, normalize_language
 from claudia_core.page import DEFAULT_MARGIN
 from claudia_creates import PrintSetup
+from claudia_opc_io import parse_xml
 
 _P = "http://schemas.openxmlformats.org/presentationml/2006/main"
 _A = "http://schemas.openxmlformats.org/drawingml/2006/main"
@@ -68,7 +69,7 @@ def write_print_setup(prs, setup: PrintSetup) -> bool:  # noqa: ANN001
         return False
     notes.set("cx", str(width))
     notes.set("cy", str(height))
-    root = etree.fromstring(props.blob)  # type: ignore[attr-defined]
+    root = parse_xml(props.blob)  # type: ignore[attr-defined]
     printing = root.find(_q(_P, "prnPr"))
     if printing is None:
         printing = etree.Element(_q(_P, "prnPr"))
@@ -87,7 +88,7 @@ def read_print_setup(prs) -> PrintSetup:  # noqa: ANN001
     fallback = PrintSetup()
     props = _props(prs)
     notes = prs.part._element.find(_q(_P, "notesSz"))
-    printing = etree.fromstring(props.blob).find(_q(_P, "prnPr")) if props is not None else None  # type: ignore[attr-defined]
+    printing = parse_xml(props.blob).find(_q(_P, "prnPr")) if props is not None else None  # type: ignore[attr-defined]
     if printing is None or notes is None:
         return fallback
     layout = _LAYOUT.get(printing.get("prnWhat", "slides"), "slides")

@@ -59,6 +59,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   and `chart_cells`.
 
 ### Fixed
+- `RemoveSheet.shifted_by` (Taiga #826, E1.4): undoing an added sheet is refused once a colleague typed into it, styled
+  it, resized its lines, set its print setup, put an object on it, or renamed or described it; the engine's
+  `ApplyCalculated` does not count. Before, the undo removed the sheet with the colleague's work.
 - An axis title that came from a header follows it (UX-118). Purposes of columns go with their columns when others are
   inserted or deleted. Removing a sheet that charts read names the charts (UX-120).
 - Removing a sheet takes the pivots on it along, and undo brings them back; their definitions stayed behind, shown nowhere,

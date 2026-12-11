@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import ClassVar
 
-from claudia_core import AddObject, Command, Context
+from claudia_core import AddObject, Command, Context, DescribeThing, RenameThing
 
 from .events import PrintSetupChanged, SlideNotesChanged, SlidesChanged, SlideTimeChanged
 from .model import SlideModel
@@ -120,8 +120,12 @@ class RemoveSlide(Command):
         return cls(data["id"])
 
     def shifted_by(self, other: Command) -> Command | None:
-        """A colleague put something on the slide meanwhile: it is no longer mine to take away."""
-        return None if isinstance(other, AddObject) and other.anchor.get("holder") == self.id else self
+        """A colleague worked on the slide meanwhile (put something on it, gave it notes, a time, a layout, a name or a
+        description): it is no longer mine to take away (E1.4)."""
+        if isinstance(other, AddObject):
+            return None if other.anchor.get("holder") == self.id else self
+        about = getattr(other, "slide", None) or (other.id if isinstance(other, RenameThing | DescribeThing) else None)
+        return None if about == self.id else self
 
     def redacted(self) -> Command:
         return self

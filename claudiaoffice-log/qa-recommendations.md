@@ -1,3 +1,69 @@
+# QA review — 2026-12-06 (stabilisation of `main`)
+
+Repository `claudiaoffice/claudia` at `bc228162` (all feature branches merged), re-checked on 2026-12-07 against
+`a37b9071` (E3.15, E17.6/E17.3, E3.2 and E11.6 merged since). Branch `qa-round-2026-12`. Reviewer: QA role. **Aim:** a
+stable intermediate version, no features. Every finding is a Taiga issue (#824–#847), each with a re-check comment.
+#824 (main's CI) was fixed on main by its own CI fixes and #832 by E3.15; both are closed. #825, #826 and #827 are fixed
+by this patch.
+
+**What was run:** CI history of `main` (`gh`), the failing jobs' logs; `check_debt.py` locally (ruff, mypy, vulture,
+i18n, ~12,700 pytest tests with floors, docs, perf guards, npm audit, layout and web lint/tests/types); four read-only
+reviews (security, performance/architecture, web UX/accessibility, functional gaps per app), whose claims were spot-
+checked in the code; the undo findings were reproduced as failing tests. **Not run:** the browser e2e jobs (they open
+windows here; CI runs them), Windows and macOS clients, a screen reader, a real language model.
+
+## Marks (1 very good … 5 needs rework, prio)
+
+| Area | Mark | Previous (11-17) | In one line |
+|---|---|---|---|
+| UX and UI consistency, usability | **3** | 3 | One shell, one menu, one dialog shape; the keyboard stops working outside the menu bar (#835, #836, #837) and failures are often silent (#838, #839; the grid's fetches now say so). |
+| Code quality, technical debt | **2** | 2 | Disciplined code (typed, ~12,700 tests, floors, docstrings). A red CI after merges is accepted while development is heavy; CI carries the load. Big files keep growing (CODE-21, CODE-39). |
+| Security | **2** | 3 | Auth on every route and message, CSP without inline script, non-root container, sandboxed TeX: nothing new above P2. One P2 (#828, existence of documents with listing off); SEC-15's rule was broken again and is now checked by a test (#827). |
+| Performance | **2** | 3 | E3.15 put every document in its own worker with a real timeout: one slow formula or export no longer holds the server. Left: uploads on the server's loop (#831), the scrapbook's full reads, which glasses now use too (#833), and an overrunning formula retried on every change (#830, P3). |
+| Gaps, composes | **3** | 3 | Tables, outline, references are in; 87 of 112 table scenarios never run (#847), paragraph formatting is dropped silently on docx import (#842), no right-to-left. |
+| Gaps, computes | **2** | 2 | Strongest app. Silent limits: rows past 10,000 are decided (D1869) but not told on import (#843); print setup not exported (#844). |
+| Gaps, creates | **3** | 3 | Layouts and templates arrived; their browser tests mostly do not (templates 21 of 27 not automated). |
+| Gaps, platform | **3** | — | Deleting a document someone has open (#845); nothing typed during a connection loss is kept, and no story plans it. |
+| Overall | **2–3** | 3 | Feature-wise the richest state yet, and E3.15 removed the worst performance risk. Next: #828, #835, #845. |
+
+## What this round's patch contains
+
+* **The gate's browser step runs again (#825):** spylls installs a package called `tests`, which hid `tests/e2e`; the
+  step had been skipped everywhere. It now runs the greeting and the grid test, not the 45-minute specs.
+* **Undo never destroys a colleague's work (#826, E1.4):** undoing an inserted table, an added slide or an added sheet
+  is refused once a colleague worked in it (three failing tests first).
+* **SEC-15 kept (#827):** four readers moved to `parse_xml`; `tests/test_xml_read_safely.py` checks every `*-io`
+  source; `parse_xml`'s docstring now says what libxml2 really does with entities in attributes; edge tests for the pptx
+  print setup.
+
+## Recommendations, in order
+
+| # | What | Items | Who | Size |
+|---|---|---|---|---|
+| 1 | Same answer for an existing and a missing document when listing is off (now in `app_host.enter_here`) | #828 | server dev | ½ day |
+| 2 | One `MenuList` for every menu that is not the menu bar; popovers give focus back; Alt after a drag; the show holds the focus | #835, #836, #837 | web dev | 2 days |
+| 3 | Delete a document someone has open: close it first | #845 | server dev | ½ day |
+| 4 | Say failures: admin pages, paste, "Copied", print preview | #838, #839 | web dev | 1 day |
+| 5 | Upload probing off the server's loop; the scrapbook reads only its own entries | #831, #833 | server dev | 1–2 days |
+| 6 | Silent data limits: docx paragraph formatting, telling about rows past 10,000, sheet print setup | #842, #843 (decision), #844 | io dev | 1 day each |
+| 7 | The table steps of the specs (they unlock ~25 composes scenarios, the two-user ones among them); a spec for E9.30 | #847 | test dev | 2 days |
+| 8 | Small: an overrunning formula retried on every change, tag combobox, web per-file coverage, pivot on a removed sheet, Linux shell frames, a passing OSError kept by language packages | #830, #840, #841, #846, #829, #834 | | ½ day each |
+
+## To discuss before building (architecture)
+
+1. **Tests name keys, not actions.** E5.31 moved shortcuts and two e2e tests kept pressing the old ones; nothing but the
+   45-minute jobs noticed, and a static check cannot, because Ctrl+Alt+R still exists (composes' wrap). Proposal: an
+   e2e helper `press_action(page, "tools.random")` that takes the chord from `menus.generated.ts`, and a test that no
+   e2e file presses a literal chord that is a menu action's.
+2. **`protocol.py` (1,659 lines) and `hub.py` (1,353) mix framework and handlers.** Target: `protocol.py` keeps the
+   wire (params, `MethodTable`, dispatch); history, restore, redaction and people move to `common_methods/` as
+   `add_scrapbook_methods` already does; `hub.py` gives up its render jobs. `computes.py` is 1,502 lines (CODE-21 said
+   1,121). One refactor per pull request, no behaviour change.
+3. **Stories the owner may want:** right-to-left paragraphs (Arabic/Hebrew import comes in left to right); a short
+   offline queue (what is typed while the connection is lost is discarded today).
+
+---
+
 # Follow-up 2026-11-17: CODE-58, CODE-60, PROC-27
 
 On top of `7fe03c7`. CODE-58 (creates exporters report the style properties they cannot write), CODE-60 (default styles

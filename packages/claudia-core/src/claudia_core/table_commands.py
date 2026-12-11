@@ -164,6 +164,10 @@ class ForgetTable(TableCommand):
     def summary(self) -> str:
         return f"The document lets go of the table {self.table}"
 
+    def overwrites(self) -> tuple[frozenset[str] | None, frozenset[str] | None]:
+        """Every box: the table goes with whatever a colleague typed into it since (E1.4)."""
+        return None, None
+
     def apply(self, ctx: Context) -> Command:
         definition = _host(ctx).tables.forget(self.table)
         ctx.emit(TablesChanged(self.table, None))
