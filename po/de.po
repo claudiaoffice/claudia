@@ -14702,6 +14702,14 @@ msgid "to the anchor"
 msgstr "am Anker"
 
 #: web/app/components/slide/ArrangeBar.vue
+msgid "to the content area"
+msgstr "am Inhaltsbereich"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "to the grid"
+msgstr "am Raster"
+
+#: web/app/components/slide/ArrangeBar.vue
 msgid "to the selection"
 msgstr "an der Auswahl"
 
@@ -15202,8 +15210,16 @@ msgid "{count} objects"
 msgstr "{count} Objekte"
 
 #: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects aligned at {edge} on the grid"
+msgstr "{count} Objekte am Raster ausgerichtet: {edge}"
+
+#: web/app/components/slide/SlideCanvas.vue
 msgid "{count} objects aligned at {edge} {at}"
 msgstr "{count} Objekte ausgerichtet: {edge} {at}"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects are aligned at {edge} on the grid already"
+msgstr "{count} Objekte sind bereits am Raster ausgerichtet: {edge}"
 
 #: web/app/components/slide/SlideCanvas.vue
 msgid "{count} objects are aligned at {edge} {at} already"

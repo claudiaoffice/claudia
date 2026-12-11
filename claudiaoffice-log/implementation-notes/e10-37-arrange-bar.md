@@ -2,7 +2,8 @@
 
 Task 1 (Taiga #928): the bar with align, relative to the anchor, the selection or the slide. Task 2 (#929): the preview
 on hover and keyboard focus. Task 3 (#930): distribute, evenly or with a fixed gap. Task 4 (#931): same width, height or size.
-Task 5 (#932): stack, dock, fill, stretch and swap. Decisions D2501–D2508;
+Task 5 (#932): stack, dock, fill, stretch and swap. Task 6 (#933): relative to the content area and the grid.
+Decisions D2501–D2510;
 spec `specs/creates/arrange-bar.feature` (a draft until the owner has reviewed it).
 
 ## Where things are
@@ -28,6 +29,13 @@ spec `specs/creates/arrange-bar.feature` (a draft until the owner has reviewed i
   first. Swapping (D2508) exchanges the top-left corners of two boxes. Fill and stretch (D2507) give new frames
   (`Reframe`: the anchor's new place and the size), the edge away from the anchor kept; turned objects (but upside
   down) are left out, as their own frame does not run along the slide.
+* Task 6: `AlignTo` gains `content` and `grid`. The content area (D2509) is passed in as `area` where the slide was,
+  and every command treats it as it treats the slide (`isArea`); `areaOf` falls back to the slide for a layout
+  without placeholders, and `contentArea` is the box around the placeholders' outlines. `SlideSession.contentAreaOf`
+  finds them among the layout's objects (`anchor.purpose`), which the session keeps loaded and follows as the layout
+  is edited. Relative to the grid (D2510) only aligning differs: `gridAlignMoves` moves each object to its own nearest
+  line (`GRID_SIZE`), the other line where the nearest would leave the slide; everything else works as the selection.
+  The server needs nothing new: it receives moves as before.
 * `web/app/components/slide/ArrangeBar.vue` — the toolbar: "relative to" (a native select) and the six edges, a roving
   tabindex with Left, Right, Home and End, a live region for what an alignment came to. It emits `preview` with the
   button pointed at, else the one focused, else none: the preview is the same on focus as on hover (BITV). After
@@ -68,6 +76,5 @@ groups are already worked out in the browser (`outlineBox`, `pagePlace`). The se
 
 ## Not done here
 
-One object alone aligning to the slide (it shows no bar; Format ▸ Arrange, task 7), the other
-"relative to" choices (task 6). The method is on the shared object layer, so composes and computes answer it too, as
+One object alone aligning to the slide (it shows no bar; Format ▸ Arrange, task 7). The method is on the shared object layer, so composes and computes answer it too, as
 they answer `move_objects`; only creates shows the bar.

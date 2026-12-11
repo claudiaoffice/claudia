@@ -1,12 +1,12 @@
-# The arrange bar: aligning, sizing and distributing the objects of a selection on a slide (E10.37, tasks 1 to 5 · Taiga
-# #928–#932; decisions D2501–D2508; mock-up notes/mockups/creates-arrange-on-a-slide on branch slide-alignment, panels A and B). Written
-# 2026-12-10 for the owner's review. The content area and grid
-# and the Format ▸ Arrange entries are the story's later tasks.
+# The arrange bar: aligning, sizing and distributing the objects of a selection on a slide (E10.37, tasks 1 to 6 · Taiga
+# #928–#933; decisions D2501–D2510; mock-up notes/mockups/creates-arrange-on-a-slide on branch slide-alignment, panels A and B). Written
+# 2026-12-10 for the owner's review. The Format ▸ Arrange entries are the story's last task.
 @draft
 Feature: I line up, size alike or space out the objects I have selected with one click
   With two or more objects selected, a bar floats above them. Its buttons align their left edges, centres, right edges,
   tops, middles or bottoms, make them the same width, height or size, space them out across or down, evenly or with a fixed gap, stack them, dock them to the anchor, fill or stretch them up to it, or swap two. They line up with the anchor, the object I picked last, which carries a pin; or with the
-  box around the whole selection; or with the slide. Pointing at a button or focusing it shows where the objects will
+  box around the whole selection; or with the slide; or with the content area, the box around the placeholders of the
+  slide's layout; or with the grid. Pointing at a button or focusing it shows where the objects will
   go before anything moves. One click is one entry in the history and one undo.
 
   Background:
@@ -131,6 +131,30 @@ Feature: I line up, size alike or space out the objects I have selected with one
     Given I select "Heat", "Rail" and "Solar"
     When I choose "Swap" in the arrange bar
     Then nothing moves, and a screen reader hears "Swap needs exactly two objects"
+
+  @core
+  Scenario: Relative to the content area, the objects line up with the layout's margins
+    Given the slide "Opening" follows a layout whose title and body placeholders lie from 100 to 1500 across
+    And "Heat", "Rail" and "Solar" are selected
+    When I choose "relative to the content area"
+    Then the content area is outlined, dashed, on the slide
+    When I choose "Align right edges"
+    Then all three have their right edge at 1500
+
+  @extended
+  Scenario: A layout without placeholders has no content area: the bar goes by the slide
+    Given the slide "Opening" follows the basic layout
+    And "Heat" and "Rail" are selected
+    When I choose "relative to the content area" and then "Align centres"
+    Then the centres of "Heat" and "Rail" both lie on the slide's centre line
+
+  @core @must-not-break:E10.37
+  Scenario: Relative to the grid, each object goes to the grid line nearest to it
+    Given "Heat" lies at 130, 210 and "Rail" at 420, 240
+    And "Heat" and "Rail" are selected
+    When I choose "relative to the grid" and then "Align left edges"
+    Then "Heat" lies at 150, 210 and "Rail" at 400, 240
+    And a screen reader hears "2 objects aligned at left on the grid"
 
   @extended
   Scenario: Distribute relative to the slide: the outer objects go to the slide's edges
