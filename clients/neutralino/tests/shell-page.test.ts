@@ -610,12 +610,12 @@ describe('signing (E2.14 #914)', () => {
     expect(t.toFrame()).toEqual([{ type: 'signing_state', request: 'c1', outcome: 'cancelled', on: false }])
   })
 
-  it('is not offered on Windows yet, which has no passphrase window', async () => {
+  it('is offered on Windows too (D2210)', async () => {
     const t = setup({ platform: WINDOWS_PAGE })
     await t.page.start()
     t.core({ kind: 'show', origin: 'https://demo.example.org' })
     t.hello()
-    expect(t.toFrame()[0].capabilities).not.toContain('signing')
+    expect(t.toFrame()[0].capabilities).toContain('signing')
   })
 })
 

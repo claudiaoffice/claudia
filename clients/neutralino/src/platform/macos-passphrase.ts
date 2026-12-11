@@ -10,7 +10,7 @@
 
 import { execFile } from 'node:child_process'
 import type { PassphraseKind } from '../signing/desk.js'
-import { newPassphraseProblem } from '../signing/passphrases.js'
+import { passphraseWindow, typedFrom } from '../signing/passphrase-window.js'
 
 export type Run = (program: string, args: string[]) => Promise<{ code: number; stdout: string; stderr: string }>
 
@@ -46,45 +46,15 @@ function run(argv) {
 }
 `
 
-const WORDS = {
-  new: {
-    title: 'Choose a passphrase for your signing key',
-    text: 'It locks the key on this computer. Claudia never sends it anywhere.',
-    go: 'Create Key',
-  },
-  unlock: { title: 'Passphrase of your signing key', text: 'Type the passphrase this key was saved with.', go: 'Use Key' },
-} as const
-
 /** The passphrase window, through `osascript`; `run` is replaced by the tests. Answers the passphrase, or `null` when
  * the person cancelled; a window that could not be shown is an error, with what osascript said. */
 export function macPassphrase(run: Run = defaultRun): (kind: PassphraseKind) => Promise<string | null> {
-  return async (kind) => {
-    const words = WORDS[kind]
-    let text: string = words.text
-    for (;;) {
-      const answer = await run('osascript', ['-l', 'JavaScript', '-e', PASSPHRASE_SCRIPT, kind, words.title, text, words.go, 'Cancel', 'Passphrase', 'The same again'])
-      if (answer.code !== 0) throw new Error(answer.stderr.trim() || `osascript ended with ${answer.code}`)
-      const out = answer.stdout.trim()
-      if (out === '') return null
-      const typed = parsed(out)
-      const problem = kind === 'new' ? newPassphraseProblem(typed.first, typed.second) : typed.first ? null : 'Type the passphrase.'
-      if (problem === null) return typed.first
-      text = `${problem}\n\n${words.text}`
-    }
-  }
-}
-
-function parsed(out: string): { first: string; second: string } {
-  try {
-    const value: unknown = JSON.parse(out)
-    if (typeof value === 'object' && value !== null) {
-      const { first, second } = value as Record<string, unknown>
-      if (typeof first === 'string' && typeof second === 'string') return { first, second }
-    }
-  } catch {
-    // not what the script prints; said below without the output, which may hold what was typed
-  }
-  throw new Error('the passphrase window answered something unexpected')
+  return passphraseWindow(async (words) => {
+    const answer = await run('osascript', ['-l', 'JavaScript', '-e', PASSPHRASE_SCRIPT, words.kind, words.title, words.text, words.go, words.cancel, words.first, words.second])
+    if (answer.code !== 0) throw new Error(answer.stderr.trim() || `osascript ended with ${answer.code}`)
+    const out = answer.stdout.trim()
+    return out === '' ? null : typedFrom(out)
+  })
 }
 
 function defaultRun(program: string, args: string[]): ReturnType<Run> {

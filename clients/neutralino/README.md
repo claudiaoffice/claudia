@@ -46,7 +46,7 @@ earlier demo was the web app's own). So the window is built the other way round:
 * **The native core** (`core.ts`, bundled to `ext/core.mjs`) is a Node process that Neutralino starts with the window
   (an *extension*). It runs `connection.ts` (the checks), `connector.ts`/`servers.ts`/`settings.ts` (the list),
   `private-server.ts`/`private-port.ts`/`owner-key.ts`/`local-server.ts`/`server.ts` (her private server, which her three apps
-  share, D445, E8.5), `files.ts` with the platform's dialogs (the page's files, D501) and, on a Mac, `signing/` (the
+  share, D445, E8.5), `files.ts` with the platform's dialogs (the page's files, D501) and `signing/` (the
   signing key, E2.14: openpgp.js, the keychain and the desktop app's passphrase window). When the window ends, so does the core: it
   lets go of her server, which stops by itself once nothing is connected.
 * **The launcher** (`launch.ts`, `cli.ts`) finds the Neutralino binary, on a Mac wraps it in a minimal `.app` (so macOS
@@ -70,14 +70,14 @@ src/
   file-protocol.ts    page <-> core file messages                                   menu.ts / menu-actions.ts   the native menu from the shared manifest
   shell-page.ts       the shell page's logic                                        shell-page-entry.ts  its wiring to the browser
   signing/            the signing key (E2.14): keys.ts, page.ts (openpgp.js), key-store.ts (keychain, DPAPI), desk.ts (the flows),
-                      passphrases.ts (the rule), signing-page-entry.ts (the Linux shell's page)
+                      passphrases.ts + passphrase-window.ts (the rule, the words), signing-page-entry.ts (the Linux shell's page)
   platform/           what is macOS' or Windows' own (D660), and nothing else:
     id.ts               which platform a build is for              host.ts / page.ts   the native side's and the page's differences
     macos.ts            ~/Library, the .app, signals               windows.ts          %LOCALAPPDATA%, taskkill, 8.3 names
     macos-dialogs.ts    the Mac's panels, through osascript        windows-dialogs.ts  the common dialogs, through PowerShell
     macos-menu.ts       the application menu, Cocoa roles          windows-menu.ts     the window menu, Ctrl+… shortcuts
     macos-app-bundle.ts the minimal .app                           setup-problem.ts    what is missing, for the person
-    macos-passphrase.ts the signing key's passphrase window
+    macos-passphrase.ts the signing key's passphrase window    windows-passphrase.ts  the same, Windows Forms through PowerShell
   generated/          menu.<app>.json, from clients/linux's manifest.py
 tools/  generate_menu.py (menus), build-shell.mjs (per app and platform: index.html, shell/shell.js, ext/core.mjs), shell-page.template.html
 bin/    claudia-composes, claudia-computes, claudia-creates (one shim each; on Windows npm makes `.cmd` files of them)
@@ -260,6 +260,12 @@ suspicion; `server.log` will say).
 5. **Orphans**: the core ends with the window and stops the server, and now the whole tree of it; a window or core killed
    with `taskkill /f` was not tried (D161 stays open for it), nor was `taskkill /T` against the real `uv` interpreter.
 6. **WebView2 Runtime** on a trimmed machine image (Windows 11 has it), an older Windows, a screen reader.
+7. **Signing** (E2.14 #914, D2210): that PowerShell's `ProtectedData` writes `signing-key.dpapi` in
+   `%LOCALAPPDATA%\Claudia` and reads it back (the key travels on standard input; whether `[Console]::In` gets it whole
+   under `-Command` is the first thing to see), that the passphrase window (Windows Forms, top-most) comes up in front
+   with the keyboard in its first field and gives back a passphrase with umlauts whole, and Preferences ▸ Signing…
+   (Ctrl+Shift+S) end to end: Create a key, Import a key… with a GnuPG key, off and on, an open document gets the
+   public key. Whether a console window flashes up for PowerShell (`windowsHide`) is not known either.
 7. `start-win-client.cmd` with arguments (`--server`, an app name): written carefully, and not run.
 
 ## Known gaps and follow-ups

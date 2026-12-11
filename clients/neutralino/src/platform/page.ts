@@ -38,7 +38,7 @@ export const WINDOWS_PAGE: PagePlatform = {
   keepAtStart: keptOnWindowsFrontPage,
   whereTheLogsAre: (app) => `Its log: %LOCALAPPDATA%\\Claudia\\${app}\\state\\shell.log (or shell.log in %LOCALAPPDATA%\\Claudia).`,
   howToSeeTheConsole: "Start it again with --debug to open the window's web inspector and see its console.",
-  canSign: false,
+  canSign: true,
 }
 
 /** The page platform of this build (src/platform/id.ts). */
