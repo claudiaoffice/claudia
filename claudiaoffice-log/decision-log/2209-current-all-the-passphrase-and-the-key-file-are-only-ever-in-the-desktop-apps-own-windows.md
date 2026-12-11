@@ -15,8 +15,9 @@ superseded-by: []
 
 The document's page is served by the server, so whatever it shows or is typed into it, a taken-over server can read.
 So the page only *asks* for signing to be set up (the shell contract's `signing_*` messages) and shows the result.
-The desktop app itself chooses the key file (its own Open dialog), asks for the passphrase in a window of its own (a
-GTK dialog on Linux; the shell's own page on macOS and Windows, which the server does not serve), and keeps the key.
+The desktop app itself chooses the key file (its own Open dialog), asks for the passphrase in a window of its own (the
+system's own dialog: GTK on Linux, an `osascript` alert on macOS, a Windows Forms window on Windows; none of them is
+served by the server, and the passphrase never reaches the shell's page or a command line), and keeps the key.
 The page learns what it shows: on or off, the fingerprint, the creation date, the key's user ids, and the public key it
 gives documents (D2207).
 
