@@ -47,6 +47,7 @@ from .events import (
     ResultsStale,
 )
 from .font_pins import FontPinner, WithFontPins, pins_wanted
+from .footprint import Meets, Overlap, Prepared, Spot, Within, overlap, prepare
 from .history import History
 from .log import CommandLog, Step
 from .manifest import Environment, Manifest, RequirementReport, check
@@ -407,22 +408,24 @@ class Document:
         if step is None:
             return None
         command = step.command
+        meets = _Meeting(self.model.within, self.model.extents_meet)
         for entry in _standing(e for e in self.log.since(step.rev, self.branch) if not e.command.meta):
             # The step was written for the state right after step.rev. Everything that ran since moved things; so
             # follow all of it, our own undone steps too. A step undone right away is left out with its undo: the
             # pair changed nothing, and following it can lose a place (a delete takes a span's start with it, and
             # putting the words back cannot tell where inside them the span began). Only a colleague's change may
             # make the step meaningless; that refuses the undo.
+            colleague = entry.author != author
             for leaf in entry.command.leaves():
-                shifted = command.shifted_by(leaf)
-                if shifted is None and entry.author != author:
+                moved = command.through(leaf)
+                if colleague and (moved is None or meets(command, leaf)):
                     raise UndoConflict(
                         _OVERWRITES[redo, entry.author is not None],
                         author=entry.author,
                         change=entry.command.label,
                         step=step.label,
                     )
-                command = shifted if shifted is not None else command
+                command = moved if moved is not None else command
         held = self.presence.conflicts(author, self.model.describe_regions(command))
         if held:
             raise UndoRefused(held)
@@ -1047,6 +1050,45 @@ def environment_of(model_cls: type[DocumentModel], *, functions=None, fonts=(), 
         frozenset(fonts),
         frozenset(providable_fonts),
     )
+
+
+def refuses(undo: Command, later: Command, model: DocumentModel) -> bool:
+    """Would a colleague's ``later`` leaf step, run since, refuse ``undo`` (D46, D2261)? Its footprint meets the undo's
+    as ``model`` holds things now, or the undo cannot follow it to where it now belongs. The question an undo asks of
+    every colleague's step since its own; one's own steps only move it."""
+    return undo.through(later) is None or _Meeting(model.within, model.extents_meet)(undo, later)
+
+
+class _Meeting:
+    """Does an undo meet a colleague's later step (D46, D2261)? The undo is compared part by part, the colleague's step
+    moved through each earlier part first, so that both are read in the same places: the rows a batch puts back come
+    before the formulas it writes into them. What holds what and the undo's footprints are kept for one undo, as the
+    document does not change while it is checked."""
+
+    def __init__(self, within: Within, extents: Meets) -> None:
+        self._asked = within
+        self._extents = extents
+        self._holders: dict[Spot, tuple[Spot, ...]] = {}
+        self._of: Command | None = None
+        self._parts: list[tuple[Command, Prepared]] = []
+
+    def within(self, spot: Spot) -> tuple[Spot, ...]:
+        """What holds ``spot``, asked of the document once per undo."""
+        if spot not in self._holders:
+            self._holders[spot] = self._asked(spot)
+        return self._holders[spot]
+
+    def __call__(self, command: Command, leaf: Command) -> bool:
+        if command is not self._of:
+            self._of, self._parts = command, [(p, prepare(p.footprint(), self.within)) for p in command.leaves()]
+        theirs, footprint = leaf, leaf.footprint()
+        for part, mine in self._parts:
+            if overlap(mine, footprint, self.within, self._extents) is not Overlap.NONE:
+                return True
+            moved = theirs.through(part)
+            if moved is not None and moved is not theirs:
+                theirs, footprint = moved, moved.footprint()
+        return False
 
 
 def _standing(entries: Iterable[Step]) -> Iterator[Step]:

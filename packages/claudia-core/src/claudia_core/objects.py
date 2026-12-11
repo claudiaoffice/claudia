@@ -92,6 +92,7 @@ from .tables import TableDef, parse_entry_id
 
 if TYPE_CHECKING:
     from .context import Context
+    from .footprint import Spot
     from .region import Region
     from .writing import TextCommand
 
@@ -441,6 +442,27 @@ class ObjectModel[A: Anchor]:
             return self.objects[object_id]
         except KeyError:
             raise ValueError(f"no object {object_id!r}") from None
+
+    def objects_within(self, spot: Spot) -> tuple[Spot, ...]:
+        """What a part of the objects lies in now (:mod:`claudia_core.footprint`): an object in the thing that holds it
+        (its slide, sheet, group or paragraph), a table's entry in its row and its column, a row or column in its table,
+        a table in the object that shows it. Nothing for anything else: an app's
+        :meth:`~claudia_core.DocumentModel.within` asks this first."""
+        from .footprint import Spot
+
+        if spot.space == "thing":
+            obj = self.objects.get(spot.id)
+            return () if obj is None else (Spot("thing", obj.holder),)
+        if spot.space == "paragraph":
+            entry = parse_entry_id(spot.id)
+            if entry is not None:
+                table, row, col = entry
+                return (Spot("row", f"{table}/{row}"), Spot("column", f"{table}/{col}"))
+        if spot.space in ("row", "column"):
+            return (Spot("table", spot.id.split("/", 1)[0]),)
+        if spot.space == "table":
+            return tuple(Spot("thing", o.id) for o in self.objects.values() if o.body.table == spot.id)
+        return ()
 
     def selection_of(self, object_id: str) -> tuple[ObjectSet, ...]:
         """The selection a command about this object touches, or ``()`` if it is gone: the object, or for a member of a

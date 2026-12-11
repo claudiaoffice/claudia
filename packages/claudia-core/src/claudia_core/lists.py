@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING, ClassVar, Protocol
 
 from .commands import Command, CommandRegistry, core_commands
 from .errors import Refusal
+from .footprint import Footprint, Spot
 from .paragraphs import MAX_LIST_LEVEL, ListItem
 from .schemes import SchemeBook, builtin_scheme, schemes_of
 from .styles import NO_NUMBERING
@@ -275,6 +276,10 @@ class CreateList(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> CreateList:
         return cls(ListDef.from_data(data))
 
+    def footprint(self) -> Footprint:
+        """The list, made whole; it needs its scheme."""
+        return Footprint.of([Spot("list", self.list.id)], [Spot("scheme", self.list.scheme)])
+
 
 @core_commands.register
 @dataclass(frozen=True)
@@ -316,8 +321,9 @@ class RemoveList(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> RemoveList:
         return cls(data["list"])
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if isinstance(other, ChangeList) and other.list.id == self.list else self
+    def footprint(self) -> Footprint:
+        """The whole list: what uses it needs it."""
+        return Footprint.of([Spot("list", self.list)])
 
 
 @core_commands.register
@@ -351,8 +357,9 @@ class ChangeList(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> ChangeList:
         return cls(ListDef.from_data(data))
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if isinstance(other, ChangeList) and other.list.id == self.list.id else self
+    def footprint(self) -> Footprint:
+        """What the list is; it needs its scheme."""
+        return Footprint.of([Spot("list", self.list.id, "definition")], [Spot("scheme", self.list.scheme)])
 
 
 # --------------------------------------------------------------------------- items
@@ -422,5 +429,7 @@ class SetListItem(Command):
         regions = getattr(model, "item_regions", None)
         return () if regions is None else regions(self.paragraph)
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if other.ends_paragraph(self.paragraph) else self
+    def footprint(self) -> Footprint:
+        """Whether the paragraph is an item, and of which list; it needs that list."""
+        lists = [] if self.item is None else [Spot("list", self.item.list)]
+        return Footprint.of([Spot("paragraph", self.paragraph, "item")], lists)

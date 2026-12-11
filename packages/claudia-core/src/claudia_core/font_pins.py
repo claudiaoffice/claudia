@@ -20,6 +20,7 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol
 
 from .commands import Batch, Command, CommandRegistry, core_commands
+from .footprint import NOBODYS_WORK, Footprint, Spot
 
 if TYPE_CHECKING:
     from .context import Context
@@ -199,6 +200,10 @@ class PinFonts(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> PinFonts:
         return cls(tuple(FontPin.from_data(item) for item in data["pins"]), tuple(data.get("unpin", ())))
 
+    def footprint(self) -> Footprint:
+        """Nobody's work: what the server pins for the step that first asked for a font (D1043)."""
+        return NOBODYS_WORK
+
 
 @core_commands.register
 @dataclass(frozen=True)
@@ -232,6 +237,10 @@ class KeepFont(Command):
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> KeepFont:
         return cls(FontPin.from_data(data["pin"]))
+
+    def footprint(self) -> Footprint:
+        """Whether the document keeps one family's files."""
+        return Footprint.of([Spot("font", self.pin.family.casefold(), "kept")])
 
 
 @core_commands.register
@@ -268,6 +277,10 @@ class KeepServerFonts(Command):
     def from_data(cls, data: dict, registry: CommandRegistry) -> KeepServerFonts:
         return cls(bool(data["on"]))
 
+    def footprint(self) -> Footprint:
+        """Whether the document keeps the server's fonts."""
+        return Footprint.of([Spot("setting", "server-fonts")])
+
 
 @core_commands.register
 @dataclass(frozen=True)
@@ -289,10 +302,6 @@ class WithFontPins(Batch):
     @property
     def undoable(self) -> bool:  # type: ignore[override]  # a property for Command's class attribute, as in Batch
         return self.commands[0].undoable
-
-    def shifted_by(self, other: Command) -> Command | None:
-        shifted = Batch.shifted_by(self, other)
-        return WithFontPins(shifted.commands, self.name) if isinstance(shifted, Batch) else None
 
     def redacted(self) -> Command:
         return WithFontPins(tuple(c.redacted() for c in self.commands), self.name)

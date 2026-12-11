@@ -1,7 +1,8 @@
-"""What a table command says of itself: its words in the history, the rows and columns it touches, needs and
-overwrites, and what a colleague's work does to it when it is undone later (E9.32, D1201, D1210)."""
+"""What a table command says of itself: its words in the history, the rows and columns it touches, its footprint, and
+what a colleague's work does to it when it is undone later (E9.32, D1201, D1210, AR-37)."""
 
 import pytest
+from test_asset_store import PageModel
 
 from claudia_core import (
     Column,
@@ -12,6 +13,7 @@ from claudia_core import (
     ForgetTable,
     InsertColumns,
     InsertRows,
+    InsertText,
     Merge,
     Paragraph,
     RowSpec,
@@ -21,13 +23,20 @@ from claudia_core import (
     SetMerge,
     SetRowOrder,
     SetTableOptions,
+    Spot,
     TableDef,
     entry_paragraph,
+    refuses,
 )
 from claudia_core.commands import core_commands
 
 TABLE = TableDef.blank("t1", 3, 2)
 WORDS = entry_paragraph("t1", "r1", "c1", "Site")
+
+
+def refused(mine, theirs):
+    """Is the undo ``mine`` refused after a colleague's ``theirs``, as the kernel decides it?"""
+    return refuses(mine, theirs, PageModel())
 
 
 def rebuilt(command):
@@ -74,16 +83,16 @@ def test_the_words_say_what_was_done():
     assert "Split a merged box" in COMMANDS["split"].summary and "Merged boxes" in COMMANDS["merge"].summary
 
 
-def test_a_command_says_which_rows_and_columns_it_touches_needs_and_overwrites():
+def test_a_command_says_which_rows_and_columns_it_touches_and_what_it_writes_and_needs():
     assert COMMANDS["column"].touched() == (None, frozenset({"c1"}))
-    assert COMMANDS["column"].needs()[1] == {"c1"}
+    assert COMMANDS["column"].footprint().needs == {Spot("column", "t1/c1")}
     assert COMMANDS["delete_columns"].touched() == (None, frozenset({"c2"}))
-    assert COMMANDS["delete_columns"].needs() == (frozenset(), frozenset({"c2"}))
-    assert COMMANDS["delete_columns"].overwrites() == (None, frozenset({"c2"}))
-    assert COMMANDS["delete_rows"].needs() == (frozenset({"r2"}), frozenset())
-    assert COMMANDS["entries"].overwrites() == (frozenset({"r1"}), frozenset({"c1"}))
+    assert COMMANDS["delete_columns"].footprint().writes == {Spot("column", "t1/c2")}
+    assert COMMANDS["delete_rows"].footprint().writes == {Spot("row", "t1/r2")}
+    assert COMMANDS["entries"].footprint().writes == {Spot("paragraph", "t1/r1/c1")}
+    assert COMMANDS["entries"].footprint().needs == {Spot("row", "t1/r1"), Spot("column", "t1/c1")}
     assert COMMANDS["merge"].touched() == (frozenset({"r1"}), frozenset({"c1"}))
-    assert COMMANDS["insert_columns"].needs() == (frozenset(), frozenset({"c2"}))
+    assert COMMANDS["insert_columns"].footprint().needs == {Spot("column", "t1/c2")}
     assert COMMANDS["row_order"].touched() == (None, None) == COMMANDS["column_order"].touched()
 
 
@@ -119,49 +128,34 @@ def test_the_merges_an_undo_hands_back_are_in_the_plain_data_of_a_row_or_column_
 # -- what a colleague's work does to an old command ------------------------------------------------------------------
 def test_an_old_order_means_nothing_once_a_colleague_changed_the_rows_or_the_columns():
     order, columns = COMMANDS["row_order"], COMMANDS["column_order"]
-    assert order.shifted_by(DeleteRows("t1", ("r1",))) is None
-    assert order.shifted_by(InsertRows("t1", (RowSpec("r9", "r1"),))) is None
-    assert order.shifted_by(COMMANDS["sorted"]) is None
-    assert order.shifted_by(ForgetTable("t1")) is None
-    assert order.shifted_by(DeleteRows("t2", ("r1",))) is order, "another table is no business of it"
-    assert order.shifted_by(DeleteColumns("t1", ("c1",))) is order
-    assert columns.shifted_by(DeleteColumns("t1", ("c1",))) is None
-    assert (
-        columns.shifted_by(
-            InsertColumns(
-                "t1",
-                (
-                    ColumnSpec(
-                        Column("c9"),
-                    ),
-                ),
-            )
-        )
-        is None
-    )
-    assert columns.shifted_by(ForgetTable("t1")) is None
-    assert columns.shifted_by(DeleteRows("t1", ("r1",))) is columns
+    assert refused(order, DeleteRows("t1", ("r1",)))
+    assert refused(order, InsertRows("t1", (RowSpec("r9", "r1"),)))
+    assert refused(order, COMMANDS["sorted"])
+    assert refused(order, ForgetTable("t1"))
+    assert not refused(order, DeleteRows("t2", ("r1",))), "another table is no business of it"
+    assert not refused(order, DeleteColumns("t1", ("c1",)))
+    assert refused(columns, DeleteColumns("t1", ("c1",)))
+    assert refused(columns, InsertColumns("t1", (ColumnSpec(Column("c9")),)))
+    assert refused(columns, ForgetTable("t1"))
+    assert not refused(columns, DeleteRows("t1", ("r1",)))
 
 
 def test_a_merge_is_somewhere_else_once_a_colleague_inserted_or_moved_rows_or_columns():
     merge = COMMANDS["merge"]
     for other in (InsertRows("t1", (RowSpec("r9"),)), COMMANDS["column_order"], COMMANDS["row_order"]):
-        assert merge.shifted_by(other) is None
-    assert merge.shifted_by(DeleteRows("t1", ("r3",))) is merge
-    assert merge.shifted_by(DeleteRows("t1", ("r1",))) is None, "its first row is gone"
+        assert refused(merge, other)
+    assert not refused(merge, DeleteRows("t1", ("r3",)))
+    assert refused(merge, DeleteRows("t1", ("r1",))), "its first row is gone"
     assert merge.redacted() is merge
 
 
 def test_a_colleagues_typing_in_a_box_an_old_command_would_overwrite_makes_it_refuse_and_elsewhere_it_does_not():
-    class Typed:
-        kind = "text.InsertText"
+    def typed(paragraph):
+        return InsertText(paragraph, 0, "x")
 
-        def __init__(self, paragraph):
-            self.paragraph = paragraph
-
-    assert COMMANDS["entries"].shifted_by(Typed("t1/r1/c1")) is None
-    assert COMMANDS["entries"].shifted_by(Typed("t1/r3/c2")) is COMMANDS["entries"]
-    assert COMMANDS["delete_columns"].shifted_by(Typed("t1/r3/c2")) is None
-    assert COMMANDS["delete_columns"].shifted_by(Typed("t1/r3/c1")) is COMMANDS["delete_columns"]
-    assert COMMANDS["define"].shifted_by(COMMANDS["define"]) is None
-    assert COMMANDS["define"].shifted_by(ForgetTable("t1")) is COMMANDS["define"]
+    assert refused(COMMANDS["entries"], typed("t1/r1/c1"))
+    assert not refused(COMMANDS["entries"], typed("t1/r3/c2"))
+    assert refused(COMMANDS["delete_columns"], typed("t1/r3/c2"))
+    assert not refused(COMMANDS["delete_columns"], typed("t1/r3/c1"))
+    assert refused(COMMANDS["define"], COMMANDS["define"])
+    assert refused(COMMANDS["forget"], typed("t1/r2/c1")), "the table goes with what a colleague typed into it"

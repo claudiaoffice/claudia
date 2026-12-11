@@ -190,6 +190,15 @@ def test_changing_a_scheme_and_undoing_it_puts_the_old_one_back(doc):
     assert doc.model.schemes.get("chapters") == chapters()
 
 
+def test_undo_of_a_new_scheme_is_refused_once_a_colleague_started_a_list_in_it(doc):
+    """AR-37: the list ben started needs the scheme."""
+    doc.execute(CreateScheme(replace(chapters(), id="appendix", name="Appendix")), author="ann")
+    doc.execute(CreateList(ListDef("l1", "appendix")), author="ben")
+    with pytest.raises(UndoConflict, match="ben"):
+        doc.undo("ann")
+    assert "appendix" in doc.model.schemes
+
+
 def test_a_scheme_a_list_uses_cannot_be_removed(doc):
     doc.execute(CreateList(ListDef("l1", "chapters")), author="ann")
     with pytest.raises(ValueError, match="used by the list"):
@@ -214,7 +223,7 @@ def test_a_style_can_only_be_numbered_in_a_list_that_exists_and_a_list_that_numb
         doc.execute(SetStyleNumbering("h1", "outline"), author="ann")
     doc.execute(CreateList(ListDef("outline", "chapters")), author="ann")
     doc.execute(SetStyleNumbering("h1", "outline"), author="ben")
-    with pytest.raises(UndoConflict, match="numbers the style"):
+    with pytest.raises(UndoConflict, match="ben"):  # the undo would take away the list ben numbers the style with
         doc.undo("ann")
     with pytest.raises(ValueError, match="numbers the style"):
         doc.execute(RemoveList("outline"), author="ann")

@@ -274,7 +274,7 @@ def test_undo_after_a_colleague_took_the_name_of_the_slide_is_refused(doc):
     to_sheet(doc)
     step = chart_steps.as_new_slide(doc.model, chart("Other", 2), slide_id="p2", slide_name="Slide 1", after=S1)
     doc.execute(step, author="ben")
-    with pytest.raises(UndoConflict, match="There is already a slide called “Slide 1”"):
+    with pytest.raises(UndoConflict, match="ben changed this after you"):  # the slide would take ben's name back
         doc.undo("ana")
     assert at(doc) == (S1, 0, 3) and tabs(doc) == [S1, "p2"]
 
@@ -284,6 +284,6 @@ def test_undo_after_a_colleague_emptied_the_slide_that_stayed_says_that_the_slid
     text_box(doc)
     to_sheet(doc)
     doc.execute(chart_steps.removal(doc.model, ["t1"]), author="ben")
-    with pytest.raises(UndoConflict, match="the slide it was on is gone"):
+    with pytest.raises(UndoConflict, match="ben changed this after you"):  # the slide it was on went with ben's step
         doc.undo("ana")
     assert at(doc) == (S1, 0, 3) and size(doc) == (480, 300)

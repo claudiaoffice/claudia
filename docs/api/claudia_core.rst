@@ -60,6 +60,43 @@ Commands
 .. autoclass:: claudia_core.Redacted
 .. autoclass:: claudia_core.Context
 
+Footprints
+----------
+
+.. automodule:: claudia_core.footprint
+   :no-members:
+
+.. currentmodule:: claudia_core
+
+.. autoclass:: claudia_core.Footprint
+.. autoclass:: claudia_core.Spot
+.. autoclass:: claudia_core.Overlap
+.. autofunction:: claudia_core.overlap
+.. autofunction:: claudia_core.prepare
+.. autoclass:: claudia_core.Prepared
+.. data:: Extent
+
+   The extent of a spot: a tuple whose meaning its space gives (a span of characters, a block of cells, a property).
+
+.. data:: DOCUMENT
+
+   The whole document: everything lies in it. A step that replaces the document (an import) writes it.
+
+.. data:: IDENTITY
+
+   The trait a step writes when it takes a thing away although what it held lives on (a paragraph joined into the one
+   before): what needs the thing then refuses the undo, as for a thing taken away whole.
+
+.. data:: NOBODYS_WORK
+
+   The footprint of a step that is nobody's work (a value worked out again, a pin, a checkpoint): it never refuses.
+
+.. autofunction:: claudia_core.extents_meet
+.. autofunction:: claudia_core.words_of
+.. autofunction:: claudia_core.refuses
+.. autofunction:: claudia_core.span_meets
+.. autofunction:: claudia_core.same_extent
+
 Paragraphs
 ----------
 

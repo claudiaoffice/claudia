@@ -188,14 +188,14 @@ def test_undo_after_a_colleague_split_and_joined_inside_the_section_still_moves_
 
 def test_a_move_follows_joins_and_splits_of_colleagues_and_keeps_its_shape_when_redacted():
     move = MoveParagraphs("b5", "b9", "b3")
-    assert move.shifted_by(JoinParagraphs("b9", "b8", 10)) == MoveParagraphs("b5", "b8", "b3")
-    assert move.shifted_by(JoinParagraphs("b7", "b6", 5)) is move  # inside the section: it still runs to b9
-    assert move.shifted_by(JoinParagraphs("b3", "b2", 4)) is None  # the drop point went into another paragraph
-    assert move.shifted_by(SplitParagraph("b6", 2, "b12", "body")) is move
-    assert move.shifted_by(InsertText("b7", 0, "x")) is move
+    assert move.through(JoinParagraphs("b9", "b8", 10)) == MoveParagraphs("b5", "b8", "b3")
+    assert move.through(JoinParagraphs("b7", "b6", 5)) is move  # inside the section: it still runs to b9
+    assert move.through(JoinParagraphs("b3", "b2", 4)) is None  # the drop point went into another paragraph
+    assert move.through(SplitParagraph("b6", 2, "b12", "body")) is move
+    assert move.through(InsertText("b7", 0, "x")) is move
     undo = MoveParagraphs("b5", "b7", "b8", ("b5", "b6", "b7"))
-    assert undo.shifted_by(SplitParagraph("b6", 2, "b12", "body")).paragraphs == ("b5", "b6", "b12", "b7")
-    assert undo.shifted_by(JoinParagraphs("b7", "b6", 5)) == MoveParagraphs("b5", "b6", "b8", ("b5", "b6"))
+    assert undo.through(SplitParagraph("b6", 2, "b12", "body")).paragraphs == ("b5", "b6", "b12", "b7")
+    assert undo.through(JoinParagraphs("b7", "b6", 5)) == MoveParagraphs("b5", "b6", "b8", ("b5", "b6"))
     assert move.redacted() is move
     assert (move.label, move.summary) == ("Move section", "moved a section")
 

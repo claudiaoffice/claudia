@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from typing import ClassVar, cast
 
-from claudia_core import AssetsChanged, Command, Context
+from claudia_core import AssetsChanged, Command, Context, Footprint
 from claudia_core.asset_store import CHART
 
 from .charts import ChartSpec, Subplot, moved, moved_in
@@ -103,7 +103,13 @@ class RestoreCharts(Command):
         )
         return cls(tuple(ChartReads(before.id, before, expected) for before, expected in read))
 
-    def shifted_by(self, other: Command) -> Command | None:
+    def footprint(self) -> Footprint:
+        """Nothing anybody could lose: it puts back only what a chart still reads as the edit left it, and passes over a
+        chart a colleague gave other cells or took away (D1874)."""
+        return Footprint()
+
+    def through(self, other: Command) -> Command | None:
+        """What each chart reads moves with a structural edit."""
         if not isinstance(other, Structure):
             return self
         edit = other.edit

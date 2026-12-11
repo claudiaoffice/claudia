@@ -14,9 +14,11 @@ from claudia_core import (
     Document,
     DocumentModel,
     MemoryStore,
+    RebaseStyle,
     RemoveStyle,
     RenameStyle,
     SetHeadingLevel,
+    SetStyleHidden,
     StyleBook,
     StyleDef,
     StylesChanged,
@@ -250,6 +252,47 @@ def test_undo_of_a_creation_is_refused_when_a_colleague_changed_or_named_the_sty
     paper.execute(RenameStyle("quote", "Quote", False), author="ben")
     with pytest.raises(UndoConflict):
         paper.undo("ann")
+
+
+def test_undo_of_a_property_is_refused_once_a_colleague_rebased_the_style(paper):
+    """AR-37: a rebase writes every property of the style's own; the undo would put an old one over it."""
+    paper.execute(CreateStyle(StyleDef("quote", "Quote", "", "body", {})), author="ann")
+    paper.execute(ChangeStyle("quote", {"color": "#111111"}, ()), author="ann")
+    paper.execute(RebaseStyle("quote", "body", {"font-style": "italic"}, None, None, None), author="ben")
+    with pytest.raises(UndoConflict, match="ben"):
+        paper.undo("ann")
+    assert paper.model.styles.get("quote").css == {"font-style": "italic"}
+
+
+def test_undo_of_a_heading_level_is_refused_once_a_colleague_rebased_the_style(paper):
+    paper.execute(CreateStyle(StyleDef("quote", "Quote", "", "body", {})), author="ann")
+    paper.execute(SetHeadingLevel("quote", 2), author="ann")
+    paper.execute(RebaseStyle("quote", "body", {}, None, 3, None), author="ben")
+    with pytest.raises(UndoConflict, match="ben"):
+        paper.undo("ann")
+
+
+def test_undo_of_a_creation_is_refused_once_a_colleague_hid_the_style(paper):
+    """AR-37: taking the style back would take ben's choice to hide it with it."""
+    paper.execute(CreateStyle(StyleDef("quote", "Quote", "", "body", {})), author="ann")
+    paper.execute(SetStyleHidden("quote", True), author="ben")
+    with pytest.raises(UndoConflict, match="ben"):
+        paper.undo("ann")
+    assert "quote" in paper.model.styles
+
+
+def test_undo_of_a_creation_is_refused_once_a_colleague_built_a_style_on_it(paper):
+    paper.execute(CreateStyle(StyleDef("quote", "Quote", "", "body", {})), author="ann")
+    paper.execute(CreateStyle(StyleDef("small", "Small quote", "", "quote", {})), author="ben")
+    with pytest.raises(UndoConflict, match="ben"):
+        paper.undo("ann")
+
+
+def test_undo_of_a_colour_goes_through_when_a_colleague_hid_the_style(paper):
+    paper.execute(ChangeStyle("body", {"color": "#111111"}, ()), author="ann")
+    paper.execute(SetStyleHidden("body", True), author="ben")
+    paper.undo("ann")
+    assert paper.model.styles.get("body").css["color"] == "#1F1A33"
 
 
 def test_replaying_the_log_gives_the_same_book(paper):

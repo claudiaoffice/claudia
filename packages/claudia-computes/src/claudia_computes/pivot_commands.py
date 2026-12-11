@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import ClassVar
 
-from claudia_core import Batch, Command, Context, Refusal
+from claudia_core import Batch, Command, Context, Footprint, Refusal, Spot
 
 from .commands import AddSheet, SetCells, register
 from .entry import parse_input
@@ -57,8 +57,9 @@ class SetPivot(Command):
     def from_data(cls, data, registry) -> SetPivot:
         return cls(data["name"], None if data["entry"] is None else PivotEntry.from_data(data["entry"]))
 
-    def shifted_by(self, other: Command) -> Command | None:
-        return None if isinstance(other, SetPivot) and other.name.casefold() == self.name.casefold() else self
+    def footprint(self) -> Footprint:
+        """The pivot's whole definition: it puts one or takes it away."""
+        return Footprint.of([Spot("pivot", self.name.casefold())])
 
 
 def create_pivot(

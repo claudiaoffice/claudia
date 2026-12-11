@@ -191,7 +191,7 @@ def test_undoing_a_change_of_an_item_that_was_joined_away_is_refused(listed):
 
 def test_undoing_the_creation_of_a_list_is_refused_while_an_item_uses_it(listed):
     listed.execute(SetListItem("b1", ListItem("l2")), author="ben")  # ann's last step made the list l2
-    with pytest.raises(UndoConflict, match="in use"):
+    with pytest.raises(UndoConflict, match="ben"):  # the undo would take away the list ben's item needs
         listed.undo("ann")
     assert "l2" in listed.model.lists
 
